@@ -11,6 +11,14 @@ const SURFACE_PARTICLE_COLORS: SurfaceTable<number> = {
   stairs: 0xe2d2b8,
 };
 
+const REACTION: SurfaceTable<{ lift: number; size: number; life: number }> = {
+  asphalt: { lift: 0.26, size: 0.1, life: 0.09 },
+  turf: { lift: 0.88, size: 0.19, life: 0.21 },
+  dirt: { lift: 1.1, size: 0.32, life: 0.29 },
+  shallow_water: { lift: 2.25, size: 0.38, life: 0.34 },
+  stairs: { lift: 0.38, size: 0.12, life: 0.12 },
+};
+
 interface ParticleSlot {
   active: boolean;
   px: number;
@@ -153,20 +161,20 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
     count: number,
   ): void => {
     const colorHex = SURFACE_PARTICLE_COLORS[surface];
+    const reaction = REACTION[surface];
     for (let i = 0; i < count; i++) {
       const spreadX = (pseudoRand() - 0.5) * 1.9;
       const spreadZ = (pseudoRand() - 0.5) * 1.9;
-      const lift =
-        surface === 'shallow_water' ? 2.1 + pseudoRand() * 2.2 : 0.65 + pseudoRand() * 1.25;
+      const lift = reaction.lift * (0.55 + pseudoRand());
       spawn(
         wx + spreadX * 0.08,
-        Math.max(0.04, wy + 0.02),
+        wy + 0.006,
         wz + spreadZ * 0.08,
         spreadX - fwdX * 1.35,
         lift,
         spreadZ - fwdZ * 1.35,
-        0.34 + pseudoRand() * 0.24,
-        surface === 'shallow_water' ? 0.85 : 0.65 + pseudoRand() * 0.45,
+        reaction.life * (0.85 + pseudoRand() * 0.3),
+        reaction.size * (0.65 + pseudoRand() * 0.7),
         colorHex,
       );
     }
