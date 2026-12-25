@@ -25,11 +25,7 @@ interface ParticleSlot {
 }
 
 export interface VfxPool {
-  consume(
-    snapshot: WorldSnapshot,
-    events: readonly DomainEvent[],
-    dt: number,
-  ): void;
+  consume(snapshot: WorldSnapshot, events: readonly DomainEvent[], dt: number): void;
   reset(): void;
   spawnContactBurstAt(worldPos: THREE.Vector3, surface: SurfaceType, count?: number): void;
   dispose(): void;
@@ -109,7 +105,6 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
   const scratchMatrix = new THREE.Matrix4();
   const scratchColor = new THREE.Color();
 
-
   // Hide all instances initially
   scratchScale.set(0, 0, 0);
   scratchMatrix.compose(scratchPos.set(0, -999, 0), scratchQuat, scratchScale);
@@ -162,9 +157,7 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       const spreadX = (pseudoRand() - 0.5) * 1.9;
       const spreadZ = (pseudoRand() - 0.5) * 1.9;
       const lift =
-        surface === 'shallow_water'
-          ? 2.1 + pseudoRand() * 2.2
-          : 0.65 + pseudoRand() * 1.25;
+        surface === 'shallow_water' ? 2.1 + pseudoRand() * 2.2 : 0.65 + pseudoRand() * 1.25;
       spawn(
         wx + spreadX * 0.08,
         Math.max(0.04, wy + 0.02),
@@ -198,7 +191,15 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
         if (ev.tag === 'footstep') {
           const count = ev.surface === 'shallow_water' ? 7 : ev.surface === 'dirt' ? 5 : 4;
           const { contact, forward } = ev;
-          spawnBurstInternal(contact.x, contact.y + 0.02, contact.z, forward.x, forward.z, ev.surface, count);
+          spawnBurstInternal(
+            contact.x,
+            contact.y + 0.02,
+            contact.z,
+            forward.x,
+            forward.z,
+            ev.surface,
+            count,
+          );
           colorDirty = true;
         } else if (ev.tag === 'zone_activated' || ev.tag === 'slingshot_triggered') {
           const r = snapshot.runners.find((item) => item.id === ev.runnerId);
