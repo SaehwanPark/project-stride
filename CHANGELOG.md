@@ -9,9 +9,18 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.3.0`
+현재 런타임 기준 버전: `0.4.0`
 
 ## [Unreleased]
+
+## [0.4.0] - 2026-12-25
+
+### Added (Phase 4 — Tuning Garage, Minimal HUD, Results, Ghost & Monte Carlo Balance)
+- `src/ui/garage.ts`: 스테이지 분석 패널(SVG 고저차·5종 노면 프로필, 총 거리·상승 고도·지름길 수, 노면 구성 바, PB 고스트 배지), 주법·러닝화·조건부 스킬 선택 UI(`accent-color` 네이티브 radio/checkbox), 실시간 전후 스탯 변화(Δ) SVG 레이더 차트, `Result` 기반 `TuningError` 실행 가능 안내 메시지 구현.
+- `src/ui/hud.ts`: 고속 주행 주변 시야용 미니멀 HUD(순위, 경과시간, 노면 아이콘+라벨, 시맨틱 `<progress>` 진행 바·체력 바·존 게이지, 지름길 배지, 색상+형태 동시 구분 액션 칩, 접이식 키 도움말, `DomainEvent` 구동 구석 PiP 표정 컷인, ~16Hz DOM 스로틀).
+- `src/ui/results.ts`: 완주 결과창(순위, 기록, NEW RECORD/PB 비교, 추월·존·지름길·탈진 요약, 각질별 순위표, 리플레이/재도전/개러지 전환).
+- `src/app/ghost-store.ts`: `localStorage` 격리 개인 최고 기록(10Hz 샘플 고스트) 저장·보간 재생 어댑터.
+- Tier 1 `tests/balance-montecarlo.test.ts`: `coastal-shrine.json` 520판 고속 몬테카를로 밸런스 테스트 통과(어떠한 주법·각질도 승률 70% 미초과).
 
 ## [0.3.0] - 2026-12-25
 
