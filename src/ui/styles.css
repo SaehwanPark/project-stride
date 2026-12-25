@@ -971,3 +971,51 @@ kbd {
     grid-template-columns: 1fr;
   }
 }
+
+/* Speed lines & Broadcast Replay bar */
+.speed-lines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0) 5.5deg,
+    rgba(255, 255, 255, 0.24) 6deg,
+    rgba(255, 255, 255, 0) 6.6deg
+  );
+  mask-image: radial-gradient(circle at 50% 50%, transparent 48%, black 88%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 48%, black 88%);
+}
+
+.replay-bar {
+  pointer-events: auto;
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(239, 68, 68, 0.48);
+  border-radius: 999px;
+  padding: 8px 16px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.replay-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+.replay-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}

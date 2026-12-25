@@ -27,6 +27,8 @@ import { createGarageOverlay } from '@ui/garage';
 import { createHud } from '@ui/hud';
 import { createResultsOverlay } from '@ui/results';
 import { createStageEditor } from '@ui/stage-editor';
+import { createAudioEngine } from '@view/audio-engine';
+import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 import { createBasicScene } from '@view/scene';
 import {
   loadGhostRecord,
@@ -51,7 +53,7 @@ const loadDefaultStage = async (): Promise<StageDefinition> => {
   }
 };
 
-type AppMode = 'garage' | 'running' | 'finished';
+type AppMode = 'garage' | 'running' | 'finished' | 'broadcast_replay';
 
 const bootstrap = async (): Promise<void> => {
   await ensureRapierInit();
@@ -79,6 +81,10 @@ const bootstrap = async (): Promise<void> => {
   let recordedEvents: DomainEvent[] = [];
   let recordedGhostSamples: { x: number; y: number; z: number; yaw: number }[] = [];
   let latestTape: ReplayTape | null = null;
+  let replayCuts = [] as ReturnType<typeof buildHighlightCuts>;
+  let replayTick = 0;
+  let activeReplayCutLabel = '';
+  let lastSummary: RaceSummary | null = null;
   let frameCount = 0;
   let lastFrameMs = 0;
   let avgFrameMs = 16.6;
@@ -113,6 +119,37 @@ const bootstrap = async (): Promise<void> => {
   });
 
   const sceneHandle = createBasicScene(canvas, track);
+  const audio = createAudioEngine();
+
+  // Lightweight speed lines element (pure CSS radial rays toggled by high speed / Zone)
+  const speedLines = document.createElement('div');
+  speedLines.className = 'speed-lines';
+  uiRoot.appendChild(speedLines);
+
+  // Broadcast replay exit bar
+  const replayBar = document.createElement('div');
+  replayBar.className = 'replay-bar hidden';
+  replayBar.innerHTML = `
+    <span class="replay-live-dot"></span>
+    <span class="replay-title" data-el="replay-label">하이라이트 리플레이</span>
+    <button type="button" class="btn-secondary small" data-act="exit-replay">결과로</button>
+    <button type="button" class="btn-secondary small" data-act="replay-garage">개러지</button>
+  `;
+  uiRoot.appendChild(replayBar);
+  const replayLabelEl = replayBar.querySelector('[data-el="replay-label"]') as HTMLElement;
+  replayBar.querySelector('[data-act="exit-replay"]')?.addEventListener('click', () => {
+    if (lastSummary) {
+      mode = 'finished';
+      syncOverlays();
+      results.show(lastSummary);
+    } else {
+      openGarage();
+    }
+  });
+  replayBar.querySelector('[data-act="replay-garage"]')?.addEventListener('click', () => openGarage());
+
+  window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
+  window.addEventListener('keydown', () => audio.unlock(), { once: true });
   window.addEventListener('resize', () => {
     sceneHandle.resize(window.innerWidth, window.innerHeight);
   });
@@ -121,13 +158,24 @@ const bootstrap = async (): Promise<void> => {
     onOpenGarage: () => openGarage(),
   });
 
+  const startBroadcastReplay = (): void => {
+    if (!latestTape) return;
+    replayCuts = buildHighlightCuts(latestTape);
+    replayTick = 0;
+    simState = createInitialSimState({
+      track,
+      seed: latestTape.seed,
+      playerLoadout: latestTape.playerLoadout,
+      rivalCount: latestTape.rivalCount,
+    });
+    lastEvents = [];
+    mode = 'broadcast_replay';
+    syncOverlays();
+    renderOnce(SIM_DT, true);
+  };
+
   const results = createResultsOverlay(uiRoot, {
-    onWatchReplay: () => {
-      // Phase 5 connects full broadcast highlight director; for now replay restarts run cleanly
-      if (latestTape) {
-        startRace(latestTape.playerLoadout, latestTape.seed);
-      }
-    },
+    onWatchReplay: () => startBroadcastReplay(),
     onRetry: () => startRace(activeLoadout),
     onBackToGarage: () => openGarage(),
   });
@@ -173,8 +221,12 @@ const bootstrap = async (): Promise<void> => {
 
   const syncOverlays = (): void => {
     garage.setOpen(mode === 'garage');
-    hud.setVisible(mode === 'running');
+    hud.setVisible(mode === 'running' || mode === 'broadcast_replay');
+    replayBar.classList.toggle('hidden', mode !== 'broadcast_replay');
     if (mode !== 'finished') results.hide();
+    if (mode !== 'running' && mode !== 'broadcast_replay') {
+      speedLines.style.opacity = '0';
+    }
   };
 
   const openGarage = (): void => {
@@ -303,6 +355,7 @@ const bootstrap = async (): Promise<void> => {
       })),
     };
 
+    lastSummary = summary;
     mode = 'finished';
     syncOverlays();
     results.show(summary);
@@ -344,20 +397,74 @@ const bootstrap = async (): Promise<void> => {
     }
   };
 
+  const stepReplayOnce = (): void => {
+    if (!latestTape || replayTick >= latestTape.playerFrames.length) {
+      if (lastSummary) {
+        mode = 'finished';
+        syncOverlays();
+        results.show(lastSummary);
+      } else {
+        openGarage();
+      }
+      return;
+    }
+    const inputs = new Map<RunnerId, InputFrame>();
+    const playerInput = latestTape.playerFrames[replayTick]!;
+    for (const r of simState.runners) {
+      inputs.set(
+        r.id,
+        r.isPlayer ? playerInput : generateAiInput(r, simState.runners, track, simState.tick),
+      );
+    }
+    const out = stepWorld(simState, inputs, track);
+    simState = out.nextState;
+    lastEvents = [...out.events];
+    replayTick += 1;
+  };
+
   const renderOnce = (dt = SIM_DT, snapCamera = false): void => {
     const t0 = performance.now();
     const snapshot = buildWorldSnapshot(simState, track, lastEvents);
+    const activeCut =
+      mode === 'broadcast_replay' ? findActiveCut(replayCuts, replayTick) : null;
+    if (activeCut) {
+      activeReplayCutLabel = activeCut.reason;
+      replayLabelEl.textContent = `하이라이트 리플레이 · ${activeCut.reason}`;
+    }
+
     const ghostPose =
       mode === 'running' ? sampleGhostPoseAtTime(ghostRecord, snapshot.elapsedSec) : null;
     sceneHandle.render(snapshot, dt, {
       snapCamera,
+      broadcastAngle: activeCut?.angle ?? null,
+      focusRunnerId: activeCut?.focusRunnerId ?? null,
       ghostPos: ghostPose?.pos ?? null,
       ghostYaw: ghostPose?.yaw ?? 0,
       ghostPhase: ghostPose?.phase ?? 0,
     });
-    if (mode === 'running') {
-      hud.update(snapshot, lastEvents);
+
+    const player = snapshot.runners.find((r) => r.isPlayer);
+    if (mode === 'running' || mode === 'broadcast_replay') {
+      hud.update(
+        snapshot,
+        lastEvents,
+        mode === 'broadcast_replay',
+        activeReplayCutLabel,
+      );
+      audio.update(snapshot, lastEvents);
+      if (player) {
+        const sp = player.speed as number;
+        const boostBonus =
+          player.locomotion.tag === 'zone'
+            ? 0.45
+            : player.aero.tag === 'slingshot_burst' || player.locomotion.tag === 'last_spurt'
+              ? 0.3
+              : 0;
+        const alpha = Math.max(0, Math.min(0.65, (sp - 16.5) * 0.045 + boostBonus));
+        speedLines.style.opacity = alpha.toFixed(2);
+      }
     }
+
     const frameDt = performance.now() - t0;
     frameCount += 1;
     lastFrameMs = frameDt;
@@ -403,6 +510,7 @@ const bootstrap = async (): Promise<void> => {
       const count = Math.max(0, Math.floor(ticks));
       for (let i = 0; i < count; i++) {
         if (mode === 'running') stepOnce();
+        else if (mode === 'broadcast_replay') stepReplayOnce();
       }
       renderOnce(SIM_DT);
       return getTelemetry();
@@ -432,7 +540,7 @@ const bootstrap = async (): Promise<void> => {
       openGarage();
     },
     startReplay() {
-      if (latestTape) startRace(latestTape.playerLoadout, latestTape.seed);
+      startBroadcastReplay();
     },
     setForcedInput(input) {
       forcedInput = input;
@@ -458,6 +566,16 @@ const bootstrap = async (): Promise<void> => {
           stepOnce();
           accum -= SIM_DT;
           if (mode !== 'running') {
+            accum = 0;
+            break;
+          }
+        }
+      } else if (mode === 'broadcast_replay') {
+        accum += dt;
+        while (accum >= SIM_DT) {
+          stepReplayOnce();
+          accum -= SIM_DT;
+          if (mode !== 'broadcast_replay') {
             accum = 0;
             break;
           }

@@ -9,9 +9,19 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.4.0`
+현재 런타임 기준 버전: `0.5.0`
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-25
+
+### Added (Phase 5 — Broadcast Highlight Replay, Object-Pooled VFX, Procedural Web Audio & Perf Lock)
+- `src/view/highlight-director.ts`: `ReplayTape`의 `DomainEvent` 타임라인(`runner_finished`, `zone_activated`, `slingshot_triggered`, `overtake`, `shortcut_entered`, `bonk_triggered`, `corner_exit_boost`)을 점수화해 비중복 중계 카메라 컷(`chase`, `side_track`, `low_hero`, `helicopter`, `finish_photo`)을 자동 편성.
+- `src/view/vfx-pool.ts`: 무할당 `InstancedMesh` 파티클 풀(240슬롯, 스크래치 벡터·행렬 재사용)로 노면별 발구름 흙먼지/물보라/잔디/스파크 및 존·슬링샷 버스트 구현 + CSS 스피드라인 오버레이.
+- `src/view/audio-engine.ts`: 외부 파일 의존성 없는 절차적 Web Audio 합성 엔진(노면별 발소리, 속도 연동 바람 소리, 존/슬링샷/추월/지름길 차임, 저체력·탈진 심박 사운드).
+- `src/app/main.ts`: 완주 후 `ReplayTape` 결정론 재생 기반 **하이라이트 리플레이 감상** 모드 및 나가기 바 연결.
+- `src/view/scene.ts`: `navigator.gpu` 능력 감지 기반 렌더러 백엔드 보고 및 안정적 WebGL2 폴백.
+- Tier 1 `tests/highlight-director.test.ts`: 비중복·전체 구간 커버리지·우선순위 컷 선택 계약 검증.
 
 ## [0.4.0] - 2026-12-25
 
