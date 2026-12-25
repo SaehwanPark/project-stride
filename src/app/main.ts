@@ -128,6 +128,18 @@ const bootstrap = async (): Promise<void> => {
   });
   const audio = createAudioEngine();
 
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'KeyM' && !event.repeat && !event.metaKey && !event.ctrlKey &&
+        !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)) {
+      audio.setMuted(!audio.isMuted);
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    audio.reset();
+    keys.clear();
+    mouseButtons.left = mouseButtons.right = false;
+  });
+
   // Lightweight speed lines element (pure CSS radial rays toggled by high speed / Zone)
   const speedLines = document.createElement('div');
   speedLines.className = 'speed-lines';
@@ -241,6 +253,7 @@ const bootstrap = async (): Promise<void> => {
   }
 
   const syncOverlays = (): void => {
+    audio.reset();
     garage.setOpen(mode === 'garage');
     hud.setVisible(mode === 'running' || mode === 'broadcast_replay');
     replayBar.classList.toggle('hidden', mode !== 'broadcast_replay');
@@ -579,7 +592,8 @@ const bootstrap = async (): Promise<void> => {
 
     // The finish tick may change the overlay before the next paint.
     if (pendingEvents.length || mode === 'running' || mode === 'broadcast_replay') {
-      audio.update(snapshot, pendingEvents);
+      if (!document.hidden) audio.update(snapshot, pendingEvents);
+      if (mode === 'finished') audio.reset();
     }
     pendingEvents.length = 0;
     const frameDt = performance.now() - t0;
@@ -642,6 +656,7 @@ const bootstrap = async (): Promise<void> => {
       }
       // Debug seeks must not play the skipped interval as a single burst.
       if (count > 6) {
+        audio.reset();
         pendingEvents.length = 0;
         sceneHandle.resetEffects();
       }
