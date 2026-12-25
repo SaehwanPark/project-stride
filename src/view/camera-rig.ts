@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { CameraCutAngle, RunnerSnapshot } from '@shared/index';
 
-export type DebugCameraMode = 'auto' | 'rear' | 'side' | 'front' | CameraCutAngle;
+export type DebugCameraMode = 'auto' | 'rear' | 'side' | 'front' | 'showcase' | CameraCutAngle;
 
 export interface CameraRig {
   readonly camera: THREE.PerspectiveCamera;
@@ -22,7 +22,7 @@ const clamp = (v: number, lo: number, hi: number): number =>
   Math.max(lo, Math.min(hi, v));
 
 export const createCameraRig = (aspect: number): CameraRig => {
-  const camera = new THREE.PerspectiveCamera(62, aspect, 0.2, 1600);
+  const camera = new THREE.PerspectiveCamera(60, aspect, 0.2, 2000);
 
   // Pre-allocated scratch vectors to keep per-frame allocations at zero
   const desiredPos = new THREE.Vector3();
@@ -76,7 +76,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
       currentAngleName = activeAngle;
 
       // Dynamic FOV expands with speed + subtle surge on Zone / Slingshot / Spurt
-      let targetFov = 60 + Math.min(20, speed * 0.72);
+      let targetFov = 58 + Math.min(20, speed * 0.72);
       if (isZone) targetFov += 7.5;
       else if (isSlingshot) targetFov += 5.5;
       else if (isSpurt) targetFov += 4.0;
@@ -86,64 +86,102 @@ export const createCameraRig = (aspect: number): CameraRig => {
       swingOffset += (targetSwing - swingOffset) * Math.min(1, safeDt * 5.0);
 
       desiredTarget.set(
-        focus.worldPos.x + forward.x * 1.6,
-        focus.worldPos.y + 1.32,
-        focus.worldPos.z + forward.z * 1.6,
+        focus.worldPos.x + forward.x * 1.4,
+        focus.worldPos.y + 1.25,
+        focus.worldPos.z + forward.z * 1.4,
       );
 
       switch (activeAngle) {
+        case 'showcase': {
+          // Crisp Uma Musume garage hero camera positioned cleanly inside the clear pocket (s=4.5..8.35, avoiding rival row!)
+          // Wide 64deg FOV frames her full ears-to-cleats silhouette on the left third with coastal sky headroom.
+          const drift = Math.sin(elapsedSec * 0.35) * 0.12;
+          desiredPos.set(
+            focus.worldPos.x + forward.x * 3.75 + right.x * (1.28 + drift),
+            focus.worldPos.y + 1.06,
+            focus.worldPos.z + forward.z * 3.75 + right.z * (1.28 + drift),
+          );
+          desiredTarget.set(
+            focus.worldPos.x + right.x * 1.06,
+            focus.worldPos.y + 0.98,
+            focus.worldPos.z + right.z * 1.06,
+          );
+          targetFov = 64;
+          break;
+        }
         case 'side': {
           desiredPos.set(
-            focus.worldPos.x + right.x * 5.4,
-            focus.worldPos.y + 1.45,
-            focus.worldPos.z + right.z * 5.4,
+            focus.worldPos.x + right.x * 4.8,
+            focus.worldPos.y + 1.38,
+            focus.worldPos.z + right.z * 4.8,
           );
-          targetFov = 48;
+          targetFov = 46;
           break;
         }
         case 'front': {
           desiredPos.set(
-            focus.worldPos.x + forward.x * 5.6 + right.x * 0.9,
-            focus.worldPos.y + 1.85,
-            focus.worldPos.z + forward.z * 5.6 + right.z * 0.9,
+            focus.worldPos.x + forward.x * 3.4 + right.x * 0.65,
+            focus.worldPos.y + 1.58,
+            focus.worldPos.z + forward.z * 3.4 + right.z * 0.65,
           );
-          targetFov = 54;
+          desiredTarget.set(
+            focus.worldPos.x,
+            focus.worldPos.y + 1.28,
+            focus.worldPos.z,
+          );
+          targetFov = 46;
           break;
         }
         case 'side_track': {
           desiredPos.set(
-            focus.worldPos.x + right.x * 9.5 + forward.x * 4.5,
-            focus.worldPos.y + 2.2,
-            focus.worldPos.z + right.z * 9.5 + forward.z * 4.5,
+            focus.worldPos.x + right.x * 8.8 + forward.x * 4.2,
+            focus.worldPos.y + 2.0,
+            focus.worldPos.z + right.z * 8.8 + forward.z * 4.2,
           );
-          targetFov = 42;
+          targetFov = 40;
           break;
         }
         case 'low_hero': {
           desiredPos.set(
-            focus.worldPos.x + forward.x * 4.2 - right.x * 3.1,
-            focus.worldPos.y + 0.72,
-            focus.worldPos.z + forward.z * 4.2 - right.z * 3.1,
+            focus.worldPos.x + forward.x * 4.0 - right.x * 2.5,
+            focus.worldPos.y + 0.78,
+            focus.worldPos.z + forward.z * 4.0 - right.z * 2.5,
           );
-          desiredTarget.y += 0.15;
-          targetFov = 52;
+          desiredTarget.set(
+            focus.worldPos.x,
+            focus.worldPos.y + 1.15,
+            focus.worldPos.z,
+          );
+          targetFov = 48;
           break;
         }
         case 'helicopter': {
-          const orbit = Math.sin(elapsedSec * 0.45) * 6;
-          desiredPos.set(
-            focus.worldPos.x - forward.x * 11 + right.x * (12 + orbit),
-            focus.worldPos.y + 15.5,
-            focus.worldPos.z - forward.z * 11 + right.z * (12 + orbit),
-          );
-          targetFov = 50;
+          // Stay outside/below canopy height when inside the forest tunnel
+          const inTunnelBand =
+            (focus.progress01 as number) > 0.13 && (focus.progress01 as number) < 0.32;
+          if (inTunnelBand) {
+            desiredPos.set(
+              focus.worldPos.x - forward.x * 7.5 + right.x * 2.4,
+              focus.worldPos.y + 3.4,
+              focus.worldPos.z - forward.z * 7.5 + right.z * 2.4,
+            );
+            targetFov = 58;
+          } else {
+            const orbit = Math.sin(elapsedSec * 0.45) * 6;
+            desiredPos.set(
+              focus.worldPos.x - forward.x * 13 + right.x * (14 + orbit),
+              focus.worldPos.y + 16.5,
+              focus.worldPos.z - forward.z * 13 + right.z * (14 + orbit),
+            );
+            targetFov = 50;
+          }
           break;
         }
         case 'finish_photo': {
           desiredPos.set(
-            focus.worldPos.x + right.x * 11.5,
-            focus.worldPos.y + 1.85,
-            focus.worldPos.z + right.z * 11.5,
+            focus.worldPos.x + right.x * 11.0,
+            focus.worldPos.y + 1.8,
+            focus.worldPos.z + right.z * 11.0,
           );
           targetFov = 36;
           break;
@@ -151,9 +189,8 @@ export const createCameraRig = (aspect: number): CameraRig => {
         case 'chase':
         case 'rear':
         default: {
-          // Orbit chase offset using freeLookYaw + outward corner swing
-          const dist = 5.9 + Math.min(1.6, speed * 0.055);
-          const height = 2.55 - (isZone ? 0.25 : 0);
+          const dist = 5.4 + Math.min(1.5, speed * 0.052);
+          const height = 2.38 - (isZone ? 0.22 : 0);
           const cosY = Math.cos(freeLookYaw);
           const sinY = Math.sin(freeLookYaw);
           const backX = -forward.x * cosY + right.x * sinY;
@@ -175,16 +212,15 @@ export const createCameraRig = (aspect: number): CameraRig => {
         camera.fov = targetFov;
         initialized = true;
       } else {
-        const followRate = activeAngle === 'rear' || activeAngle === 'chase' ? 9.0 : 6.2;
+        const followRate = activeAngle === 'rear' || activeAngle === 'chase' ? 9.5 : 6.4;
         const alpha = Math.min(1, safeDt * followRate);
         currentPos.lerp(desiredPos, alpha);
         currentTarget.lerp(desiredTarget, alpha);
         camera.fov += (targetFov - camera.fov) * Math.min(1, safeDt * 6.0);
       }
 
-      // Subtle high-speed micro camera shake during spurt/zone
       if ((isZone || isSlingshot) && !snapImmediate) {
-        const shake = isZone ? 0.055 : 0.035;
+        const shake = isZone ? 0.05 : 0.032;
         currentPos.x += Math.sin(elapsedSec * 57) * shake;
         currentPos.y += Math.cos(elapsedSec * 49) * shake;
       }

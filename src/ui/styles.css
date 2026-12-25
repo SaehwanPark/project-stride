@@ -213,169 +213,177 @@ progress::-moz-progress-bar {
   transition: inline-size 0.14s ease-out;
 }
 
-/* Tuning Garage Overlay */
+/* Tuning Garage Overlay — Uma Musume Showcase Layout (hero visible on left, crisp cards on right) */
 .garage-overlay {
-  pointer-events: auto;
+  pointer-events: none;
   position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: radial-gradient(circle at top right, rgba(14, 116, 144, 0.28), rgba(15, 23, 42, 0.72));
-  backdrop-filter: blur(8px);
+  justify-content: flex-end;
+  padding: 14px 18px;
+  background: linear-gradient(
+    90deg,
+    rgba(14, 48, 86, 0.0) 0%,
+    rgba(14, 48, 86, 0.06) 32%,
+    rgba(10, 22, 42, 0.48) 54%,
+    rgba(10, 22, 42, 0.72) 100%
+  );
 }
 
 .garage-shell {
-  width: min(1140px, 100%);
-  max-height: calc(100vh - 36px);
+  pointer-events: auto;
+  width: min(820px, 66vw);
+  max-height: calc(100vh - 28px);
   overflow-y: auto;
-  background: var(--stride-bg-glass);
-  border: 1px solid var(--stride-border);
+  background: rgba(15, 28, 52, 0.86);
+  border: 1.5px solid rgba(125, 211, 252, 0.42);
   border-radius: 18px;
-  padding: 20px 24px;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+  padding: 14px 18px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 22px 60px rgba(0, 20, 48, 0.45);
 }
 
 .garage-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
 .brand-kicker {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #38bdf8;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #fde047;
 }
 
 .garage-header h1 {
-  margin: 2px 0 0;
-  font-size: 24px;
-  font-weight: 800;
+  margin: 1px 0 0;
+  font-size: 20px;
+  font-weight: 900;
   letter-spacing: -0.02em;
+  color: #ffffff;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ghost-badge {
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.38);
-  color: #bae6fd;
-  padding: 5px 10px;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(125, 211, 252, 0.52);
+  color: #e0f2fe;
+  padding: 4px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
 .btn-secondary.small {
-  padding: 6px 12px;
-  font-size: 12px;
+  padding: 5px 10px;
+  font-size: 11px;
 }
 
 .garage-grid {
   display: grid;
-  grid-template-columns: 390px 1fr;
-  gap: 16px;
+  grid-template-columns: 270px 1fr;
+  gap: 10px;
 }
 
 .garage-col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .panel-card {
-  background: rgba(30, 41, 59, 0.62);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 14px;
-  padding: 14px;
+  background: rgba(24, 42, 74, 0.68);
+  border: 1px solid rgba(186, 230, 253, 0.24);
+  border-radius: 12px;
+  padding: 10px 11px;
 }
 
 .panel-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #e2e8f0;
-  margin-bottom: 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f0f9ff;
+  margin-bottom: 6px;
 }
 
 .stage-desc {
-  margin: 0 0 10px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #94a3b8;
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  line-height: 1.38;
+  color: #cbd5e1;
 }
 
 .elevation-svg {
   width: 100%;
-  height: auto;
+  height: 76px;
   display: block;
-  background: rgba(15, 23, 42, 0.55);
-  border-radius: 10px;
-  margin-bottom: 10px;
+  background: rgba(10, 22, 42, 0.55);
+  border-radius: 8px;
+  margin-bottom: 6px;
 }
 
 .stat-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 4px;
+  margin-bottom: 6px;
   text-align: center;
 }
 
 .stat-row strong {
   display: block;
-  font-size: 14px;
-  color: #f8fafc;
+  font-size: 12.5px;
+  color: #ffffff;
 }
 
 .stat-row span {
-  font-size: 10.5px;
+  font-size: 9.5px;
   color: #94a3b8;
 }
 
 .surface-bar {
   display: flex;
-  height: 9px;
+  height: 7px;
   border-radius: 999px;
   overflow: hidden;
-  margin-bottom: 8px;
+  margin-bottom: 5px;
 }
 
 .surface-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  font-size: 11px;
-  color: #cbd5e1;
+  gap: 4px 8px;
+  font-size: 9.5px;
+  color: #e2e8f0;
 }
 
 .surface-legend i {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  margin-right: 4px;
+  margin-right: 3px;
 }
 
 .radar-wrap {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .radar-svg {
-  width: 175px;
+  width: 128px;
   height: auto;
   flex-shrink: 0;
 }
@@ -383,45 +391,45 @@ progress::-moz-progress-bar {
 .delta-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   flex: 1;
 }
 
 .delta-chip {
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 5px 8px;
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.5);
-  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(10, 22, 42, 0.55);
+  color: #e2e8f0;
 }
 
 .delta-chip.up {
   color: #86efac;
-  background: rgba(34, 197, 94, 0.14);
+  background: rgba(34, 197, 94, 0.18);
 }
 
 .delta-chip.down {
   color: #fca5a5;
-  background: rgba(239, 68, 68, 0.14);
+  background: rgba(239, 68, 68, 0.18);
 }
 
 .style-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .shoe-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .skill-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 7px;
+  gap: 5px;
 }
 
 .choice-card,
@@ -429,123 +437,126 @@ progress::-moz-progress-bar {
   position: relative;
   display: block;
   cursor: pointer;
-  padding: 10px 11px;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.58);
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(10, 22, 42, 0.62);
+  border: 1px solid rgba(186, 230, 253, 0.22);
   transition: border-color 0.14s ease, background 0.14s ease;
 }
 
 .choice-card:hover,
 .skill-chip:hover {
-  border-color: rgba(56, 189, 248, 0.55);
+  border-color: rgba(125, 211, 252, 0.72);
 }
 
 .choice-card.active,
 .skill-chip.active {
-  background: rgba(6, 182, 212, 0.16);
-  border-color: #22d3ee;
+  background: rgba(14, 165, 233, 0.24);
+  border-color: #38bdf8;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.35);
 }
 
 .choice-card input,
 .skill-chip input {
   position: absolute;
-  top: 9px;
-  right: 9px;
+  top: 7px;
+  right: 7px;
 }
 
 .choice-row,
 .skill-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding-right: 22px;
+  gap: 5px;
+  padding-right: 18px;
 }
 
 .choice-title,
 .skill-head span:first-child {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #f1f5f9;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f8fafc;
 }
 
 .choice-desc,
 .skill-desc {
-  margin-top: 4px;
-  font-size: 11px;
-  line-height: 1.38;
-  color: #94a3b8;
-  padding-right: 14px;
+  margin-top: 2px;
+  font-size: 9.8px;
+  line-height: 1.3;
+  color: #cbd5e1;
+  padding-right: 10px;
 }
 
 .tag-pill,
 .skill-cost,
 .budget-pill {
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 2px 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.18);
-  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.22);
+  color: #bae6fd;
 }
 
 .budget-pill.over {
-  background: rgba(239, 68, 68, 0.24);
-  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.28);
+  color: #fecaca;
 }
 
 .tuning-error {
-  margin-top: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid rgba(239, 68, 68, 0.45);
+  margin-top: 6px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: rgba(239, 68, 68, 0.24);
+  border: 1px solid rgba(248, 113, 113, 0.55);
   color: #fecaca;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .garage-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(186, 230, 253, 0.22);
 }
 
 .controls-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  font-size: 12px;
-  color: #cbd5e1;
+  gap: 8px;
+  font-size: 10.5px;
+  color: #e2e8f0;
 }
 
 kbd {
   display: inline-block;
-  padding: 2px 6px;
-  border-radius: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
   background: rgba(30, 41, 59, 0.95);
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  font-size: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  font-size: 10px;
   font-weight: 700;
   color: #f8fafc;
 }
 
 .btn-launch {
   cursor: pointer;
-  border: none;
+  border: 2px solid #fef08a;
   border-radius: 12px;
-  padding: 12px 28px;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  padding: 10px 26px;
+  font-size: 14.5px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.03em;
   color: #082f49;
-  background: linear-gradient(135deg, #67e8f9, #22d3ee 55%, #38bdf8);
-  box-shadow: 0 10px 28px rgba(6, 182, 212, 0.4);
+  background: linear-gradient(135deg, #fde047, #facc15 45%, #38bdf8 100%);
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.42);
   transition: transform 0.12s ease, filter 0.15s ease;
+  white-space: nowrap;
 }
 
 .btn-launch:hover:not(:disabled) {
@@ -568,16 +579,17 @@ kbd {
 
 .hud-top-left {
   position: fixed;
-  top: 16px;
-  left: 20px;
+  top: 14px;
+  left: 18px;
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(15, 23, 42, 0.68);
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(12, 24, 46, 0.64);
+  border: 1.5px solid rgba(186, 230, 253, 0.38);
   border-radius: 14px;
-  padding: 8px 14px;
+  padding: 7px 14px;
   backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 18, 42, 0.28);
 }
 
 .rank-box {
@@ -589,8 +601,10 @@ kbd {
 .rank-num {
   font-size: 32px;
   font-weight: 900;
+  font-style: italic;
   line-height: 1;
-  color: #facc15;
+  color: #fde047;
+  text-shadow: 0 2px 10px rgba(250, 204, 21, 0.38);
 }
 
 .rank-total {
@@ -613,15 +627,15 @@ kbd {
 
 .hud-top-center {
   position: fixed;
-  top: 16px;
+  top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(320px, 38vw);
-  background: rgba(15, 23, 42, 0.62);
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  border-radius: 12px;
-  padding: 7px 12px;
-  backdrop-filter: blur(6px);
+  width: min(260px, 30vw);
+  background: rgba(12, 24, 46, 0.54);
+  border: 1px solid rgba(186, 230, 253, 0.34);
+  border-radius: 999px;
+  padding: 3px 12px 5px;
+  backdrop-filter: blur(8px);
 }
 
 .progress-head {
@@ -757,14 +771,15 @@ kbd {
 
 .hud-bottom-right {
   position: fixed;
-  right: 20px;
-  bottom: 18px;
+  right: 18px;
+  bottom: 16px;
   width: 245px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(12, 24, 46, 0.66);
+  border: 1.5px solid rgba(186, 230, 253, 0.36);
   border-radius: 14px;
-  padding: 10px 14px;
+  padding: 9px 14px;
   backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 18, 42, 0.28);
 }
 
 .speed-display {
@@ -772,14 +787,16 @@ kbd {
   align-items: baseline;
   justify-content: flex-end;
   gap: 4px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .speed-num {
   font-size: 38px;
   font-weight: 900;
+  font-style: italic;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  color: #ffffff;
 }
 
 .speed-unit {
@@ -982,12 +999,12 @@ kbd {
   background: repeating-conic-gradient(
     from 0deg at 50% 50%,
     rgba(255, 255, 255, 0) 0deg,
-    rgba(255, 255, 255, 0) 5.5deg,
-    rgba(255, 255, 255, 0.24) 6deg,
-    rgba(255, 255, 255, 0) 6.6deg
+    rgba(255, 255, 255, 0) 5.8deg,
+    rgba(255, 255, 255, 0.32) 6.05deg,
+    rgba(255, 255, 255, 0) 6.35deg
   );
-  mask-image: radial-gradient(circle at 50% 50%, transparent 48%, black 88%);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 48%, black 88%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 56%, black 92%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 56%, black 92%);
 }
 
 .replay-bar {
