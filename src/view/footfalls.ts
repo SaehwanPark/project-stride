@@ -77,7 +77,16 @@ export const createFootfalls = (ctx: AudioContext) => {
     gain.gain.value = volume * (0.18 + 0.31 * step.intensity);
     const stereo = ctx.createStereoPanner();
     stereo.pan.value = pan;
-    source.connect(gain).connect(stereo).connect(output);
+    const sole = ctx.createBiquadFilter();
+    sole.type = 'peaking';
+    const carbon = step.shoeId === 'aero_carbon';
+    const spike = step.shoeId === 'trail_spike';
+    const hydro = step.shoeId === 'hydro_runner';
+    sole.frequency.value = carbon ? 2800 : spike ? 5100 : hydro ? 540 : 165;
+    sole.Q.value = spike ? 2.3 : 0.85;
+    sole.gain.value = carbon ? 5 : spike ? 7 : hydro ? 4 : 2;
+    source.playbackRate.value *= carbon ? 1.09 : spike ? 0.94 : hydro ? 1.03 : 1;
+    source.connect(sole).connect(gain).connect(stereo).connect(output);
     source.start(when);
     return source;
   };

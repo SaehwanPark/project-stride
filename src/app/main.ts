@@ -487,7 +487,12 @@ const bootstrap = async (): Promise<void> => {
 
   const renderOnce = (dt = SIM_DT, snapCamera = false, interpAlpha = 1): void => {
     const t0 = performance.now();
-    const currSnap = buildWorldSnapshot(simState, track, pendingEvents);
+    const base = buildWorldSnapshot(simState, track, pendingEvents);
+    const currSnap = mode === 'garage' ? {
+      ...base,
+      runners: base.runners.map(r => r.isPlayer
+        ? {...r, shoeId: activeLoadout.shoeId, style: activeLoadout.style} : r),
+    } : base;
     const snapshot =
       interpAlpha >= 0.999 || prevSimState === simState
         ? currSnap

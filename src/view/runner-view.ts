@@ -1,3 +1,4 @@
+import { shoeRack } from './shoes';
 import * as THREE from 'three';
 import { type VRM, VRMUtils } from '@pixiv/three-vrm';
 import type { RunnerSnapshot, Vec3 } from '@shared/index';
@@ -112,6 +113,7 @@ interface FlowingHairPivot {
 interface ArticulatedRig {
   readonly root: THREE.Group;
   readonly bodyPivot: THREE.Group;
+  readonly equip?: ReturnType<typeof shoeRack>;
   readonly hips: THREE.Group;
   readonly chest: THREE.Group;
   readonly head: THREE.Group;
@@ -850,7 +852,8 @@ const buildArticulatedRig = (
   const hairMc = getSharedHairMatCap();
 
   const baseColor = new THREE.Color(colorHex);
-  const hairHex = HAIR_PALETTES[archetypeIndex % HAIR_PALETTES.length]!;
+  const athlete = bibNumber === 1;
+  const hairHex = athlete ? 0x273467 : HAIR_PALETTES[archetypeIndex % HAIR_PALETTES.length]!;
   const sockHex = 0x202742;
   const goldHex = 0xfbbf24;
 
@@ -1434,6 +1437,36 @@ const buildArticulatedRig = (
   };
   const legLPair = makeLeg(-1);
   const legRPair = makeLeg(1);
+  let equip: ReturnType<typeof shoeRack> | undefined;
+  if (athlete) {
+    // Isol's track kit uses the articulated rig, with a high ponytail and fitted split shorts.
+    for (const part of [earLeft, earRight, tailRoot, backBow, frontRibbon, skirtMesh, petticoatMesh,
+      beltBuckle, beltTrim, frontPlacket, collarTrim, ribbonLeft, ribbonRight, ribbonKnot]) {
+      part.visible = false;
+    }
+    for (const lock of hairPivots) {
+      lock.pivot.position.y += 0.055;
+      lock.pivot.scale.set(0.72, 0.54, 0.76);
+    }
+    bibMesh.scale.set(1.22, 1.19, 1);
+    bibMesh.position.y = 0.183;
+    const frontBib = bibMesh.clone();
+    frontBib.position.z = 0.132;
+    chest.add(frontBib);
+    for (const leg of [legLPair, legRPair]) {
+      const shorts = makeSculptedLathe([[0.081,0.024],[0.086,-0.072],[0.078,-0.186]],20,1,1.1);
+      leg.thigh.add(new THREE.Mesh(shorts, sockMat));
+      const hem = new THREE.Mesh(new THREE.TorusGeometry(0.078,0.006,6,20),accentMat);
+      hem.position.y = -0.177;
+      hem.rotation.x = Math.PI / 2;
+      hem.scale.y = 1.1;
+      leg.thigh.add(hem);
+      for (const child of leg.foot.children) if (child !== leg.toe) child.visible = false;
+    }
+    const left = shoeRack(legLPair.foot, getSharedShoeGeo());
+    const right = shoeRack(legRPair.foot, getSharedShoeGeo());
+    equip = (id) => { left(id); right(id); };
+  }
 
   // Curved dynamic wind-ribbon speed trails for Zone / Last Spurt!
   const auraGroup = new THREE.Group();
@@ -1480,6 +1513,7 @@ const buildArticulatedRig = (
   return {
     root,
     bodyPivot,
+    ...(equip ? { equip } : {}),
     hips,
     chest,
     head,
@@ -1619,7 +1653,7 @@ export const createRunnerViewPool = (
     const rig = buildArticulatedRig(r.colorHex, r.accentHex, bib, archetypeIdx, false);
     scene.add(rig.root);
     rigs.set(r.id, rig);
-    attachBundledVrm(rig);
+    if (!r.isPlayer) attachBundledVrm(rig);
     return rig;
   };
 
@@ -1972,6 +2006,7 @@ export const createRunnerViewPool = (
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
         const rig = getOrCreate(r, i);
+        rig.equip?.(r.shoeId);
         rig.draftRing.visible = !broadcast && r.isPlayer;
         let tooCloseToLens = false;
         if (!r.isPlayer && cameraPos) {
