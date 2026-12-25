@@ -36,6 +36,7 @@ export const serviceRoad = (track: CompiledTrack): SplineSample[] => {
 export const addSupports = (group: THREE.Group, track: CompiledTrack) => {
   const stone = createAnimeToonMaterial(0x78838d);
   const cap = createAnimeToonMaterial(0xd3c3a6);
+  const moss = createAnimeToonMaterial(0x638347);
   const column = new THREE.CylinderGeometry(1, 1.25, 1, 8);
   const top = new THREE.CylinderGeometry(1.1, 1.1, 0.36, 8);
   const base = (x: number, y: number, z: number, radius: number) => {
@@ -49,6 +50,20 @@ export const addSupports = (group: THREE.Group, track: CompiledTrack) => {
     group.add(shaft, cornice);
   };
 
+  const planter = (x: number, y: number, z: number) => {
+    base(x, y - 0.16, z, 2.25);
+    const bed = new THREE.Mesh(top, moss);
+    bed.position.set(x, y - 0.18, z);
+    bed.scale.set(1.96, 1, 1.96);
+    group.add(bed);
+    for (let i = 0; i < 3; i++) {
+      const ledge = new THREE.Mesh(top, cap);
+      ledge.position.set(x, y - 1.15 - 1.5 * i, z);
+      const radius = 2.22 + 0.05 * i;
+      ledge.scale.set(radius, 0.45, radius);
+      group.add(ledge);
+    }
+  };
   const piers = (samples: readonly SplineSample[]) => {
     let last = -18;
     for (const s of samples) {
@@ -61,5 +76,5 @@ export const addSupports = (group: THREE.Group, track: CompiledTrack) => {
     for (const branch of track.branchList) piers(branch.samples);
     piers(track.samples.filter((s) => s.t < 0.12 || s.t > 0.69));
   }
-  return { base, piers };
+  return { base, piers, planter };
 };
