@@ -1,14 +1,18 @@
 import '../ui/styles.css';
-import { asRadians, asTick } from '@shared/branded';
+import { asRadians, asTick, clampRatio01 } from '@shared/branded';
 import {
   parseStageDefinition,
   type DebugTelemetry,
   type DomainEvent,
   type InputFrame,
+  type RaceSummary,
+  type ReplayTape,
   type RunnerId,
   type StageDefinition,
+  type TuningLoadout,
 } from '@shared/index';
 import {
+  buildReplayTape,
   buildWorldSnapshot,
   compileTrack,
   createInitialSimState,
@@ -19,8 +23,17 @@ import {
   stepWorld,
   TEST_OVAL_STAGE,
 } from '@sim/index';
+import { createGarageOverlay } from '@ui/garage';
+import { createHud } from '@ui/hud';
+import { createResultsOverlay } from '@ui/results';
 import { createStageEditor } from '@ui/stage-editor';
 import { createBasicScene } from '@view/scene';
+import {
+  loadGhostRecord,
+  sampleGhostPoseAtTime,
+  saveGhostRecord,
+  type GhostRecord,
+} from './ghost-store';
 import './debug-bridge';
 
 const isTestMode = (): boolean =>
@@ -38,22 +51,34 @@ const loadDefaultStage = async (): Promise<StageDefinition> => {
   }
 };
 
+type AppMode = 'garage' | 'running' | 'finished';
+
 const bootstrap = async (): Promise<void> => {
   await ensureRapierInit();
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
   const uiRoot = document.getElementById('ui-root');
-  if (!canvas) return;
+  if (!canvas || !uiRoot) return;
 
   let stageDef = await loadDefaultStage();
   let track = compileTrack(stageDef);
+  let activeLoadout: TuningLoadout = { ...DEFAULT_LOADOUT };
+  let activeSeed = 20261225;
+  let ghostRecord: GhostRecord | null = loadGhostRecord(track.id);
+
+  // In ?testMode=1 start straight in running mode for deterministic QA stepping
+  let mode: AppMode = isTestMode() ? 'running' : 'garage';
   let simState = createInitialSimState({
     track,
-    seed: 20261225,
-    playerLoadout: DEFAULT_LOADOUT,
+    seed: activeSeed,
+    playerLoadout: activeLoadout,
     rivalCount: 7,
   });
   let lastEvents: DomainEvent[] = [];
   let recentEvents: string[] = [];
+  let recordedPlayerFrames: InputFrame[] = [];
+  let recordedEvents: DomainEvent[] = [];
+  let recordedGhostSamples: { x: number; y: number; z: number; yaw: number }[] = [];
+  let latestTape: ReplayTape | null = null;
   let frameCount = 0;
   let lastFrameMs = 0;
   let avgFrameMs = 16.6;
@@ -79,38 +104,110 @@ const bootstrap = async (): Promise<void> => {
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
+    if (mode !== 'running') return;
     if (document.pointerLockElement === canvas || e.buttons === 4) {
       sceneHandle.addFreeLookDelta(e.movementX);
     } else if (Math.abs(e.movementX) > 0 && !isTestMode()) {
-      sceneHandle.addFreeLookDelta(e.movementX * 0.28);
+      sceneHandle.addFreeLookDelta(e.movementX * 0.25);
     }
   });
 
   const sceneHandle = createBasicScene(canvas, track);
-  if (uiRoot && new URLSearchParams(window.location.search).get('editor') === '1') {
-    const editor = createStageEditor(uiRoot, stageDef, {
-      onApplyStage(nextStage) {
-        stageDef = nextStage;
-        track = compileTrack(stageDef);
-        sceneHandle.rebuildTrack(track);
-        simState = createInitialSimState({
-          track,
-          seed: 20261225,
-          playerLoadout: DEFAULT_LOADOUT,
-          rivalCount: 7,
-        });
-        recentEvents = [];
-        renderOnce(SIM_DT, true);
-      },
-      onClose() {
-        editor.setOpen(false);
-      },
-    });
-    editor.setOpen(true);
-  }
   window.addEventListener('resize', () => {
     sceneHandle.resize(window.innerWidth, window.innerHeight);
   });
+
+  const hud = createHud(uiRoot, {
+    onOpenGarage: () => openGarage(),
+  });
+
+  const results = createResultsOverlay(uiRoot, {
+    onWatchReplay: () => {
+      // Phase 5 connects full broadcast highlight director; for now replay restarts run cleanly
+      if (latestTape) {
+        startRace(latestTape.playerLoadout, latestTape.seed);
+      }
+    },
+    onRetry: () => startRace(activeLoadout),
+    onBackToGarage: () => openGarage(),
+  });
+
+  const editor = createStageEditor(uiRoot, stageDef, {
+    onApplyStage(nextStage) {
+      stageDef = nextStage;
+      track = compileTrack(stageDef);
+      ghostRecord = loadGhostRecord(track.id);
+      sceneHandle.rebuildTrack(track);
+      garage.updateTrack(track, ghostRecord?.bestTimeSec ?? null);
+      startRace(activeLoadout);
+    },
+    onClose() {
+      editor.setOpen(false);
+    },
+  });
+
+  const garage = createGarageOverlay(
+    uiRoot,
+    track,
+    activeLoadout,
+    ghostRecord?.bestTimeSec ?? null,
+    {
+      onStartRace: (nextLoadout) => startRace(nextLoadout),
+      onLoadoutChange: (nextLoadout) => {
+        activeLoadout = {
+          style: nextLoadout.style,
+          shoeId: nextLoadout.shoeId,
+          skillIds: [...nextLoadout.skillIds],
+        };
+      },
+      onToggleEditor: () => {
+        const open = editor.element.classList.contains('hidden');
+        editor.setOpen(open);
+      },
+    },
+  );
+
+  if (new URLSearchParams(window.location.search).get('editor') === '1') {
+    editor.setOpen(true);
+  }
+
+  const syncOverlays = (): void => {
+    garage.setOpen(mode === 'garage');
+    hud.setVisible(mode === 'running');
+    if (mode !== 'finished') results.hide();
+  };
+
+  const openGarage = (): void => {
+    mode = 'garage';
+    garage.updateTrack(track, ghostRecord?.bestTimeSec ?? null);
+    syncOverlays();
+  };
+
+  const startRace = (loadout: TuningLoadout = activeLoadout, seed?: number): void => {
+    activeLoadout = {
+      style: loadout.style,
+      shoeId: loadout.shoeId,
+      skillIds: [...loadout.skillIds],
+    };
+    activeSeed = seed ?? ((activeSeed + 137) >>> 0);
+    simState = createInitialSimState({
+      track,
+      seed: activeSeed,
+      playerLoadout: activeLoadout,
+      rivalCount: 7,
+    });
+    lastEvents = [];
+    recentEvents = [];
+    recordedPlayerFrames = [];
+    recordedEvents = [];
+    recordedGhostSamples = [];
+    latestTape = null;
+    mode = 'running';
+    syncOverlays();
+    renderOnce(SIM_DT, true);
+  };
+
+  syncOverlays();
 
   const readPlayerInput = (): InputFrame => {
     if (forcedInput) {
@@ -129,12 +226,86 @@ const bootstrap = async (): Promise<void> => {
     const down = keys.has('KeyS') || keys.has('ArrowDown');
     return {
       steer: left + right,
-      throttle: up ? 1 : down ? 0.25 : 0.85,
-      brake: down ? 0.6 : 0,
+      throttle: up ? 1 : down ? 0.25 : 0.88,
+      brake: down ? 0.65 : 0,
       spurt: mouseButtons.left || keys.has('Space'),
       leanOrDraft: mouseButtons.right || keys.has('ShiftLeft') || keys.has('ShiftRight'),
       lookYaw: asRadians(0),
     };
+  };
+
+  const finalizeRace = (): void => {
+    const player = simState.runners.find((r) => r.isPlayer) ?? simState.runners[0]!;
+    const playerTimeSec =
+      player.finishTick !== null ? (player.finishTick as number) * SIM_DT : null;
+    const prevBest = ghostRecord?.bestTimeSec ?? null;
+    const isNewBest =
+      playerTimeSec !== null && (prevBest === null || playerTimeSec < prevBest);
+
+    if (isNewBest && playerTimeSec !== null) {
+      saveGhostRecord(track.id, playerTimeSec, recordedGhostSamples);
+      ghostRecord = loadGhostRecord(track.id);
+    }
+
+    latestTape = buildReplayTape(
+      track.id,
+      activeSeed,
+      activeLoadout,
+      7,
+      recordedPlayerFrames,
+      recordedEvents,
+      {
+        tick: simState.tick as number,
+        playerPos: player.worldPos,
+        playerRank: player.rank,
+        playerFinishTick: player.finishTick as number | null,
+      },
+    );
+
+    const standings = [...simState.runners]
+      .sort((a, b) => a.rank - b.rank)
+      .map((r) => ({
+        runnerId: r.id,
+        name: r.name,
+        isPlayer: r.isPlayer,
+        strategy: r.strategy,
+        colorHex: r.colorHex,
+        rank: r.rank,
+        finishTick: r.finishTick,
+        finishTimeSec: r.finishTick !== null ? (r.finishTick as number) * SIM_DT : null,
+        progress01:
+          ((r.lap - 1) * (track.totalLength as number) + (r.s as number)) /
+          Math.max(1, (track.totalLength as number) * track.laps),
+      }));
+
+    const summary: RaceSummary = {
+      stageId: track.id,
+      seed: activeSeed,
+      playerRank: player.rank,
+      playerTimeSec,
+      isNewBest,
+      previousBestSec: prevBest,
+      overtakeCount: recordedEvents.filter(
+        (e) => e.tag === 'overtake' && e.passerId === player.id,
+      ).length,
+      zoneCount: recordedEvents.filter(
+        (e) => e.tag === 'zone_activated' && e.runnerId === player.id,
+      ).length,
+      shortcutCount: recordedEvents.filter(
+        (e) => e.tag === 'shortcut_entered' && e.runnerId === player.id,
+      ).length,
+      bonkCount: recordedEvents.filter(
+        (e) => e.tag === 'bonk_triggered' && e.runnerId === player.id,
+      ).length,
+      standings: standings.map((s) => ({
+        ...s,
+        progress01: clampRatio01(s.progress01),
+      })),
+    };
+
+    mode = 'finished';
+    syncOverlays();
+    results.show(summary);
   };
 
   const stepOnce = (): void => {
@@ -147,20 +318,46 @@ const bootstrap = async (): Promise<void> => {
         inputs.set(r.id, generateAiInput(r, simState.runners, track, simState.tick));
       }
     }
+    recordedPlayerFrames.push(playerInput);
     const outcome = stepWorld(simState, inputs, track);
     simState = outcome.nextState;
     lastEvents = [...outcome.events];
     for (const ev of outcome.events) {
       if (ev.tag !== 'footstep') {
+        recordedEvents.push(ev);
         recentEvents = [...recentEvents.slice(-11), `${ev.tag}@${simState.tick}`];
       }
+    }
+    if ((simState.tick as number) % 6 === 0) {
+      const p = simState.runners.find((r) => r.isPlayer);
+      if (p) {
+        recordedGhostSamples.push({
+          x: p.worldPos.x,
+          y: p.worldPos.y,
+          z: p.worldPos.z,
+          yaw: p.headingYaw as number,
+        });
+      }
+    }
+    if (simState.raceFinished && mode === 'running') {
+      finalizeRace();
     }
   };
 
   const renderOnce = (dt = SIM_DT, snapCamera = false): void => {
     const t0 = performance.now();
     const snapshot = buildWorldSnapshot(simState, track, lastEvents);
-    sceneHandle.render(snapshot, dt, { snapCamera });
+    const ghostPose =
+      mode === 'running' ? sampleGhostPoseAtTime(ghostRecord, snapshot.elapsedSec) : null;
+    sceneHandle.render(snapshot, dt, {
+      snapCamera,
+      ghostPos: ghostPose?.pos ?? null,
+      ghostYaw: ghostPose?.yaw ?? 0,
+      ghostPhase: ghostPose?.phase ?? 0,
+    });
+    if (mode === 'running') {
+      hud.update(snapshot, lastEvents);
+    }
     const frameDt = performance.now() - t0;
     frameCount += 1;
     lastFrameMs = frameDt;
@@ -172,7 +369,7 @@ const bootstrap = async (): Promise<void> => {
     const player = snap.runners.find((r) => r.isPlayer) ?? snap.runners[0]!;
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
     return {
-      phase: snap.raceFinished ? 'finished' : 'running',
+      phase: mode,
       tick: snap.tick as number,
       elapsedSec: snap.elapsedSec,
       speedMps: player.speed as number,
@@ -205,9 +402,9 @@ const bootstrap = async (): Promise<void> => {
     advance(ticks: number) {
       const count = Math.max(0, Math.floor(ticks));
       for (let i = 0; i < count; i++) {
-        stepOnce();
+        if (mode === 'running') stepOnce();
       }
-      renderOnce();
+      renderOnce(SIM_DT);
       return getTelemetry();
     },
     getTelemetry,
@@ -229,17 +426,14 @@ const bootstrap = async (): Promise<void> => {
       renderOnce(SIM_DT, true);
     },
     startRace(loadout) {
-      simState = createInitialSimState({
-        track,
-        seed: 20261225,
-        playerLoadout: { ...DEFAULT_LOADOUT, ...loadout },
-        rivalCount: 7,
-      });
-      recentEvents = [];
-      renderOnce();
+      startRace({ ...activeLoadout, ...loadout });
     },
-    openGarage() {},
-    startReplay() {},
+    openGarage() {
+      openGarage();
+    },
+    startReplay() {
+      if (latestTape) startRace(latestTape.playerLoadout, latestTape.seed);
+    },
     setForcedInput(input) {
       forcedInput = input;
     },
@@ -250,7 +444,7 @@ const bootstrap = async (): Promise<void> => {
     },
   };
 
-  renderOnce();
+  renderOnce(SIM_DT, true);
 
   if (!isTestMode()) {
     let lastTime = performance.now();
@@ -258,12 +452,20 @@ const bootstrap = async (): Promise<void> => {
     const loop = (now: number): void => {
       const dt = Math.min(0.1, (now - lastTime) / 1000);
       lastTime = now;
-      accum += dt;
-      while (accum >= SIM_DT) {
-        stepOnce();
-        accum -= SIM_DT;
+      if (mode === 'running') {
+        accum += dt;
+        while (accum >= SIM_DT) {
+          stepOnce();
+          accum -= SIM_DT;
+          if (mode !== 'running') {
+            accum = 0;
+            break;
+          }
+        }
+      } else {
+        accum = 0;
       }
-      renderOnce();
+      renderOnce(dt || SIM_DT);
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
