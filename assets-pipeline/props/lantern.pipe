@@ -1,0 +1,16 @@
+# Traditional stone shrine lantern (toro)
+_plinth = box(0.95, 0.95, 0.3, z0=0)
+_post = cyl(0.18, 1.25, z0=0.25, segs=10)
+_platform = box(0.82, 0.82, 0.2, z0=1.45)
+_roof = cone(0.76, 0.14, 0.45, z0=2.05, segs=4) | rot(0, 0, 45)
+_finial = sphere(0.1) | move(0, 0, 2.55)
+
+lantern_stone = _plinth
+  | add(_post)
+  | add(_platform)
+  | add(_roof)
+  | add(_finial)
+  | mat("concrete")
+
+lantern_glow = box(0.46, 0.46, 0.5, z0=1.6)
+  | mat(color=(1.0, 0.82, 0.42), metallic=0.0, roughness=0.35)

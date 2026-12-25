@@ -1,0 +1,11 @@
+# Modular trackside guardrail segment (6m span along X)
+_post = box(0.18, 0.22, 1.08, z0=0)
+_rail = box(6.0, 0.16, 0.22, z0=0.72)
+_lower_rail = box(6.0, 0.12, 0.12, z0=0.36)
+
+guardrail = _rail
+  | add(_lower_rail)
+  | add(_post, at=(-2.6, -0.05, 0))
+  | add(_post, at=(0, -0.05, 0))
+  | add(_post, at=(2.6, -0.05, 0))
+  | mat(color=(0.88, 0.91, 0.95), metallic=0.3, roughness=0.45)

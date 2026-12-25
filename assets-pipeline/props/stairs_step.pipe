@@ -1,0 +1,9 @@
+# Wide stone shrine stair step riser module (9m wide)
+_step = box(9.2, 1.1, 0.28, z0=0)
+_curb_l = box(0.55, 1.15, 0.58, z0=0) | move(-4.65, 0, 0)
+_curb_r = box(0.55, 1.15, 0.58, z0=0) | move(4.65, 0, 0)
+
+stairs_step = _step
+  | add(_curb_l)
+  | add(_curb_r)
+  | mat(color=(0.74, 0.68, 0.6), metallic=0.02, roughness=0.82)

@@ -1,0 +1,19 @@
+# Vermilion shrine Torii gate (inner clearance 11m, clear height 6.4m)
+_pillar = cyl(0.38, 7.2, z0=0, segs=16)
+_nuki = box(14.8, 0.34, 0.52, z0=5.75)
+_kasagi = box(17.2, 0.95, 0.68, z0=7.0)
+_crown = box(18.0, 1.12, 0.36, z0=7.55)
+_tablet = box(0.7, 0.22, 1.25, z0=6.0)
+
+torii_wood = _nuki
+  | add(_pillar, at=(-5.8, 0, 0))
+  | add(_pillar, at=(5.8, 0, 0))
+  | add(_kasagi)
+  | mat(color=(0.84, 0.19, 0.13), metallic=0.05, roughness=0.5)
+
+torii_cap = _crown
+  | add(_tablet)
+  | mat(color=(0.14, 0.15, 0.18), metallic=0.1, roughness=0.65)
+
+_stone_foot = cyl(0.54, 0.9, z0=0, segs=12)
+torii_base = _stone_foot | move(-5.8, 0, 0) | add(_stone_foot, at=(5.8, 0, 0)) | mat("concrete")

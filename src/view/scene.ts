@@ -1,16 +1,9 @@
 import * as THREE from 'three';
-import type { CameraCutAngle, SurfaceTable, SurfaceType, WorldSnapshot } from '@shared/index';
-import type { CompiledTrack, SplineSample } from '@sim/track-math';
+import type { CameraCutAngle, WorldSnapshot } from '@shared/index';
+import type { CompiledTrack } from '@sim/track-math';
 import { createCameraRig, type DebugCameraMode } from './camera-rig';
 import { createRunnerViewPool } from './runner-view';
-
-const SURFACE_COLORS: SurfaceTable<number> = {
-  asphalt: 0x353c49,
-  dirt: 0x9c6d44,
-  turf: 0x3b8a4b,
-  shallow_water: 0x269bc7,
-  stairs: 0xb99a74,
-};
+import { buildTrackWorld, type BuiltTrackHandle } from './track-builder';
 
 export interface BasicSceneHandle {
   readonly renderer: THREE.WebGLRenderer;
@@ -30,52 +23,13 @@ export interface BasicSceneHandle {
       ghostPhase?: number;
     },
   ): void;
+  rebuildTrack(nextTrack: CompiledTrack): void;
   setCameraAngle(angle: DebugCameraMode): void;
   addFreeLookDelta(dx: number): void;
   loadCustomVrm(url: string): Promise<boolean>;
   resize(width: number, height: number): void;
   dispose(): void;
 }
-
-const buildRibbonMesh = (
-  samples: readonly SplineSample[],
-  material: THREE.Material,
-): THREE.Mesh => {
-  const positions: number[] = [];
-  const colors: number[] = [];
-  const indices: number[] = [];
-  const tmpColor = new THREE.Color();
-
-  for (let i = 0; i < samples.length; i++) {
-    const s = samples[i]!;
-    const hw = (s.width as number) * 0.5;
-    positions.push(
-      s.position.x - s.right.x * hw,
-      s.position.y - s.right.y * hw,
-      s.position.z - s.right.z * hw,
-      s.position.x + s.right.x * hw,
-      s.position.y + s.right.y * hw,
-      s.position.z + s.right.z * hw,
-    );
-
-    tmpColor.setHex(SURFACE_COLORS[s.surface as SurfaceType]);
-    colors.push(tmpColor.r, tmpColor.g, tmpColor.b, tmpColor.r, tmpColor.g, tmpColor.b);
-
-    if (i < samples.length - 1) {
-      const base = i * 2;
-      indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
-    }
-  }
-
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geom.setIndex(indices);
-  geom.computeVertexNormals();
-  const mesh = new THREE.Mesh(geom, material);
-  mesh.receiveShadow = true;
-  return mesh;
-};
 
 export const createBasicScene = (
   canvas: HTMLCanvasElement,
@@ -94,38 +48,20 @@ export const createBasicScene = (
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x88c9f2);
-  scene.fog = new THREE.Fog(0x9bd2f5, 160, 680);
+  scene.background = new THREE.Color(0x74bcf0);
+  scene.fog = new THREE.FogExp2(0x9bd4f8, 0.00145);
 
   const cameraRig = createCameraRig(window.innerWidth / Math.max(1, window.innerHeight));
 
-  const hemi = new THREE.HemisphereLight(0xdff4ff, 0x3b5336, 1.1);
+  const hemi = new THREE.HemisphereLight(0xe6f6ff, 0x2f5a4a, 1.15);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff4d6, 1.6);
-  sun.position.set(120, 180, -80);
+  const sun = new THREE.DirectionalLight(0xfff1cc, 1.75);
+  sun.position.set(160, 220, -240);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   scene.add(sun);
 
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(1800, 1800),
-    new THREE.MeshStandardMaterial({ color: 0x4b7752, roughness: 0.96 }),
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -4.5;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  const roadMat = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.84,
-    side: THREE.DoubleSide,
-  });
-  scene.add(buildRibbonMesh(track.samples, roadMat));
-  for (const b of track.branchList) {
-    scene.add(buildRibbonMesh(b.samples, roadMat));
-  }
-
+  let trackHandle: BuiltTrackHandle = buildTrackWorld(scene, track);
   const runners = createRunnerViewPool(scene);
 
   return {
@@ -137,6 +73,7 @@ export const createBasicScene = (
       return cameraRig.currentAngleName;
     },
     render(snapshot, dt, options) {
+      trackHandle.update(snapshot.elapsedSec);
       runners.updateAll(snapshot.runners, dt, snapshot.elapsedSec);
       if (options?.ghostPos) {
         runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
@@ -162,6 +99,10 @@ export const createBasicScene = (
       }
       renderer.render(scene, cameraRig.camera);
     },
+    rebuildTrack(nextTrack) {
+      trackHandle.dispose();
+      trackHandle = buildTrackWorld(scene, nextTrack);
+    },
     setCameraAngle(angle) {
       cameraRig.setMode(angle);
     },
@@ -176,8 +117,8 @@ export const createBasicScene = (
       renderer.setSize(width, height, false);
     },
     dispose() {
+      trackHandle.dispose();
       runners.dispose();
-      roadMat.dispose();
       renderer.dispose();
     },
   };
