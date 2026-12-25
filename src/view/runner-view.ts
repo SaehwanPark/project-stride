@@ -1,3 +1,4 @@
+import { plantShoe } from './plant';
 import { shoeRack } from './shoes';
 import * as THREE from 'three';
 import { type VRM, VRMUtils } from '@pixiv/three-vrm';
@@ -1295,8 +1296,8 @@ const buildArticulatedRig = (
     chest.add(upper);
     return { upper, lower };
   };
-  const armLPair = makeArm(-1);
-  const armRPair = makeArm(1);
+  const armLPair = makeArm(athlete ? 1 : -1);
+  const armRPair = makeArm(athlete ? -1 : 1);
 
   // Sculpted Athletic Legs + Sleek Running Sneaker with Metallic Forefoot Spikes!
   const makeLeg = (
@@ -1437,8 +1438,8 @@ const buildArticulatedRig = (
     hips.add(thigh);
     return { thigh, shin, foot, toe };
   };
-  const legLPair = makeLeg(-1);
-  const legRPair = makeLeg(1);
+  const legLPair = makeLeg(athlete ? 1 : -1);
+  const legRPair = makeLeg(athlete ? -1 : 1);
   let equip: ReturnType<typeof shoeRack> | undefined;
   if (athlete) {
     // Isol's track kit uses the articulated rig, with a high ponytail and fitted split shorts.
@@ -1678,6 +1679,7 @@ export const createRunnerViewPool = (
     elapsedSec: number,
     runnerOffset: number,
     snapPhysics: boolean,
+    runner?: RunnerSnapshot,
   ): void => {
     const safeDt = Math.min(0.05, Math.max(0.001, dt));
     const pose = rig.pose;
@@ -1702,6 +1704,14 @@ export const createRunnerViewPool = (
     const isZone = modeTag === 'zone';
     const isSpurt = modeTag === 'last_spurt' || isZone;
 
+    const stride = runner?.style === 'pitch' ? -1 : runner?.style === 'stride' ? 1 : 0;
+    if (runner?.isPlayer && !isIdle) {
+      const drive = Math.max(0, 1 - elapsedSec / 2.1);
+      pose.bodyForwardPitch += drive * 0.21;
+      pose.armLPitch *= 1 + drive * 0.14 + stride * 0.07;
+      pose.armRPitch *= 1 + drive * 0.14 + stride * 0.07;
+      pose.hipHeight += (pose.isFlight ? stride * 0.028 : 0) - drive * 0.046;
+    }
     rig.bodyPivot.position.y = pose.hipHeight;
     rig.bodyPivot.rotation.set(pose.bodyForwardPitch, 0, pose.bodyRoll);
 
@@ -1950,12 +1960,20 @@ export const createRunnerViewPool = (
         rig.toeR.getWorldPosition(scratchToeR);
       }
     } else {
+      const planted = runner?.isPlayer && plantShoe(rig, runner, phase01);
       rig.root.updateMatrixWorld(true);
       rig.toeL.getWorldPosition(scratchToeL);
       rig.toeR.getWorldPosition(scratchToeR);
       const minToeRelY = Math.min(scratchToeL.y - groundY, scratchToeR.y - groundY);
-      if (minToeRelY < 0.008) {
-        rig.bodyPivot.position.y += 0.008 - minToeRelY;
+      if (planted && runner.lastContact) {
+        const foot = runner.lastContact.foot === 'left' ? scratchToeL : scratchToeR;
+        const target = runner.lastContact.contact;
+        const delta = scratchThighDirL.copy(foot).sub(target);
+        const normal = scratchGroundUp.copy(runner.lastContact.up);
+        pose.footSlideErrorCm = delta.addScaledVector(normal, -delta.dot(normal)).length() * 100;
+        pose.isFlight = false;
+      } else if (minToeRelY < 0.03) {
+        rig.bodyPivot.position.y += 0.03 - minToeRelY;
         rig.root.updateMatrixWorld(true);
         rig.toeL.getWorldPosition(scratchToeL);
         rig.toeR.getWorldPosition(scratchToeR);
@@ -2090,6 +2108,7 @@ export const createRunnerViewPool = (
           effElapsed,
           i * 1.13,
           isOverridden,
+          isOverridden ? undefined : r,
         );
       }
     },

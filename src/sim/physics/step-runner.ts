@@ -519,15 +519,18 @@ export const stepRunner = (
   const stridePhase =
     (runner.stridePhase as number) + strideMeta.cyclesPerSec * Math.PI * 2 * SIM_DT;
   const footstepHalfCycle = Math.floor(stridePhase / Math.PI);
+  let lastContact = runner.lastContact;
   if (speed > 2.5 && footstepHalfCycle > runner.lastFootstepHalfCycle) {
     // Distance already covered since the half-cycle boundary within this tick.
     const foot = footstepHalfCycle % 2 === 0 ? 'left' : 'right';
     const phase = (stridePhase % Math.PI) / (2 * Math.PI);
-    const reach = clamp(strideMeta.strideLen * 0.08, 0.21, 0.48) - phase * strideMeta.strideLen;
+    const stance = Math.min(0.16, 0.84 / strideMeta.strideLen);
+    const reach = (stance * 0.5 - phase) * strideMeta.strideLen + 0.11;
     const toe = trackToWorldPos(nextSample, nextD + (foot === 'left' ? -0.11 : 0.11));
     const forward = nextSample.forward;
-    events.push({
+    lastContact = {
       tag: 'footstep',
+      stance,
       shoeId: runner.stats.shoe.id,
       cycle: Math.floor(footstepHalfCycle / 2),
       foot,
@@ -542,7 +545,8 @@ export const stepRunner = (
       surface: nextSample.surface,
       intensity: clampRatio01(speed / 24),
       tick,
-    });
+    };
+    events.push(lastContact);
   }
 
   const targetYaw = headingYawFromForward(nextSample.forward) as number;
@@ -585,6 +589,7 @@ export const stepRunner = (
       cornerLeanHeldTicks,
       draftCooldownTicks,
       lastFootstepHalfCycle: footstepHalfCycle,
+      lastContact,
       groundHeight: asMeters(groundHeight),
     },
     events,

@@ -53,6 +53,7 @@ export interface RunnerSnapshot {
   readonly lap: number;
   readonly finishTick: Tick | null;
   readonly stridePhase: Radians;
+  readonly lastContact?: Extract<DomainEvent, { tag: 'footstep' }>;
   readonly activeSkillTicks: Tick;
   readonly activeSkillLabel: string | null;
   readonly groundHeight: Meters;

@@ -10,6 +10,7 @@ import type {
 } from '@shared/branded';
 import type {
   AeroState,
+  DomainEvent,
   LocomotionMode,
   ResolvedStats,
   RivalStrategy,
@@ -50,6 +51,7 @@ export interface RunnerState {
   readonly rank: number;
   readonly finishTick: Tick | null;
   readonly stridePhase: Radians;
+  readonly lastContact?: Extract<DomainEvent, { tag: 'footstep' }>;
   readonly activeSkillTicks: Tick;
   readonly activeSkillSpeedBonus: number;
   readonly activeSkillStaminaSave: number;
