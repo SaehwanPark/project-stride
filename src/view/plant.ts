@@ -52,7 +52,10 @@ export const plantShoe = (rig: LegRig, runner: RunnerSnapshot, phase: number) =>
   rotation.setFromRotationMatrix(basis);
   rotation.multiply(parent.setFromAxisAngle(scratch.set(1, 0, 0), pitch));
   scratch.set(0, -FOOT_SOLE_HEIGHT, 0.14).applyQuaternion(rotation);
-  ankle.copy(step.contact).addScaledVector(up, 0.029).sub(scratch);
+  ankle
+    .copy(step.contact)
+    .addScaledVector(up, step.surface === 'stairs' ? 0.038 : 0.032)
+    .sub(scratch);
   leg.getWorldPosition(hip);
 
   const reach = LEG_THIGH_LEN + LEG_SHIN_LEN - 0.003;
@@ -65,6 +68,11 @@ export const plantShoe = (rig: LegRig, runner: RunnerSnapshot, phase: number) =>
     rig.bodyPivot.position.y -= drop;
     leg.getWorldPosition(hip);
   }
+  bendKnee(leg, shin, shoe);
+  return true;
+};
+
+const bendKnee = (leg: THREE.Group, shin: THREE.Group, shoe: THREE.Group) => {
   direction.subVectors(ankle, hip);
   const length = Math.max(0.01, direction.length());
   direction.divideScalar(length);
@@ -78,5 +86,28 @@ export const plantShoe = (rig: LegRig, runner: RunnerSnapshot, phase: number) =>
   orient(shin, knee, ankle);
   shin.getWorldQuaternion(parent).invert();
   shoe.quaternion.multiplyQuaternions(parent, rotation);
-  return true;
+};
+
+// Project the complete tread envelope onto the course normal. A raised toe can still bury the heel.
+export const clearSwing = (rig: LegRig, runner: RunnerSnapshot, planted: boolean) => {
+  up.copy(runner.up);
+  forward.copy(runner.forward);
+  for (const left of [true, false]) {
+    if (planted && left === (runner.lastContact?.foot === 'left')) continue;
+    const shoe = left ? rig.footL : rig.footR;
+    shoe.getWorldPosition(ankle);
+    shoe.getWorldQuaternion(rotation);
+    scratch.copy(up).applyQuaternion(parent.copy(rotation).invert());
+    const floor =
+      direction.copy(ankle).sub(runner.worldPos).dot(up) -
+      0.051 * Math.abs(scratch.x) -
+      FOOT_SOLE_HEIGHT * scratch.y +
+      (scratch.z >= 0 ? -0.048 : 0.151) * scratch.z;
+    const clearance = runner.surface === 'stairs' ? 0.03 : 0.025;
+    if (floor >= clearance) continue;
+    const leg = left ? rig.legL : rig.legR;
+    leg.getWorldPosition(hip);
+    ankle.addScaledVector(up, clearance - floor);
+    bendKnee(leg, left ? rig.shinL : rig.shinR, shoe);
+  }
 };

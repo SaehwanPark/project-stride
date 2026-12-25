@@ -172,8 +172,9 @@ const BONK_FOOT = [-0.05, 0.04, 0.18, 0.14, 0.06, 0.02, -0.04, -0.04];
 export const computeClipWeights = (
   groundSpeed: number,
   out: ClipWeights,
+  style: RunnerSnapshot['style'] = 'balanced',
 ): void => {
-  const meta = computeBlendedStrideMeta(groundSpeed, 'balanced');
+  const meta = computeBlendedStrideMeta(groundSpeed, style);
   out.jog = meta.jog;
   out.run_drive = meta.runDrive;
   out.full_sprint = meta.fullSprint;
@@ -250,10 +251,12 @@ export const solveGaitPose = (
   elapsedSec: number,
   runnerOffset: number,
   out: ComputedGaitPose,
+  style: RunnerSnapshot['style'] = 'balanced',
+  stance = 0.16,
 ): void => {
   const p = ((phase01Raw % 1) + 1) % 1;
   out.phase01 = p;
-  computeClipWeights(speed, out.clips);
+  computeClipWeights(speed, out.clips, style);
 
   const isIdle = speed < 0.45;
   const isBonk = modeTag === 'bonk';
@@ -461,22 +464,22 @@ export const solveGaitPose = (
   }
 
   // Analytical 2-Bone Stance IK & Ground-Contact Calibration (ZERO frame mismatch, real error!)
-  // During Stance window (0.00..0.16 Left, 0.50..0.66 Right), plant the forefoot onto y=0
+  // Support duration shortens as stride length grows.
   // and sweep toe Z backwards by exact stride distance using analytical 2-bone IK!
-  const inLeftStance = !isBonk && p >= 0.0 && p < 0.16;
-  const inRightStance = !isBonk && p >= 0.5 && p < 0.66;
+  const inLeftStance = !isBonk && p >= 0.0 && p < stance;
+  const inRightStance = !isBonk && p >= 0.5 && p < 0.5 + stance;
   const stanceSide: -1 | 0 | 1 = inLeftStance ? -1 : inRightStance ? 1 : 0;
 
   let hipHeight = BASE_HIP_Y + hipDeltaY;
   let footSlideErrorCm = 0;
 
   if (stanceSide !== 0) {
-    const stanceP = stanceSide === -1 ? p / 0.16 : (p - 0.5) / 0.16;
+    const stanceP = stanceSide === -1 ? p / stance : (p - 0.5) / stance;
     const effStrideLen =
       wJ * GAIT_CLIPS[0]!.clipStrideLength +
       wD * GAIT_CLIPS[1]!.clipStrideLength +
       wS * GAIT_CLIPS[2]!.clipStrideLength;
-    const targetTravel = clamp(effStrideLen * 0.16, 0.42, 0.96);
+    const targetTravel = clamp(effStrideLen * stance * GAIT_STRIDE_TABLE.styleScale[style], 0.42, 0.96);
     const desiredToeZ = lerp(+targetTravel * 0.5, -targetTravel * 0.5, stanceP);
     // Heel-to-toe rocker during stance: slight dorsiflexion at contact -> push-off plantarflexion
     const rockerFoot = lerp(-0.14, 0.34, stanceP);

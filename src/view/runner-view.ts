@@ -1,4 +1,4 @@
-import { plantShoe } from './plant';
+import { clearSwing, plantShoe } from './plant';
 import { shoeRack } from './shoes';
 import * as THREE from 'three';
 import { type VRM, VRMUtils } from '@pixiv/three-vrm';
@@ -1697,6 +1697,8 @@ export const createRunnerViewPool = (
       elapsedSec,
       runnerOffset,
       pose,
+      runner?.style,
+      runner?.lastContact?.stance,
     );
 
     const isIdle = speed < 0.45;
@@ -1710,7 +1712,14 @@ export const createRunnerViewPool = (
       pose.bodyForwardPitch += drive * 0.21;
       pose.armLPitch *= 1 + drive * 0.14 + stride * 0.07;
       pose.armRPitch *= 1 + drive * 0.14 + stride * 0.07;
-      pose.hipHeight += (pose.isFlight ? stride * 0.028 : 0) - drive * 0.046;
+      // Smooth compression through support and a single arc between toe-off and landing.
+      const support = runner.lastContact?.stance ?? 0.16;
+      const step = phase01 % 0.5;
+      const arc = Math.sin(Math.PI * Math.max(0, step - support) / (0.5 - support));
+      const load = Math.sin(Math.PI * Math.min(1, step / support));
+      const rise = isBonk ? 0.048 : 0.132 + stride * 0.024;
+      const height = 0.79 - 0.028 * load + rise * arc - drive * 0.038;
+      pose.hipHeight = THREE.MathUtils.lerp(pose.hipHeight, height, clamp(speed / 5, 0, 1));
     }
     rig.bodyPivot.position.y = pose.hipHeight;
     rig.bodyPivot.rotation.set(pose.bodyForwardPitch, 0, pose.bodyRoll);
@@ -1900,7 +1909,8 @@ export const createRunnerViewPool = (
     (rig.contactShadow.material as THREE.MeshBasicMaterial).opacity = shadowOpacity;
     scratchGroundUp.set(upX, upY, upZ).normalize();
     scratchShadowQuat.setFromUnitVectors(scratchWorldUp, scratchGroundUp);
-    rig.contactShadow.quaternion.copy(scratchShadowQuat).multiply(scratchFlatRot);
+    rig.contactShadow.quaternion.copy(rig.root.quaternion).invert().multiply(scratchShadowQuat).multiply(scratchFlatRot);
+    rig.contactShadow.position.y = 0.038;
 
     // Sleek curved wind-ribbon speed trails during Zone / Last Spurt / Slingshot
     const showAura = isZone || aeroTag === 'slingshot_burst' || modeTag === 'last_spurt';
@@ -1960,19 +1970,20 @@ export const createRunnerViewPool = (
         rig.toeR.getWorldPosition(scratchToeR);
       }
     } else {
-      const planted = runner?.isPlayer && plantShoe(rig, runner, phase01);
+      const planted = !!runner?.isPlayer && plantShoe(rig, runner, phase01);
+      if (runner?.isPlayer) clearSwing(rig, runner, planted);
       rig.root.updateMatrixWorld(true);
       rig.toeL.getWorldPosition(scratchToeL);
       rig.toeR.getWorldPosition(scratchToeR);
       const minToeRelY = Math.min(scratchToeL.y - groundY, scratchToeR.y - groundY);
-      if (planted && runner.lastContact) {
+      if (planted && runner?.lastContact) {
         const foot = runner.lastContact.foot === 'left' ? scratchToeL : scratchToeR;
         const target = runner.lastContact.contact;
         const delta = scratchThighDirL.copy(foot).sub(target);
         const normal = scratchGroundUp.copy(runner.lastContact.up);
         pose.footSlideErrorCm = delta.addScaledVector(normal, -delta.dot(normal)).length() * 100;
         pose.isFlight = false;
-      } else if (minToeRelY < 0.03) {
+      } else if (!runner?.isPlayer && minToeRelY < 0.03) {
         rig.bodyPivot.position.y += 0.03 - minToeRelY;
         rig.root.updateMatrixWorld(true);
         rig.toeL.getWorldPosition(scratchToeL);
@@ -1985,7 +1996,7 @@ export const createRunnerViewPool = (
     rig.metrics.headPitchDeg = pose.headPitch * RAD2DEG;
     rig.metrics.headRollDeg = pose.headRoll * RAD2DEG;
     rig.metrics.headYawDeg = pose.headYaw * RAD2DEG;
-    rig.metrics.hipHeightM = pose.hipHeight;
+    rig.metrics.hipHeightM = rig.bodyPivot.position.y;
     rig.metrics.footSlideErrorCm = pose.footSlideErrorCm;
     rig.metrics.flightRatio = pose.flightRatio;
     rig.metrics.isFlight = pose.isFlight;
