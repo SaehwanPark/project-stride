@@ -187,14 +187,17 @@ export const applyWindToVrmSpringBones = (
 ): void => {
   const manager = vrm.springBoneManager;
   if (!manager) return;
-  const f = wind.windStrength * 0.26;
+  const speedBlend = clamp(wind.windStrength / 3.2, 0, 1);
+  const f = wind.windStrength * 0.28;
+  const turbScale = 0.01 + speedBlend * 0.075;
+  const baseGravY = -1.0 * (1 - speedBlend * 0.86);
   for (const joint of manager.joints) {
     const name = joint.bone.name.toLowerCase();
-    const mult = name.includes('ribbon') ? 1.35 : name.includes('skirt') ? 0.55 : 1.0;
+    const mult = name.includes('ribbon') ? 1.3 : name.includes('skirt') ? 0.5 : 1.0;
     joint.settings.gravityDir
       .set(
-        localBackX * f * mult + wind.turbulenceX * 0.08 * mult,
-        localBackY * f * mult - 0.14 + wind.turbulenceY * 0.06 * mult,
+        localBackX * f * mult + wind.turbulenceX * turbScale * mult,
+        localBackY * f * mult + baseGravY + wind.turbulenceY * turbScale * 0.7 * mult,
         localBackZ * f * mult,
       )
       .normalize();

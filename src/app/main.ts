@@ -216,6 +216,16 @@ const bootstrap = async (): Promise<void> => {
         const open = editor.element.classList.contains('hidden');
         editor.setOpen(open);
       },
+      onLoadCustomVrm: (url) => {
+        void sceneHandle.loadCustomVrm(url).then((ok) => {
+          if (ok) renderOnce(SIM_DT, true);
+        });
+      },
+      onLoadCustomMotion: (url) => {
+        void sceneHandle.loadCustomMotion(url).then((ok) => {
+          if (ok) renderOnce(SIM_DT, true);
+        });
+      },
     },
   );
 
@@ -589,6 +599,9 @@ const bootstrap = async (): Promise<void> => {
       return simState.runners
         .filter((r) => !r.isPlayer)
         .map((r) => ({ id: r.id, name: r.name, strategy: r.strategy, rank: r.rank }));
+    },
+    getLoadedVrmCount() {
+      return sceneHandle.loadedVrmCount;
     },
   };
 

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { type VRM, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { type VRM, VRMUtils } from '@pixiv/three-vrm';
 import type { RunnerSnapshot, Vec3 } from '@shared/index';
 import {
   CHARACTER_ARCHETYPES,
@@ -33,7 +32,6 @@ import {
   createOutfitAtlas2048,
   createShoeOutsoleAtlas1024,
   createSoftContactShadowTexture,
-  tuneLoadedVrmMToon,
 } from './mtoon-materials';
 import {
   applyExpressionToVrm,
@@ -41,10 +39,17 @@ import {
   computeSpringWind,
   createExpressionState,
   solveExpressionState,
-  tuneLoadedVrmSpringBones,
   type ExpressionState,
   type SpringWindResult,
 } from './spring-expression';
+import {
+  applyGaitPoseToVrm,
+  BUNDLED_VRM_CAST,
+  createVrmInstanceFromBuffer,
+  loadBundledVrmInstance,
+  loadMixamoClipIntoVrm,
+  type VrmInstanceHandle,
+} from './vrm-pipeline';
 
 export interface DebugPoseOverride {
   readonly mode?: RunnerSnapshot['locomotion']['tag'];
@@ -145,6 +150,9 @@ interface ArticulatedRig {
   tailSpringYawVel: number;
   skirtMaxDeflectionDeg: number;
   vrm: VRM | null;
+  vrmHandle: VrmInstanceHandle | null;
+  vrmLoadStarted: boolean;
+  readonly archetypeIndex: number;
   readonly ownedTextures: THREE.Texture[];
   readonly pose: ComputedGaitPose;
   readonly expr: ExpressionState;
@@ -1510,6 +1518,9 @@ const buildArticulatedRig = (
     tailSpringYawVel: 0,
     skirtMaxDeflectionDeg: 0,
     vrm: null,
+    vrmHandle: null,
+    vrmLoadStarted: false,
+    archetypeIndex,
     ownedTextures,
     pose: createComputedGaitPose(),
     expr: createExpressionState(),
@@ -1550,14 +1561,37 @@ export interface RunnerViewPool {
     headOut: THREE.Vector3,
   ): boolean;
   loadCustomVrm(url: string): Promise<boolean>;
+  loadCustomMotion(url: string): Promise<boolean>;
+  readonly loadedVrmCount: number;
   dispose(): void;
 }
 
-export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
+export const createRunnerViewPool = (
+  scene: THREE.Scene,
+  onVrmLoaded?: (loadedCount: number) => void,
+): RunnerViewPool => {
   const rigs = new Map<string, ArticulatedRig>();
   const ghostRig = buildArticulatedRig(0xe0f2fe, 0x38bdf8, 0, 0, true);
   ghostRig.root.visible = false;
   scene.add(ghostRig.root);
+  let loadedVrmCount = 0;
+
+  const attachBundledVrm = (rig: ArticulatedRig): void => {
+    if (rig.vrmLoadStarted || rig.root === ghostRig.root) return;
+    rig.vrmLoadStarted = true;
+    const spec = BUNDLED_VRM_CAST[rig.archetypeIndex % BUNDLED_VRM_CAST.length]!;
+    void loadBundledVrmInstance(spec, getSharedHairMatCap(), getSharedMetalMatCap()).then(
+      (handle) => {
+        if (!handle || rig.vrmHandle) return;
+        rig.vrmHandle = handle;
+        rig.vrm = handle.vrm;
+        rig.bodyPivot.visible = false;
+        rig.root.add(handle.host);
+        loadedVrmCount += 1;
+        onVrmLoaded?.(loadedVrmCount);
+      },
+    );
+  };
 
   // Pre-allocated scratch vectors & quaternions
   const scratchToeL = new THREE.Vector3();
@@ -1580,6 +1614,7 @@ export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
     const rig = buildArticulatedRig(r.colorHex, r.accentHex, bib, archetypeIdx, false);
     scene.add(rig.root);
     rigs.set(r.id, rig);
+    attachBundledVrm(rig);
     return rig;
   };
 
@@ -1834,16 +1869,32 @@ export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
     }
 
     // World-space toe matrix update & zero ground penetration clamp
-    rig.root.updateMatrixWorld(true);
-    rig.toeL.getWorldPosition(scratchToeL);
-    rig.toeR.getWorldPosition(scratchToeR);
     const groundY = rig.root.position.y;
-    const minToeRelY = Math.min(scratchToeL.y - groundY, scratchToeR.y - groundY);
-    if (minToeRelY < 0.008) {
-      rig.bodyPivot.position.y += 0.008 - minToeRelY;
+    if (rig.vrmHandle) {
+      const backX = -Math.sin(rig.root.rotation.y);
+      const backZ = -Math.cos(rig.root.rotation.y);
+      applyGaitPoseToVrm(rig.vrmHandle, pose, expr, wind, safeDt, groundY, speed, backX, backZ);
+      if (rig.vrmHandle.toeLeftNode) {
+        rig.vrmHandle.toeLeftNode.getWorldPosition(scratchToeL);
+      } else {
+        rig.toeL.getWorldPosition(scratchToeL);
+      }
+      if (rig.vrmHandle.toeRightNode) {
+        rig.vrmHandle.toeRightNode.getWorldPosition(scratchToeR);
+      } else {
+        rig.toeR.getWorldPosition(scratchToeR);
+      }
+    } else {
       rig.root.updateMatrixWorld(true);
       rig.toeL.getWorldPosition(scratchToeL);
       rig.toeR.getWorldPosition(scratchToeR);
+      const minToeRelY = Math.min(scratchToeL.y - groundY, scratchToeR.y - groundY);
+      if (minToeRelY < 0.008) {
+        rig.bodyPivot.position.y += 0.008 - minToeRelY;
+        rig.root.updateMatrixWorld(true);
+        rig.toeL.getWorldPosition(scratchToeL);
+        rig.toeR.getWorldPosition(scratchToeR);
+      }
     }
 
     rig.metrics.torsoPitchDeg = pose.bodyForwardPitch * RAD2DEG;
@@ -1865,7 +1916,7 @@ export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
     rig.metrics.toeRWorld.y = scratchToeR.y;
     rig.metrics.toeRWorld.z = scratchToeR.z;
 
-    if (rig.vrm) {
+    if (!rig.vrmHandle && rig.vrm) {
       const hum = rig.vrm.humanoid;
       const spine = hum.getNormalizedBoneNode('spine');
       const headBone = hum.getNormalizedBoneNode('head');
@@ -2000,6 +2051,13 @@ export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
     getFootWorldPos(runnerId, foot, out) {
       const rig = rigs.get(runnerId);
       if (!rig) return false;
+      if (rig.vrmHandle) {
+        const node = foot === 'left' ? rig.vrmHandle.toeLeftNode : rig.vrmHandle.toeRightNode;
+        if (node) {
+          node.getWorldPosition(out);
+          return true;
+        }
+      }
       const node = foot === 'left' ? rig.toeL : rig.toeR;
       node.getWorldPosition(out);
       return true;
@@ -2009,7 +2067,12 @@ export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
       const rig = rigs.get(runnerId);
       if (!rig) return false;
       footOut.copy(rig.root.position);
-      rig.headTarget.getWorldPosition(headOut);
+      if (rig.vrmHandle?.headTopNode) {
+        rig.vrmHandle.headTopNode.getWorldPosition(headOut);
+        headOut.y += 0.24;
+      } else {
+        rig.headTarget.getWorldPosition(headOut);
+      }
       return true;
     },
 
@@ -2043,27 +2106,48 @@ export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
       };
     },
 
+    get loadedVrmCount() {
+      return loadedVrmCount;
+    },
+
     async loadCustomVrm(url: string): Promise<boolean> {
       try {
-        const loader = new GLTFLoader();
-        loader.register((parser) => new VRMLoaderPlugin(parser));
-        const gltf = await loader.loadAsync(url);
-        const vrm = gltf.userData.vrm as VRM | undefined;
-        if (!vrm) return false;
-        VRMUtils.removeUnnecessaryVertices(gltf.scene);
-        tuneLoadedVrmMToon(vrm, getSharedHairMatCap(), getSharedMetalMatCap());
-        tuneLoadedVrmSpringBones(vrm);
+        const res = await fetch(url);
+        if (!res.ok) return false;
+        const buf = await res.arrayBuffer();
+        const handle = await createVrmInstanceFromBuffer(
+          buf,
+          getSharedHairMatCap(),
+          getSharedMetalMatCap(),
+        );
+        if (!handle) return false;
         const playerRig = rigs.get('player');
         if (playerRig) {
+          if (playerRig.vrmHandle) {
+            playerRig.root.remove(playerRig.vrmHandle.host);
+            VRMUtils.deepDispose(playerRig.vrmHandle.vrm.scene);
+          } else {
+            loadedVrmCount += 1;
+          }
+          playerRig.vrmLoadStarted = true;
+          playerRig.vrmHandle = handle;
+          playerRig.vrm = handle.vrm;
           playerRig.bodyPivot.visible = false;
-          vrm.scene.rotation.y = Math.PI;
-          playerRig.root.add(vrm.scene);
-          playerRig.vrm = vrm;
+          playerRig.root.add(handle.host);
+          onVrmLoaded?.(loadedVrmCount);
         }
         return true;
       } catch {
         return false;
       }
+    },
+
+    async loadCustomMotion(url: string): Promise<boolean> {
+      const playerRig = rigs.get('player');
+      if (!playerRig?.vrmHandle) return false;
+      const ok = await loadMixamoClipIntoVrm(url, playerRig.vrmHandle);
+      if (ok) onVrmLoaded?.(loadedVrmCount);
+      return ok;
     },
 
     dispose() {
