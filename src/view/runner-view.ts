@@ -1,3 +1,4 @@
+import { bindPonytail } from './ponytail';
 import { clearSwing, plantShoe } from './plant';
 import { shoeRack } from './shoes';
 import * as THREE from 'three';
@@ -123,6 +124,7 @@ interface ArticulatedRig {
   readonly earLeft: THREE.Group;
   readonly earRight: THREE.Group;
   readonly ahoge: THREE.Group;
+  readonly flexHair?: ReturnType<typeof bindPonytail>;
   readonly hairPivots: readonly FlowingHairPivot[];
   readonly tailRoot: THREE.Group;
   readonly tailWisps: readonly THREE.Group[];
@@ -1451,6 +1453,15 @@ const buildArticulatedRig = (
       lock.pivot.position.y += 0.055;
       lock.pivot.scale.set(0.72, 0.54, 0.76);
     }
+    const tie = hairPivots[0]?.pivot;
+    if (tie) {
+      for (const strip of [ribbonLeft, ribbonRight]) {
+        strip.visible = true;
+        strip.scale.set(0.7, 0.68, 0.49);
+        strip.position.set(strip === ribbonLeft ? -0.052 : 0.052, -0.012, -0.009);
+        tie.add(strip);
+      }
+    }
     bibMesh.scale.set(1.22, 1.19, 1);
     bibMesh.position.y = 0.183;
     const frontBib = bibMesh.clone();
@@ -1516,6 +1527,7 @@ const buildArticulatedRig = (
     root,
     bodyPivot,
     ...(equip ? { equip } : {}),
+    ...(athlete && hairPivots[0] ? { flexHair: bindPonytail(hairPivots[0].pivot) } : {}),
     hips,
     chest,
     head,
@@ -1827,14 +1839,16 @@ export const createRunnerViewPool = (
         (hp.basePitch + rig.hairSpringAngle + worldHorizComp) * hp.mult +
           Math.sin(elapsedSec * 9.5 + hp.flutterPhase + runnerOffset) * flutterAmp * 0.5,
         -0.18,
-        0.54,
+        rig.flexHair ? 0.32 : 0.54,
       );
       hp.pivot.rotation.set(
         lift,
-        hp.baseYaw + wind.turbulenceX * 0.07 * hp.mult,
+        hp.baseYaw + wind.turbulenceX * 0.07 * hp.mult + rig.tailSpringYaw * 0.83,
         hp.baseRoll + wind.turbulenceY * 0.04 * hp.mult,
       );
     }
+
+    rig.flexHair?.(rig.tailSpringYawVel, rig.hairSpringAngle, elapsedSec);
 
     // Playful ahoge sway
     rig.ahoge.rotation.set(
@@ -1871,6 +1885,11 @@ export const createRunnerViewPool = (
       -wind.turbulenceX * 0.09,
       0.06,
     );
+
+    if (rig.flexHair) {
+      rig.ribbonLeft.rotation.y += 0.18 + rig.tailSpringYaw * 0.44;
+      rig.ribbonRight.rotation.y += -0.18 + rig.tailSpringYaw * 0.44;
+    }
 
     // Expressive Horse Ears
     const earPitch = isBonk
