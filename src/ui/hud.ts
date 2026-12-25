@@ -185,7 +185,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
 
       // Low-frequency DOM throttle (~16Hz) to keep main thread lean (bypassed in deterministic testMode!)
       const now = performance.now();
-      if (now - lastRenderAt < 58 &&  !forceUpdate) return;
+      if (now - lastRenderAt < 58 && !forceUpdate) return;
       lastRenderAt = now;
 
       const mins = Math.floor(snapshot.elapsedSec / 60);

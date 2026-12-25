@@ -34,8 +34,7 @@ export interface CameraRig {
   resize(width: number, height: number): void;
 }
 
-const clamp = (v: number, lo: number, hi: number): number =>
-  Math.max(lo, Math.min(hi, v));
+const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
@@ -156,7 +155,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
       );
 
       switch (activeAngle) {
-    // From +forward looking toward runner, screen-LEFT is +right and screen-RIGHT is -right!
+        // From +forward looking toward runner, screen-LEFT is +right and screen-RIGHT is -right!
         case 'showcase': {
           const drift = Math.sin(elapsedSec * 0.35) * 0.06;
           desiredPos.set(
@@ -179,11 +178,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
             focus.worldPos.y + 1.24,
             focus.worldPos.z + forward.z * 2.55 + right.z * 0.95,
           );
-          desiredTarget.set(
-            focus.worldPos.x,
-            focus.worldPos.y + 1.0,
-            focus.worldPos.z,
-          );
+          desiredTarget.set(focus.worldPos.x, focus.worldPos.y + 1.0, focus.worldPos.z);
           targetFov = 48;
           break;
         }
@@ -225,11 +220,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
             focus.worldPos.y + 1.15,
             focus.worldPos.z + forward.z * 2.15 + right.z * 1.95,
           );
-          desiredTarget.set(
-            focus.worldPos.x,
-            focus.worldPos.y + 0.88,
-            focus.worldPos.z,
-          );
+          desiredTarget.set(focus.worldPos.x, focus.worldPos.y + 0.88, focus.worldPos.z);
           targetFov = 48;
           break;
         }
@@ -240,11 +231,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
             focus.worldPos.y + 1.28,
             focus.worldPos.z + forward.z * 1.85 + right.z * 2.15,
           );
-          desiredTarget.set(
-            focus.worldPos.x,
-            focus.worldPos.y + 0.92,
-            focus.worldPos.z,
-          );
+          desiredTarget.set(focus.worldPos.x, focus.worldPos.y + 0.92, focus.worldPos.z);
           targetFov = 46;
           break;
         }
@@ -254,11 +241,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
             focus.worldPos.y + 1.28,
             focus.worldPos.z + forward.z * 2.9 + right.z * 0.7,
           );
-          desiredTarget.set(
-            focus.worldPos.x,
-            focus.worldPos.y + 1.0,
-            focus.worldPos.z,
-          );
+          desiredTarget.set(focus.worldPos.x, focus.worldPos.y + 1.0, focus.worldPos.z);
           targetFov = 46;
           break;
         }
@@ -267,12 +250,14 @@ export const createCameraRig = (aspect: number): CameraRig => {
             // A high trailing diagonal exposes lane separation at the crossing.
             const a = focus.worldPos;
             const b = rival.worldPos;
-            const gap = Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+            const gap = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
             if (gap < 13 && focus.branchId === rival.branchId) {
-              desiredTarget.set((a.x+b.x)/2, (a.y+b.y)/2+0.82, (a.z+b.z)/2);
+              desiredTarget.set((a.x + b.x) / 2, (a.y + b.y) / 2 + 0.82, (a.z + b.z) / 2);
               const dist = (5.1 + gap * 0.78) / Math.min(1, camera.aspect);
               const lateral = Math.min(2.25, roadWidth * 0.2);
-              desiredPos.copy(desiredTarget).addScaledVector(forward, -dist * 0.81)
+              desiredPos
+                .copy(desiredTarget)
+                .addScaledVector(forward, -dist * 0.81)
                 .addScaledVector(right, lateral);
               desiredPos.y += dist * 0.63;
               targetFov = 45;
@@ -297,11 +282,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
             focus.worldPos.y + 0.72,
             focus.worldPos.z + forward.z * 3.6 - right.z * 2.1,
           );
-          desiredTarget.set(
-            focus.worldPos.x,
-            focus.worldPos.y + 1.0,
-            focus.worldPos.z,
-          );
+          desiredTarget.set(focus.worldPos.x, focus.worldPos.y + 1.0, focus.worldPos.z);
           targetFov = 48;
           break;
         }
@@ -339,7 +320,8 @@ export const createCameraRig = (aspect: number): CameraRig => {
         case 'rear':
         default: {
           const dist = isZone ? 3.4 : lerp(4.24, 3.98, clamp(speed / 21, 0, 1));
-          const height = (isZone ? 1.55 : 1.78) + leanNorm * 0.24;
+          const height =
+            broadcastOverride === 'chase' ? 3.35 : (isZone ? 1.55 : 1.78) + leanNorm * 0.24;
           // Keep the orbit inside the rails even when looking out from the shoulder.
           const edge = Math.max(0, roadWidth / 2 - 0.95);
           const totalYaw = clamp(
