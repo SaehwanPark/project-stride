@@ -18,8 +18,6 @@ export interface HudHandle {
   update(
     snapshot: WorldSnapshot,
     events: readonly DomainEvent[],
-    isReplay?: boolean,
-    replayReason?: string,
     forceUpdate?: boolean,
   ): void;
   dispose(): void;
@@ -161,7 +159,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       root.classList.toggle('hidden', !visible);
       if (!visible) elPip.classList.add('hidden');
     },
-    update(snapshot, events, isReplay = false, replayReason, forceUpdate = false) {
+    update(snapshot, events, forceUpdate = false) {
       const player = snapshot.runners.find((r) => r.isPlayer) ?? snapshot.runners[0];
       if (!player) return;
 
@@ -187,7 +185,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
 
       // Low-frequency DOM throttle (~16Hz) to keep main thread lean (bypassed in deterministic testMode!)
       const now = performance.now();
-      if (now - lastRenderAt < 58 && !isReplay && !forceUpdate) return;
+      if (now - lastRenderAt < 58 &&  !forceUpdate) return;
       lastRenderAt = now;
 
       const mins = Math.floor(snapshot.elapsedSec / 60);
@@ -199,9 +197,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       elTime.textContent = `${String(mins).padStart(2, '0')}:${secs}`;
       elSurface.textContent = `${surf.icon} ${surf.label}`;
       elProgress.value = Math.round((player.progress01 as number) * 100);
-      elModeLabel.textContent = isReplay
-        ? `하이라이트 리플레이${replayReason ? ` · ${replayReason}` : ''}`
-        : `진행률 ${Math.round((player.progress01 as number) * 100)}%`;
+      elModeLabel.textContent = `진행률 ${Math.round((player.progress01 as number) * 100)}%`;
       elBranch.classList.toggle('hidden', player.branchId === 'main');
 
       // Live Uma Musume style mini-course runner position dots!

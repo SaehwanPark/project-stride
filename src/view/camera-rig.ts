@@ -29,6 +29,7 @@ export interface CameraRig {
     overrideSpeedMps?: number | null,
     overrideLocomotion?: RunnerSnapshot['locomotion']['tag'] | null,
     roadWidth?: number,
+    rival?: RunnerSnapshot,
   ): void;
   resize(width: number, height: number): void;
 }
@@ -110,6 +111,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
       overrideSpeedMps = null,
       overrideLocomotion = null,
       roadWidth = Infinity,
+      rival,
     ) {
       const safeDt = Math.min(0.1, Math.max(0.001, dt));
       const speed = overrideSpeedMps !== null ? overrideSpeedMps : (focus.speed as number);
@@ -261,6 +263,26 @@ export const createCameraRig = (aspect: number): CameraRig => {
           break;
         }
         case 'side_track': {
+          if (rival) {
+            // A high trailing diagonal exposes lane separation at the crossing.
+            const a = focus.worldPos;
+            const b = rival.worldPos;
+            const gap = Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+            if (gap < 13 && focus.branchId === rival.branchId) {
+              desiredTarget.set((a.x+b.x)/2, (a.y+b.y)/2+0.82, (a.z+b.z)/2);
+              const dist = (5.1 + gap * 0.78) / Math.min(1, camera.aspect);
+              const lateral = Math.min(2.25, roadWidth * 0.2);
+              desiredPos.copy(desiredTarget).addScaledVector(forward, -dist * 0.81)
+                .addScaledVector(right, lateral);
+              desiredPos.y += dist * 0.63;
+              targetFov = 45;
+            } else {
+              desiredPos.copy(focus.worldPos).addScaledVector(forward, -5.8);
+              desiredPos.y += 2.8;
+              targetFov = 58;
+            }
+            break;
+          }
           desiredPos.set(
             focus.worldPos.x + right.x * 7.8 + forward.x * 3.8,
             focus.worldPos.y + 1.85,

@@ -42,6 +42,7 @@ export interface BasicSceneHandle {
       broadcastAngle?: CameraCutAngle | null;
       overrideCameraMode?: DebugCameraMode | null;
       focusRunnerId?: string | null;
+      rivalId?: string | null;
       snapCamera?: boolean;
       ghostPos?: { x: number; y: number; z: number } | null;
       ghostYaw?: number;
@@ -231,6 +232,7 @@ export const createBasicScene = (
           options?.poseOverride?.speedMps ?? null,
           options?.poseOverride?.mode ?? null,
           sampleTrackAt(track, focus.branchId, focus.s).width,
+          options?.rivalId ? snapshot.runners.find(r => r.id === options.rivalId) : undefined,
         );
       }
 

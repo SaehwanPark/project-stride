@@ -36,6 +36,9 @@ describe('Tier 1 — Broadcast Highlight Director', () => {
       expect(cuts[i]!.startTick as number).toBeGreaterThanOrEqual(cuts[i - 1]!.endTick as number);
     }
 
+    expect(findActiveCut(cuts, 400)).toMatchObject({
+      focusRunnerId: playerId, rivalId: asRunnerId('rival_1'),
+    });
     expect(findActiveCut(cuts, 1210)?.angle).toBe('low_hero');
     expect(findActiveCut(cuts, 1750)?.angle).toBe('finish_photo');
   });
