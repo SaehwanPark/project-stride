@@ -581,16 +581,16 @@ const buildSurfaceTransitionDecals = (
   return created;
 };
 
-/** Physical 3D beveled stone stair nosing ridges along stairs sections for real light & shadows! */
+/** Subtle 3D beveled stone stair nosing strips along stairs sections for light & shadow depth! */
 const buildStairStepRidges = (samples: readonly SplineSample[], group: THREE.Group): void => {
-  const stepMat = createAnimeToonMaterial(0xe6d9bf);
-  const riserGeo = new THREE.BoxGeometry(1, 0.085, 0.34);
+  const stepMat = createAnimeToonMaterial(0xcab99b);
+  const riserGeo = new THREE.BoxGeometry(1, 0.024, 0.24);
   const stairSamples = samples.filter((s) => s.surface === 'stairs');
   if (stairSamples.length === 0) return;
 
   const mesh = new THREE.InstancedMesh(riserGeo, stepMat, stairSamples.length);
   mesh.receiveShadow = true;
-  mesh.castShadow = true;
+  mesh.castShadow = false;
   const m = new THREE.Matrix4();
   const p = new THREE.Vector3();
   const q = new THREE.Quaternion();
@@ -601,12 +601,12 @@ const buildStairStepRidges = (samples: readonly SplineSample[], group: THREE.Gro
   const qYaw = new THREE.Quaternion();
 
   stairSamples.forEach((s, idx) => {
-    p.set(s.position.x, s.position.y + 0.028, s.position.z);
+    p.set(s.position.x, s.position.y + 0.014, s.position.z);
     up.set(s.up.x, s.up.y, s.up.z).normalize();
     qTilt.setFromUnitVectors(wUp, up);
     qYaw.setFromAxisAngle(wUp, Math.atan2(s.forward.x, s.forward.z));
     q.copy(qTilt).multiply(qYaw);
-    scl.set((s.width as number) - 1.4, 1, 1);
+    scl.set((s.width as number) - 1.5, 1, 1);
     m.compose(p, q, scl);
     mesh.setMatrixAt(idx, m);
   });
@@ -1281,7 +1281,12 @@ export const buildTrackWorld = (
         14.0,
         branch.length as number,
       );
-      group.add(buildDeckSkirt(branch.samples.slice(3, Math.max(4, branch.samples.length - 3)), skirtMat));
+      group.add(
+        buildDeckSkirt(
+          branch.samples.slice(6, Math.max(7, branch.samples.length - 6)),
+          skirtMat,
+        ),
+      );
       buildStairStepRidges(branch.samples, group);
     }
   }
