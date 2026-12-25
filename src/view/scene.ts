@@ -17,6 +17,10 @@ import {
 import { buildTrackWorld, type BuiltTrackHandle } from './track-builder';
 import { createVfxPool } from './vfx-pool';
 
+const lightBand = (progress: number, lo: number, hi: number) =>
+  THREE.MathUtils.smoothstep(progress, lo, lo + 0.024) *
+  (1 - THREE.MathUtils.smoothstep(progress, hi - 0.024, hi));
+
 export interface SceneVisualTelemetry {
   readonly runner: RunnerVisualMetrics | null;
   readonly screenFrameBottomPct: number;
@@ -72,7 +76,7 @@ export const createBasicScene = (
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   // Neutral crisp anime tone mapping preserves pure whites & rich saturated turf/sky/silks!
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 0.96;
+  renderer.toneMappingExposure = 0.91;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -125,8 +129,8 @@ export const createBasicScene = (
   const composer = new EffectComposer(renderer);
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    0.14,
-    0.34,
+    0.075,
+    0.28,
     1.18,
   );
   const outputPass = new OutputPass();
@@ -176,11 +180,20 @@ export const createBasicScene = (
       if (focus) {
         lastFocusId = focus.id;
 
+        const light = options?.poseOverride?.lighting;
+        const progress = focus.progress01;
+        const forest = light ? Number(light === 'forest') : lightBand(progress, 0.132, 0.32);
+        const coast = light ? Number(light === 'coast') : lightBand(progress, 0.318, 0.58);
+        const back = light ? Number(light === 'backlight') : lightBand(progress, 0.79, 0.91);
+        sun.intensity = 1.98 - 0.86 * forest + 0.11 * coast;
+        hemi.intensity = 1.02 + 0.18 * coast + 0.22 * back;
+        rimLight.intensity = 0.94 + 0.15 * forest + 0.23 * back;
+        const facing = 0.6 - 1.46 * back;
         scratchKeyDir
           .set(
-            focus.forward.x * 0.6 + focus.right.x * 0.45,
+            focus.forward.x * facing + focus.right.x * 0.45,
             0.76,
-            focus.forward.z * 0.6 + focus.right.z * 0.45,
+            focus.forward.z * facing + focus.right.z * 0.45,
           )
           .normalize();
         scratchRimDir
