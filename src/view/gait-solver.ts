@@ -403,19 +403,19 @@ export const solveGaitPose = (
   // Procedural Corner Lean Bank Roll (spec §3.2: 15~30° full body bank!)
   // Plus natural contralateral pelvic drop (±3.5°) during stance for fluid biomechanics!
   const pelvicDrop = isBonk ? 0 : Math.sin(p * Math.PI * 2) * 3.5 * DEG;
-  let bodyRoll = -leanAngle * 1.15 + pelvicDrop;
-  if (isCorner) {
-    const bankMag = clamp(Math.abs(leanAngle) * 1.25 + 0.12, 16 * DEG, 28 * DEG);
-    bodyRoll = -cornerSide * bankMag + pelvicDrop * 0.6;
-  } else if (isBonk) {
+  // The mesh faces +Z. Positive local roll moves the head to the runner's right.
+  // Follow the continuous lean through reversals instead of snapping to the requested side.
+  const bank = clamp(leanAngle * 1.12, -28 * DEG, 28 * DEG);
+  let bodyRoll = bank + pelvicDrop * (isCorner ? 0.6 : 1);
+  if (isBonk) {
     bodyRoll += Math.sin(p * Math.PI * 2) * 5.5 * DEG;
   }
 
   // Counter-twist between pelvis and ribcage (spec §3.1: ±15~20° at flight apex!)
   const twistWave = Math.sin(p * Math.PI * 2 - 0.15);
   const twistAmp = isBonk ? 6 * DEG : lerp(10 * DEG, 19 * DEG, wD * 0.65 + wS);
-  const hipsTwistY = -twistWave * twistAmp * 0.42;
-  const chestTwistY = twistWave * twistAmp;
+  const hipsTwistY = -twistWave * twistAmp * 0.42 + bank * 0.18;
+  const chestTwistY = twistWave * twistAmp - bank * 0.32;
 
   // Head Stabilization Layer (spec §3.2):
   // - Last Spurt / Zone: Neck/Head counter-pitch 80% so eyes lock forward!
@@ -431,8 +431,8 @@ export const solveGaitPose = (
   }
   const headRoll = isCorner ? -bodyRoll * 0.65 : -bodyRoll * 0.4;
   const headYaw = isCorner
-    ? -cornerSide * 14 * DEG - chestTwistY * 0.35
-    : -chestTwistY * 0.52;
+    ? -bank * 0.54 - chestTwistY * 0.35
+    : -bank * 0.34 - chestTwistY * 0.52;
 
   // Arm Swing & Sharp Elbow Angles (spec §3.2)
   const armBaseAmp = isBonk ? 0.35 : lerp(0.62, 1.16, wD * 0.6 + wS);

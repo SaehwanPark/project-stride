@@ -526,7 +526,10 @@ export const stepRunner = (
     const phase = (stridePhase % Math.PI) / (2 * Math.PI);
     const stance = Math.min(0.16, 0.84 / strideMeta.strideLen);
     const reach = (stance * 0.5 - phase) * strideMeta.strideLen + 0.11;
-    const toe = trackToWorldPos(nextSample, nextD + (foot === 'left' ? -0.11 : 0.11));
+    const side = foot === 'left' ? -1 : 1;
+    const braces = locomotion.tag === 'corner_lean' && locomotion.side !== side;
+    const width = braces ? 0.11 + Math.abs(leanAngle) * 0.12 : 0.11;
+    const toe = trackToWorldPos(nextSample, nextD + side * width);
     const forward = nextSample.forward;
     lastContact = {
       tag: 'footstep',
