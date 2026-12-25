@@ -329,10 +329,10 @@ export const applyCc0LocomotionToVrm = (
     applySprinterArm('rightUpperArm', 'rightLowerArm', 'rightHand', 'rightShoulder', -1, rightDrive);
   }
 
-  // Head stabilization: keep eyes locked ahead down the track!
+  // Head stabilization: keep eyes locked ahead down the track (not tilted skyward!)
   const headNode = hum.getNormalizedBoneNode('head');
   if (headNode && !isIdle) {
-    const headAddPitch = isBonk ? 0.24 : isZone ? -0.18 : isSpurt ? -0.14 : -0.1;
+    const headAddPitch = isBonk ? 0.24 : isZone ? -0.08 : isSpurt ? -0.06 : -0.04;
     const headAddYaw = pose.headYaw * 0.45;
     const headAddRoll = -pose.bodyRoll * 0.5;
     qAddX.setFromAxisAngle(axisX, s * headAddPitch);
