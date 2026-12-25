@@ -1,3 +1,4 @@
+import { addSupports, serviceRoad } from './course-supports';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MAIN_BRANCH_ID } from '@shared/branded';
@@ -688,7 +689,7 @@ const buildLushForestTunnel = (
   const bankMat = createAnimeToonMaterial(0x46883e);
   const trunkMat = createAnimeToonMaterial(0x5a3e2e);
 
-  const trunkGeo = new THREE.CylinderGeometry(0.42, 0.72, 12, 8);
+  const trunkGeo = new THREE.CylinderGeometry(0.42, 0.72, 19, 8);
   const beamGeo = new THREE.ConeGeometry(4.2, 23, 14, 1, true);
   const beamMat = new THREE.ShaderMaterial({
     vertexShader: SUNBEAM_VERT,
@@ -737,7 +738,7 @@ const buildLushForestTunnel = (
           const trunk = new THREE.Mesh(trunkGeo, trunkMat);
           trunk.position.set(
             s.position.x + s.right.x * side * offset,
-            s.position.y + 4.8,
+            s.position.y + 1.65,
             s.position.z + s.right.z * side * offset,
           );
           trunk.rotation.z = side * (0.14 + rng() * 0.12);
@@ -1119,6 +1120,8 @@ const buildFestivalDetails = (
 
   // Blooming painterly alpha-cutout sakura avenues framing shrine torii stairs!
   const trunkMat = createAnimeToonMaterial(0x4e3228);
+  const supports = addSupports(group, track);
+  supports.piers(serviceRoad(track));
   const tGeo = new THREE.CylinderGeometry(0.28, 0.48, 5.2, 8);
   for (let t = 0.78; t <= 0.92; t += 0.028) {
     const s = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
@@ -1126,8 +1129,13 @@ const buildFestivalDetails = (
     for (const side of [-1, 1]) {
       const bx = s.position.x + s.right.x * side * hw;
       const bz = s.position.z + s.right.z * side * hw;
+      // Keep the full branch envelope free even where the alley rejoins the avenue.
+      if (track.branchList.some(branch => branch.samples.some(p =>
+        Math.hypot(p.position.x - bx, p.position.z - bz) < p.width / 2 + 3.5))) continue;
+      const ground = s.position.y + s.right.y * side * hw;
+      supports.base(bx, ground, bz, 2.25);
       const trunk = new THREE.Mesh(tGeo, trunkMat);
-      trunk.position.set(bx, s.position.y + 2.2, bz);
+      trunk.position.set(bx, ground + 2.4, bz);
       group.add(trunk);
 
       const cx = s.position.x + s.right.x * side * (hw - 0.5);
@@ -1136,15 +1144,15 @@ const buildFestivalDetails = (
         foliage.clusterGeo,
         side > 0 ? foliage.sakuraMat : foliage.sakuraBrightMat,
       );
-      c1.position.set(cx, s.position.y + 5.7, cz);
+      c1.position.set(cx, ground + 5.7, cz);
       c1.rotation.y = rng() * Math.PI * 2;
       c1.scale.set(2.35, 1.65, 2.35);
       const c2 = new THREE.Mesh(foliage.clusterGeo, foliage.sakuraBrightMat);
-      c2.position.set(cx - s.right.x * side * 1.2, s.position.y + 6.45, cz - s.right.z * side * 1.2);
+      c2.position.set(cx - s.right.x * side * 1.2, ground + 6.45, cz - s.right.z * side * 1.2);
       c2.rotation.y = rng() * Math.PI * 2;
       c2.scale.set(1.78, 1.3, 1.78);
       const c3 = new THREE.Mesh(foliage.clusterGeo, foliage.sakuraMat);
-      c3.position.set(cx + s.right.x * side * 1.05, s.position.y + 5.1, cz + s.right.z * side * 1.05);
+      c3.position.set(cx + s.right.x * side * 1.05, ground + 5.1, cz + s.right.z * side * 1.05);
       c3.rotation.y = rng() * Math.PI * 2;
       c3.scale.set(1.9, 1.26, 1.9);
       group.add(c1, c2, c3);
@@ -1266,6 +1274,11 @@ export const buildTrackWorld = (
 
   const skirtMat = createAnimeToonMaterial(0xdbe3ec, { side: THREE.DoubleSide });
 
+  const service = serviceRoad(track);
+  if (service.length) {
+    buildTexturedTrackRibbons(service, surfaceMaterials, group);
+    group.add(buildDeckSkirt(service, skirtMat));
+  }
   buildTexturedTrackRibbons(track.samples, surfaceMaterials, group);
   group.add(buildDeckSkirt(track.samples, skirtMat));
   const transitionTextures = buildSurfaceTransitionDecals(track.samples, group);
@@ -1283,7 +1296,7 @@ export const buildTrackWorld = (
       );
       group.add(
         buildDeckSkirt(
-          branch.samples.slice(6, Math.max(7, branch.samples.length - 6)),
+          branch.samples,
           skirtMat,
         ),
       );
