@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { CameraCutAngle, WorldSnapshot } from '@shared/index';
-import type { CompiledTrack } from '@sim/track-math';
+import { sampleTrackAt, type CompiledTrack } from '@sim/track-math';
 import { createCameraRig, type DebugCameraMode } from './camera-rig';
 import { createEnvironmentFx, type EnvironmentFxHandle } from './environment-fx';
 import { updateSharedMToonLighting } from './mtoon-materials';
@@ -216,6 +216,7 @@ export const createBasicScene = (
           options?.snapCamera ?? false,
           options?.poseOverride?.speedMps ?? null,
           options?.poseOverride?.mode ?? null,
+          sampleTrackAt(track, focus.branchId, focus.s).width,
         );
       }
 
@@ -307,6 +308,7 @@ export const createBasicScene = (
       }
     },
     rebuildTrack(nextTrack) {
+      track = nextTrack;
       trackHandle.dispose();
       scene.remove(envFx.group);
       envFx.dispose();
