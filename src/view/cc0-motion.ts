@@ -273,14 +273,14 @@ export const applyCc0LocomotionToVrm = (
     const rightDrive = Math.cos((runPhase - 0.56) * Math.PI * 2);
     const leftDrive = -rightDrive;
 
-    // Asymmetric back-drive sprinter arm swing: reads crisply from behind the runner
-    // while maintaining athletic forward punch (cruise ~62° back -> spurt/zone ~70°-74° back)
-    const fwdAmp = isBonk ? 0.36 : 0.72 + speedNorm * 0.2;
+    // Asymmetric back-drive sprinter arm swing tuned for rear-chase silhouette readability
+    // even behind long-hair VRMs (while keeping athletic forward punch & zero airplane splay)
+    const fwdAmp = isBonk ? 0.36 : 0.7 + speedNorm * 0.18;
     const backAmp = isBonk
       ? 0.42
-      : 0.94 + speedNorm * 0.28 + (isZone ? 0.08 : isSpurt ? 0.04 : 0);
-    const elbowBase = isBonk ? 0.94 : 1.28; // ~73° mid-angle: tightens to ~92° fwd, opens to ~55° back!
-    const elbowDyn = isBonk ? 0.08 : 0.32;
+      : 0.96 + speedNorm * 0.3 + (isZone ? 0.08 : isSpurt ? 0.04 : 0);
+    const elbowBase = isBonk ? 0.94 : 1.22; // ~70° mid: sharpens to ~90° fwd, opens to ~49° back
+    const elbowDyn = isBonk ? 0.08 : 0.36;
 
     const applySprinterArm = (
       upperName: VRMHumanBoneName,
@@ -298,13 +298,16 @@ export const applyCc0LocomotionToVrm = (
 
       const upper = hum.getNormalizedBoneNode(upperName);
       if (upper) {
-        // Keep slight ~12° rib clearance so elbows/hands read cleanly outside hair & skirt from rear chase
+        // Keep wider rib clearance on back-drive so elbows/hands emerge clearly past long hair from rear chase
         const tuckOffset = isBonk ? 0.08 : pose.bodyRoll * sideSign * -0.18;
-        const dropZ = s * -sideSign * (1.36 - Math.max(0, tuckOffset));
+        const backDropBonus = isBonk ? 0 : Math.max(0, -drive) * 0.14;
+        const dropZ = s * -sideSign * (1.28 - backDropBonus - Math.max(0, tuckOffset));
         // Negative X lifts lowered arm FORWARD (+Z in VRM1); positive swings back (-Z)
         const swingX = s * -(drive > 0 ? drive * fwdAmp : drive * backAmp);
-        // Subtle inward angle forward (~6°), slight outward flare on back-drive (~5°) to avoid skirt clipping
-        const inwardY = sideSign * (drive > 0 ? -0.1 * drive : 0.08 * -drive);
+        // Right-handed +Y rotates +Z toward +X (left/outward) and -Z toward -X (right/inward).
+        // Therefore both forward-inward (drive > 0) and back-outward (drive < 0) take negative sign for left (+1):
+        // drive > 0 -> -0.08 * drive (inward toward chest/cheek), drive < 0 -> +0.18 * drive (outward clear of hair/skirt).
+        const inwardY = sideSign * (drive > 0 ? -0.08 * drive : 0.18 * drive);
 
         qArmDropZ.setFromAxisAngle(axisZ, dropZ);
         qArmSwingX.setFromAxisAngle(axisX, swingX);
