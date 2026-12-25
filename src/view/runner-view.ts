@@ -62,6 +62,7 @@ export interface DebugPoseOverride {
   readonly staminaRatio?: number;
   readonly isFinished?: boolean;
   readonly elapsedSec?: number;
+  readonly lighting?: 'sun' | 'forest' | 'coast' | 'backlight';
   readonly soloShot?: boolean;
 }
 
