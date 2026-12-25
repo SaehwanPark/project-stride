@@ -9,9 +9,14 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.14.2`
+현재 런타임 기준 버전: `0.14.3`
 
 ## [Unreleased]
+
+## [0.14.3] - 2026-12-25
+
+### Changed (Diagonal Rear-Outward L-Drive Backswing)
+- `src/view/cc0-motion.ts`: 백스윙 시 팔을 아래로 펴는 대신 어깨선 가까이 올리며 대각 후방(`~43°`)으로 힘차게 치는 L자 드라이브로 조정(`backAmp 1.08 + speedNorm * 0.32 + zone 0.12 / spurt 0.06`, `elbowBase 1.38 / elbowDyn 0.16` → 전방 `~88°` / 후방 `~70°`, `backDropBonus 0.14 → 0.21`, `inwardY` 백스윙 `0.18 → 0.24`). 전방 펀치(`fwdAmp`)는 현 수준 유지.
 
 ## [0.14.2] - 2026-12-25
 
