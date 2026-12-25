@@ -155,13 +155,14 @@ const buildForestTunnel = (track: CompiledTrack, group: THREE.Group): void => {
   const trunkGeo = new THREE.CylinderGeometry(0.45, 0.65, 9, 8);
 
   for (const tunnel of track.tunnels) {
-    const steps = 22;
+    const steps = 30;
     for (let i = 0; i <= steps; i++) {
       const t = tunnel.startT + ((tunnel.endT - tunnel.startT) * i) / steps;
       const s = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
       const arch = new THREE.Mesh(archGeo, canopyMat);
-      arch.position.set(s.position.x, s.position.y + 0.5, s.position.z);
+      arch.position.set(s.position.x, s.position.y + 0.4, s.position.z);
       arch.rotation.y = Math.atan2(s.forward.x, s.forward.z);
+      arch.scale.set(1.06, 1.0, 2.15);
       group.add(arch);
 
       const hw = (s.width as number) * 0.5 + 1.8;
@@ -348,6 +349,14 @@ export const buildTrackWorld = (
             if (obj instanceof THREE.Mesh) {
               obj.castShadow = true;
               obj.receiveShadow = true;
+              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+              for (const m of mats) {
+                if (m instanceof THREE.MeshStandardMaterial) {
+                  // Prevent bare metallic Bob presets from rendering black without HDR IBL
+                  m.metalness = Math.min(m.metalness, 0.38);
+                  m.roughness = Math.max(m.roughness, 0.38);
+                }
+              }
             }
           });
           templates.set(kind, gltf.scene);

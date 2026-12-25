@@ -9,9 +9,16 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.5.0`
+현재 런타임 기준 버전: `0.5.1`
 
 ## [Unreleased]
+
+## [0.5.1] - 2026-12-25
+
+### Fixed (Tier 3 Live Visual QA Polish)
+- `src/sim/world.ts`: 출발 그리드에서 플레이어 추격 카메라 시야선을 가리던 2열 라이벌 배치를 교차 스태거드 그리드로 개선해 첫 프레임부터 선명한 시야 확보.
+- `src/view/scene.ts`·`src/view/track-builder.ts`: `PMREMGenerator` + `RoomEnvironment` IBL 추가 및 금속성 머티리얼 보정으로 `start_gate.glb` 알루미늄 프레임이 어둡게 보이던 현상 해결.
+- `src/view/track-builder.ts`: 숲길 터널 캐노피 아치 밀도·깊이를 보강해 원거리에서도 끊김 없는 숲 터널 실루엣으로 개선.
 
 ## [0.5.0] - 2026-12-25
 

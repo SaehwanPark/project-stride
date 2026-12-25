@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { CameraCutAngle, WorldSnapshot } from '@shared/index';
 import type { CompiledTrack } from '@sim/track-math';
 import { createCameraRig, type DebugCameraMode } from './camera-rig';
@@ -51,6 +52,12 @@ export const createBasicScene = (
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x74bcf0);
   scene.fog = new THREE.FogExp2(0x9bd4f8, 0.00145);
+
+  // Lightweight procedural IBL so metallic Bob props gleam in coastal sunlight
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  pmrem.dispose();
 
   const cameraRig = createCameraRig(window.innerWidth / Math.max(1, window.innerHeight));
 
@@ -124,6 +131,7 @@ export const createBasicScene = (
       trackHandle.dispose();
       runners.dispose();
       vfx.dispose();
+      envTex.dispose();
       renderer.dispose();
     },
   };
