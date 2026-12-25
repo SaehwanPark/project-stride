@@ -635,6 +635,7 @@ const bootstrap = async (): Promise<void> => {
       rendererBackend: sceneHandle.backendName,
       recentEvents,
       runnerCount: snap.runners.length,
+      activeRivalFootfalls: audio.activeRivals,
       visual: vis.runner
         ? {
             ...vis.runner,

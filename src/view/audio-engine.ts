@@ -1,3 +1,4 @@
+import { createFieldAudio } from './field-audio';
 import { RaceMix } from './race-mix';
 import { SIM_DT } from '@sim/constants';
 import type { DomainEvent, WorldSnapshot } from '@shared/index';
@@ -8,6 +9,7 @@ export interface AudioEngine {
   unlock(): void;
   reset(): void;
   setMuted(muted: boolean): void;
+  readonly activeRivals: number;
   readonly isMuted: boolean;
   update(snapshot: WorldSnapshot, events: readonly DomainEvent[]): void;
   dispose(): void;
@@ -21,10 +23,13 @@ export const createAudioEngine = (): AudioEngine => {
   let ctx: AudioContext | null = null;
   let mix: RaceMix | null = null;
   let playFootstep: ReturnType<typeof createFootfalls> | null = null;
+  let field: ReturnType<typeof createFieldAudio> | null = null;
   let muted = false;
   try {
     muted = localStorage.getItem('stride.muted') === '1';
-  } catch { /* Storage is optional. */ }
+  } catch {
+    /* Storage is optional. */
+  }
   let lastHeartAt = 0;
   let clockOrigin: number | null = null;
 
@@ -34,6 +39,7 @@ export const createAudioEngine = (): AudioEngine => {
       ctx = new AudioContext();
       mix = new RaceMix(ctx);
       playFootstep = createFootfalls(ctx);
+      field = createFieldAudio(playFootstep);
       mix.master.gain.value = muted ? 0 : 1;
     } catch {
       void ctx?.close();
@@ -84,16 +90,25 @@ export const createAudioEngine = (): AudioEngine => {
     reset() {
       clockOrigin = null;
       lastHeartAt = 0;
+      field?.reset();
       mix?.reset();
     },
     setMuted(nextMuted) {
       if (muted === nextMuted) return;
       muted = nextMuted;
-      if (muted) mix?.reset();
+      if (muted) {
+        field?.reset();
+        mix?.reset();
+      }
       if (mix && ctx) mix.master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.008);
       try {
         localStorage.setItem('stride.muted', muted ? '1' : '0');
-      } catch { /* Continue with the in-memory preference. */ }
+      } catch {
+        /* Continue with the in-memory preference. */
+      }
+    },
+    get activeRivals() {
+      return field?.size ?? 0;
     },
     get isMuted() {
       return muted;
@@ -123,8 +138,9 @@ export const createAudioEngine = (): AudioEngine => {
           frameTime,
           clockOrigin + ('tick' in ev ? ev.tick : ev.finishTick) * SIM_DT,
         );
-        if (ev.tag === 'footstep' && ev.runnerId === player.id) {
-          playFootstep?.(ev, mix.effects, when);
+        if (ev.tag === 'footstep') {
+          if (ev.runnerId === player.id) playFootstep?.(ev, mix.effects, when);
+          else field?.strike(ev, snapshot, player, mix.effects, when);
         } else if (ev.tag === 'zone_activated' && ev.runnerId === player.id) {
           playChime(523, 1046, 0.42, when);
         } else if (ev.tag === 'slingshot_triggered' && ev.runnerId === player.id) {
