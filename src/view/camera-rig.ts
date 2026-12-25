@@ -28,6 +28,7 @@ export interface CameraRig {
     snapImmediate?: boolean,
     overrideSpeedMps?: number | null,
     overrideLocomotion?: RunnerSnapshot['locomotion']['tag'] | null,
+    roadWidth?: number,
   ): void;
   resize(width: number, height: number): void;
 }
@@ -108,6 +109,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
       snapImmediate = false,
       overrideSpeedMps = null,
       overrideLocomotion = null,
+      roadWidth = Infinity,
     ) {
       const safeDt = Math.min(0.1, Math.max(0.001, dt));
       const speed = overrideSpeedMps !== null ? overrideSpeedMps : (focus.speed as number);
@@ -314,9 +316,16 @@ export const createCameraRig = (aspect: number): CameraRig => {
         case 'chase':
         case 'rear':
         default: {
-          const dist = isZone ? 2.94 : lerp(4.05, 3.42, clamp(speed / 21, 0, 1));
+          const dist = isZone ? 3.4 : lerp(4.24, 3.98, clamp(speed / 21, 0, 1));
           const height = (isZone ? 1.55 : 1.78) + leanNorm * 0.24;
-          const totalYaw = freeLookYaw + swingYawRad;
+          // Keep the orbit inside the rails even when looking out from the shoulder.
+          const edge = Math.max(0, roadWidth / 2 - 0.95);
+          const totalYaw = clamp(
+            freeLookYaw + swingYawRad,
+            Math.asin(clamp((-edge - focus.d) / dist, -1, 1)),
+            Math.asin(clamp((edge - focus.d) / dist, -1, 1)),
+          );
+          const lookAhead = 2.1 * Math.max(0, Math.cos(freeLookYaw));
           const cosY = Math.cos(totalYaw);
           const sinY = Math.sin(totalYaw);
           const backX = -forward.x * cosY + right.x * sinY;
@@ -328,9 +337,9 @@ export const createCameraRig = (aspect: number): CameraRig => {
             focus.worldPos.z + backZ * dist,
           );
           desiredTarget.set(
-            focus.worldPos.x + forward.x * 2.1,
-            focus.worldPos.y + 1.13 + forward.y * 2.1,
-            focus.worldPos.z + forward.z * 2.1,
+            focus.worldPos.x + forward.x * lookAhead,
+            focus.worldPos.y + 1.13 + forward.y * lookAhead,
+            focus.worldPos.z + forward.z * lookAhead,
           );
           break;
         }
