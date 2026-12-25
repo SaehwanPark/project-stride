@@ -1,3 +1,4 @@
+import { RaceMix } from './race-mix';
 import { SIM_DT } from '@sim/constants';
 import type { DomainEvent, SurfaceTable, WorldSnapshot } from '@shared/index';
 
@@ -11,6 +12,7 @@ const FOOTSTEP_FREQ: SurfaceTable<number> = {
 
 export interface AudioEngine {
   unlock(): void;
+  reset(): void;
   setMuted(muted: boolean): void;
   readonly isMuted: boolean;
   update(snapshot: WorldSnapshot, events: readonly DomainEvent[]): void;
@@ -23,10 +25,11 @@ export interface AudioEngine {
  */
 export const createAudioEngine = (): AudioEngine => {
   let ctx: AudioContext | null = null;
-  let windGain: GainNode | null = null;
-  let windFilter: BiquadFilterNode | null = null;
-  let noiseBuffer: AudioBuffer | null = null;
+  let mix: RaceMix | null = null;
   let muted = false;
+  try {
+    muted = localStorage.getItem('stride.muted') === '1';
+  } catch { /* Storage is optional. */ }
   let lastHeartAt = 0;
   let clockOrigin: number | null = null;
 
@@ -34,37 +37,16 @@ export const createAudioEngine = (): AudioEngine => {
     if (ctx || typeof AudioContext === 'undefined') return;
     try {
       ctx = new AudioContext();
-      // Create reusable 1s white noise buffer for wind & footsteps
-      const sampleRate = ctx.sampleRate;
-      noiseBuffer = ctx.createBuffer(1, sampleRate, sampleRate);
-      const data = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < sampleRate; i++) {
-        data[i] = ((i * 1103515245 + 12345) & 0x7fffffff) / 0x3fffffff - 1;
-      }
-
-      const windSrc = ctx.createBufferSource();
-      windSrc.buffer = noiseBuffer;
-      windSrc.loop = true;
-
-      windFilter = ctx.createBiquadFilter();
-      windFilter.type = 'bandpass';
-      windFilter.frequency.value = 340;
-      windFilter.Q.value = 0.85;
-
-      windGain = ctx.createGain();
-      windGain.gain.value = 0;
-
-      windSrc.connect(windFilter);
-      windFilter.connect(windGain);
-      windGain.connect(ctx.destination);
-      windSrc.start();
+      mix = new RaceMix(ctx);
+      mix.master.gain.value = muted ? 0 : 1;
     } catch {
+      void ctx?.close();
       ctx = null;
     }
   };
 
   const playFootstep = (freq: number, intensity: number, now: number): void => {
-    if (!ctx || muted) return;
+    if (!ctx || !mix || muted) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
@@ -73,13 +55,13 @@ export const createAudioEngine = (): AudioEngine => {
     gain.gain.setValueAtTime(0.05 * Math.max(0.2, intensity), now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(mix.effects);
     osc.start(now);
     osc.stop(now + 0.065);
   };
 
   const playChime = (baseHz: number, endHz: number, duration: number, now: number): void => {
-    if (!ctx || muted) return;
+    if (!ctx || !mix || muted) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
@@ -88,13 +70,13 @@ export const createAudioEngine = (): AudioEngine => {
     gain.gain.setValueAtTime(0.09, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(mix.effects);
     osc.start(now);
     osc.stop(now + duration + 0.02);
   };
 
   const playHeartbeat = (): void => {
-    if (!ctx || muted) return;
+    if (!ctx || !mix || muted) return;
     const now = ctx.currentTime;
     for (const offset of [0, 0.16]) {
       const osc = ctx.createOscillator();
@@ -105,7 +87,7 @@ export const createAudioEngine = (): AudioEngine => {
       gain.gain.setValueAtTime(0.11, now + offset);
       gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(mix.effects);
       osc.start(now + offset);
       osc.stop(now + offset + 0.14);
     }
@@ -118,26 +100,29 @@ export const createAudioEngine = (): AudioEngine => {
         void ctx.resume();
       }
     },
+    reset() {
+      clockOrigin = null;
+      lastHeartAt = 0;
+      mix?.reset();
+    },
     setMuted(nextMuted) {
+      if (muted === nextMuted) return;
       muted = nextMuted;
-      if (windGain && ctx) {
-        windGain.gain.setTargetAtTime(muted ? 0 : 0.01, ctx.currentTime, 0.08);
-      }
+      if (muted) mix?.reset();
+      if (mix && ctx) mix.master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.008);
+      try {
+        localStorage.setItem('stride.muted', muted ? '1' : '0');
+      } catch { /* Continue with the in-memory preference. */ }
     },
     get isMuted() {
       return muted;
     },
     update(snapshot, events) {
-      if (!ctx || muted || ctx.state !== 'running') return;
+      if (!ctx || !mix || muted || ctx.state !== 'running') return;
       const player = snapshot.runners.find((r) => r.isPlayer);
       if (!player) return;
 
-      // Velocity-mapped wind rush
-      if (windGain && windFilter) {
-        const speedNorm = Math.min(1.4, (player.speed as number) / 22);
-        windFilter.frequency.setTargetAtTime(260 + speedNorm * 950, ctx.currentTime, 0.1);
-        windGain.gain.setTargetAtTime(speedNorm * 0.035, ctx.currentTime, 0.1);
-      }
+      mix.rush(player.speed, player.aero.tag === 'drafting');
 
       // Low stamina / bonk heartbeat cue
       const stamRatio = (player.stamina as number) / Math.max(1, player.staminaMax as number);
