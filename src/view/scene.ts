@@ -4,6 +4,7 @@ import type { CompiledTrack } from '@sim/track-math';
 import { createCameraRig, type DebugCameraMode } from './camera-rig';
 import { createRunnerViewPool } from './runner-view';
 import { buildTrackWorld, type BuiltTrackHandle } from './track-builder';
+import { createVfxPool } from './vfx-pool';
 
 export interface BasicSceneHandle {
   readonly renderer: THREE.WebGLRenderer;
@@ -63,18 +64,21 @@ export const createBasicScene = (
 
   let trackHandle: BuiltTrackHandle = buildTrackWorld(scene, track);
   const runners = createRunnerViewPool(scene);
+  const vfx = createVfxPool(scene);
+  const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
   return {
     renderer,
     scene,
     camera: cameraRig.camera,
-    backendName: 'webgl2',
+    backendName: hasWebGpu ? 'webgl2 (webgpu-ready)' : 'webgl2',
     get currentCameraAngle() {
       return cameraRig.currentAngleName;
     },
     render(snapshot, dt, options) {
       trackHandle.update(snapshot.elapsedSec);
       runners.updateAll(snapshot.runners, dt, snapshot.elapsedSec);
+      vfx.consume(snapshot, snapshot.events, dt);
       if (options?.ghostPos) {
         runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
       } else {
@@ -119,6 +123,7 @@ export const createBasicScene = (
     dispose() {
       trackHandle.dispose();
       runners.dispose();
+      vfx.dispose();
       renderer.dispose();
     },
   };
