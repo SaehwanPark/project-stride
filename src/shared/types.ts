@@ -160,6 +160,7 @@ export type DomainEvent =
       readonly tag: 'footstep';
       readonly shoeId: ShoeId;
       readonly cycle: number;
+      readonly stance: number;
       readonly foot: 'left' | 'right';
       readonly contact: Vec3;
       readonly up: Vec3;
