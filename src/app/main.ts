@@ -56,6 +56,13 @@ const bootstrap = async (): Promise<void> => {
     if (e.button === 2) mouseButtons.right = false;
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('mousemove', (e) => {
+    if (document.pointerLockElement === canvas || e.buttons === 4) {
+      sceneHandle.addFreeLookDelta(e.movementX);
+    } else if (Math.abs(e.movementX) > 0 && !isTestMode()) {
+      sceneHandle.addFreeLookDelta(e.movementX * 0.28);
+    }
+  });
 
   const sceneHandle = createBasicScene(canvas, track);
   window.addEventListener('resize', () => {
@@ -107,14 +114,14 @@ const bootstrap = async (): Promise<void> => {
     }
   };
 
-  const renderOnce = (): void => {
+  const renderOnce = (dt = SIM_DT, snapCamera = false): void => {
     const t0 = performance.now();
     const snapshot = buildWorldSnapshot(simState, track, lastEvents);
-    sceneHandle.render(snapshot);
-    const dt = performance.now() - t0;
+    sceneHandle.render(snapshot, dt, { snapCamera });
+    const frameDt = performance.now() - t0;
     frameCount += 1;
-    lastFrameMs = dt;
-    avgFrameMs = avgFrameMs * 0.9 + dt * 0.1;
+    lastFrameMs = frameDt;
+    avgFrameMs = avgFrameMs * 0.9 + frameDt * 0.1;
   };
 
   const getTelemetry = (): DebugTelemetry => {
@@ -163,10 +170,20 @@ const bootstrap = async (): Promise<void> => {
     getTelemetry,
     setCameraAngle(angle: string) {
       cameraAngle = angle;
-      if (angle === 'rear' || angle === 'side' || angle === 'front') {
+      if (
+        angle === 'auto' ||
+        angle === 'rear' ||
+        angle === 'side' ||
+        angle === 'front' ||
+        angle === 'chase' ||
+        angle === 'side_track' ||
+        angle === 'low_hero' ||
+        angle === 'helicopter' ||
+        angle === 'finish_photo'
+      ) {
         sceneHandle.setCameraAngle(angle);
       }
-      renderOnce();
+      renderOnce(SIM_DT, true);
     },
     startRace(loadout) {
       simState = createInitialSimState({

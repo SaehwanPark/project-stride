@@ -1,12 +1,14 @@
 import * as THREE from 'three';
-import type { SurfaceTable, SurfaceType, WorldSnapshot } from '@shared/index';
+import type { CameraCutAngle, SurfaceTable, SurfaceType, WorldSnapshot } from '@shared/index';
 import type { CompiledTrack, SplineSample } from '@sim/track-math';
+import { createCameraRig, type DebugCameraMode } from './camera-rig';
+import { createRunnerViewPool } from './runner-view';
 
 const SURFACE_COLORS: SurfaceTable<number> = {
-  asphalt: 0x363d49,
-  dirt: 0x9b6b43,
-  turf: 0x3f8a4b,
-  shallow_water: 0x2c9ec9,
+  asphalt: 0x353c49,
+  dirt: 0x9c6d44,
+  turf: 0x3b8a4b,
+  shallow_water: 0x269bc7,
   stairs: 0xb99a74,
 };
 
@@ -15,8 +17,22 @@ export interface BasicSceneHandle {
   readonly scene: THREE.Scene;
   readonly camera: THREE.PerspectiveCamera;
   readonly backendName: string;
-  render(snapshot: WorldSnapshot): void;
-  setCameraAngle(angle: 'rear' | 'side' | 'front'): void;
+  readonly currentCameraAngle: string;
+  render(
+    snapshot: WorldSnapshot,
+    dt: number,
+    options?: {
+      broadcastAngle?: CameraCutAngle | null;
+      focusRunnerId?: string | null;
+      snapCamera?: boolean;
+      ghostPos?: { x: number; y: number; z: number } | null;
+      ghostYaw?: number;
+      ghostPhase?: number;
+    },
+  ): void;
+  setCameraAngle(angle: DebugCameraMode): void;
+  addFreeLookDelta(dx: number): void;
+  loadCustomVrm(url: string): Promise<boolean>;
   resize(width: number, height: number): void;
   dispose(): void;
 }
@@ -33,13 +49,14 @@ const buildRibbonMesh = (
   for (let i = 0; i < samples.length; i++) {
     const s = samples[i]!;
     const hw = (s.width as number) * 0.5;
-    const lx = s.position.x - s.right.x * hw;
-    const ly = s.position.y - s.right.y * hw;
-    const lz = s.position.z - s.right.z * hw;
-    const rx = s.position.x + s.right.x * hw;
-    const ry = s.position.y + s.right.y * hw;
-    const rz = s.position.z + s.right.z * hw;
-    positions.push(lx, ly, lz, rx, ry, rz);
+    positions.push(
+      s.position.x - s.right.x * hw,
+      s.position.y - s.right.y * hw,
+      s.position.z - s.right.z * hw,
+      s.position.x + s.right.x * hw,
+      s.position.y + s.right.y * hw,
+      s.position.z + s.right.z * hw,
+    );
 
     tmpColor.setHex(SURFACE_COLORS[s.surface as SurfaceType]);
     colors.push(tmpColor.r, tmpColor.g, tmpColor.b, tmpColor.r, tmpColor.g, tmpColor.b);
@@ -55,125 +72,111 @@ const buildRibbonMesh = (
   geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geom.setIndex(indices);
   geom.computeVertexNormals();
-  return new THREE.Mesh(geom, material);
+  const mesh = new THREE.Mesh(geom, material);
+  mesh.receiveShadow = true;
+  return mesh;
 };
 
 export const createBasicScene = (
   canvas: HTMLCanvasElement,
   track: CompiledTrack,
 ): BasicSceneHandle => {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: 'high-performance',
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9bd2f5);
-  scene.fog = new THREE.Fog(0x9bd2f5, 140, 620);
+  scene.background = new THREE.Color(0x88c9f2);
+  scene.fog = new THREE.Fog(0x9bd2f5, 160, 680);
 
-  const camera = new THREE.PerspectiveCamera(
-    62,
-    window.innerWidth / Math.max(1, window.innerHeight),
-    0.2,
-    1200,
-  );
+  const cameraRig = createCameraRig(window.innerWidth / Math.max(1, window.innerHeight));
 
-  const hemi = new THREE.HemisphereLight(0xdff4ff, 0x3b5336, 1.05);
+  const hemi = new THREE.HemisphereLight(0xdff4ff, 0x3b5336, 1.1);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff4d6, 1.55);
+  const sun = new THREE.DirectionalLight(0xfff4d6, 1.6);
   sun.position.set(120, 180, -80);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
   scene.add(sun);
 
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(1600, 1600),
+    new THREE.PlaneGeometry(1800, 1800),
     new THREE.MeshStandardMaterial({ color: 0x4b7752, roughness: 0.96 }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -4.5;
+  ground.receiveShadow = true;
   scene.add(ground);
 
-  const roadMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
+  const roadMat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.84,
+    side: THREE.DoubleSide,
+  });
   scene.add(buildRibbonMesh(track.samples, roadMat));
   for (const b of track.branchList) {
     scene.add(buildRibbonMesh(b.samples, roadMat));
   }
 
-  const runnerMeshes = new Map<string, THREE.Group>();
-  const capsuleGeo = new THREE.CapsuleGeometry(0.32, 0.95, 6, 12);
-  const headGeo = new THREE.SphereGeometry(0.24, 12, 12);
-  const scratchTarget = new THREE.Vector3();
-  const scratchDesired = new THREE.Vector3();
-  let cameraAngle: 'rear' | 'side' | 'front' = 'rear';
-
-  const getOrCreateRunnerMesh = (id: string, colorHex: number): THREE.Group => {
-    const existing = runnerMeshes.get(id);
-    if (existing) return existing;
-    const group = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 });
-    const body = new THREE.Mesh(capsuleGeo, mat);
-    body.position.y = 0.8;
-    const head = new THREE.Mesh(headGeo, new THREE.MeshStandardMaterial({ color: 0xffe4cf }));
-    head.position.y = 1.62;
-    group.add(body, head);
-    scene.add(group);
-    runnerMeshes.set(id, group);
-    return group;
-  };
+  const runners = createRunnerViewPool(scene);
 
   return {
     renderer,
     scene,
-    camera,
+    camera: cameraRig.camera,
     backendName: 'webgl2',
-    render(snapshot) {
-      let player = snapshot.runners[0];
-      for (const r of snapshot.runners) {
-        if (r.isPlayer) player = r;
-        const g = getOrCreateRunnerMesh(r.id, r.colorHex);
-        g.position.set(r.worldPos.x, r.worldPos.y, r.worldPos.z);
-        g.rotation.set(0, r.headingYaw as number, -(r.leanAngle as number));
+    get currentCameraAngle() {
+      return cameraRig.currentAngleName;
+    },
+    render(snapshot, dt, options) {
+      runners.updateAll(snapshot.runners, dt, snapshot.elapsedSec);
+      if (options?.ghostPos) {
+        runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
+      } else {
+        runners.updateGhost(null, 0, 0);
       }
-      if (player) {
-        scratchTarget.set(player.worldPos.x, player.worldPos.y + 1.35, player.worldPos.z);
-        const speed = player.speed as number;
-        camera.fov = 60 + Math.min(20, speed * 0.72);
-        camera.updateProjectionMatrix();
-        if (cameraAngle === 'rear') {
-          scratchDesired.set(
-            player.worldPos.x - player.forward.x * 6.8,
-            player.worldPos.y + 3.0,
-            player.worldPos.z - player.forward.z * 6.8,
-          );
-        } else if (cameraAngle === 'side') {
-          scratchDesired.set(
-            player.worldPos.x + player.right.x * 5.2,
-            player.worldPos.y + 1.5,
-            player.worldPos.z + player.right.z * 5.2,
-          );
-        } else {
-          scratchDesired.set(
-            player.worldPos.x + player.forward.x * 5.5,
-            player.worldPos.y + 1.9,
-            player.worldPos.z + player.forward.z * 5.5,
-          );
-        }
-        camera.position.copy(scratchDesired);
-        camera.lookAt(scratchTarget);
+
+      const focus =
+        (options?.focusRunnerId
+          ? snapshot.runners.find((r) => r.id === options.focusRunnerId)
+          : undefined) ??
+        snapshot.runners.find((r) => r.isPlayer) ??
+        snapshot.runners[0];
+
+      if (focus) {
+        cameraRig.update(
+          focus,
+          dt,
+          snapshot.elapsedSec,
+          options?.broadcastAngle ?? null,
+          options?.snapCamera ?? false,
+        );
       }
-      renderer.render(scene, camera);
+      renderer.render(scene, cameraRig.camera);
     },
     setCameraAngle(angle) {
-      cameraAngle = angle;
+      cameraRig.setMode(angle);
+    },
+    addFreeLookDelta(dx) {
+      cameraRig.addFreeLookDelta(dx);
+    },
+    loadCustomVrm(url) {
+      return runners.loadCustomVrm(url);
     },
     resize(width, height) {
-      camera.aspect = width / Math.max(1, height);
-      camera.updateProjectionMatrix();
+      cameraRig.resize(width, height);
       renderer.setSize(width, height, false);
     },
     dispose() {
-      capsuleGeo.dispose();
-      headGeo.dispose();
+      runners.dispose();
       roadMat.dispose();
       renderer.dispose();
     },
