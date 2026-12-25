@@ -9,9 +9,18 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.5.1`
+현재 런타임 기준 버전: `0.6.0`
 
 ## [Unreleased]
+
+## [0.6.0] - 2026-12-25
+
+### Changed (Anime Cel-Shaded Visual Overhaul & Tier 3 Defect Fixes)
+- `src/view/toon-utils.ts`·`src/view/runner-view.ts`: 3밴드 애니메이션 툰 그라데이션 맵, 웜 인디고 반전 헐(inverted-hull) 외곽선, 캔버스 안면(하이라이트 눈·속눈썹·볼터치·미소) 및 등번호 비브(`01`~`08`) 텍스처, 나비 리본·테이퍼드 세일러 칼라·레이스 프릴 스커트·하이삭스·운동화 리그, 출발 준비(ready) 자세, 회전하는 ZONE/슬링샷 이중 에너지 링으로 교체. 포니테일·꼬리·리본의 바람 물리 X축 부호 오류(가슴 관통)와 마디 외곽선(당근 줄무늬) 제거.
+- `src/view/environment-fx.ts`·`src/view/scene.ts`: 커스텀 GLSL 그라데이션 스카이 돔(태양 헤일로), 적운 구름 군락, 애니메이션 해안 바다 셰이더(태양 윤슬 반사·너울), 흩날리는 벚꽃잎(`InstancedMesh`) 추가. 주자 추적형 2048×2048 디렉셔널 그림자 프러스텀 및 쿨 림라이트 적용.
+- `src/view/track-builder.ts`: 5종 노면별 512×512 절차적 텍스처(잔디 예초 줄무늬, 미세 아스팔트/더트 그레인, 얕은 물 코스틱 스크롤, 신사 돌계단), 출발/피니시 체크 라인 데칼 및 양면 비중복 `PROJECT STRIDE · GRAND PRIX` 배너, 둑 기반 다층 숲길 터널, 조각된 해안 섬·바위섬·등대, 관중석 응원 군중·깃발·다중 벚꽃 나무·지름길 표지판 추가. `bridge_pillar` 실제 `Box3` 상단 정렬로 도로 관통 결함 수정 및 `shrine_back_alley` 분기 중첩 제거.
+- `assets-pipeline/props/` (`start_gate`, `grandstand`, `torii_gate`, `bridge_pillar`): `rot` 피벗 오프셋 수정 및 디테일 보강 후 `uv run python build_props.py` Tier 2 검증 통과.
+- `src/view/camera-rig.ts`·`src/app/main.ts`·`src/ui/styles.css`·`index.html`: 개러지를 라이브 3D 캐릭터 쇼케이스 레이아웃(1280×720 스크롤 없이 전체 노출)으로 개편, `?testMode=1` GLB 로드 완료 즉시 리렌더 연결, 인라인 SVG 파비콘 추가로 404 콘솔 오류 제거.
 
 ## [0.5.1] - 2026-12-25
 

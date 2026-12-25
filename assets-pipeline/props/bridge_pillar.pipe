@@ -1,9 +1,13 @@
-# Coastal viaduct bridge pier (height 26m, top cap supports wide deck)
-_shaft = box(2.6, 2.2, 24.5, z0=0)
-_cap = box(11.5, 3.0, 1.8, z0=24.2)
-_foot = box(4.2, 3.6, 1.6, z0=0)
+# Upgraded sleek coastal viaduct bridge pier (height 26m, narrow cap sits cleanly UNDER deck)
+_shaft = box(2.4, 2.0, 24.4, z0=0)
+_rib_l = box(0.65, 2.4, 23.6, z0=0) | move(-1.2, 0, 0)
+_rib_r = box(0.65, 2.4, 23.6, z0=0) | move(1.2, 0, 0)
+_cap = box(12.2, 3.2, 1.75, z0=24.25)
+_foot = box(5.4, 4.4, 2.2, z0=0)
 
 bridge_pillar = _shaft
+  | add(_rib_l)
+  | add(_rib_r)
   | add(_cap)
   | add(_foot)
-  | mat("concrete")
+  | mat(color=(0.82, 0.85, 0.89), metallic=0.05, roughness=0.78)

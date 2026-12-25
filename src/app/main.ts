@@ -118,7 +118,9 @@ const bootstrap = async (): Promise<void> => {
     }
   });
 
-  const sceneHandle = createBasicScene(canvas, track);
+  const sceneHandle = createBasicScene(canvas, track, () => {
+    renderOnce(SIM_DT, true);
+  });
   const audio = createAudioEngine();
 
   // Lightweight speed lines element (pure CSS radial rays toggled by high speed / Zone)
@@ -231,8 +233,10 @@ const bootstrap = async (): Promise<void> => {
 
   const openGarage = (): void => {
     mode = 'garage';
+    sceneHandle.setCameraAngle('showcase');
     garage.updateTrack(track, ghostRecord?.bestTimeSec ?? null);
     syncOverlays();
+    renderOnce(SIM_DT, true);
   };
 
   const startRace = (loadout: TuningLoadout = activeLoadout, seed?: number): void => {
@@ -255,6 +259,7 @@ const bootstrap = async (): Promise<void> => {
     recordedGhostSamples = [];
     latestTape = null;
     mode = 'running';
+    sceneHandle.setCameraAngle('rear');
     syncOverlays();
     renderOnce(SIM_DT, true);
   };
@@ -436,6 +441,7 @@ const bootstrap = async (): Promise<void> => {
       mode === 'running' ? sampleGhostPoseAtTime(ghostRecord, snapshot.elapsedSec) : null;
     sceneHandle.render(snapshot, dt, {
       snapCamera,
+      overrideCameraMode: mode === 'garage' ? 'showcase' : null,
       broadcastAngle: activeCut?.angle ?? null,
       focusRunnerId: activeCut?.focusRunnerId ?? null,
       ghostPos: ghostPose?.pos ?? null,
