@@ -41,12 +41,12 @@ const renderSample = (ctx: BaseAudioContext, surface: SurfaceType, variant: numb
         break;
       case 'shallow_water':
         value += (low + 0.28 * white) * Math.exp(-t * 14);
-        value += tone(350 + t * 2150, t) * 0.32 * Math.exp(-t * 28);
-        value += tone(820 + t * 2400, t) * 0.12 * Math.exp(-Math.abs(t - 0.145) * 95);
+        value += tone(350 + t * 2150, t) * 0.21 * Math.exp(-t * 28);
+        value += tone(820 + t * 2400, t) * 0.069 * Math.exp(-Math.abs(t - 0.145) * 95);
         break;
       case 'stairs':
-        value += (tone(760, t) * 0.42 + tone(1770, t) * 0.25) * Math.exp(-t * 86);
-        if (t >= 0.052) value += 0.38 * data[i - Math.floor(rate * 0.052)]!;
+        value += (slap * 0.8 + tone(760, t) * 0.16 + tone(1770, t) * 0.09) * Math.exp(-t * 86);
+        if (t >= 0.052) value += 0.43 * data[i - Math.floor(rate * 0.052)]!;
         break;
     }
     value *= Math.min(1, t * 1800, (0.29 - t) * 100);
@@ -61,7 +61,10 @@ const renderSample = (ctx: BaseAudioContext, surface: SurfaceType, variant: numb
 export const createFootfalls = (ctx: AudioContext) => {
   const bank = new Map<SurfaceType, AudioBuffer[]>();
   for (const surface of ALL_SURFACES) {
-    bank.set(surface, Array.from({ length: 8 }, (_, i) => renderSample(ctx, surface, i)));
+    bank.set(
+      surface,
+      Array.from({ length: 8 }, (_, i) => renderSample(ctx, surface, i)),
+    );
   }
   return (step: Step, output: AudioNode, when: number, volume = 1, pan = 0) => {
     const index = (step.cycle % 4) * 2 + (step.foot === 'left' ? 0 : 1);

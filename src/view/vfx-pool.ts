@@ -99,6 +99,21 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
     });
   }
 
+  const ring = new THREE.RingGeometry(0.92, 1, 28);
+  const ripples = Array.from({ length: 16 }, () => {
+    const material = new THREE.MeshBasicMaterial({
+      color: 0xe3fdff,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const ripple = new THREE.Mesh(ring, material);
+    ripple.visible = false;
+    scene.add(ripple);
+    return ripple;
+  });
+  const normal = new THREE.Vector3(0, 0, 1);
+  let nextRipple = 0;
   let writeCursor = 0;
   let spawnSeq = 1;
   const pseudoRand = (): number => {
@@ -182,6 +197,7 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
 
   return {
     reset() {
+      for (const ripple of ripples) ripple.visible = false;
       writeCursor = 0;
       spawnSeq = 1;
       scratchMatrix.makeScale(0, 0, 0);
@@ -194,11 +210,27 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
     consume(snapshot, events, dt) {
       const safeDt = Math.min(0.05, Math.max(0.001, dt));
       let colorDirty = false;
+      for (const ripple of ripples) {
+        if (!ripple.visible) continue;
+        ripple.scale.addScalar(safeDt * 1.5);
+        ripple.material.opacity = Math.max(0, ripple.material.opacity - safeDt * 2);
+        ripple.visible = ripple.material.opacity > 0;
+      }
 
       for (const ev of events) {
         if (ev.tag === 'footstep') {
           const count = ev.surface === 'shallow_water' ? 7 : ev.surface === 'dirt' ? 5 : 4;
           const { contact, forward } = ev;
+          if (ev.surface === 'shallow_water') {
+            const ripple = ripples[nextRipple]!;
+            nextRipple = (nextRipple + 1) % ripples.length;
+            ripple.position.copy(contact);
+            ripple.position.y += 0.035;
+            ripple.quaternion.setFromUnitVectors(normal, scratchPos.copy(ev.up));
+            ripple.scale.setScalar(0.095);
+            ripple.material.opacity = 0.85;
+            ripple.visible = true;
+          }
           spawnBurstInternal(
             contact.x,
             contact.y + 0.02,
@@ -265,6 +297,11 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     },
     dispose() {
+      for (const ripple of ripples) {
+        scene.remove(ripple);
+        ripple.material.dispose();
+      }
+      ring.dispose();
       scene.remove(mesh);
       geo.dispose();
       mat.dispose();
