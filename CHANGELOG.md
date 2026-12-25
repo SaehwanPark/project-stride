@@ -9,9 +9,15 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.1.0`
+현재 런타임 기준 버전: `0.2.0`
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-25
+
+### Added (Phase 2 — VRM Runner, Motion & 3rd-Person Chase Camera)
+- `src/view/runner-view.ts`: `@pixiv/three-vrm` (`VRMLoaderPlugin`) 커스텀 VRM 로더 훅 및 툰 셰이딩 기반 관절형 서브컬처 러너 리그(포니테일·트윈 리본·꼬리 스프링-댐퍼 바람 물리, 속도 연동 보폭 동기화, 저체력/탈진 시 어깨 호흡 들썩임, 존·슬링샷·슬립스트림 시각 효과, 고스트 반투명 러너) 구현.
+- `src/view/camera-rig.ts`: "등짝 문제"를 해결하는 코너 바깥쪽 다이나믹 스윙 3인칭 추격 카메라, 속도·스퍼트·존 연동 FOV 확장, 마우스 Free Look 및 0.65초 자동 정면 복귀(Auto-Centering), 무할당 스크래치 벡터, 멀티 디버그/중계 카메라 앵글(`rear`, `side`, `front`, `side_track`, `low_hero`, `helicopter`, `finish_photo`) 구현.
 
 ## [0.1.0] - 2026-12-25
 
