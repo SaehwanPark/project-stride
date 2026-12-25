@@ -1100,3 +1100,18 @@ kbd {
   font-weight: 800;
   color: #f8fafc;
 }
+
+.replay-bar {
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  white-space: nowrap;
+}
+.replay-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.replay-bar button { flex: none; }
+@media (max-width: 520px) {
+  .replay-bar { padding: 6px 10px; gap: 6px; }
+  .replay-live-dot { display: none; }
+}

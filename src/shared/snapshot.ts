@@ -118,6 +118,7 @@ export interface CameraCut {
   readonly endTick: Tick;
   readonly angle: CameraCutAngle;
   readonly focusRunnerId: RunnerId;
+  readonly rivalId?: RunnerId;
   readonly reason: string;
   readonly priority: number;
 }

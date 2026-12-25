@@ -1552,6 +1552,7 @@ export interface RunnerViewPool {
     elapsedSec: number,
     poseOverride?: DebugPoseOverride | null,
     cameraPos?: Vec3 | null,
+    broadcast?: boolean,
   ): void;
   updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number): void;
   getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
@@ -1966,11 +1967,12 @@ export const createRunnerViewPool = (
   };
 
   return {
-    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null) {
+    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, broadcast = false) {
       const soloShot = poseOverride?.soloShot === true;
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
         const rig = getOrCreate(r, i);
+        rig.draftRing.visible = !broadcast && r.isPlayer;
         let tooCloseToLens = false;
         if (!r.isPlayer && cameraPos) {
           const dx = r.worldPos.x - cameraPos.x;

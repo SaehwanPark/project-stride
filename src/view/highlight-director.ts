@@ -12,6 +12,7 @@ interface ScoredEvent {
   readonly priority: number;
   readonly angle: CameraCutAngle;
   readonly focusRunnerId: RunnerId;
+  readonly rivalId?: RunnerId;
   readonly reason: string;
   readonly leadTicks: number;
   readonly trailTicks: number;
@@ -48,7 +49,8 @@ const scoreEvent = (ev: DomainEvent, playerId: RunnerId): ScoredEvent | null => 
         priority: 8,
         angle: 'side_track',
         focusRunnerId: ev.runnerId,
-        reason: '슬링샷 추월',
+        rivalId: ev.targetId,
+        reason: '슬링샷',
         leadTicks: 50,
         trailTicks: 130,
       };
@@ -59,6 +61,7 @@ const scoreEvent = (ev: DomainEvent, playerId: RunnerId): ScoredEvent | null => 
         priority: 7,
         angle: 'side_track',
         focusRunnerId: ev.passerId,
+        rivalId: ev.passedId,
         reason: `${ev.newRank}위 추월`,
         leadTicks: 55,
         trailTicks: 120,
@@ -132,6 +135,7 @@ export const buildHighlightCuts = (tape: ReplayTape): CameraCut[] => {
         endTick: asTick(end),
         angle: c.angle,
         focusRunnerId: c.focusRunnerId,
+        ...(c.rivalId ? { rivalId: c.rivalId } : {}),
         reason: c.reason,
         priority: c.priority,
       });

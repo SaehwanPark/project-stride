@@ -87,7 +87,7 @@ const bootstrap = async (): Promise<void> => {
   let latestTape: ReplayTape | null = null;
   let replayCuts = [] as ReturnType<typeof buildHighlightCuts>;
   let replayTick = 0;
-  let activeReplayCutLabel = '';
+  let lastCut: (typeof replayCuts)[number] | null = null;
   let lastSummary: RaceSummary | null = null;
   let frameCount = 0;
   let lastFrameMs = 0;
@@ -152,7 +152,7 @@ const bootstrap = async (): Promise<void> => {
     <span class="replay-live-dot"></span>
     <span class="replay-title" data-el="replay-label">하이라이트 리플레이</span>
     <button type="button" class="btn-secondary small" data-act="exit-replay">결과로</button>
-    <button type="button" class="btn-secondary small" data-act="replay-garage">개러지</button>
+    <button type="button" class="btn-secondary small" data-act="replay-retry">재도전</button>
   `;
   uiRoot.appendChild(replayBar);
   const replayLabelEl = replayBar.querySelector('[data-el="replay-label"]') as HTMLElement;
@@ -165,7 +165,7 @@ const bootstrap = async (): Promise<void> => {
       openGarage();
     }
   });
-  replayBar.querySelector('[data-act="replay-garage"]')?.addEventListener('click', () => openGarage());
+  replayBar.querySelector('[data-act="replay-retry"]')?.addEventListener('click', () => startRace());
 
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
   window.addEventListener('keydown', () => audio.unlock(), { once: true });
@@ -191,6 +191,7 @@ const bootstrap = async (): Promise<void> => {
     pendingEvents.length = 0;
     sceneHandle.resetEffects();
     mode = 'broadcast_replay';
+    sceneHandle.setCameraAngle('rear');
     syncOverlays();
     renderOnce(SIM_DT, true);
   };
@@ -255,10 +256,10 @@ const bootstrap = async (): Promise<void> => {
   const syncOverlays = (): void => {
     audio.reset();
     garage.setOpen(mode === 'garage');
-    hud.setVisible(mode === 'running' || mode === 'broadcast_replay');
+    hud.setVisible(mode === 'running');
     replayBar.classList.toggle('hidden', mode !== 'broadcast_replay');
     if (mode !== 'finished') results.hide();
-    if (mode !== 'running' && mode !== 'broadcast_replay') {
+    if (mode !== 'running') {
       speedLines.style.opacity = '0';
     }
   };
@@ -548,15 +549,17 @@ const bootstrap = async (): Promise<void> => {
           })();
     const activeCut =
       mode === 'broadcast_replay' ? findActiveCut(replayCuts, replayTick) : null;
-    if (activeCut) {
-      activeReplayCutLabel = activeCut.reason;
+    const cutChanged = activeCut !== lastCut;
+    lastCut = activeCut;
+    if (activeCut && cutChanged) {
       replayLabelEl.textContent = `하이라이트 리플레이 · ${activeCut.reason}`;
     }
 
     const ghostPose =
       mode === 'running' ? sampleGhostPoseAtTime(ghostRecord, snapshot.elapsedSec) : null;
     sceneHandle.render(snapshot, dt, {
-      snapCamera,
+      snapCamera: snapCamera || cutChanged,
+      rivalId: activeCut?.rivalId ?? null,
       overrideCameraMode: mode === 'garage' ? 'showcase' : null,
       broadcastAngle: activeCut?.angle ?? null,
       focusRunnerId: activeCut?.focusRunnerId ?? null,
@@ -567,15 +570,8 @@ const bootstrap = async (): Promise<void> => {
     });
 
     const player = snapshot.runners.find((r) => r.isPlayer);
-    if (mode === 'running' || mode === 'broadcast_replay') {
-      hud.update(
-        snapshot,
-        pendingEvents,
-        mode === 'broadcast_replay',
-        activeReplayCutLabel,
-        isTestMode(),
-      );
-
+    if (mode === 'running') {
+      hud.update(snapshot, pendingEvents, isTestMode());
       if (player) {
         const sp = poseOverride?.speedMps ?? (player.speed as number);
         const locoTag = poseOverride?.mode ?? player.locomotion.tag;
