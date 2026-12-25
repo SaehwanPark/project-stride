@@ -158,6 +158,9 @@ export const NEUTRAL_INPUT: InputFrame = {
 export type DomainEvent =
   | {
       readonly tag: 'footstep';
+      readonly foot: 'left' | 'right';
+      readonly contact: Vec3;
+      readonly forward: Vec3;
       readonly runnerId: RunnerId;
       readonly surface: SurfaceType;
       readonly intensity: Ratio01;

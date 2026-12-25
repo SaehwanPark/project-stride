@@ -79,7 +79,7 @@ const bootstrap = async (): Promise<void> => {
   });
   let prevSimState = simState;
   let physicsWorld = new TrackPhysicsWorld(track);
-  let lastEvents: DomainEvent[] = [];
+  const pendingEvents: DomainEvent[] = [];
   let recentEvents: string[] = [];
   let recordedPlayerFrames: InputFrame[] = [];
   let recordedEvents: DomainEvent[] = [];
@@ -176,7 +176,8 @@ const bootstrap = async (): Promise<void> => {
       rivalCount: latestTape.rivalCount,
     });
     prevSimState = simState;
-    lastEvents = [];
+    pendingEvents.length = 0;
+    sceneHandle.resetEffects();
     mode = 'broadcast_replay';
     syncOverlays();
     renderOnce(SIM_DT, true);
@@ -250,6 +251,8 @@ const bootstrap = async (): Promise<void> => {
   };
 
   const openGarage = (): void => {
+    pendingEvents.length = 0;
+    sceneHandle.resetEffects();
     mode = 'garage';
     sceneHandle.setCameraAngle('showcase');
     garage.updateTrack(track, ghostRecord?.bestTimeSec ?? null);
@@ -271,7 +274,8 @@ const bootstrap = async (): Promise<void> => {
       rivalCount: 7,
     });
     prevSimState = simState;
-    lastEvents = [];
+    pendingEvents.length = 0;
+    sceneHandle.resetEffects();
     recentEvents = [];
     recordedPlayerFrames = [];
     recordedEvents = [];
@@ -403,7 +407,7 @@ const bootstrap = async (): Promise<void> => {
       physicsWorld.syncRunner(r.id, r.worldPos);
     }
     physicsWorld.step();
-    lastEvents = [...outcome.events];
+    pendingEvents.push(...outcome.events);
     for (const ev of outcome.events) {
       if (ev.tag !== 'footstep') {
         recordedEvents.push(ev);
@@ -448,7 +452,7 @@ const bootstrap = async (): Promise<void> => {
     prevSimState = simState;
     const out = stepWorld(simState, inputs, track);
     simState = out.nextState;
-    lastEvents = [...out.events];
+    pendingEvents.push(...out.events);
     replayTick += 1;
   };
 
@@ -469,12 +473,12 @@ const bootstrap = async (): Promise<void> => {
 
   const renderOnce = (dt = SIM_DT, snapCamera = false, interpAlpha = 1): void => {
     const t0 = performance.now();
-    const currSnap = buildWorldSnapshot(simState, track, lastEvents);
+    const currSnap = buildWorldSnapshot(simState, track, pendingEvents);
     const snapshot =
       interpAlpha >= 0.999 || prevSimState === simState
         ? currSnap
         : (() => {
-            const prevSnap = buildWorldSnapshot(prevSimState, track, lastEvents);
+            const prevSnap = buildWorldSnapshot(prevSimState, track, []);
             const alpha = Math.max(0, Math.min(1, interpAlpha));
             return {
               ...currSnap,
@@ -553,12 +557,12 @@ const bootstrap = async (): Promise<void> => {
     if (mode === 'running' || mode === 'broadcast_replay') {
       hud.update(
         snapshot,
-        lastEvents,
+        pendingEvents,
         mode === 'broadcast_replay',
         activeReplayCutLabel,
         isTestMode(),
       );
-      audio.update(snapshot, lastEvents);
+
       if (player) {
         const sp = poseOverride?.speedMps ?? (player.speed as number);
         const locoTag = poseOverride?.mode ?? player.locomotion.tag;
@@ -573,6 +577,11 @@ const bootstrap = async (): Promise<void> => {
       }
     }
 
+    // The finish tick may change the overlay before the next paint.
+    if (pendingEvents.length || mode === 'running' || mode === 'broadcast_replay') {
+      audio.update(snapshot, pendingEvents);
+    }
+    pendingEvents.length = 0;
     const frameDt = performance.now() - t0;
     frameCount += 1;
     lastFrameMs = frameDt;
@@ -580,7 +589,7 @@ const bootstrap = async (): Promise<void> => {
   };
 
   const getTelemetry = (): DebugTelemetry => {
-    const snap = buildWorldSnapshot(simState, track, lastEvents);
+    const snap = buildWorldSnapshot(simState, track, []);
     const player = snap.runners.find((r) => r.isPlayer) ?? snap.runners[0]!;
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
     const vis = sceneHandle.getVisualTelemetry(player.id);
@@ -631,6 +640,11 @@ const bootstrap = async (): Promise<void> => {
         if (mode === 'running') stepOnce();
         else if (mode === 'broadcast_replay') stepReplayOnce();
       }
+      // Debug seeks must not play the skipped interval as a single burst.
+      if (count > 6) {
+        pendingEvents.length = 0;
+        sceneHandle.resetEffects();
+      }
       renderOnce(SIM_DT, count > 2);
       return getTelemetry();
     },
@@ -663,7 +677,7 @@ const bootstrap = async (): Promise<void> => {
       renderOnce(SIM_DT, true);
     },
     spawnFootstepVfx(foot) {
-      const snap = buildWorldSnapshot(simState, track, lastEvents);
+      const snap = buildWorldSnapshot(simState, track, []);
       const player = snap.runners.find((r) => r.isPlayer) ?? snap.runners[0];
       if (player) {
         sceneHandle.spawnTestFootstepVfx(player.id, foot, player.surface);

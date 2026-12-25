@@ -47,6 +47,7 @@ export interface BasicSceneHandle {
   ): void;
   getVisualTelemetry(runnerId?: string): SceneVisualTelemetry;
   spawnTestFootstepVfx(runnerId: string, foot: 'left' | 'right', surface: WorldSnapshot['runners'][number]['surface']): void;
+  resetEffects(): void;
   rebuildTrack(nextTrack: CompiledTrack): void;
   setCameraAngle(angle: DebugCameraMode): void;
   addFreeLookDelta(dx: number): void;
@@ -227,7 +228,7 @@ export const createBasicScene = (
         options?.poseOverride ?? null,
         cameraRig.camera.position,
       );
-      vfx.consume(snapshot, snapshot.events, dt, runners);
+      vfx.consume(snapshot, snapshot.events, dt);
       if (options?.ghostPos) {
         runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
       } else {
@@ -307,6 +308,7 @@ export const createBasicScene = (
         vfx.spawnContactBurstAt(scratchVfxFoot, surface, 8);
       }
     },
+    resetEffects: vfx.reset,
     rebuildTrack(nextTrack) {
       track = nextTrack;
       trackHandle.dispose();

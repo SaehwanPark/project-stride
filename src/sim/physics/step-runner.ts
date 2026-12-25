@@ -520,8 +520,21 @@ export const stepRunner = (
     (runner.stridePhase as number) + strideMeta.cyclesPerSec * Math.PI * 2 * SIM_DT;
   const footstepHalfCycle = Math.floor(stridePhase / Math.PI);
   if (speed > 2.5 && footstepHalfCycle > runner.lastFootstepHalfCycle) {
+    // Distance already covered since the half-cycle boundary within this tick.
+    const foot = footstepHalfCycle % 2 === 0 ? 'left' : 'right';
+    const phase = (stridePhase % Math.PI) / (2 * Math.PI);
+    const reach = clamp(strideMeta.strideLen * 0.08, 0.21, 0.48) - phase * strideMeta.strideLen;
+    const toe = trackToWorldPos(nextSample, nextD + (foot === 'left' ? -0.11 : 0.11));
+    const forward = nextSample.forward;
     events.push({
       tag: 'footstep',
+      foot,
+      forward,
+      contact: {
+        x: toe.x + forward.x * reach,
+        y: toe.y + forward.y * reach,
+        z: toe.z + forward.z * reach,
+      },
       runnerId: runner.id,
       surface: nextSample.surface,
       intensity: clampRatio01(speed / 24),
