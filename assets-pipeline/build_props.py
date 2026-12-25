@@ -22,6 +22,9 @@ MIN_BBOX_SPAN = {
     "grandstand": (12.0, 5.0, 4.5),
     "lantern": (0.7, 0.7, 2.0),
     "stairs_step": (8.5, 0.9, 0.4),
+    "scoreboard": (14.0, 1.4, 14.0),
+    "light_tower": (5.5, 1.2, 20.0),
+    "distance_pole": (1.0, 0.2, 4.2),
 }
 
 
