@@ -9,9 +9,14 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.14.1`
+현재 런타임 기준 버전: `0.14.2`
 
 ## [Unreleased]
+
+## [0.14.2] - 2026-12-25
+
+### Fixed (Rear-Chase Arm Visibility & Back-Drive `inwardY` Sign)
+- `src/view/cc0-motion.ts`: 백스윙(`drive < 0`) 시 `inwardY` 부호가 반전되어 팔이 등·머리카락 안쪽으로 숨던 버그(`+0.08 * -drive` → `+0.18 * drive`)를 수정하고, 긴머리 VRM(`Sendagaya_Shino`)을 유지한 상태에서도 후방 추격 시점에서 팔 실루엣이 선명하게 드러나도록 `dropZ -1.36 → -1.28`, 백스윙 외측 오픈 보너스(`backDropBonus 0.14`), `backAmp 0.96 + speedNorm * 0.30 + (zone 0.08 / spurt 0.04)`, `elbowBase 1.22 / elbowDyn 0.36`으로 튜닝.
 
 ## [0.14.1] - 2026-12-25
 
