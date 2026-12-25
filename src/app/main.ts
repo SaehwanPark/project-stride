@@ -449,7 +449,7 @@ const bootstrap = async (): Promise<void> => {
       ghostPos: ghostPose?.pos ?? null,
       ghostYaw: ghostPose?.yaw ?? 0,
       ghostPhase: ghostPose?.phase ?? 0,
-      poseOverride,
+      poseOverride: mode === 'garage' ? { soloShot: true } : poseOverride,
     });
 
     const player = snapshot.runners.find((r) => r.isPlayer);
@@ -534,7 +534,7 @@ const bootstrap = async (): Promise<void> => {
         if (mode === 'running') stepOnce();
         else if (mode === 'broadcast_replay') stepReplayOnce();
       }
-      renderOnce(SIM_DT);
+      renderOnce(SIM_DT, count > 2);
       return getTelemetry();
     },
     getTelemetry,

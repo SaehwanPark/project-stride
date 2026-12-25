@@ -18,6 +18,75 @@ const configureCanvasTex = (canvas: HTMLCanvasElement, repeatY = true): THREE.Ca
   return tex;
 };
 
+/** Smooth linear anime foliage shader: sunlit crown crests -> rich cool shadow undersides! */
+const FOLIAGE_VERT = /* glsl */ `
+  varying vec3 vNormal;
+  varying vec3 vLocalPos;
+  varying vec3 vWorldPos;
+  void main() {
+    vLocalPos = position;
+    vNormal = normalize(mat3(modelMatrix) * normal);
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const FOLIAGE_FRAG = /* glsl */ `
+  uniform vec3 uLitColor;
+  uniform vec3 uMidColor;
+  uniform vec3 uShadeColor;
+  uniform vec3 uSunDir;
+  varying vec3 vNormal;
+  varying vec3 vLocalPos;
+  varying vec3 vWorldPos;
+
+  vec3 toLin(vec3 srgb) {
+    return pow(max(srgb, vec3(0.0)), vec3(2.2));
+  }
+
+  void main() {
+    // Transfer smooth spherical crown normal outward from center for painterly Ghibli/Cygames volume!
+    vec3 sphereN = normalize(vLocalPos + vec3(0.0, 0.25, 0.0));
+    vec3 N = normalize(mix(normalize(vNormal), sphereN, 0.78));
+    vec3 L = normalize(uSunDir);
+    vec3 V = normalize(cameraPosition - vWorldPos);
+
+    float ndl = dot(N, L) * 0.5 + 0.5;
+    float crownTop = smoothstep(-0.65, 0.85, sphereN.y);
+    float lightBand = ndl * 0.62 + crownTop * 0.38;
+
+    // Subtle painterly leaf-cluster breakup pattern
+    float dapple = sin(vWorldPos.x * 1.45) * cos(vWorldPos.z * 1.35) * 0.06;
+    float v = lightBand + dapple;
+
+    vec3 col = mix(toLin(uShadeColor), toLin(uMidColor), smoothstep(0.32, 0.52, v));
+    col = mix(col, toLin(uLitColor), smoothstep(0.58, 0.78, v));
+
+    // Soft sunlit backlit edge glow on foliage silhouette
+    float rim = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 3.0) * smoothstep(0.2, 0.9, crownTop);
+    col += toLin(uLitColor) * rim * 0.22;
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+const createFoliageMaterial = (
+  litHex: number,
+  midHex: number,
+  shadeHex: number,
+): THREE.ShaderMaterial =>
+  new THREE.ShaderMaterial({
+    vertexShader: FOLIAGE_VERT,
+    fragmentShader: FOLIAGE_FRAG,
+    uniforms: {
+      uLitColor: { value: new THREE.Color(litHex) },
+      uMidColor: { value: new THREE.Color(midHex) },
+      uShadeColor: { value: new THREE.Color(shadeHex) },
+      uSunDir: { value: new THREE.Vector3(0.48, 0.68, -0.55).normalize() },
+    },
+  });
+
 /** Draws shared crisp beveled racing curbs and edge lines on surface textures. */
 const drawCurbsAndLines = (
   ctx: CanvasRenderingContext2D,
@@ -26,138 +95,149 @@ const drawCurbsAndLines = (
   curbB: string,
   centerLine = true,
 ): void => {
-  const curbW = 28;
-  const segH = 64;
+  const curbW = Math.round(size * 0.056);
+  const segH = Math.round(size * 0.125);
   for (let y = 0; y < size; y += segH) {
     ctx.fillStyle = (y / segH) % 2 === 0 ? curbA : curbB;
     ctx.fillRect(0, y, curbW, segH);
     ctx.fillRect(size - curbW, y, curbW, segH);
   }
+  // Subtle AO groove between curb and running lane
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+  ctx.fillRect(curbW, 0, 5, size);
+  ctx.fillRect(size - curbW - 5, 0, 5, size);
+
   // Crisp inner white border line separating curb from running lane
-  ctx.fillStyle = 'rgba(255,255,255,0.88)';
-  ctx.fillRect(curbW, 0, 8, size);
-  ctx.fillRect(size - curbW - 8, 0, 8, size);
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.fillRect(curbW + 5, 0, Math.round(size * 0.015), size);
+  ctx.fillRect(size - curbW - 5 - Math.round(size * 0.015), 0, Math.round(size * 0.015), size);
 
   if (centerLine) {
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    for (let y = 16; y < size; y += 128) {
-      ctx.fillRect(size * 0.5 - 4, y, 8, 56);
+    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    const dashW = Math.round(size * 0.014);
+    for (let y = 32; y < size; y += 256) {
+      ctx.fillRect(size * 0.5 - dashW * 0.5, y, dashW, 112);
     }
   }
 };
 
+/** 1024x1024 crisp sunlit racing surface atlases (Uma Musume vibrant color palette!). */
 const createSurfaceTextures = (): Record<SurfaceType, THREE.CanvasTexture> => {
-  const size = 512;
+  const size = 1024;
   const rng = createViewRng(1337);
 
-  // 1. Asphalt (smooth sunlit coastal Grand Prix tarmac with fine aggregate)
+  // 1. Asphalt (crisp sunlit coastal Grand Prix blue-slate tarmac with lane grooves!)
   const asphaltCanvas = document.createElement('canvas');
   asphaltCanvas.width = size;
   asphaltCanvas.height = size;
   const aCtx = asphaltCanvas.getContext('2d')!;
-  aCtx.fillStyle = '#475569';
+  aCtx.fillStyle = '#334155';
   aCtx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 14000; i++) {
+  for (let i = 0; i < 24000; i++) {
     const x = rng() * size;
     const y = rng() * size;
-    const v = 64 + Math.floor(rng() * 24);
-    aCtx.fillStyle = `rgb(${v},${v + 8},${v + 18})`;
-    aCtx.fillRect(x, y, 1.25, 1.25);
+    const v = 42 + Math.floor(rng() * 28);
+    aCtx.fillStyle = `rgb(${v},${v + 11},${v + 24})`;
+    aCtx.fillRect(x, y, 2, 2);
   }
-  // Subtle racing lane worn strips for speed optical flow
-  aCtx.fillStyle = 'rgba(255,255,255,0.038)';
-  aCtx.fillRect(size * 0.2, 0, 56, size);
-  aCtx.fillRect(size * 0.68, 0, 56, size);
+  // Distinct subtle racing lane optical-flow wear tracks
+  aCtx.fillStyle = 'rgba(255,255,255,0.045)';
+  aCtx.fillRect(size * 0.18, 0, 120, size);
+  aCtx.fillRect(size * 0.7, 0, 120, size);
+  aCtx.fillStyle = 'rgba(15,23,42,0.16)';
+  aCtx.fillRect(size * 0.44, 0, 120, size);
   drawCurbsAndLines(aCtx, size, '#ef4444', '#fffdf8', true);
 
-  // 2. Turf (Uma Musume iconic manicured emerald mowed stripes!)
+  // 2. Turf (Uma Musume signature rich vibrant emerald-jade mowed stripes + blade grain!)
   const turfCanvas = document.createElement('canvas');
   turfCanvas.width = size;
   turfCanvas.height = size;
   const tCtx = turfCanvas.getContext('2d')!;
-  for (let y = 0; y < size; y += 64) {
-    tCtx.fillStyle = (y / 64) % 2 === 0 ? '#2ea853' : '#3ec464';
-    tCtx.fillRect(0, y, size, 64);
+  const stripeH = 128;
+  for (let y = 0; y < size; y += stripeH) {
+    tCtx.fillStyle = (y / stripeH) % 2 === 0 ? '#1e9644' : '#2eb854';
+    tCtx.fillRect(0, y, size, stripeH);
   }
-  for (let i = 0; i < 3600; i++) {
+  for (let i = 0; i < 16000; i++) {
     const x = rng() * size;
     const y = rng() * size;
-    tCtx.fillStyle = rng() > 0.5 ? 'rgba(200,255,180,0.22)' : 'rgba(20,90,40,0.18)';
-    tCtx.fillRect(x, y, 2, 7);
+    tCtx.fillStyle = rng() > 0.45 ? 'rgba(198,255,156,0.22)' : 'rgba(12,68,30,0.2)';
+    tCtx.fillRect(x, y, 2.5, 11);
   }
-  drawCurbsAndLines(tCtx, size, '#f8fafc', '#22c55e', false);
+  drawCurbsAndLines(tCtx, size, '#ffffff', '#16a34a', false);
 
-  // 3. Dirt (smooth warm packed ochre track with fine soil grain)
+  // 3. Dirt (warm golden-ochre groomed track with linear harrow rakes!)
   const dirtCanvas = document.createElement('canvas');
   dirtCanvas.width = size;
   dirtCanvas.height = size;
   const dCtx = dirtCanvas.getContext('2d')!;
-  dCtx.fillStyle = '#c48f5a';
+  dCtx.fillStyle = '#c98842';
   dCtx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 12000; i++) {
+  for (let x = 0; x < size; x += 14) {
+    dCtx.fillStyle = (x / 14) % 2 === 0 ? 'rgba(248,214,158,0.12)' : 'rgba(112,62,22,0.12)';
+    dCtx.fillRect(x, 0, 7, size);
+  }
+  for (let i = 0; i < 20000; i++) {
     const x = rng() * size;
     const y = rng() * size;
-    const light = rng() > 0.45;
-    dCtx.fillStyle = light ? 'rgba(244,210,164,0.2)' : 'rgba(122,76,38,0.18)';
-    dCtx.fillRect(x, y, 1.5, 2);
+    dCtx.fillStyle = rng() > 0.48 ? 'rgba(255,226,176,0.24)' : 'rgba(104,54,20,0.22)';
+    dCtx.fillRect(x, y, 2.2, 3.2);
   }
-  // Subtle compacted ruts
-  dCtx.fillStyle = 'rgba(105,64,32,0.12)';
-  dCtx.fillRect(size * 0.25, 0, 44, size);
-  dCtx.fillRect(size * 0.67, 0, 44, size);
-  drawCurbsAndLines(dCtx, size, '#d97706', '#fef3c7', false);
+  drawCurbsAndLines(dCtx, size, '#ea580c', '#fef3c7', false);
 
-  // 4. Shallow water (crystal turquoise riverbed + shimmering caustics!)
+  // 4. Shallow water (crystal luminous turquoise riverbed + organic caustic ripple network!)
   const waterCanvas = document.createElement('canvas');
   waterCanvas.width = size;
   waterCanvas.height = size;
   const wCtx = waterCanvas.getContext('2d')!;
-  wCtx.fillStyle = '#0ea5c6';
-  wCtx.fillRect(0, 0, size, size);
-  // Subtle bright stone cobbles underneath
-  for (let i = 0; i < 420; i++) {
-    const x = rng() * size;
-    const y = rng() * size;
-    const r = 6 + rng() * 14;
-    wCtx.fillStyle = rng() > 0.5 ? 'rgba(14,116,144,0.32)' : 'rgba(186,230,253,0.24)';
-    wCtx.beginPath();
-    wCtx.ellipse(x, y, r, r * 0.68, rng() * Math.PI, 0, Math.PI * 2);
-    wCtx.fill();
+  const imgData = wCtx.createImageData(size, size);
+  const px = imgData.data;
+  for (let y = 0; y < size; y++) {
+    const ny = (y / size) * Math.PI * 2;
+    for (let x = 0; x < size; x++) {
+      const nx = (x / size) * Math.PI * 2;
+      const w1 = Math.sin(nx * 4.0 + Math.sin(ny * 3.0) * 1.4);
+      const w2 = Math.sin(ny * 5.0 - Math.cos(nx * 4.0) * 1.2);
+      const w3 = Math.sin(nx * 3.0 + ny * 3.0 + Math.sin(nx * 5.0 - ny * 2.0));
+      const ridge = 1.0 - Math.abs(w1 + w2 + w3) / 3.0;
+      const caustic = Math.pow(Math.max(0, ridge), 6.0);
+      const bedNoise = 0.5 + 0.5 * Math.sin(nx * 8.0 + w2) * Math.cos(ny * 7.0 + w1);
+      const idx = (y * size + x) * 4;
+      px[idx] = Math.min(255, Math.round(14 + bedNoise * 16 + caustic * 215));
+      px[idx + 1] = Math.min(255, Math.round(146 + bedNoise * 26 + caustic * 104));
+      px[idx + 2] = Math.min(255, Math.round(192 + bedNoise * 22 + caustic * 62));
+      px[idx + 3] = 255;
+    }
   }
-  // Sparkling white caustic wave arcs
-  wCtx.strokeStyle = 'rgba(240,249,255,0.52)';
-  wCtx.lineWidth = 3;
-  for (let i = 0; i < 90; i++) {
-    const x = rng() * size;
-    const y = rng() * size;
-    wCtx.beginPath();
-    wCtx.arc(x, y, 10 + rng() * 20, 0.2, 2.3);
-    wCtx.stroke();
-  }
+  wCtx.putImageData(imgData, 0, 0);
   drawCurbsAndLines(wCtx, size, '#e0f2fe', '#0284c7', false);
 
-  // 5. Shrine stone stairs (carved warm flagstone steps + vermilion side edge)
+  // 5. Shrine stone stairs (rich carved warm granite flagstones + moss joints + vermilion curb!)
   const stairCanvas = document.createElement('canvas');
   stairCanvas.width = size;
   stairCanvas.height = size;
   const sCtx = stairCanvas.getContext('2d')!;
-  const stepH = 32;
+  const stepH = 64;
   for (let y = 0; y < size; y += stepH) {
-    sCtx.fillStyle = (y / stepH) % 2 === 0 ? '#d8ccb8' : '#cec0a8';
+    sCtx.fillStyle = (y / stepH) % 2 === 0 ? '#cfc0a6' : '#c2b296';
     sCtx.fillRect(0, y, size, stepH);
-    // Step riser shadow line
-    sCtx.fillStyle = 'rgba(72,58,44,0.42)';
-    sCtx.fillRect(0, y, size, 5);
+    // Crisp dark riser shadow
+    sCtx.fillStyle = 'rgba(58,44,32,0.52)';
+    sCtx.fillRect(0, y, size, 10);
     // Sunlit bevel edge
-    sCtx.fillStyle = 'rgba(255,250,238,0.55)';
-    sCtx.fillRect(0, y + 5, size, 3);
-    // Vertical stone joints
-    for (let x = ((y / stepH) % 2) * 32; x < size; x += 64) {
-      sCtx.fillStyle = 'rgba(85,70,54,0.28)';
-      sCtx.fillRect(x, y, 2, stepH);
+    sCtx.fillStyle = 'rgba(255,248,232,0.64)';
+    sCtx.fillRect(0, y + 10, size, 6);
+    // Vertical stone joints + subtle lichen moss specks
+    for (let x = ((y / stepH) % 2) * 64; x < size; x += 128) {
+      sCtx.fillStyle = 'rgba(66,52,38,0.34)';
+      sCtx.fillRect(x, y, 4, stepH);
+      if (rng() > 0.6) {
+        sCtx.fillStyle = 'rgba(74,124,62,0.28)';
+        sCtx.fillRect(x - 10, y + 2, 24, 9);
+      }
     }
   }
-  drawCurbsAndLines(sCtx, size, '#c2410c', '#fef3c7', false);
+  drawCurbsAndLines(sCtx, size, '#dc2626', '#fef3c7', false);
 
   return {
     asphalt: configureCanvasTex(asphaltCanvas),
@@ -178,7 +258,7 @@ const createCheckeredLineTexture = (): THREE.CanvasTexture => {
   const cell = 32;
   for (let y = 0; y < h; y += cell) {
     for (let x = 0; x < w; x += cell) {
-      ctx.fillStyle = ((x / cell + y / cell) % 2 === 0) ? '#ffffff' : '#0f172a';
+      ctx.fillStyle = (x / cell + y / cell) % 2 === 0 ? '#ffffff' : '#0f172a';
       ctx.fillRect(x, y, cell, cell);
     }
   }
@@ -193,13 +273,12 @@ const createStartBannerTexture = (): THREE.CanvasTexture => {
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createLinearGradient(0, 0, w, 0);
-  grad.addColorStop(0, '#0369a1');
+  grad.addColorStop(0, '#02468a');
   grad.addColorStop(0.5, '#0284c7');
-  grad.addColorStop(1, '#0369a1');
+  grad.addColorStop(1, '#02468a');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Checkered end blocks
   const sq = 16;
   for (let side = 0; side < 2; side++) {
     const startX = side === 0 ? 0 : w - sq * 4;
@@ -211,10 +290,9 @@ const createStartBannerTexture = (): THREE.CanvasTexture => {
     }
   }
 
-  // Crisp gold accent lines
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(64, 8, w - 128, 6);
-  ctx.fillRect(64, h - 14, w - 128, 6);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(64, 8, w - 128, 7);
+  ctx.fillRect(64, h - 15, w - 128, 7);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = 'italic 900 54px system-ui, -apple-system, sans-serif';
@@ -222,6 +300,68 @@ const createStartBannerTexture = (): THREE.CanvasTexture => {
   ctx.textBaseline = 'middle';
   ctx.fillText('PROJECT STRIDE  ·  GRAND PRIX', w * 0.5, h * 0.52);
 
+  return configureCanvasTex(canvas, false);
+};
+
+const createGrandstandBannerTexture = (label: string, bgHex: string, accentHex: string): THREE.CanvasTexture => {
+  const w = 1024;
+  const h = 192;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, w, h);
+
+  // Diagonal racing stripes on edges
+  ctx.fillStyle = accentHex;
+  for (let s = 0; s < 3; s++) {
+    ctx.beginPath();
+    ctx.moveTo(s * 54, 0);
+    ctx.lineTo(s * 54 + 30, 0);
+    ctx.lineTo(s * 54 + 78, h);
+    ctx.lineTo(s * 54 + 48, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillRect(0, h - 18, w, 18);
+  ctx.fillRect(0, 0, w, 12);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'italic 900 72px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, w * 0.54, h * 0.52);
+
+  return configureCanvasTex(canvas, false);
+};
+
+const createGraphicFlagTexture = (baseHex: string, stripeHex: string, badge: string): THREE.CanvasTexture => {
+  const w = 256;
+  const h = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = stripeHex;
+  ctx.fillRect(0, h * 0.66, w, h * 0.18);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, h * 0.16, w, h * 0.1);
+  // Crisp racing diamond crest
+  ctx.beginPath();
+  ctx.moveTo(w * 0.36, h * 0.48);
+  ctx.lineTo(w * 0.48, h * 0.24);
+  ctx.lineTo(w * 0.6, h * 0.48);
+  ctx.lineTo(w * 0.48, h * 0.72);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = baseHex;
+  ctx.font = '900 32px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(badge, w * 0.48, h * 0.49);
   return configureCanvasTex(canvas, false);
 };
 
@@ -264,7 +404,6 @@ const buildSurfaceSubRibbon = (
   return mesh;
 };
 
-/** Splits a spline sample list into contiguous surface runs so each surface uses its own crisp texture! */
 const buildTexturedTrackRibbons = (
   samples: readonly SplineSample[],
   materials: Record<SurfaceType, THREE.Material>,
@@ -276,7 +415,6 @@ const buildTexturedTrackRibbons = (
     const isEnd = i === samples.length;
     const changed = !isEnd && samples[i]!.surface !== samples[runStart]!.surface;
     if (isEnd || changed) {
-      // Overlap by 1 sample so there are zero cracks between surface transitions
       const sliceEnd = Math.min(samples.length, i + 1);
       const slice = samples.slice(runStart, sliceEnd);
       if (slice.length >= 2) {
@@ -289,19 +427,18 @@ const buildTexturedTrackRibbons = (
   }
 };
 
-/** Clean raised concrete viaduct deck skirt sitting BELOW the surface ribbon to eliminate curb clipping. */
 const buildDeckSkirt = (
   samples: readonly SplineSample[],
   material: THREE.Material,
 ): THREE.Mesh => {
   const positions: number[] = [];
   const indices: number[] = [];
-  const depth = 1.8;
+  const depth = 1.85;
 
   for (let i = 0; i < samples.length; i++) {
     const s = samples[i]!;
-    const hw = (s.width as number) * 0.5 + 0.38;
-    const topY = -0.02; // strictly below top road ribbon
+    const hw = (s.width as number) * 0.5 + 0.42;
+    const topY = -0.02;
     positions.push(
       s.position.x - s.right.x * hw,
       s.position.y - s.right.y * hw + topY,
@@ -322,7 +459,6 @@ const buildDeckSkirt = (
       indices.push(b, b + 1, n, b + 1, n + 1, n);
       indices.push(b + 2, n + 2, b + 3, b + 3, n + 2, n + 3);
       indices.push(b + 1, b + 3, n + 1, b + 3, n + 3, n + 1);
-      // Top shoulder apron
       indices.push(b, n, b + 2, b + 2, n, n + 2);
     }
   }
@@ -337,24 +473,45 @@ const buildDeckSkirt = (
   return mesh;
 };
 
-/**
- * Replaces the green ribbed torus caterpillar with an organic, sunlit, multi-tone woodland
- * canopy tunnel seated firmly on earthen hillside banks on BOTH sides of the road!
- */
+const SUNBEAM_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const SUNBEAM_FRAG = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    float vFade = smoothstep(0.0, 0.45, vUv.y) * smoothstep(1.0, 0.15, vUv.y);
+    float edgeFade = sin(vUv.x * 3.14159) * 0.65;
+    float alpha = vFade * edgeFade * 0.085;
+    gl_FragColor = vec4(1.0, 0.94, 0.72, alpha);
+  }
+`;
+
+/** Lush organic woodland canopy tunnel with painterly Ghibli/Cygames foliage + golden sunbeams! */
 const buildLushForestTunnel = (track: CompiledTrack, group: THREE.Group): void => {
   const rng = createViewRng(777);
-  const bankMat = createAnimeToonMaterial(0x4b7f41);
-  const trunkMat = createAnimeToonMaterial(0x5c4033);
-  const leafMats = [
-    createAnimeToonMaterial(0x1f6e3a),
-    createAnimeToonMaterial(0x2d8a4e),
-    createAnimeToonMaterial(0x4ba856),
-    createAnimeToonMaterial(0x74c65c),
-  ];
-  const sakuraMat = createAnimeToonMaterial(0xffb7d5);
+  const bankMat = createAnimeToonMaterial(0x46883e);
+  const trunkMat = createAnimeToonMaterial(0x5a3e2e);
+  const leafMatRich = createFoliageMaterial(0x88eb62, 0x329f4e, 0x1d6245);
+  const leafMatDeep = createFoliageMaterial(0x64d262, 0x268649, 0x18523e);
+  const sakuraMat = createFoliageMaterial(0xfff4f9, 0xffbcd8, 0xd47da9);
 
-  const puffGeo = new THREE.IcosahedronGeometry(1, 2);
-  const trunkGeo = new THREE.CylinderGeometry(0.42, 0.72, 11.5, 8);
+  const puffGeo = new THREE.SphereGeometry(1, 14, 12);
+  const trunkGeo = new THREE.CylinderGeometry(0.42, 0.72, 12, 8);
+  const beamGeo = new THREE.ConeGeometry(4.2, 23, 14, 1, true);
+  const beamMat = new THREE.ShaderMaterial({
+    vertexShader: SUNBEAM_VERT,
+    fragmentShader: SUNBEAM_FRAG,
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+
   const bankPositions: number[] = [];
   const bankIndices: number[] = [];
 
@@ -365,12 +522,11 @@ const buildLushForestTunnel = (track: CompiledTrack, group: THREE.Group): void =
       const s = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
       const hw = (s.width as number) * 0.5 + 0.35;
 
-      // Grounded grassy hillside embankment walls running down into the ocean/earth
       for (const side of [-1, 1]) {
         const innerX = s.position.x + s.right.x * side * hw;
         const innerZ = s.position.z + s.right.z * side * hw;
-        const outerX = s.position.x + s.right.x * side * (hw + 20);
-        const outerZ = s.position.z + s.right.z * side * (hw + 20);
+        const outerX = s.position.x + s.right.x * side * (hw + 22);
+        const outerZ = s.position.z + s.right.z * side * (hw + 22);
         bankPositions.push(
           innerX, s.position.y - 0.1, innerZ,
           outerX, s.position.y - 14.0, outerZ,
@@ -380,20 +536,17 @@ const buildLushForestTunnel = (track: CompiledTrack, group: THREE.Group): void =
       if (i < steps) {
         const b = i * 4;
         const n = (i + 1) * 4;
-        // Left bank
         bankIndices.push(b, n, b + 1, b + 1, n, n + 1);
-        // Right bank
         bankIndices.push(b + 2, b + 3, n + 2, b + 3, n + 3, n + 2);
       }
 
-      // Gnarled rooted trees along both embankments
       if (i % 2 === 0) {
         for (const side of [-1, 1]) {
-          const offset = hw + 2.3 + rng() * 1.4;
+          const offset = hw + 2.5 + rng() * 1.4;
           const trunk = new THREE.Mesh(trunkGeo, trunkMat);
           trunk.position.set(
             s.position.x + s.right.x * side * offset,
-            s.position.y + 4.4,
+            s.position.y + 4.8,
             s.position.z + s.right.z * side * offset,
           );
           trunk.rotation.z = side * (0.14 + rng() * 0.12);
@@ -402,43 +555,37 @@ const buildLushForestTunnel = (track: CompiledTrack, group: THREE.Group): void =
         }
       }
 
-      // Layered multi-tone leafy puffs arching organically overhead (wide airy clearance for side cameras!)
+      // Layered painterly woodland canopy puffs
       const archPuffs = 7;
       for (let k = 0; k < archPuffs; k++) {
         const frac = k / (archPuffs - 1);
         const ang = frac * Math.PI;
-        const rX = hw + 6.4 + (rng() - 0.5) * 1.4;
-        const rY = 10.6 + Math.sin(ang) * 2.8 + (rng() - 0.5) * 1.2;
-        const isSakura = rng() > 0.86;
-        const mat = isSakura ? sakuraMat : leafMats[Math.floor(rng() * leafMats.length)]!;
+        const rX = hw + 6.8 + (rng() - 0.5) * 1.4;
+        const rY = 11.2 + Math.sin(ang) * 3.0 + (rng() - 0.5) * 1.2;
+        const rPick = rng();
+        const mat = rPick > 0.85 ? sakuraMat : rPick > 0.4 ? leafMatRich : leafMatDeep;
         const puff = new THREE.Mesh(puffGeo, mat);
         puff.position.set(
           s.position.x + s.right.x * Math.cos(ang) * rX,
-          s.position.y + Math.sin(ang) * rY + 2.8,
+          s.position.y + Math.sin(ang) * rY + 2.9,
           s.position.z + s.right.z * Math.cos(ang) * rX,
         );
-        const sc = 3.0 + rng() * 2.0;
-        puff.scale.set(sc * 1.15, sc * 0.88, sc * 1.25);
+        const sc = 3.2 + rng() * 2.1;
+        puff.scale.set(sc * 1.22, sc * 0.84, sc * 1.28);
         group.add(puff);
       }
 
-      // Extra outer flank tree crowns to blend the embankment into a full forest hillside
-      if (i % 3 === 0) {
-        for (const side of [-1, 1]) {
-          const flank = new THREE.Mesh(
-            puffGeo,
-            leafMats[Math.floor(rng() * leafMats.length)]!,
-          );
-          const off = hw + 7.5 + rng() * 7.5;
-          flank.position.set(
-            s.position.x + s.right.x * side * off,
-            s.position.y + 1.0 + rng() * 3.5,
-            s.position.z + s.right.z * side * off,
-          );
-          const sc = 5.5 + rng() * 4.5;
-          flank.scale.set(sc * 1.2, sc * 0.9, sc * 1.2);
-          group.add(flank);
-        }
+      // Diagonal dappled sunlit golden shafts slicing down through forest tunnel!
+      if (i % 6 === 3) {
+        const beam = new THREE.Mesh(beamGeo, beamMat);
+        beam.position.set(
+          s.position.x + s.right.x * (rng() - 0.5) * 4,
+          s.position.y + 6.5,
+          s.position.z + s.right.z * (rng() - 0.5) * 4,
+        );
+        beam.rotation.z = -0.34;
+        beam.rotation.x = 0.12;
+        group.add(beam);
       }
     }
   }
@@ -455,45 +602,70 @@ const buildLushForestTunnel = (track: CompiledTrack, group: THREE.Group): void =
   }
 };
 
-/** Organic sculpted coastal islands with sandy shore, foam rings, cedar & sakura groves, and lighthouse. */
+/** Coastal islands with sandy beach -> cliff rock strata -> vibrant emerald meadow vertex colors! */
 const buildSculptedIslands = (group: THREE.Group): void => {
   const rng = createViewRng(5512);
-  const sandMat = createAnimeToonMaterial(0xf3dfb2);
-  const grassMat = createAnimeToonMaterial(0x3f9142);
-  const cliffMat = createAnimeToonMaterial(0x7c8594);
+  const sandMat = createAnimeToonMaterial(0xf5dfad);
   const foamMat = new THREE.MeshBasicMaterial({
-    color: 0xf0f9ff,
+    color: 0xe6f8ff,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.78,
     depthWrite: false,
   });
-  const cedarLeafMat = createAnimeToonMaterial(0x1e6b3a);
-  const sakuraLeafMat = createAnimeToonMaterial(0xffb7d5);
-  const trunkMat = createAnimeToonMaterial(0x5c4033);
+  const cedarMat = createFoliageMaterial(0x88e662, 0x329e4c, 0x1d5f42);
+  const sakuraMat = createFoliageMaterial(0xfff4f9, 0xffbdd9, 0xd47da9);
+  const trunkMat = createAnimeToonMaterial(0x593d2e);
+  const cliffMat = createAnimeToonMaterial(0x7e8899);
+  const grassStrataMat = new THREE.MeshToonMaterial({ vertexColors: true });
 
-  const buildIsland = (cx: number, cz: number, radius: number, height: number, addLighthouse = false): void => {
-    const segs = 28;
+  const cSand = new THREE.Color(0xf0d8a5);
+  const cRock = new THREE.Color(0x90877a);
+  const cGrassMid = new THREE.Color(0x3a9a44);
+  const cGrassTop = new THREE.Color(0x6dd257);
+  const tmpCol = new THREE.Color();
+
+  const buildIsland = (
+    cx: number,
+    cz: number,
+    radius: number,
+    height: number,
+    addLighthouse = false,
+    addShrineHall = false,
+  ): void => {
+    const segs = 32;
     const geo = new THREE.PlaneGeometry(radius * 2, radius * 2, segs, segs);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position as THREE.BufferAttribute;
+    const colors = new Float32Array(pos.count * 3);
+
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
       const d = Math.hypot(x, z) / radius;
       const ridge =
-        Math.sin(x * 0.045 + cx * 0.1) * 0.18 +
+        Math.sin(x * 0.045 + cx * 0.1) * 0.2 +
         Math.cos(z * 0.055 + cz * 0.1) * 0.16;
       const mound = Math.max(0, 1 - d * d) * (1 + ridge);
       const y = -5.5 + mound * (height + 5.5);
       pos.setY(i, y);
+
+      // Height + slope coastal strata coloring!
+      const hNorm = Math.max(0, Math.min(1, (y + 3.5) / (height + 2)));
+      if (hNorm < 0.12) tmpCol.copy(cSand);
+      else if (hNorm < 0.28) tmpCol.copy(cRock).lerp(cGrassMid, (hNorm - 0.12) / 0.16);
+      else tmpCol.copy(cGrassMid).lerp(cGrassTop, Math.min(1, (hNorm - 0.28) / 0.65));
+
+      colors[i * 3] = tmpCol.r;
+      colors[i * 3 + 1] = tmpCol.g;
+      colors[i * 3 + 2] = tmpCol.b;
     }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.computeVertexNormals();
-    const island = new THREE.Mesh(geo, grassMat);
+    const island = new THREE.Mesh(geo, grassStrataMat);
     island.position.set(cx, 0, cz);
     island.receiveShadow = true;
     group.add(island);
 
-    // Subtle sandy shoreline shelf + crisp white foam ring at sea level
     const shore = new THREE.Mesh(
       new THREE.CylinderGeometry(radius * 0.9, radius * 1.02, 2.2, 28),
       sandMat,
@@ -502,17 +674,17 @@ const buildSculptedIslands = (group: THREE.Group): void => {
     group.add(shore);
 
     const foam = new THREE.Mesh(
-      new THREE.RingGeometry(radius * 0.98, radius * 1.12, 32),
+      new THREE.RingGeometry(radius * 0.98, radius * 1.14, 36),
       foamMat,
     );
     foam.rotation.x = -Math.PI / 2;
-    foam.position.set(cx, -3.65, cz);
+    foam.position.set(cx, -3.62, cz);
     group.add(foam);
 
-    // Scatter lush cedar & sakura trees across the upper slopes
-    const treeCount = Math.min(28, Math.floor(radius * 0.35));
-    const crownGeo = new THREE.IcosahedronGeometry(1, 1);
-    const trunkGeo = new THREE.CylinderGeometry(0.4, 0.65, 5, 6);
+    // Painterly multi-puff clustered trees
+    const treeCount = Math.min(28, Math.floor(radius * 0.36));
+    const crownGeo = new THREE.SphereGeometry(1, 12, 10);
+    const trunkGeo = new THREE.CylinderGeometry(0.4, 0.65, 5.2, 6);
     for (let t = 0; t < treeCount; t++) {
       const ang = rng() * Math.PI * 2;
       const dist = radius * (0.12 + rng() * 0.62);
@@ -523,42 +695,75 @@ const buildSculptedIslands = (group: THREE.Group): void => {
       if (ly < 0.2) continue;
 
       const isSakura = rng() > 0.72;
+      const mat = isSakura ? sakuraMat : cedarMat;
       const trunk = new THREE.Mesh(trunkGeo, trunkMat);
       trunk.position.set(cx + lx, ly + 1.5, cz + lz);
       group.add(trunk);
 
-      const crown = new THREE.Mesh(crownGeo, isSakura ? sakuraLeafMat : cedarLeafMat);
       const sc = 3.2 + rng() * 2.8;
-      crown.position.set(cx + lx, ly + 4.8 + sc * 0.35, cz + lz);
-      crown.scale.set(sc * 1.1, sc * 0.92, sc * 1.1);
-      group.add(crown);
+      const c1 = new THREE.Mesh(crownGeo, mat);
+      c1.position.set(cx + lx, ly + 4.8 + sc * 0.35, cz + lz);
+      c1.scale.set(sc * 1.18, sc * 0.85, sc * 1.12);
+      const c2 = new THREE.Mesh(crownGeo, mat);
+      c2.position.set(cx + lx + sc * 0.55, ly + 4.4 + sc * 0.2, cz + lz - sc * 0.3);
+      c2.scale.set(sc * 0.78, sc * 0.65, sc * 0.78);
+      group.add(c1, c2);
     }
 
-    // Iconic red-and-white coastal lighthouse landmark
     if (addLighthouse) {
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.6, 15, 14), createAnimeToonMaterial(0xffffff));
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.6, 3.6, 15, 16),
+        createAnimeToonMaterial(0xffffff),
+      );
       base.position.set(cx, height + 5.0, cz);
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 3.1, 3.8, 14), createAnimeToonMaterial(0xef4444));
+      const band = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.85, 3.1, 3.8, 16),
+        createAnimeToonMaterial(0xdc2626),
+      );
       band.position.set(cx, height + 8.5, cz);
       const lantern = new THREE.Mesh(
         new THREE.CylinderGeometry(1.9, 1.9, 2.2, 12),
-        new THREE.MeshBasicMaterial({ color: 0xfef08a }),
+        new THREE.MeshBasicMaterial({ color: 0xfff59d }),
       );
       lantern.position.set(cx, height + 13.5, cz);
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(2.8, 2.6, 14), createAnimeToonMaterial(0xef4444));
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(2.8, 2.6, 16),
+        createAnimeToonMaterial(0xdc2626),
+      );
       roof.position.set(cx, height + 15.8, cz);
       group.add(base, band, lantern, roof);
+    }
+
+    if (addShrineHall) {
+      // Iconic coastal shrine pavilion roof crowning the island behind the torii stairs!
+      const wall = new THREE.Mesh(
+        new THREE.BoxGeometry(16, 6.5, 10),
+        createAnimeToonMaterial(0xfcf4e3),
+      );
+      wall.position.set(cx, height + 2.5, cz);
+      const trim = new THREE.Mesh(
+        new THREE.BoxGeometry(16.5, 1.2, 10.4),
+        createAnimeToonMaterial(0xdc2626),
+      );
+      trim.position.set(cx, height + 4.8, cz);
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(13.5, 6.5, 4),
+        createAnimeToonMaterial(0x1f2937),
+      );
+      roof.rotation.y = Math.PI * 0.25;
+      roof.scale.set(1.15, 0.85, 0.78);
+      roof.position.set(cx, height + 8.4, cz);
+      group.add(wall, trim, roof);
     }
   };
 
   buildIsland(-105, -240, 82, 34);
   buildIsland(-130, -110, 74, 24);
   buildIsland(345, -230, 86, 32, true);
-  buildIsland(320, -20, 72, 22);
+  buildIsland(320, -20, 72, 22, false, true);
   buildIsland(150, 185, 92, 18);
   buildIsland(-115, 115, 72, 20);
 
-  // Sculpted organic coastal rock stacks with white foam rings (no flat pancake cylinder caps)
   const stacks: [number, number, number, number][] = [
     [15, -425, 18, 22],
     [140, -520, 22, 26],
@@ -580,37 +785,46 @@ const buildSculptedIslands = (group: THREE.Group): void => {
     stack.position.set(x, h * 0.12 - 3.0, z);
     group.add(stack);
 
-    const moss = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 0.55, 1), grassMat);
+    const moss = new THREE.Mesh(new THREE.SphereGeometry(r * 0.55, 12, 8), cedarMat);
     moss.position.set(x, h * 0.45 - 2.0, z);
-    moss.scale.set(1.1, 0.35, 1.0);
+    moss.scale.set(1.12, 0.35, 1.0);
     group.add(moss);
 
-    const foam = new THREE.Mesh(new THREE.RingGeometry(r * 0.9, r * 1.22, 24), foamMat);
+    const foam = new THREE.Mesh(new THREE.RingGeometry(r * 0.9, r * 1.24, 28), foamMat);
     foam.rotation.x = -Math.PI / 2;
-    foam.position.set(x, -3.65, z);
+    foam.position.set(x, -3.62, z);
     group.add(foam);
   }
 };
 
-/** Scatter cheering colorful spectators across grandstands + fluttering flags along the course. */
-const buildFestivalDetails = (track: CompiledTrack, group: THREE.Group): {
+/** Scatter graphic Grand Prix flags, animated cheering crowds, sakura avenues & 3D grass tufts! */
+const buildFestivalDetails = (
+  track: CompiledTrack,
+  group: THREE.Group,
+): {
   update: (elapsedSec: number) => void;
+  dispose: () => void;
 } => {
   const rng = createViewRng(2026);
   const poleMat = createAnimeToonMaterial(0xf8fafc);
-  const flagPalette = [0x0ea5e9, 0xfacc15, 0xf43f5e, 0x22c55e, 0xa855f7];
+  const flagTextures = [
+    createGraphicFlagTexture('#0284c7', '#facc15', 'GP'),
+    createGraphicFlagTexture('#0f766e', '#fde047', 'SR'),
+    createGraphicFlagTexture('#2563eb', '#38bdf8', '01'),
+    createGraphicFlagTexture('#7c3aed', '#facc15', '⚡'),
+  ];
+  const flagMaterials = flagTextures.map(
+    (tex) => new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }),
+  );
   const flags: THREE.Mesh[] = [];
-
-  const flagGeo = new THREE.PlaneGeometry(1.7, 0.85, 4, 1);
-  const poleGeo = new THREE.CylinderGeometry(0.05, 0.06, 4.4, 6);
+  const flagGeo = new THREE.PlaneGeometry(1.9, 0.98, 4, 1);
+  const poleGeo = new THREE.CylinderGeometry(0.055, 0.07, 4.6, 8);
 
   for (let i = 0; i < track.samples.length - 1; i += 10) {
     const s = track.samples[i]!;
-    if (s.t > 0.14 && s.t < 0.31) continue; // skip forest tunnel
-    // Place poles cleanly outside the outer deck shoulder apron so they never stand on the road
-    const hw = (s.width as number) * 0.5 + 0.68;
+    if (s.t > 0.14 && s.t < 0.31) continue;
+    const hw = (s.width as number) * 0.5 + 0.72;
     for (const side of [-1, 1]) {
-      // Skip right side near branch forks so shortcut lane stays wide open
       const nearFork = track.branchList.some(
         (b) => b.side === side && s.t >= b.forkT - 0.025 && s.t <= b.mergeT + 0.025,
       );
@@ -618,15 +832,12 @@ const buildFestivalDetails = (track: CompiledTrack, group: THREE.Group): {
       const pole = new THREE.Mesh(poleGeo, poleMat);
       const px = s.position.x + s.right.x * side * hw;
       const pz = s.position.z + s.right.z * side * hw;
-      pole.position.set(px, s.position.y + 2.2, pz);
+      pole.position.set(px, s.position.y + 2.3, pz);
       group.add(pole);
 
-      const flagMat = new THREE.MeshBasicMaterial({
-        color: flagPalette[(i + (side > 0 ? 1 : 0)) % flagPalette.length]!,
-        side: THREE.DoubleSide,
-      });
-      const flag = new THREE.Mesh(flagGeo, flagMat);
-      flag.position.set(px + s.right.x * side * 0.85, s.position.y + 3.9, pz + s.right.z * side * 0.85);
+      const fMat = flagMaterials[(i + (side > 0 ? 1 : 0)) % flagMaterials.length]!;
+      const flag = new THREE.Mesh(flagGeo, fMat);
+      flag.position.set(px + s.right.x * side * 0.95, s.position.y + 4.05, pz + s.right.z * side * 0.95);
       flag.rotation.y = Math.atan2(s.forward.x, s.forward.z) + Math.PI * 0.5;
       flag.userData.baseRotY = flag.rotation.y;
       flag.userData.phase = i * 0.7 + side;
@@ -635,56 +846,85 @@ const buildFestivalDetails = (track: CompiledTrack, group: THREE.Group): {
     }
   }
 
-  // Cheering crowd silhouettes tucked inside every grandstand anchor!
-  const crowdGeo = new THREE.CapsuleGeometry(0.22, 0.42, 4, 6);
+  // Animated cheering crowd silhouettes tucked inside every grandstand!
+  const crowdGeo = new THREE.CapsuleGeometry(0.18, 0.36, 4, 8);
   const crowdMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const crowdPalette = [0x0ea5e9, 0xfacc15, 0xf43f5e, 0x22c55e, 0xa855f7, 0xfb923c, 0xffffff];
   const standAnchors = track.props.filter((p) => p.kind === 'grandstand');
-  const perStand = 28;
+  const perStand = 48;
   const totalCrowd = standAnchors.length * perStand;
   let crowdMesh: THREE.InstancedMesh | null = null;
+  const crowdBase: { x: number; y: number; z: number; yaw: number; phase: number }[] = [];
+
   if (totalCrowd > 0) {
     crowdMesh = new THREE.InstancedMesh(crowdGeo, crowdMat, totalCrowd);
     const tmpCol = new THREE.Color();
-    const m = new THREE.Matrix4();
-    const p = new THREE.Vector3();
-    const q = new THREE.Quaternion();
-    const scl = new THREE.Vector3(1, 1, 1);
     let idx = 0;
 
     for (const anchor of standAnchors) {
       const s = sampleTrackAtNormalizedT(track, anchor.branchId, anchor.t);
       const yaw = Math.atan2(s.forward.x, s.forward.z) + (anchor.yawOffset as number);
-      q.setFromEuler(new THREE.Euler(0, yaw, 0));
       for (let k = 0; k < perStand; k++) {
         const tier = k % 4;
-        const along = ((Math.floor(k / 4) - 3) / 3.5) * 5.6;
-        const depth = (tier - 1.5) * 1.15;
-        const lx = along * Math.cos(yaw) + depth * Math.sin(yaw);
-        const lz = -along * Math.sin(yaw) + depth * Math.cos(yaw);
-        p.set(
-          s.position.x + s.right.x * (anchor.lateralOffset as number) + lx,
-          s.position.y + 1.15 + tier * 0.9,
-          s.position.z + s.right.z * (anchor.lateralOffset as number) + lz,
-        );
-        m.compose(p, q, scl);
-        crowdMesh.setMatrixAt(idx, m);
-        tmpCol.setHex(flagPalette[Math.floor(rng() * flagPalette.length)]!);
+        const col = Math.floor(k / 4);
+        const cols = Math.ceil(perStand / 4);
+        // Keep spectators strictly inside the grandstand stepped seating tiers (local X = ±5.4, local Z = 1.6..-1.8)
+        const along = ((col / Math.max(1, cols - 1)) - 0.5) * 10.6 * anchor.scale;
+        const depthLocal = (1.55 - tier * 1.08) * anchor.scale;
+        const lx = along * Math.cos(yaw) + depthLocal * Math.sin(yaw);
+        const lz = -along * Math.sin(yaw) + depthLocal * Math.cos(yaw);
+        const cx = s.position.x + s.right.x * (anchor.lateralOffset as number) + lx;
+        const cy = s.position.y + (1.18 + tier * 0.88) * anchor.scale;
+        const cz = s.position.z + s.right.z * (anchor.lateralOffset as number) + lz;
+        crowdBase.push({ x: cx, y: cy, z: cz, yaw, phase: rng() * Math.PI * 2 });
+        tmpCol.setHex(crowdPalette[Math.floor(rng() * crowdPalette.length)]!);
         crowdMesh.setColorAt(idx, tmpCol);
         idx += 1;
       }
     }
-    crowdMesh.instanceMatrix.needsUpdate = true;
     if (crowdMesh.instanceColor) crowdMesh.instanceColor.needsUpdate = true;
     group.add(crowdMesh);
   }
 
-  // Blooming lush multi-puff sakura trees flanking the shrine torii stairs!
-  const trunkMat = createAnimeToonMaterial(0x52372c);
-  const sakuraMat = createAnimeToonMaterial(0xffb7d5);
-  const sakuraLightMat = createAnimeToonMaterial(0xffe0ee);
-  const sakuraDeepMat = createAnimeToonMaterial(0xf796bf);
-  const crownGeo = new THREE.IcosahedronGeometry(1, 2);
-  const tGeo = new THREE.CylinderGeometry(0.28, 0.48, 5.2, 7);
+  // Instanced lush 3D grass blade tufts lining turf track borders!
+  const tuftGeo = new THREE.ConeGeometry(0.18, 0.56, 4);
+  const tuftMat = createFoliageMaterial(0x7be45b, 0x229944, 0x104c2c);
+  const turfSamples = track.samples.filter((s) => s.surface === 'turf');
+  const tuftCount = turfSamples.length * 4;
+  if (tuftCount > 0) {
+    const tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, tuftCount);
+    const m = new THREE.Matrix4();
+    const p = new THREE.Vector3();
+    const q = new THREE.Quaternion();
+    const scl = new THREE.Vector3(1, 1, 1);
+    let idx = 0;
+    for (const s of turfSamples) {
+      const hw = (s.width as number) * 0.5;
+      for (const side of [-1, 1]) {
+        for (let k = 0; k < 2; k++) {
+          const off = hw + 0.35 + rng() * 0.65;
+          p.set(
+            s.position.x + s.right.x * side * off,
+            s.position.y + 0.2,
+            s.position.z + s.right.z * side * off,
+          );
+          q.setFromEuler(new THREE.Euler((rng() - 0.5) * 0.3, rng() * Math.PI, (rng() - 0.5) * 0.3));
+          scl.set(0.8 + rng() * 0.5, 0.7 + rng() * 0.8, 0.8 + rng() * 0.5);
+          m.compose(p, q, scl);
+          tufts.setMatrixAt(idx++, m);
+        }
+      }
+    }
+    tufts.instanceMatrix.needsUpdate = true;
+    group.add(tufts);
+  }
+
+  // Blooming painterly multi-puff sakura avenues framing shrine torii stairs!
+  const trunkMat = createAnimeToonMaterial(0x4e3228);
+  const sakuraMat = createFoliageMaterial(0xfff0f6, 0xffa6ce, 0xc15c8f);
+  const sakuraBrightMat = createFoliageMaterial(0xfff8fb, 0xffc6df, 0xd476a4);
+  const crownGeo = new THREE.SphereGeometry(1, 14, 12);
+  const tGeo = new THREE.CylinderGeometry(0.28, 0.48, 5.2, 8);
   for (let t = 0.78; t <= 0.92; t += 0.028) {
     const s = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
     const hw = (s.width as number) * 0.5 + 3.4;
@@ -697,20 +937,88 @@ const buildFestivalDetails = (track: CompiledTrack, group: THREE.Group): {
 
       const cx = s.position.x + s.right.x * side * (hw - 0.5);
       const cz = s.position.z + s.right.z * side * (hw - 0.5);
-      const c1 = new THREE.Mesh(crownGeo, side > 0 ? sakuraMat : sakuraLightMat);
+      const c1 = new THREE.Mesh(crownGeo, side > 0 ? sakuraMat : sakuraBrightMat);
       c1.position.set(cx, s.position.y + 5.7, cz);
-      c1.scale.set(2.4, 1.75, 2.4);
-      const c2 = new THREE.Mesh(crownGeo, sakuraLightMat);
-      c2.position.set(cx - s.right.x * side * 1.15, s.position.y + 6.4, cz - s.right.z * side * 1.15);
-      c2.scale.set(1.75, 1.35, 1.75);
-      const c3 = new THREE.Mesh(crownGeo, sakuraDeepMat);
-      c3.position.set(cx + s.right.x * side * 1.0, s.position.y + 5.1, cz + s.right.z * side * 1.0);
-      c3.scale.set(1.9, 1.3, 1.9);
+      c1.scale.set(2.55, 1.72, 2.55);
+      const c2 = new THREE.Mesh(crownGeo, sakuraBrightMat);
+      c2.position.set(cx - s.right.x * side * 1.2, s.position.y + 6.45, cz - s.right.z * side * 1.2);
+      c2.scale.set(1.85, 1.32, 1.85);
+      const c3 = new THREE.Mesh(crownGeo, sakuraMat);
+      c3.position.set(cx + s.right.x * side * 1.05, s.position.y + 5.1, cz + s.right.z * side * 1.05);
+      c3.scale.set(2.0, 1.28, 2.0);
       group.add(c1, c2, c3);
     }
   }
 
-  // Shortcut fork glowing chevron arrow signboards
+  // Iconic Uma Musume-style striped distance marker poles (200m, 400m, 600m, 800m, 1000m, 1200m)
+  const poleWhiteMat = createAnimeToonMaterial(0xffffff);
+  const poleRedMat = createAnimeToonMaterial(0xef4444);
+  const totalLen = track.totalLength as number;
+  for (let distRem = 200; distRem <= totalLen - 150; distRem += 200) {
+    const tMarker = 1 - distRem / totalLen;
+    if (tMarker <= 0.04 || tMarker >= 0.96) continue;
+    const ms = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tMarker);
+    const hw = (ms.width as number) * 0.5 + 0.95;
+    const mx = ms.position.x - ms.right.x * hw;
+    const mz = ms.position.z - ms.right.z * hw;
+    for (let seg = 0; seg < 4; seg++) {
+      const part = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.85, 8),
+        seg % 2 === 0 ? poleRedMat : poleWhiteMat,
+      );
+      part.position.set(mx, ms.position.y + 0.42 + seg * 0.85, mz);
+      group.add(part);
+    }
+    const discCanvas = document.createElement('canvas');
+    discCanvas.width = 128;
+    discCanvas.height = 128;
+    const dCtx = discCanvas.getContext('2d')!;
+    dCtx.fillStyle = '#ffffff';
+    dCtx.beginPath();
+    dCtx.arc(64, 64, 58, 0, Math.PI * 2);
+    dCtx.fill();
+    dCtx.strokeStyle = '#ef4444';
+    dCtx.lineWidth = 10;
+    dCtx.stroke();
+    dCtx.fillStyle = '#0f172a';
+    dCtx.font = '900 44px system-ui, sans-serif';
+    dCtx.textAlign = 'center';
+    dCtx.textBaseline = 'middle';
+    dCtx.fillText(String(Math.round(distRem / 100)), 64, 66);
+    const discTex = configureCanvasTex(discCanvas, false);
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.55, 16),
+      new THREE.MeshBasicMaterial({ map: discTex, side: THREE.DoubleSide }),
+    );
+    disc.position.set(mx, ms.position.y + 3.9, mz);
+    disc.rotation.y = Math.atan2(-ms.forward.x, -ms.forward.z);
+    group.add(disc);
+  }
+
+  // Sleek tall stadium floodlight towers behind start/finish arena (Uma Musume skyline!)
+  const towerMat = createAnimeToonMaterial(0xe2e8f0);
+  const lampHeadMat = new THREE.MeshBasicMaterial({ color: 0xfefce8 });
+  for (const [tPos, lat] of [
+    [0.04, -22],
+    [0.06, 22],
+    [0.95, -22],
+    [0.95, 22],
+  ] as const) {
+    const ts = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tPos);
+    const tx = ts.position.x + ts.right.x * lat;
+    const tz = ts.position.z + ts.right.z * lat;
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.56, 20, 8), towerMat);
+    mast.position.set(tx, ts.position.y + 10, tz);
+    const rack = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.2, 0.65), towerMat);
+    rack.position.set(tx, ts.position.y + 19.6, tz);
+    rack.rotation.y = Math.atan2(ts.right.x * -Math.sign(lat), ts.right.z * -Math.sign(lat));
+    const lamps = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 1.7), lampHeadMat);
+    lamps.position.set(0, 0, 0.36);
+    rack.add(lamps);
+    group.add(mast, rack);
+  }
+
+  // Shortcut chevron signboards
   for (const branch of track.branchList) {
     const forkSample = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, branch.forkT - 0.012);
     const hw = (forkSample.width as number) * 0.5;
@@ -743,6 +1051,11 @@ const buildFestivalDetails = (track: CompiledTrack, group: THREE.Group): {
     group.add(signMesh);
   }
 
+  const scratchM = new THREE.Matrix4();
+  const scratchP = new THREE.Vector3();
+  const scratchQ = new THREE.Quaternion();
+  const scratchS = new THREE.Vector3(1, 1, 1);
+
   return {
     update(elapsedSec) {
       for (const f of flags) {
@@ -750,6 +1063,21 @@ const buildFestivalDetails = (track: CompiledTrack, group: THREE.Group): {
         const ph = f.userData.phase as number;
         f.rotation.y = base + Math.sin(elapsedSec * 5.2 + ph) * 0.22;
       }
+      if (crowdMesh) {
+        for (let i = 0; i < crowdBase.length; i++) {
+          const c = crowdBase[i]!;
+          const hop = Math.abs(Math.sin(elapsedSec * 4.5 + c.phase)) * 0.2;
+          scratchP.set(c.x, c.y + hop, c.z);
+          scratchQ.setFromEuler(new THREE.Euler(0, c.yaw, 0));
+          scratchM.compose(scratchP, scratchQ, scratchS);
+          crowdMesh.setMatrixAt(i, scratchM);
+        }
+        crowdMesh.instanceMatrix.needsUpdate = true;
+      }
+    },
+    dispose() {
+      flagTextures.forEach((t) => t.dispose());
+      flagMaterials.forEach((m) => m.dispose());
     },
   };
 };
@@ -796,8 +1124,8 @@ export const buildTrackWorld = (
     dirt: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.dirt, side: THREE.DoubleSide }),
     shallow_water: new THREE.MeshStandardMaterial({
       map: surfaceTextures.shallow_water,
-      roughness: 0.14,
-      metalness: 0.25,
+      roughness: 0.12,
+      metalness: 0.3,
       side: THREE.DoubleSide,
     }),
     stairs: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.stairs, side: THREE.DoubleSide }),
@@ -805,14 +1133,11 @@ export const buildTrackWorld = (
 
   const skirtMat = createAnimeToonMaterial(0xdbe3ec, { side: THREE.DoubleSide });
 
-  // Main track + shortcuts (sink any branch segment overlapping the main track deck underneath
-  // so main surfaces like shallow_water NEVER get stabbed by a jagged dirt wedge!)
   buildTexturedTrackRibbons(track.samples, surfaceMaterials, group);
   group.add(buildDeckSkirt(track.samples, skirtMat));
 
   for (const branch of track.branchList) {
     const safeBranchSamples = branch.samples.filter((bs) => {
-      // Find minimum horizontal distance from this branch sample center to the main track centerline
       let minDist = Infinity;
       let mainHalfW = 7.0;
       for (let m = 0; m < track.samples.length; m += 2) {
@@ -831,7 +1156,7 @@ export const buildTrackWorld = (
     }
   }
 
-  // Crisp checkered Start / Finish line decals laid cleanly above asphalt
+  // Crisp checkered Start / Finish line decals
   const checkerTex = createCheckeredLineTexture();
   const checkerMat = new THREE.MeshBasicMaterial({ map: checkerTex, side: THREE.DoubleSide });
   for (const tLine of [0.0085, 0.992]) {
@@ -847,16 +1172,14 @@ export const buildTrackWorld = (
     group.add(decal);
   }
 
-  // Lush woodland tunnel canopy & grounded embankments
   buildLushForestTunnel(track, group);
 
-  // Sculpted islands, rock stacks, lighthouse, or flat oval ground
   if (track.biome === 'coastal_shrine') {
     buildSculptedIslands(group);
   } else {
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(1800, 1800),
-      createAnimeToonMaterial(0x4b9952),
+      createAnimeToonMaterial(0x309848),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.3;
@@ -869,6 +1192,8 @@ export const buildTrackWorld = (
   group.add(propGroup);
 
   const bannerTex = createStartBannerTexture();
+  const standBannerA = createGrandstandBannerTexture('STRIDE GRAND PRIX', '#025ea8', '#facc15');
+  const standBannerB = createGrandstandBannerTexture('COASTAL SHRINE CUP', '#b91c1c', '#fde047');
   let loadedPropKinds = 0;
   const loader = new GLTFLoader();
   const propKinds: readonly PropKind[] = [
@@ -897,17 +1222,15 @@ export const buildTrackWorld = (
               for (const m of mats) {
                 if (m instanceof THREE.MeshStandardMaterial) {
                   m.metalness = Math.min(m.metalness, 0.25);
-                  m.roughness = Math.max(m.roughness, 0.45);
-                  // Make stone shrine lantern inner glow warmly emissive!
+                  m.roughness = Math.max(m.roughness, 0.42);
                   if (kind === 'lantern' && obj.name.includes('glow')) {
                     m.emissive = new THREE.Color(0xffb703);
-                    m.emissiveIntensity = 2.0;
+                    m.emissiveIntensity = 2.6;
                   }
                 }
               }
             }
           });
-          // Measure true Y-up bounding height so bridge_pillar ALWAYS anchors UNDER the deck!
           const bbox = new THREE.Box3().setFromObject(gltf.scene);
           templateMaxY.set(kind, bbox.max.y);
           templates.set(kind, gltf.scene);
@@ -918,13 +1241,13 @@ export const buildTrackWorld = (
       }),
     );
 
+    let standIdx = 0;
     for (const anchor of track.props) {
       const tpl = templates.get(anchor.kind);
       if (!tpl) continue;
       const sample = sampleTrackAtNormalizedT(track, anchor.branchId, anchor.t);
       const clone = tpl.clone(true);
 
-      // Compute exact top-aligned sinkY for bridge_pillar so cap sits flush UNDER deck skirt!
       let sinkY = 0;
       if (anchor.kind === 'bridge_pillar') {
         const maxY = templateMaxY.get('bridge_pillar') ?? 26.0;
@@ -941,10 +1264,11 @@ export const buildTrackWorld = (
       clone.applyMatrix4(mat);
       propGroup.add(clone);
 
-      // Add crisp non-mirrored Start/Finish Grand Prix banners facing both sides!
+      const yaw = Math.atan2(sample.forward.x, sample.forward.z) + (anchor.yawOffset as number);
+
+      // Dress start_gate with crisp dual Grand Prix banners + glowing race start signal lights!
       if (anchor.kind === 'start_gate') {
         const bannerMat = new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.FrontSide });
-        const yaw = Math.atan2(sample.forward.x, sample.forward.z) + (anchor.yawOffset as number);
         const frontPlane = new THREE.Mesh(new THREE.PlaneGeometry(16.2, 1.38), bannerMat);
         frontPlane.position.set(sample.position.x, sample.position.y + 8.15, sample.position.z);
         frontPlane.rotation.y = yaw;
@@ -955,16 +1279,105 @@ export const buildTrackWorld = (
         rearPlane.rotation.y = yaw + Math.PI;
         rearPlane.translateZ(0.86);
         propGroup.add(frontPlane, rearPlane);
+
+        // Glowing racing gantry green light pods
+        const lightGeo = new THREE.SphereGeometry(0.24, 10, 8);
+        const lightMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+        for (let l = -2; l <= 2; l++) {
+          for (const dir of [-1, 1]) {
+            const pod = new THREE.Mesh(lightGeo, lightMat);
+            pod.position.set(sample.position.x, sample.position.y + 7.22, sample.position.z);
+            pod.rotation.y = yaw;
+            pod.translateX(l * 2.8);
+            pod.translateZ(dir * 0.92);
+            propGroup.add(pod);
+          }
+        }
       }
 
-      // Add warm glowing halo orb above stone shrine lanterns
+      // Dress grandstand with bold sponsor fascia banners, architectural side stripes & VIP glass windows!
+      if (anchor.kind === 'grandstand') {
+        const tex = standIdx % 2 === 0 ? standBannerA : standBannerB;
+        const accentHex = standIdx % 2 === 0 ? 0x0284c7 : 0xb91c1c;
+        standIdx += 1;
+        const baseX = sample.position.x + sample.right.x * (anchor.lateralOffset as number);
+        const baseY = sample.position.y;
+        const baseZ = sample.position.z + sample.right.z * (anchor.lateralOffset as number);
+
+        const fascia = new THREE.Mesh(
+          new THREE.PlaneGeometry(14.6 * anchor.scale, 1.6 * anchor.scale),
+          new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }),
+        );
+        fascia.position.set(baseX, baseY + 5.75 * anchor.scale, baseZ);
+        fascia.rotation.y = yaw;
+        fascia.translateZ(3.52 * anchor.scale);
+        propGroup.add(fascia);
+
+        // Architectural side stripes & dark-blue stadium glass windows on both grandstand flank walls
+        const sideStripeMat = createAnimeToonMaterial(accentHex);
+        const glassMat = new THREE.MeshBasicMaterial({ color: 0x1e3a5f });
+        for (const side of [-1, 1]) {
+          const stripe = new THREE.Mesh(
+            new THREE.PlaneGeometry(6.2 * anchor.scale, 0.72 * anchor.scale),
+            sideStripeMat,
+          );
+          stripe.position.set(baseX, baseY + 3.6 * anchor.scale, baseZ);
+          stripe.rotation.y = yaw + side * Math.PI * 0.5;
+          stripe.translateZ(7.08 * anchor.scale);
+          propGroup.add(stripe);
+
+          const win = new THREE.Mesh(
+            new THREE.PlaneGeometry(4.6 * anchor.scale, 1.1 * anchor.scale),
+            glassMat,
+          );
+          win.position.set(baseX, baseY + 2.35 * anchor.scale, baseZ);
+          win.rotation.y = yaw + side * Math.PI * 0.5;
+          win.translateZ(7.08 * anchor.scale);
+          propGroup.add(win);
+        }
+
+        // Vivid stepped seating row accent bands across front face of stadium tiers
+        for (let r = 0; r < 4; r++) {
+          const rowStrip = new THREE.Mesh(
+            new THREE.BoxGeometry(13.6 * anchor.scale, 0.28 * anchor.scale, 0.14 * anchor.scale),
+            createAnimeToonMaterial(r % 2 === 0 ? 0x0284c7 : 0x38bdf8),
+          );
+          rowStrip.position.set(baseX, baseY + (0.85 + r * 0.88) * anchor.scale, baseZ);
+          rowStrip.rotation.y = yaw;
+          rowStrip.translateZ((2.5 - r * 1.15) * anchor.scale);
+          propGroup.add(rowStrip);
+        }
+      }
+
+      // Dress torii_gate with sacred braided shimenawa rope & white shide paper zigzags!
+      if (anchor.kind === 'torii_gate') {
+        const rope = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.22, 11.2, 10),
+          createAnimeToonMaterial(0xd6be82),
+        );
+        rope.rotation.z = Math.PI * 0.5;
+        rope.position.set(sample.position.x, sample.position.y + 5.65 * anchor.scale, sample.position.z);
+        rope.rotation.y = yaw;
+        propGroup.add(rope);
+
+        const shideMat = createAnimeToonMaterial(0xfefefe, { side: THREE.DoubleSide });
+        for (let sh = -2; sh <= 2; sh++) {
+          const shide = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.85), shideMat);
+          shide.position.set(sample.position.x, sample.position.y + 5.1 * anchor.scale, sample.position.z);
+          shide.rotation.y = yaw;
+          shide.translateX(sh * 2.1);
+          shide.translateZ(0.28);
+          propGroup.add(shide);
+        }
+      }
+
       if (anchor.kind === 'lantern') {
         const glow = new THREE.Mesh(
           new THREE.SphereGeometry(0.45, 10, 10),
           new THREE.MeshBasicMaterial({
             color: 0xffd166,
             transparent: true,
-            opacity: 0.42,
+            opacity: 0.48,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
           }),
@@ -978,7 +1391,6 @@ export const buildTrackWorld = (
       }
     }
 
-    // Automatically line elevated sections with crisp Bob guardrails outside start/forks
     const railTpl = templates.get('guardrail');
     if (railTpl) {
       for (let i = 0; i < track.samples.length - 1; i += 4) {
@@ -1009,7 +1421,6 @@ export const buildTrackWorld = (
       return loadedPropKinds;
     },
     update(elapsedSec) {
-      // Gently animate shallow_water caustic texture scrolling along track!
       surfaceTextures.shallow_water.offset.y = -elapsedSec * 0.28;
       festival.update(elapsedSec);
     },
@@ -1018,6 +1429,9 @@ export const buildTrackWorld = (
       Object.values(surfaceTextures).forEach((t) => t.dispose());
       checkerTex.dispose();
       bannerTex.dispose();
+      standBannerA.dispose();
+      standBannerB.dispose();
+      festival.dispose();
       skirtMat.dispose();
       checkerMat.dispose();
     },

@@ -16,37 +16,84 @@ const SKY_VERT = /* glsl */ `
   }
 `;
 
+// Outputs TRUE LINEAR colors so EffectComposer + OutputPass encodes crisp sRGB without milky washout!
 const SKY_FRAG = /* glsl */ `
   uniform vec3 uSunDir;
   varying vec3 vWorldDir;
+
+  vec3 toLin(vec3 srgb) {
+    return pow(max(srgb, vec3(0.0)), vec3(2.2));
+  }
+
   void main() {
     vec3 dir = normalize(vWorldDir);
     float h = clamp(dir.y, 0.0, 1.0);
 
-    // Crisp sunlit anime sky palette (Uma Musume coastal summer race feel)
-    vec3 horizonColor = vec3(0.84, 0.95, 1.00);
-    vec3 warmHaze = vec3(1.00, 0.95, 0.86);
-    vec3 midColor = vec3(0.32, 0.70, 0.98);
-    vec3 zenithColor = vec3(0.11, 0.39, 0.86);
+    // Vivid Uma Musume / Shinkai summer racing sky (defined in sRGB, converted to linear!)
+    vec3 horizonColor = toLin(vec3(0.72, 0.91, 1.00));
+    vec3 warmHaze = toLin(vec3(1.00, 0.94, 0.80));
+    vec3 midColor = toLin(vec3(0.18, 0.62, 0.98));
+    vec3 zenithColor = toLin(vec3(0.05, 0.31, 0.82));
 
-    vec3 col = mix(horizonColor, midColor, smoothstep(0.0, 0.28, h));
+    vec3 col = mix(horizonColor, midColor, smoothstep(0.0, 0.30, h));
     col = mix(col, zenithColor, smoothstep(0.24, 0.88, h));
 
-    // Sunlit warm horizon bloom toward the sun
     float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
-    float horizonBand = exp(-h * 7.5);
-    col = mix(col, warmHaze, horizonBand * 0.42 * (0.4 + 0.6 * pow(sunDot, 2.0)));
+    float horizonBand = exp(-h * 8.0);
+    col = mix(col, warmHaze, horizonBand * 0.48 * (0.35 + 0.65 * pow(sunDot, 2.0)));
 
-    // Crisp solar glow halo + bright core
-    float halo = pow(sunDot, 16.0) * 0.48;
-    float tightGlow = pow(sunDot, 160.0) * 0.85;
-    float disc = smoothstep(0.9984, 0.9993, sunDot) * 1.35;
-    col += vec3(1.0, 0.94, 0.76) * (halo + tightGlow) + vec3(1.0, 0.98, 0.90) * disc;
+    // Crisp solar halo + HDR disc (exceeds bloom threshold 1.18 so only the sun gently blooms!)
+    float halo = pow(sunDot, 22.0) * 0.36;
+    float tightGlow = pow(sunDot, 180.0) * 0.92;
+    float disc = smoothstep(0.9985, 0.9993, sunDot) * 2.1;
+    col += toLin(vec3(1.0, 0.93, 0.72)) * (halo + tightGlow) + vec3(1.95, 1.88, 1.65) * disc;
 
-    // Gentle soft horizon scatter just below y=0
     if (dir.y < 0.0) {
-      col = mix(horizonColor, vec3(0.50, 0.78, 0.90), smoothstep(0.0, -0.25, dir.y));
+      col = mix(horizonColor, toLin(vec3(0.32, 0.70, 0.88)), smoothstep(0.0, -0.25, dir.y));
     }
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+const CLOUD_VERT = /* glsl */ `
+  varying vec3 vNormal;
+  varying vec3 vWorldPos;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    vNormal = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+// Crisp Shinkai-style anime cumulus shader (warm sunlit cream crests + vibrant azure bellies!)
+const CLOUD_FRAG = /* glsl */ `
+  uniform vec3 uSunDir;
+  varying vec3 vNormal;
+  varying vec3 vWorldPos;
+
+  vec3 toLin(vec3 srgb) {
+    return pow(max(srgb, vec3(0.0)), vec3(2.2));
+  }
+
+  void main() {
+    vec3 N = normalize(vNormal);
+    vec3 L = normalize(uSunDir);
+    float ndl = dot(N, L) * 0.5 + 0.5;
+    float topGrad = smoothstep(-0.35, 0.65, N.y);
+    float shadeMix = smoothstep(0.28, 0.72, ndl * 0.58 + topGrad * 0.42);
+
+    vec3 deepShadow = toLin(vec3(0.56, 0.76, 0.96));
+    vec3 midShade = toLin(vec3(0.81, 0.90, 0.99));
+    vec3 litWhite = toLin(vec3(1.00, 0.995, 0.98));
+
+    vec3 col = mix(deepShadow, midShade, smoothstep(0.0, 0.48, shadeMix));
+    col = mix(col, litWhite, smoothstep(0.38, 0.78, shadeMix));
+
+    // Soft silver-lining rim toward sun
+    float rim = pow(max(0.0, dot(N, L)), 3.0) * 0.14;
+    col += toLin(vec3(1.0, 0.97, 0.9)) * rim;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -59,9 +106,8 @@ const OCEAN_VERT = /* glsl */ `
   void main() {
     vUv = uv;
     vec3 p = position;
-    // Gentle rolling swells (plane lies in XY before rotation -PI/2 around X)
-    float w1 = sin(p.x * 0.025 + uTime * 1.25) * 0.45;
-    float w2 = cos(p.y * 0.032 - uTime * 0.95) * 0.35;
+    float w1 = sin(p.x * 0.025 + uTime * 1.2) * 0.42;
+    float w2 = cos(p.y * 0.031 - uTime * 0.92) * 0.34;
     p.z += w1 + w2;
     vec4 wp = modelMatrix * vec4(p, 1.0);
     vWorldPos = wp.xyz;
@@ -69,17 +115,22 @@ const OCEAN_VERT = /* glsl */ `
   }
 `;
 
+// True linear-space tropical coastal ocean with elongated crisp sun sparkle glints (NO polka dots!)
 const OCEAN_FRAG = /* glsl */ `
   uniform float uTime;
   uniform vec3 uSunDir;
   varying vec3 vWorldPos;
   varying vec2 vUv;
 
-  float wavePattern(vec2 p, float t) {
-    float w = sin(p.x * 0.14 + t * 1.4) * 0.5 + 0.5;
-    w += cos(p.y * 0.18 - t * 1.1 + sin(p.x * 0.06)) * 0.5 + 0.5;
-    w += sin((p.x + p.y) * 0.09 + t * 1.9) * 0.5 + 0.5;
-    return w / 3.0;
+  vec3 toLin(vec3 srgb) {
+    return pow(max(srgb, vec3(0.0)), vec3(2.2));
+  }
+
+  float waveStripes(vec2 p, float t) {
+    float a = sin(p.y * 0.22 + t * 1.6 + sin(p.x * 0.07 + t * 0.5) * 1.4) * 0.5 + 0.5;
+    float b = sin((p.y * 0.48 - p.x * 0.11) - t * 2.1 + cos(p.x * 0.14)) * 0.5 + 0.5;
+    float c = sin(p.x * 0.16 + p.y * 0.35 + t * 1.3) * 0.5 + 0.5;
+    return a * 0.46 + b * 0.36 + c * 0.18;
   }
 
   void main() {
@@ -87,99 +138,154 @@ const OCEAN_FRAG = /* glsl */ `
     vec3 viewDir = normalize(cameraPosition - vWorldPos);
     float dist = length(cameraPosition - vWorldPos);
 
-    float wA = wavePattern(wp, uTime);
-    float wB = wavePattern(wp * 1.85 + vec2(17.3, 9.1), -uTime * 1.2);
-    float wave = mix(wA, wB, 0.45);
+    float wave = waveStripes(wp, uTime);
+    float fineWave = waveStripes(wp * 2.7 + vec2(11.4, 5.7), -uTime * 1.35);
 
-    // Rich tropical coastal ocean palette
-    vec3 deepSea = vec3(0.04, 0.34, 0.62);
-    vec3 shallowTurquoise = vec3(0.09, 0.66, 0.78);
-    vec3 crestColor = vec3(0.58, 0.90, 0.98);
+    vec3 deepSea = toLin(vec3(0.02, 0.28, 0.62));
+    vec3 midSapphire = toLin(vec3(0.04, 0.52, 0.80));
+    vec3 shallowTurquoise = toLin(vec3(0.08, 0.74, 0.84));
+    vec3 crestFoam = toLin(vec3(0.84, 0.96, 1.00));
 
-    float coastal = smoothstep(520.0, 90.0, dist);
-    vec3 baseCol = mix(deepSea, shallowTurquoise, coastal * 0.68 + wave * 0.28);
-    baseCol = mix(baseCol, crestColor, smoothstep(0.74, 0.92, wave) * 0.42);
+    float coastal = smoothstep(560.0, 75.0, dist);
+    vec3 baseCol = mix(deepSea, midSapphire, coastal * 0.65 + wave * 0.35);
+    baseCol = mix(baseCol, shallowTurquoise, smoothstep(0.38, 0.82, coastal * 0.7 + fineWave * 0.3) * 0.52);
 
-    // Perturbed normal for shimmering anime sun glitter path
+    // Subtle crisp stylized wave crest lines (never giant blurry dots!)
+    float foamLine = smoothstep(0.84, 0.93, wave * 0.65 + fineWave * 0.35);
+    baseCol = mix(baseCol, crestFoam, foamLine * 0.42);
+
     vec3 n = normalize(vec3(
-      sin(wp.x * 0.24 + uTime * 2.1) * 0.14 + cos(wp.y * 0.19 - uTime * 1.5) * 0.08,
+      sin(wp.x * 0.32 + uTime * 2.2) * 0.08,
       1.0,
-      cos(wp.y * 0.26 - uTime * 1.8) * 0.14 + sin(wp.x * 0.16 + uTime * 1.4) * 0.08
+      cos(wp.y * 0.42 - uTime * 2.0) * 0.14
     ));
 
-    // Fresnel sky reflection
-    float fresnel = pow(1.0 - max(dot(viewDir, n), 0.0), 3.0);
-    vec3 skyReflect = vec3(0.74, 0.92, 1.0);
-    baseCol = mix(baseCol, skyReflect, fresnel * 0.55);
+    // Sky reflection fresnel
+    float fresnel = pow(1.0 - max(dot(viewDir, n), 0.0), 3.4);
+    baseCol = mix(baseCol, toLin(vec3(0.58, 0.84, 1.00)), fresnel * 0.46);
 
-    // Crisp sun specular sparkle path
+    // Delicate elongated anime sun sparkle path
     vec3 halfVec = normalize(normalize(uSunDir) + viewDir);
-    float specWide = pow(max(dot(n, halfVec), 0.0), 28.0) * 0.45;
-    float specSharp = smoothstep(0.965, 0.992, max(dot(n, halfVec), 0.0)) * 0.95;
-    baseCol += vec3(1.0, 0.97, 0.86) * (specWide + specSharp);
+    float ndh = max(dot(n, halfVec), 0.0);
+    float glintMask = smoothstep(0.68, 0.92, sin(wp.x * 0.72 + wp.y * 1.9 + uTime * 3.8) * 0.5 + 0.5);
+    float specPath = pow(ndh, 52.0) * 0.65 + smoothstep(0.975, 0.996, ndh) * glintMask * 1.35;
+    baseCol += toLin(vec3(1.0, 0.97, 0.86)) * specPath;
 
-    // Atmospheric horizon blend
-    float fogFactor = smoothstep(420.0, 1280.0, dist);
-    baseCol = mix(baseCol, vec3(0.82, 0.94, 1.0), fogFactor * 0.82);
+    // Atmospheric horizon blend matching SKY_FRAG horizon color
+    float fogFactor = smoothstep(460.0, 1280.0, dist);
+    baseCol = mix(baseCol, toLin(vec3(0.72, 0.91, 1.00)), fogFactor * 0.86);
 
-    gl_FragColor = vec4(baseCol, 0.96);
+    gl_FragColor = vec4(baseCol, 0.98);
   }
 `;
 
-/** Builds billowing layered anime cumulus clouds hovering high around the horizon. */
+/** Builds towering Shinkai-style summer cumulus cloud banks framing the horizon! */
 const buildAnimeClouds = (sunDir: THREE.Vector3): THREE.Group => {
   const clouds = new THREE.Group();
   const rng = createViewRng(4242);
 
-  const puffGeo = new THREE.SphereGeometry(1, 10, 8);
-  const brightCloudMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    fog: false,
-  });
-  const shadeCloudMat = new THREE.MeshBasicMaterial({
-    color: 0xdbeafe,
+  const puffGeo = new THREE.SphereGeometry(1, 14, 12);
+  const cloudMat = new THREE.ShaderMaterial({
+    vertexShader: CLOUD_VERT,
+    fragmentShader: CLOUD_FRAG,
+    uniforms: { uSunDir: { value: sunDir.clone().normalize() } },
     fog: false,
   });
 
-  const clusterCount = 26;
+  const clusterCount = 24;
   for (let i = 0; i < clusterCount; i++) {
-    const angle = (i / clusterCount) * Math.PI * 2 + (rng() - 0.5) * 0.22;
-    const dist = 560 + rng() * 440;
-    const height = 105 + rng() * 145;
+    const angle = (i / clusterCount) * Math.PI * 2 + (rng() - 0.5) * 0.2;
+    const dist = 590 + rng() * 420;
+    const height = 88 + rng() * 140;
     const cluster = new THREE.Group();
     cluster.position.set(Math.cos(angle) * dist, height, Math.sin(angle) * dist);
     cluster.rotation.y = -angle + Math.PI * 0.5;
 
-    const puffs = 4 + Math.floor(rng() * 4);
+    const puffs = 5 + Math.floor(rng() * 4);
     for (let j = 0; j < puffs; j++) {
-      const sx = 24 + rng() * 34;
-      const sy = 12 + rng() * 18;
-      const sz = 18 + rng() * 20;
-      const px = (j - puffs * 0.5) * 20 + (rng() - 0.5) * 10;
-      const py = (j === 1 || j === 2 ? 10 : 0) + (rng() - 0.5) * 8;
+      const centerFactor = 1 - Math.abs(j / (puffs - 1) - 0.5) * 1.65;
+      const sx = 28 + rng() * 34;
+      const sy = 18 + centerFactor * 28 + rng() * 16;
+      const sz = 20 + rng() * 20;
+      const px = (j - (puffs - 1) * 0.5) * 26 + (rng() - 0.5) * 10;
+      const py = centerFactor * 24 + (rng() - 0.5) * 8;
       const pz = (rng() - 0.5) * 10;
 
-      // Upper sunlit billow
-      const puff = new THREE.Mesh(puffGeo, brightCloudMat);
+      const puff = new THREE.Mesh(puffGeo, cloudMat);
       puff.position.set(px, py, pz);
       puff.scale.set(sx, sy, sz);
       cluster.add(puff);
-
-      // Soft blue-white lower underside
-      const under = new THREE.Mesh(puffGeo, shadeCloudMat);
-      under.position.set(px, py - sy * 0.36, pz);
-      under.scale.set(sx * 0.96, sy * 0.55, sz * 0.92);
-      cluster.add(under);
     }
 
-    // Keep slight extra clearance right in front of the sun disc
+    // Keep clean sky margin in front of sun disc
     const dirToCloud = cluster.position.clone().normalize();
-    if (dirToCloud.dot(sunDir) > 0.92) {
-      cluster.position.y += 65;
+    if (dirToCloud.dot(sunDir) > 0.91) {
+      cluster.position.y += 75;
     }
     clouds.add(cluster);
   }
   return clouds;
+};
+
+/** Gentle ambient coastal sailboats gliding on the turquoise bay. */
+const buildCoastalSailboats = (): {
+  group: THREE.Group;
+  update: (elapsedSec: number) => void;
+} => {
+  const group = new THREE.Group();
+  const hullMat = new THREE.MeshToonMaterial({ color: 0xfdfdfd });
+  const trimMat = new THREE.MeshToonMaterial({ color: 0x0284c7 });
+  const sailPalette = [0xffffff, 0xfef3c7, 0xfee2e2];
+
+  const boats: { pivot: THREE.Group; baseY: number; phase: number }[] = [];
+  const placements: readonly [number, number, number, number][] = [
+    [-210, -280, 1.4, 0.8],
+    [130, -340, 1.3, 2.2],
+    [410, -140, 1.6, 3.8],
+    [420, -380, 1.5, 1.4],
+    [-160, 20, 1.25, 0.4],
+    [220, 240, 1.5, 2.9],
+  ];
+
+  placements.forEach(([x, z, scale, yaw], idx) => {
+    const boat = new THREE.Group();
+    boat.position.set(x, -3.1, z);
+    boat.rotation.y = yaw;
+    boat.scale.setScalar(scale);
+
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.5, 8.8), hullMat);
+    hull.position.y = 0.6;
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.35, 8.9), trimMat);
+    stripe.position.y = 0.95;
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 12.5, 8), hullMat);
+    mast.position.set(0, 7.2, 0.2);
+
+    const sailMat = new THREE.MeshToonMaterial({
+      color: sailPalette[idx % sailPalette.length]!,
+      side: THREE.DoubleSide,
+    });
+    const mainSail = new THREE.Mesh(new THREE.ConeGeometry(3.8, 10.2, 3), sailMat);
+    mainSail.scale.set(0.12, 1, 1);
+    mainSail.position.set(0, 7.4, -1.6);
+
+    const jibSail = new THREE.Mesh(new THREE.ConeGeometry(2.6, 8.2, 3), sailMat);
+    jibSail.scale.set(0.12, 1, 1);
+    jibSail.position.set(0, 6.4, 2.2);
+
+    boat.add(hull, stripe, mast, mainSail, jibSail);
+    group.add(boat);
+    boats.push({ pivot: boat, baseY: -3.1, phase: idx * 1.3 });
+  });
+
+  return {
+    group,
+    update(elapsedSec) {
+      for (const b of boats) {
+        b.pivot.position.y = b.baseY + Math.sin(elapsedSec * 1.4 + b.phase) * 0.28;
+        b.pivot.rotation.z = Math.sin(elapsedSec * 1.1 + b.phase) * 0.05;
+      }
+    },
+  };
 };
 
 /** Gentle ambient drifting cherry-blossom petals around the coastal shrine race. */
@@ -192,10 +298,10 @@ const buildDriftingPetals = (): {
   const rng = createViewRng(9091);
   const geo = new THREE.PlaneGeometry(0.24, 0.14);
   const mat = new THREE.MeshBasicMaterial({
-    color: 0xffd1e8,
+    color: 0xffcce4,
     side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.92,
   });
   const mesh = new THREE.InstancedMesh(geo, mat, count);
   mesh.frustumCulled = false;
@@ -203,7 +309,7 @@ const buildDriftingPetals = (): {
   const offsets = new Float32Array(count * 3);
   const phases = new Float32Array(count * 3);
   const tmpColor = new THREE.Color();
-  const palette = [0xffc2dc, 0xffe4f0, 0xfff5f9, 0xfda4c8];
+  const palette = [0xffb7d5, 0xffe0ee, 0xfff0f6, 0xfb8fbe];
 
   for (let i = 0; i < count; i++) {
     offsets[i * 3] = (rng() - 0.5) * 60;
@@ -276,6 +382,7 @@ export const createEnvironmentFx = (
   let oceanMesh: THREE.Mesh | null = null;
   let oceanMat: THREE.ShaderMaterial | null = null;
   let oceanGeo: THREE.PlaneGeometry | null = null;
+  let sailboats: ReturnType<typeof buildCoastalSailboats> | null = null;
   if (isCoastal) {
     oceanGeo = new THREE.PlaneGeometry(2600, 2600, 72, 72);
     oceanMat = new THREE.ShaderMaterial({
@@ -291,6 +398,9 @@ export const createEnvironmentFx = (
     oceanMesh.rotation.x = -Math.PI / 2;
     oceanMesh.position.y = -3.8;
     group.add(oceanMesh);
+
+    sailboats = buildCoastalSailboats();
+    group.add(sailboats.group);
   }
 
   const petals = buildDriftingPetals();
@@ -305,6 +415,7 @@ export const createEnvironmentFx = (
       if (oceanMat) {
         oceanMat.uniforms.uTime!.value = elapsedSec;
       }
+      sailboats?.update(elapsedSec);
       petals.update(elapsedSec, cameraPos);
     },
     dispose() {

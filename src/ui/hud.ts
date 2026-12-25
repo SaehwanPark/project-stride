@@ -47,7 +47,11 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
         <span data-el="mode-label">진행률</span>
         <span data-el="branch-badge" class="branch-badge hidden">⚡ 지름길</span>
       </div>
-      <progress class="course-progress" data-el="progress" max="100" value="0" aria-label="코스 진행률"></progress>
+      <div class="mini-track" data-el="mini-track" aria-label="실시간 코스 및 순위 위치 바">
+        <div class="mini-track-bands" data-el="mini-bands"></div>
+        <div class="mini-track-dots" data-el="mini-dots"></div>
+      </div>
+      <progress class="course-progress sr-only" data-el="progress" max="100" value="0" aria-label="코스 진행률"></progress>
     </div>
 
     <div class="hud-top-right">
@@ -102,6 +106,19 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
   const elProgress = q<HTMLProgressElement>('[data-el="progress"]');
   const elModeLabel = q<HTMLElement>('[data-el="mode-label"]');
   const elBranch = q<HTMLElement>('[data-el="branch-badge"]');
+  const elMiniBands = q<HTMLElement>('[data-el="mini-bands"]');
+  const elMiniDots = q<HTMLElement>('[data-el="mini-dots"]');
+  // Painted surface band segments matching coastal-shrine course rhythm!
+  elMiniBands.innerHTML = `
+    <span style="width:15%;background:#64748b"></span>
+    <span style="width:9%;background:#22c55e"></span>
+    <span style="width:8%;background:#d97706"></span>
+    <span style="width:24%;background:#64748b"></span>
+    <span style="width:13%;background:#d97706"></span>
+    <span style="width:10%;background:#06b6d4"></span>
+    <span style="width:11%;background:#d6c7ad"></span>
+    <span style="width:10%;background:#64748b"></span>
+  `;
   const elSpeed = q<HTMLElement>('[data-el="speed"]');
   const elStamina = q<HTMLProgressElement>('[data-el="stamina"]');
   const elZone = q<HTMLProgressElement>('[data-el="zone"]');
@@ -186,6 +203,18 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
         ? `하이라이트 리플레이${replayReason ? ` · ${replayReason}` : ''}`
         : `진행률 ${Math.round((player.progress01 as number) * 100)}%`;
       elBranch.classList.toggle('hidden', player.branchId === 'main');
+
+      // Live Uma Musume style mini-course runner position dots!
+      const dotsHtml = snapshot.runners
+        .map((r) => {
+          const pct = Math.max(0, Math.min(100, (r.progress01 as number) * 100));
+          const col = `#${r.colorHex.toString(16).padStart(6, '0')}`;
+          return r.isPlayer
+            ? `<span class="mini-dot player" style="left:${pct.toFixed(1)}%;--dot-col:${col}"></span>`
+            : `<span class="mini-dot" style="left:${pct.toFixed(1)}%;background:${col}"></span>`;
+        })
+        .join('');
+      elMiniDots.innerHTML = dotsHtml;
 
       elSpeed.textContent = String(Math.round((player.speed as number) * 3.6));
       const stamPct = Math.round(

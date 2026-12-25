@@ -9,9 +9,18 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.7.0`
+현재 런타임 기준 버전: `0.8.0`
 
 ## [Unreleased]
+
+## [0.8.0] - 2026-12-25
+
+### Changed (Iterative Uma Musume Visual Overhaul — 5-Pass Screenshot QA)
+- `src/view/character-geometry.ts`·`src/view/runner-view.ts`: 원시 구/판넬·마디형 머리카락을 전면 교체. 평면 정면 UV·V라인 턱선·코 브릿지를 갖춘 조형 애니메이션 두상(`createAnimeHeadGeometry`), 이음매 없는 연속 `CatmullRomCurve3` 테이퍼 리본 헤어·말총·뒷리본(`createRibbonHairGeometry`), 4종 고유 캐릭터 아키타입(`ponytail`, `twintails`, `long_wave`, `bob_sidetail`) 및 8색 주얼 헤어 팔레트, 허벅지 캡슐+전면 헴 엔벨로프로 클리핑 0건·내부 페티코트 Z겹침 0건을 보장하는 연속 나이프 플리츠 스커트(`createContinuousPleatedSkirtGeometry`), 곡선형 스프린트 러닝화(`createRunningShoeGeometry`), 손가락·엄지 실루엣 핸드, 곡선형 존/스퍼트 바람 리본 트레일 추가. 카메라 근접(1.9m 이내) 라이벌 컬링으로 팩 주행 시 렌즈 가림 해소.
+- `src/view/mtoon-materials.ts`·`src/view/gait-solver.ts`: 1024×1024 보석 홍채·에어브러시 볼터치·쌍꺼풀 속눈썹 페이스 아틀라스 및 UV 극점 핀치 제거 헤어 스트랜드 텍스처로 업그레이드, `angelRingFactor`·`rimLift` 밸런스 조정으로 주얼 헤어·의상 채도 복원, 오르막 상체 전경각 상한(`38.5°`) 및 지지 구간 `hipHeight` 하한(`0.78m`) 보정.
+- `src/view/scene.ts`·`src/view/camera-rig.ts`·`src/app/main.ts`: 뿌연 AgX 과다 노출을 `NeutralToneMapping`(`0.96`) + 고임계 선택형 `UnrealBloomPass`(`threshold: 1.18, strength: 0.14`)로 교체, 개러지 쇼케이스 좌측 단독 히어로 프레이밍 수정(`soloShot`), 3인칭 추격 카메라 시야 개선 및 `advance(ticks)` 스냅 보정.
+- `src/view/environment-fx.ts`·`src/view/track-builder.ts`·`public/assets/stages/coastal-shrine.json`: `SKY_FRAG`·`OCEAN_FRAG`·구름·식생 셰이더를 선형 색공간 출력으로 전환해 선명한 여름 하늘·신카이풍 적운 구름·길게 반짝이는 바다 윤슬 구현. 1024×1024 5종 노면 텍스처(잔디 결, 레이싱 아스팔트, 레이크 더트, 간섭파 물 커스틱, 이끼 낀 화강암 계단), 구면 노멀 전이 페인터리 수목·벚꽃 군락(숲길 터널 암부 리프트 + 부드러운 볼류메트릭 광선), 해안 섬 지층 정점 컬러·요트·신사 본전 지붕·200m 단위 스트라이프 거리 표지폴·스타디움 조명탑·그래픽 GP 깃발·도리이 시메나와·시데 추가. 관중석 정방향 회전 및 측면 스트라이프/VIP 유리창/좌석 밴드/응원 군중 스텝 내부 정렬 완료.
+- `src/ui/hud.ts`·`src/ui/styles.css`: 상단 중앙 진행률 바를 5종 노면 색 구간과 실시간 플레이어/라이벌 위치 도트가 표시되는 미니 코스 리본으로 교체하고, 개러지·HUD에 골드/시안 브로드캐스트 스타일링 적용.
 
 ## [0.7.0] - 2026-12-25
 
