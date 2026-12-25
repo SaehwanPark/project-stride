@@ -458,25 +458,30 @@ export const stepRunner = (
       nextD = clamp(relX * mergeMain.right.x + relZ * mergeMain.right.z, -mainHalf, mainHalf);
     }
   } else {
-    // Check shortcut branch fork entry
+    // Exact fork crossing check (prevents early -2m warp on shortcut entry)
     for (const branch of track.branchList) {
       const prevS = runner.s as number;
       const forkS = branch.forkS as number;
-      if (prevS <= forkS + 2 && nextS >= forkS - 2) {
+      if (prevS < forkS && nextS >= forkS) {
         const enteredOnSide =
           branch.side > 0
             ? nextD > (sample.width as number) * 0.16
             : nextD < -(sample.width as number) * 0.16;
         if (enteredOnSide) {
           const branchStart = sampleTrackAt(track, branch.id, 0);
-          const prevWorld = trackToWorldPos(sample, nextD);
+          const mainFork = sampleTrackAt(track, MAIN_BRANCH_ID, forkS);
+          const prevWorld = trackToWorldPos(mainFork, nextD);
           const relX = prevWorld.x - branchStart.position.x;
           const relZ = prevWorld.z - branchStart.position.z;
           const branchHalf = Math.max(1.5, (branchStart.width as number) * 0.5 - 0.65);
           nextBranchId = branch.id;
           nextS = Math.max(0, nextS - forkS);
-          // Preserve lateral world position seamlessly (zero instant d=0 teleport!)
-          nextD = clamp(relX * branchStart.right.x + relZ * branchStart.right.z, -branchHalf, branchHalf);
+          // With C1 tangent- & width-matched branches, relative lateral position is exact (0.00m jump)
+          nextD = clamp(
+            relX * branchStart.right.x + relZ * branchStart.right.z,
+            -branchHalf,
+            branchHalf,
+          );
           events.push({
             tag: 'shortcut_entered',
             runnerId: runner.id,

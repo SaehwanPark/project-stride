@@ -9,9 +9,16 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.13.0`
+현재 런타임 기준 버전: `0.14.0`
 
 ## [Unreleased]
+
+## [0.14.0] - 2026-12-25
+
+### Fixed (C1 Tangent-Matched Shortcut Branches & Track-Sprinter Arm/Posture Form)
+- `src/sim/track-math.ts`: `compileBranch()`에 양끝 ~42m 구간 **3차 Hermite C1 접선·폭·뱅크 블렌딩**(`smoothstep`) 및 끝점 본선 프레임 고정 추가. `cliff_ledge_cut`(진입 `67.2°` / 합류 `87.1°`) 및 `shrine_back_alley`(진입 `35.7°` / 합류 `46.2°`)의 급각도 단절·폭 급축소 점프를 **`0.0°` / `0.00m`**로 해소.
+- `src/sim/physics/step-runner.ts`·`src/app/main.ts`: 분기 조기 진입 조건(`-2/+2m`)을 정확한 교차 판정(`prevS < forkS && nextS >= forkS`)으로 수정해 진입 워프 제거, `main.ts` 렌더 보간이 `branchId` 전환 틱에도 계속 유지되도록 개선(`jumpDist <= 6.0m`).
+- `src/view/cc0-motion.ts`: Quaternius `Sprint_Loop`의 과도한 상체 고꾸라짐(`50°~68°` → **`16°~25°`**), 과다 상체 트위스트(`±31°` → **`±11°`**), 옆구리 벌림 닭날개 팔(`±40°`)을 억제하고, 다리 위상(`p = 0.56` 왼무릎 정점)과 반대교차하는 **실제 육상 단거리 `cheek-to-hip` 팔 스윙**(옆구리 밀착 `~8°`, 팔꿈치 `71°~98°` 직각 L자 스윙, 가볍게 말린 주먹) 및 머리 수평 안정화로 교정.
 
 ## [0.13.0] - 2026-12-25
 

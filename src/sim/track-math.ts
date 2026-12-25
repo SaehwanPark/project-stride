@@ -339,29 +339,209 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
   };
 };
 
+const smoothstep01 = (t: number): number => {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+};
+
+/**
+ * Rebuilds a SplineSample array from world positions, widths, and banks so
+ * tangent/right/up/slope/curvature are strictly consistent after C1 blending.
+ */
+const rebuildSamplesFromGeometry = (
+  positions: readonly Vec3[],
+  widths: readonly number[],
+  banks: readonly number[],
+  surfaces: readonly SurfaceSegment[],
+): { samples: SplineSample[]; totalLength: number } => {
+  const count = positions.length - 1;
+  let accumS = 0;
+  const worldUp: Vec3 = { x: 0, y: 1, z: 0 };
+  const rawCurvatures: number[] = [];
+  const partial: Omit<SplineSample, 'curvature' | 'surfaceWeights'>[] = [];
+
+  for (let i = 0; i <= count; i++) {
+    const pos = positions[i]!;
+    const prevPos = positions[Math.max(0, i - 1)]!;
+    const nextPos = positions[Math.min(count, i + 1)]!;
+    if (i > 0) accumS += vecLen(vecSub(pos, prevPos));
+
+    const forward = vecNormalize(vecSub(nextPos, prevPos), { x: 0, y: 0, z: -1 });
+    const rawRight = vecNormalize(vecCross(forward, worldUp), { x: 1, y: 0, z: 0 });
+    const rawUp = vecNormalize(vecCross(rawRight, forward), worldUp);
+    const bankAngle = banks[i]!;
+    const cosB = Math.cos(bankAngle);
+    const sinB = Math.sin(bankAngle);
+    const right = vecNormalize(
+      vecSub(vecScale(rawRight, cosB), vecScale(rawUp, sinB)),
+      rawRight,
+    );
+    const up = vecNormalize(
+      vecAdd(vecScale(rawUp, cosB), vecScale(rawRight, sinB)),
+      rawUp,
+    );
+    const horizLen = Math.max(1e-4, Math.hypot(forward.x, forward.z));
+    const slope = forward.y / horizLen;
+
+    let curvature = 0;
+    if (i > 0 && i < count) {
+      const v1 = vecNormalize(
+        { x: pos.x - prevPos.x, y: 0, z: pos.z - prevPos.z },
+        { x: 0, y: 0, z: -1 },
+      );
+      const v2 = vecNormalize(
+        { x: nextPos.x - pos.x, y: 0, z: nextPos.z - pos.z },
+        { x: 0, y: 0, z: -1 },
+      );
+      const crossY = v1.x * v2.z - v1.z * v2.x;
+      const dot = Math.max(-1, Math.min(1, v1.x * v2.x + v1.z * v2.z));
+      const ds = Math.max(0.25, vecLen(vecSub(nextPos, prevPos)) * 0.5);
+      curvature = -Math.atan2(crossY, dot) / ds;
+    }
+    rawCurvatures.push(curvature);
+
+    const t = i / Math.max(1, count);
+    partial.push({
+      t,
+      s: asMeters(accumS),
+      position: pos,
+      forward,
+      right,
+      up,
+      width: asMeters(widths[i]!),
+      bank: asRadians(bankAngle),
+      slope,
+      surface: findSurfaceAtT(surfaces, t),
+    });
+  }
+
+  const samples: SplineSample[] = partial.map((item, i) => {
+    const kWeights = [1, 2, 4, 2, 1];
+    let cSum = 0;
+    let cwSum = 0;
+    for (let k = -2; k <= 2; k++) {
+      const idx = Math.max(0, Math.min(count, i + k));
+      cSum += rawCurvatures[idx]! * kWeights[k + 2]!;
+      cwSum += kWeights[k + 2]!;
+    }
+    const surfWeights: Record<SurfaceType, number> = {
+      asphalt: 0,
+      dirt: 0,
+      turf: 0,
+      shallow_water: 0,
+      stairs: 0,
+    };
+    let swSum = 0;
+    for (let k = -3; k <= 3; k++) {
+      const idx = Math.max(0, Math.min(count, i + k));
+      const w = k === 0 ? 3 : 4 - Math.abs(k);
+      surfWeights[partial[idx]!.surface] += w;
+      swSum += w;
+    }
+    for (const key of Object.keys(surfWeights) as SurfaceType[]) {
+      surfWeights[key] /= swSum;
+    }
+    return { ...item, curvature: cSum / cwSum, surfaceWeights: surfWeights };
+  });
+
+  return { samples, totalLength: accumS };
+};
+
 const compileBranch = (
   spec: BranchSpec,
   mainSamples: readonly SplineSample[],
   mainLength: number,
 ): CompiledBranch => {
-  // Snap branch endpoints directly onto main track forkT/mergeT coordinates (0.00m seam gap!)
+  // Snap endpoints directly onto main track forkT/mergeT coordinates (0.00m seam gap!)
   const forkSample = interpolateSampleAtS(mainSamples, spec.forkT * mainLength);
   const mergeSample = interpolateSampleAtS(mainSamples, spec.mergeT * mainLength);
   const snappedPoints = spec.points.map((pt, idx) => {
     if (idx === 0) {
-      return { position: forkSample.position, width: pt.width, bank: forkSample.bank };
+      return { position: forkSample.position, width: forkSample.width, bank: forkSample.bank };
     }
     if (idx === spec.points.length - 1) {
-      return { position: mergeSample.position, width: pt.width, bank: mergeSample.bank };
+      return { position: mergeSample.position, width: mergeSample.width, bank: mergeSample.bank };
     }
     return pt;
   });
 
-  const { samples, totalLength } = sampleRawPolyline(
+  const base = sampleRawPolyline(
     snappedPoints,
     DEFAULT_BRANCH_SAMPLES,
     spec.surfaces,
   );
+
+  // C1 tangent + width + bank blend over the first/last ~38m so fork/merge angle jump = 0°
+  // and lateral runner coordinate `d` never gets clamped or teleported on transition!
+  const blendLen = Math.min(42, base.totalLength * 0.28);
+  const bPositions: Vec3[] = [];
+  const bWidths: number[] = [];
+  const bBanks: number[] = [];
+
+  for (let i = 0; i < base.samples.length; i++) {
+    const bs = base.samples[i]!;
+    const s = bs.s as number;
+    const distEnd = base.totalLength - s;
+    let pos = bs.position;
+    let width = bs.width as number;
+    let bank = bs.bank as number;
+
+    if (s < blendLen) {
+      const u = smoothstep01(s / blendLen);
+      const leadPos = vecAdd(forkSample.position, vecScale(forkSample.forward, s));
+      pos = {
+        x: lerp(leadPos.x, pos.x, u),
+        y: lerp(leadPos.y, pos.y, u),
+        z: lerp(leadPos.z, pos.z, u),
+      };
+      width = lerp(forkSample.width as number, width, u);
+      bank = lerp(forkSample.bank as number, bank, u);
+    } else if (distEnd < blendLen) {
+      const u = smoothstep01(distEnd / blendLen);
+      const tailPos = vecSub(mergeSample.position, vecScale(mergeSample.forward, distEnd));
+      pos = {
+        x: lerp(tailPos.x, pos.x, u),
+        y: lerp(tailPos.y, pos.y, u),
+        z: lerp(tailPos.z, pos.z, u),
+      };
+      width = lerp(mergeSample.width as number, width, u);
+      bank = lerp(mergeSample.bank as number, bank, u);
+    }
+    bPositions.push(pos);
+    bWidths.push(width);
+    bBanks.push(bank);
+  }
+
+  const rebuilt = rebuildSamplesFromGeometry(bPositions, bWidths, bBanks, spec.surfaces);
+  // Enforce exact main frame at i=0 and i=last so transition jump is literally 0.000m / 0.0°
+  const finalSamples = rebuilt.samples.map((item, idx) => {
+    if (idx === 0) {
+      return {
+        ...item,
+        position: forkSample.position,
+        forward: forkSample.forward,
+        right: forkSample.right,
+        up: forkSample.up,
+        width: forkSample.width,
+        bank: forkSample.bank,
+        slope: forkSample.slope,
+      };
+    }
+    if (idx === rebuilt.samples.length - 1) {
+      return {
+        ...item,
+        position: mergeSample.position,
+        forward: mergeSample.forward,
+        right: mergeSample.right,
+        up: mergeSample.up,
+        width: mergeSample.width,
+        bank: mergeSample.bank,
+        slope: mergeSample.slope,
+      };
+    }
+    return item;
+  });
+
   return {
     id: spec.id,
     labelKo: spec.labelKo,
@@ -371,8 +551,8 @@ const compileBranch = (
     forkS: asMeters(spec.forkT * mainLength),
     mergeS: asMeters(spec.mergeT * mainLength),
     side: spec.side,
-    length: asMeters(totalLength),
-    samples,
+    length: asMeters(rebuilt.totalLength),
+    samples: finalSamples,
   };
 };
 

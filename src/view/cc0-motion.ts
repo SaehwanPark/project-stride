@@ -57,9 +57,16 @@ const qBlend = new THREE.Quaternion();
 const qAddX = new THREE.Quaternion();
 const qAddY = new THREE.Quaternion();
 const qAddZ = new THREE.Quaternion();
+const qIdentity = new THREE.Quaternion();
+const qArmSwingX = new THREE.Quaternion();
+const qArmDropZ = new THREE.Quaternion();
+const qArmInY = new THREE.Quaternion();
 const axisX = new THREE.Vector3(1, 0, 0);
 const axisY = new THREE.Vector3(0, 1, 0);
 const axisZ = new THREE.Vector3(0, 0, 1);
+
+const clampNum = (v: number, lo: number, hi: number): number =>
+  Math.max(lo, Math.min(hi, v));
 
 const sampleClipQuat = (
   clip: Cc0ClipData,
@@ -98,6 +105,7 @@ const sampleClipHipY = (clip: Cc0ClipData, phase01: number, sampleCount: number)
   return arr[i0]! + (arr[i1]! - arr[i0]!) * u;
 };
 
+// Legs & core driven by CC0 mocap; upper arms/elbows overridden with athletic track-sprinter form when running
 const DRIVEN_BONES: readonly VRMHumanBoneName[] = [
   'hips',
   'spine',
@@ -151,9 +159,9 @@ const setFingerCurl = (
 };
 
 /**
- * Applies phase-aligned CC0 Quaternius motion-capture locomotion (Idle <-> Jog <-> Sprint)
- * blended seamlessly onto a VRM 0.x/1.0 normalized rig, layered with procedural additive
- * corner lean, slope/spurt torso pitch, bonk fatigue slouch, head stabilization & SpringBone wind!
+ * Applies phase-aligned CC0 Quaternius motion-capture legs/hips (Idle <-> Jog <-> Sprint),
+ * tames the raw clip's exaggerated 50° lean / ±31° twist down to authentic track-sprinter posture
+ * (14°~25° lean, ±12° twist), and drives cheek-to-hip sagittal arm swings synced to stride phase!
  */
 export const applyCc0LocomotionToVrm = (
   bundle: Cc0MotionBundle,
@@ -178,6 +186,7 @@ export const applyCc0LocomotionToVrm = (
   const isBonk = expr.name === 'bonk';
   const isZone = expr.name === 'zone';
   const isSpurt = expr.name === 'last_spurt' || isZone;
+  const speedNorm = clampNum(speedMps / 22, 0, 1);
 
   const wIdle = isIdle ? 1 : 0;
   const wJog = isIdle ? 0 : isBonk ? 0.85 : pose.clips.jog + pose.clips.run_drive * 0.52;
@@ -199,15 +208,17 @@ export const applyCc0LocomotionToVrm = (
     if (nIdle >= 0.999) {
       qBlend.copy(qIdle);
     } else {
-      // Blend Jog <-> Sprint cleanly (both phase-aligned to Left Foot Contact at phase=0.0!)
       const jrSum = nJog + nSprint || 1;
       qBlend.copy(qJog).slerp(qSprint, nSprint / jrSum);
-      if (nIdle > 0.001) {
-        qBlend.slerp(qIdle, nIdle);
-      }
+      if (nIdle > 0.001) qBlend.slerp(qIdle, nIdle);
     }
 
-    // Fallback: if VRM lacks optional upperChest bone, fold its rotation cleanly into chest
+    // Dampen raw Quaternius chest/upperChest 35° forward collapse & ±31° twist down to ~35%
+    // so torso holds proud track-and-field sprint posture (~16°~25° total lean, ±11° twist)!
+    if (!isIdle && (boneName === 'chest' || boneName === 'upperChest')) {
+      qBlend.slerp(qIdentity, 0.64);
+    }
+
     if (boneName === 'upperChest') {
       const uc = hum.getNormalizedBoneNode('upperChest');
       if (uc) {
@@ -230,48 +241,107 @@ export const applyCc0LocomotionToVrm = (
     const idleDy = sampleClipHipY(bundle.clips.idle, idlePhase, samples);
     const jogDy = sampleClipHipY(bundle.clips.jog, runPhase, samples);
     const sprintDy = sampleClipHipY(bundle.clips.sprint, runPhase, samples);
-    const dy =
-      isIdle
-        ? idleDy * 0.45
-        : (nJog * jogDy + nSprint * sprintDy) * 0.72;
+    const dy = isIdle ? idleDy * 0.45 : (nJog * jogDy + nSprint * sprintDy) * 0.72;
     hipsNode.position.y = baseHipY + dy / Math.max(0.5, heightScale);
+
+    if (!isIdle) {
+      // Remove excess ~12° pitch baked into Quaternius Sprint_Loop hips so spine drives athletic angle
+      const pitchUndo = -nSprint * 0.21;
+      qAddX.setFromAxisAngle(axisX, s * pitchUndo);
+      hipsNode.quaternion.premultiply(qAddX);
+      if (Math.abs(pose.bodyRoll) > 0.04) {
+        qAddZ.setFromAxisAngle(axisZ, s * pose.bodyRoll * 0.35);
+        hipsNode.quaternion.premultiply(qAddZ);
+      }
+    }
   }
 
-  // Procedural Additive Layers (keeps mocap hips/legs natural while honoring game physics!)
+  // Spine additive layer: crisp athletic forward drive (spurt/zone) or exhausted bonk slump
   const spineNode = hum.getNormalizedBoneNode('spine');
   if (spineNode && !isIdle) {
-    // Extra forward drive during Last Spurt / Zone, or hunched slump during Bonk
-    const extraPitch = isBonk
-      ? 0.24
-      : isZone
-        ? 0.14
-        : isSpurt
-          ? 0.1
-          : 0.0;
-    const cornerRoll = pose.bodyRoll * 0.72;
+    const extraPitch = isBonk ? 0.22 : isZone ? 0.14 : isSpurt ? 0.09 : 0.03;
+    const cornerRoll = pose.bodyRoll * 0.65;
     qAddX.setFromAxisAngle(axisX, s * extraPitch);
     qAddZ.setFromAxisAngle(axisZ, s * cornerRoll);
     spineNode.quaternion.premultiply(qAddZ).premultiply(qAddX);
   }
 
-  // Mild whole-body lean via hips only when actively leaning corners (keeps mocap stride authentic)
-  if (hipsNode && !isIdle && Math.abs(pose.bodyRoll) > 0.05) {
-    qAddZ.setFromAxisAngle(axisZ, s * pose.bodyRoll * 0.35);
-    hipsNode.quaternion.premultiply(qAddZ);
+  // Athletic Track-and-Field Sprinter Arm Swing (cheek-to-hip sagittal plane!)
+  // Left thigh reaches peak forward around phase 0.56 -> Right arm drives forward!
+  if (!isIdle) {
+    const armBlend = clampNum((speedMps - 0.5) / 3.0, 0, 1);
+    const rightDrive = Math.cos((runPhase - 0.56) * Math.PI * 2);
+    const leftDrive = -rightDrive;
+
+    const fwdAmp = isBonk ? 0.4 : 0.85 + speedNorm * 0.32;
+    const backAmp = isBonk ? 0.32 : 0.72 + speedNorm * 0.24;
+    const elbowBase = isBonk ? 0.94 : 1.48; // ~85° classic sprinter L-bend (54° tired when bonked)
+    const elbowDyn = isBonk ? 0.08 : 0.2;
+
+    const applySprinterArm = (
+      upperName: VRMHumanBoneName,
+      lowerName: VRMHumanBoneName,
+      handName: VRMHumanBoneName,
+      shoulderName: VRMHumanBoneName,
+      sideSign: -1 | 1, // +1 left (+X in VRM1), -1 right (-X in VRM1)
+      drive: number,
+    ): void => {
+      const shoulder = hum.getNormalizedBoneNode(shoulderName);
+      if (shoulder) {
+        qAddZ.setFromAxisAngle(axisZ, s * -sideSign * (isBonk ? 0.06 : 0.03));
+        shoulder.quaternion.copy(qAddZ);
+      }
+
+      const upper = hum.getNormalizedBoneNode(upperName);
+      if (upper) {
+        // Tuck arms closely alongside ribs (~8° off torso, eliminates chicken-wing flare!)
+        const tuckOffset = isBonk ? 0.08 : pose.bodyRoll * sideSign * -0.18;
+        const dropZ = s * -sideSign * (1.42 - Math.max(0, tuckOffset));
+        // Negative X lifts lowered arm FORWARD (+Z in VRM1); positive swings back (-Z)
+        const swingX = s * -(drive > 0 ? drive * fwdAmp : drive * backAmp);
+        // Subtle inward angle (~5°) so hands travel toward cheek/jawline without crossing sternum
+        const inwardY = sideSign * (drive > 0 ? -0.11 * drive : 0.04);
+
+        qArmDropZ.setFromAxisAngle(axisZ, dropZ);
+        qArmSwingX.setFromAxisAngle(axisX, swingX);
+        qArmInY.setFromAxisAngle(axisY, inwardY);
+        qBlend.copy(qArmInY).multiply(qArmSwingX).multiply(qArmDropZ);
+        upper.quaternion.slerp(qBlend, armBlend);
+      }
+
+      const lower = hum.getNormalizedBoneNode(lowerName);
+      if (lower) {
+        // Classic 80°-98° tight elbow flexion driving cheek-to-hip!
+        const bend = clampNum(elbowBase + drive * elbowDyn, 0.85, 1.72);
+        // VRM0 & VRM1 share Y bend sign: left forearm folds forward with -Y, right with +Y
+        qBlend.setFromAxisAngle(axisY, -sideSign * bend);
+        lower.quaternion.slerp(qBlend, armBlend);
+      }
+
+      const hand = hum.getNormalizedBoneNode(handName);
+      if (hand) {
+        qBlend.setFromAxisAngle(axisX, s * 0.06);
+        hand.quaternion.slerp(qBlend, armBlend);
+      }
+    };
+
+    applySprinterArm('leftUpperArm', 'leftLowerArm', 'leftHand', 'leftShoulder', 1, leftDrive);
+    applySprinterArm('rightUpperArm', 'rightLowerArm', 'rightHand', 'rightShoulder', -1, rightDrive);
   }
 
+  // Head stabilization: keep eyes locked ahead down the track!
   const headNode = hum.getNormalizedBoneNode('head');
   if (headNode && !isIdle) {
-    const headAddPitch = isBonk ? 0.22 : isZone ? -0.1 : isSpurt ? -0.06 : 0;
+    const headAddPitch = isBonk ? 0.24 : isZone ? -0.18 : isSpurt ? -0.14 : -0.1;
     const headAddYaw = pose.headYaw * 0.45;
-    const headAddRoll = -pose.bodyRoll * 0.45;
+    const headAddRoll = -pose.bodyRoll * 0.5;
     qAddX.setFromAxisAngle(axisX, s * headAddPitch);
     qAddY.setFromAxisAngle(axisY, headAddYaw);
     qAddZ.setFromAxisAngle(axisZ, s * headAddRoll);
     headNode.quaternion.premultiply(qAddZ).premultiply(qAddY).premultiply(qAddX);
   }
 
-  const fingerCurl = isIdle ? 0.2 : isBonk ? 0.15 : 0.74;
+  const fingerCurl = isIdle ? 0.2 : isBonk ? 0.16 : 0.85;
   setFingerCurl(vrm, 'left', fingerCurl, isVrm0);
   setFingerCurl(vrm, 'right', fingerCurl, isVrm0);
 

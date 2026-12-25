@@ -481,13 +481,13 @@ const bootstrap = async (): Promise<void> => {
               elapsedSec: lerpNum(prevSnap.elapsedSec, currSnap.elapsedSec, alpha),
               runners: currSnap.runners.map((cr, idx) => {
                 const pr = prevSnap.runners[idx];
-                if (!pr || pr.id !== cr.id || pr.branchId !== cr.branchId) return cr;
+                if (!pr || pr.id !== cr.id) return cr;
                 const jumpDist = Math.hypot(
                   cr.worldPos.x - pr.worldPos.x,
                   cr.worldPos.y - pr.worldPos.y,
                   cr.worldPos.z - pr.worldPos.z,
                 );
-                if (jumpDist > 4.0) return cr;
+                if (jumpDist > 6.0) return cr;
                 return {
                   ...cr,
                   worldPos: {
