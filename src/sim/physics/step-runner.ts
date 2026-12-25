@@ -528,7 +528,9 @@ export const stepRunner = (
     const forward = nextSample.forward;
     events.push({
       tag: 'footstep',
+      cycle: Math.floor(footstepHalfCycle / 2),
       foot,
+      up: nextSample.up,
       forward,
       contact: {
         x: toe.x + forward.x * reach,

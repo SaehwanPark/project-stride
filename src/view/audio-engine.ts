@@ -1,14 +1,8 @@
 import { RaceMix } from './race-mix';
 import { SIM_DT } from '@sim/constants';
-import type { DomainEvent, SurfaceTable, WorldSnapshot } from '@shared/index';
+import type { DomainEvent, WorldSnapshot } from '@shared/index';
 
-const FOOTSTEP_FREQ: SurfaceTable<number> = {
-  asphalt: 185,
-  dirt: 118,
-  turf: 92,
-  shallow_water: 280,
-  stairs: 215,
-};
+import { createFootfalls } from './footfalls';
 
 export interface AudioEngine {
   unlock(): void;
@@ -26,6 +20,7 @@ export interface AudioEngine {
 export const createAudioEngine = (): AudioEngine => {
   let ctx: AudioContext | null = null;
   let mix: RaceMix | null = null;
+  let playFootstep: ReturnType<typeof createFootfalls> | null = null;
   let muted = false;
   try {
     muted = localStorage.getItem('stride.muted') === '1';
@@ -38,26 +33,12 @@ export const createAudioEngine = (): AudioEngine => {
     try {
       ctx = new AudioContext();
       mix = new RaceMix(ctx);
+      playFootstep = createFootfalls(ctx);
       mix.master.gain.value = muted ? 0 : 1;
     } catch {
       void ctx?.close();
       ctx = null;
     }
-  };
-
-  const playFootstep = (freq: number, intensity: number, now: number): void => {
-    if (!ctx || !mix || muted) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(freq * 0.45, now + 0.055);
-    gain.gain.setValueAtTime(0.05 * Math.max(0.2, intensity), now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-    osc.connect(gain);
-    gain.connect(mix.effects);
-    osc.start(now);
-    osc.stop(now + 0.065);
   };
 
   const playChime = (baseHz: number, endHz: number, duration: number, now: number): void => {
@@ -143,7 +124,7 @@ export const createAudioEngine = (): AudioEngine => {
           clockOrigin + ('tick' in ev ? ev.tick : ev.finishTick) * SIM_DT,
         );
         if (ev.tag === 'footstep' && ev.runnerId === player.id) {
-          playFootstep(FOOTSTEP_FREQ[ev.surface], ev.intensity, when);
+          playFootstep?.(ev, mix.effects, when);
         } else if (ev.tag === 'zone_activated' && ev.runnerId === player.id) {
           playChime(523, 1046, 0.42, when);
         } else if (ev.tag === 'slingshot_triggered' && ev.runnerId === player.id) {

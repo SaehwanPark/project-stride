@@ -11,6 +11,14 @@ const SURFACE_PARTICLE_COLORS: SurfaceTable<number> = {
   stairs: 0xe2d2b8,
 };
 
+const REACTION: SurfaceTable<{ lift: number; size: number; life: number }> = {
+  asphalt: { lift: 0.26, size: 0.1, life: 0.09 },
+  turf: { lift: 0.88, size: 0.19, life: 0.21 },
+  dirt: { lift: 1.1, size: 0.32, life: 0.29 },
+  shallow_water: { lift: 2.25, size: 0.38, life: 0.34 },
+  stairs: { lift: 0.38, size: 0.12, life: 0.12 },
+};
+
 interface ParticleSlot {
   active: boolean;
   px: number;
@@ -91,6 +99,21 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
     });
   }
 
+  const ring = new THREE.RingGeometry(0.92, 1, 28);
+  const ripples = Array.from({ length: 16 }, () => {
+    const material = new THREE.MeshBasicMaterial({
+      color: 0xe3fdff,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const ripple = new THREE.Mesh(ring, material);
+    ripple.visible = false;
+    scene.add(ripple);
+    return ripple;
+  });
+  const normal = new THREE.Vector3(0, 0, 1);
+  let nextRipple = 0;
   let writeCursor = 0;
   let spawnSeq = 1;
   const pseudoRand = (): number => {
@@ -153,20 +176,20 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
     count: number,
   ): void => {
     const colorHex = SURFACE_PARTICLE_COLORS[surface];
+    const reaction = REACTION[surface];
     for (let i = 0; i < count; i++) {
       const spreadX = (pseudoRand() - 0.5) * 1.9;
       const spreadZ = (pseudoRand() - 0.5) * 1.9;
-      const lift =
-        surface === 'shallow_water' ? 2.1 + pseudoRand() * 2.2 : 0.65 + pseudoRand() * 1.25;
+      const lift = reaction.lift * (0.55 + pseudoRand());
       spawn(
         wx + spreadX * 0.08,
-        Math.max(0.04, wy + 0.02),
+        wy + 0.006,
         wz + spreadZ * 0.08,
         spreadX - fwdX * 1.35,
         lift,
         spreadZ - fwdZ * 1.35,
-        0.34 + pseudoRand() * 0.24,
-        surface === 'shallow_water' ? 0.85 : 0.65 + pseudoRand() * 0.45,
+        reaction.life * (0.85 + pseudoRand() * 0.3),
+        reaction.size * (0.65 + pseudoRand() * 0.7),
         colorHex,
       );
     }
@@ -174,6 +197,7 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
 
   return {
     reset() {
+      for (const ripple of ripples) ripple.visible = false;
       writeCursor = 0;
       spawnSeq = 1;
       scratchMatrix.makeScale(0, 0, 0);
@@ -186,11 +210,27 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
     consume(snapshot, events, dt) {
       const safeDt = Math.min(0.05, Math.max(0.001, dt));
       let colorDirty = false;
+      for (const ripple of ripples) {
+        if (!ripple.visible) continue;
+        ripple.scale.addScalar(safeDt * 1.5);
+        ripple.material.opacity = Math.max(0, ripple.material.opacity - safeDt * 2);
+        ripple.visible = ripple.material.opacity > 0;
+      }
 
       for (const ev of events) {
         if (ev.tag === 'footstep') {
           const count = ev.surface === 'shallow_water' ? 7 : ev.surface === 'dirt' ? 5 : 4;
           const { contact, forward } = ev;
+          if (ev.surface === 'shallow_water') {
+            const ripple = ripples[nextRipple]!;
+            nextRipple = (nextRipple + 1) % ripples.length;
+            ripple.position.copy(contact);
+            ripple.position.y += 0.035;
+            ripple.quaternion.setFromUnitVectors(normal, scratchPos.copy(ev.up));
+            ripple.scale.setScalar(0.095);
+            ripple.material.opacity = 0.85;
+            ripple.visible = true;
+          }
           spawnBurstInternal(
             contact.x,
             contact.y + 0.02,
@@ -257,6 +297,11 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     },
     dispose() {
+      for (const ripple of ripples) {
+        scene.remove(ripple);
+        ripple.material.dispose();
+      }
+      ring.dispose();
       scene.remove(mesh);
       geo.dispose();
       mat.dispose();
