@@ -39,8 +39,8 @@
     {
       "id": "cliff_ledge_cut",
       "labelKo": "절벽 능선 지름길",
-      "forkT": 0.34,
-      "mergeT": 0.53,
+      "forkT": 0.3516,
+      "mergeT": 0.4959,
       "isShortcut": true,
       "side": 1,
       "points": [
@@ -57,8 +57,8 @@
     {
       "id": "shrine_back_alley",
       "labelKo": "신사 뒷길 돌계단",
-      "forkT": 0.71,
-      "mergeT": 0.89,
+      "forkT": 0.7134,
+      "mergeT": 0.8581,
       "isShortcut": true,
       "side": 1,
       "points": [
