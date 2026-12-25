@@ -14,4 +14,5 @@
 ## [Unreleased]
 
 ### Documentation & Harness
+- `Bndrwe/bob`의 macOS Apple Silicon 네이티브(Metal) 지원 반영: 아키텍처·로드맵 문서 및 `stride-asset-pipeline` 스킬의 실행 환경 설명을 네이티브 우선(WSL/Docker 폴백)으로 갱신 (코드베이스/런타임 변경 없음 → 버전 변화 없음).
 - 기획·아키텍처·로드맵 문서 기반 `AGENTS.md`, `docs/engineering/` 표준 문서, 6개 도메인 특화 에이전트 스킬(`.agents/skills/`), `.editorconfig`, `CHANGELOG.md` 추가 (코드베이스/런타임 변경 없음 → 버전 변화 없음).

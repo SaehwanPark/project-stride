@@ -12,7 +12,7 @@ description: Build or validate hybrid 3D assets (VRoid/Mixamo VRM and motion cli
 | 영역 | 담당 도구 | 산출물 / 위치 |
 | --- | --- | --- |
 | 캐릭터 & 모션 | `VRoid Studio` + `Mixamo` | VRM 모델 + 리타게팅 달리기·전력 질주·턴 클립 (`public/assets/`) |
-| 정적 코스 구조물·프롭 | `Bndrwe/bob` (WSL/Docker) | `.pipe` 스크립트(`assets-pipeline/`) → Y-up GLB + UV 변환 + `bbox` JSON (`public/assets/`) |
+| 정적 코스 구조물·프롭 | `Bndrwe/bob` (네이티브 / WSL·Docker) | `.pipe` 스크립트(`assets-pipeline/`) → Y-up GLB + UV 변환 + `bbox` JSON (`public/assets/`) |
 | 테크니컬 코스 레이아웃 | 브라우저 스플라인 에디터 | `CatmullRomCurve3` 트랙 JSON (고저차·뱅크각·5종 노면·지름길·프롭 앵커) |
 
 ## 2. Python 스크립트 도구 규칙
@@ -22,7 +22,7 @@ description: Build or validate hybrid 3D assets (VRoid/Mixamo VRM and motion cli
 
 ## 3. Tier 2 — `Bndrwe/bob` 프롭 검증 게이트
 
-- Bob은 Linux 네이티브 바이너리를 전제하며 기본 GLB에 UV가 없을 수 있으므로, 빌드 단계에 **WSL/Docker 실행 + `glb_uv.py` UV 변환**을 표준화한다.
+- Bob은 Linux 및 macOS Apple Silicon 네이티브 실행을 지원하며(그 외 환경은 WSL/Docker 폴백), 기본 GLB에 UV가 없을 수 있으므로 빌드 단계에 **`glb_uv.py` UV 변환**을 표준화한다.
 - 에셋 추가·수정 시 다음을 확인한다:
   - Y-up 좌표계 및 스케일 단위(`Meters`) 일치
   - 솔리드(watertight) 여부

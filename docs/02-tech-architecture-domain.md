@@ -20,7 +20,7 @@ paradigm: Functional Core (ADT / Type-Safe) + Imperative Shell
 | 제작 영역 | 담당 도구 | 출력 및 연동 방식 | 비고 |
 |---|---|---|---|
 | **캐릭터 & 모션** | `VRoid Studio` + `Mixamo` | VRM 모델 + 리타게팅 달리기·스퍼트·턴 클립 | MToon·SpringBone 즉시 활용, 추후 커스텀 모션 교체 가능 |
-| **코스 구조물 & 프롭** | **`Bndrwe/bob`** (헤드리스 3D 엔진) | `.pipe` 스크립트 → Y-up GLB + UV 변환(`glb_uv.py`) + `bbox` JSON | 게이트·난간·교량·계단 등 모듈형 정적 프롭을 AI 에이전트가 대량 생성·검증 (Linux/WSL/Docker 구동) |
+| **코스 구조물 & 프롭** | **`Bndrwe/bob`** (헤드리스 3D 엔진) | `.pipe` 스크립트 → Y-up GLB + UV 변환(`glb_uv.py`) + `bbox` JSON | 게이트·난간·교량·계단 등 모듈형 정적 프롭을 AI 에이전트가 대량 생성·검증 (Linux·macOS Apple Silicon 네이티브 구동, 기타 환경은 WSL/Docker) |
 | **테크니컬 코스 레이아웃** | **자체 브라우저 스플라인 에디터** | `CatmullRomCurve3` 기반 트랙 JSON (고저차·뱅크각·노면·지름길·프롭 앵커) | 브라우저에서 코스 수정 즉시 캐릭터를 뛰게 해보며 손맛 검증 |
 
 ---
