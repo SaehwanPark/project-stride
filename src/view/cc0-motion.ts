@@ -273,10 +273,14 @@ export const applyCc0LocomotionToVrm = (
     const rightDrive = Math.cos((runPhase - 0.56) * Math.PI * 2);
     const leftDrive = -rightDrive;
 
-    const fwdAmp = isBonk ? 0.4 : 0.85 + speedNorm * 0.32;
-    const backAmp = isBonk ? 0.32 : 0.72 + speedNorm * 0.24;
-    const elbowBase = isBonk ? 0.94 : 1.48; // ~85° classic sprinter L-bend (54° tired when bonked)
-    const elbowDyn = isBonk ? 0.08 : 0.2;
+    // Asymmetric back-drive sprinter arm swing: reads crisply from behind the runner
+    // while maintaining athletic forward punch (cruise ~62° back -> spurt/zone ~70°-74° back)
+    const fwdAmp = isBonk ? 0.36 : 0.72 + speedNorm * 0.2;
+    const backAmp = isBonk
+      ? 0.42
+      : 0.94 + speedNorm * 0.28 + (isZone ? 0.08 : isSpurt ? 0.04 : 0);
+    const elbowBase = isBonk ? 0.94 : 1.28; // ~73° mid-angle: tightens to ~92° fwd, opens to ~55° back!
+    const elbowDyn = isBonk ? 0.08 : 0.32;
 
     const applySprinterArm = (
       upperName: VRMHumanBoneName,
@@ -294,13 +298,13 @@ export const applyCc0LocomotionToVrm = (
 
       const upper = hum.getNormalizedBoneNode(upperName);
       if (upper) {
-        // Tuck arms closely alongside ribs (~8° off torso, eliminates chicken-wing flare!)
+        // Keep slight ~12° rib clearance so elbows/hands read cleanly outside hair & skirt from rear chase
         const tuckOffset = isBonk ? 0.08 : pose.bodyRoll * sideSign * -0.18;
-        const dropZ = s * -sideSign * (1.42 - Math.max(0, tuckOffset));
+        const dropZ = s * -sideSign * (1.36 - Math.max(0, tuckOffset));
         // Negative X lifts lowered arm FORWARD (+Z in VRM1); positive swings back (-Z)
         const swingX = s * -(drive > 0 ? drive * fwdAmp : drive * backAmp);
-        // Subtle inward angle (~5°) so hands travel toward cheek/jawline without crossing sternum
-        const inwardY = sideSign * (drive > 0 ? -0.11 * drive : 0.04);
+        // Subtle inward angle forward (~6°), slight outward flare on back-drive (~5°) to avoid skirt clipping
+        const inwardY = sideSign * (drive > 0 ? -0.1 * drive : 0.08 * -drive);
 
         qArmDropZ.setFromAxisAngle(axisZ, dropZ);
         qArmSwingX.setFromAxisAngle(axisX, swingX);
@@ -311,7 +315,7 @@ export const applyCc0LocomotionToVrm = (
 
       const lower = hum.getNormalizedBoneNode(lowerName);
       if (lower) {
-        // Classic 80°-98° tight elbow flexion driving cheek-to-hip!
+        // Opens dynamically on back-drive (~55°), sharpens on forward punch (~92°)
         const bend = clampNum(elbowBase + drive * elbowDyn, 0.85, 1.72);
         // VRM0 & VRM1 share Y bend sign: left forearm folds forward with -Y, right with +Y
         qBlend.setFromAxisAngle(axisY, -sideSign * bend);
