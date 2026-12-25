@@ -150,8 +150,8 @@ const polishVrmMToonMaterials = (
         mat.shadingToonyFactor = 0.82;
         mat.shadingShiftFactor = -0.08;
         mat.giEqualizationFactor = 0.62;
-        mat.parametricRimLiftFactor = 0.012;
-        mat.parametricRimColorFactor.setHex(0x553c35);
+        mat.parametricRimLiftFactor = 0.032;
+        mat.parametricRimColorFactor.setHex(0x906864);
         mat.shadeColorFactor.lerp(new THREE.Color(0xe6a194), 0.35);
         if (mat.outlineColorFactor.getHex() === 0x000000) {
           mat.outlineColorFactor.setHex(0x6e4238);
@@ -159,12 +159,12 @@ const polishVrmMToonMaterials = (
       } else if (isHair) {
         mat.shadingToonyFactor = 0.9;
         mat.giEqualizationFactor = 0.56;
-        mat.parametricRimLiftFactor = 0.026;
+        mat.parametricRimLiftFactor = 0.095;
         mat.parametricRimFresnelPowerFactor = 3.2;
-        mat.parametricRimColorFactor.setHex(0x526586);
+        mat.parametricRimColorFactor.setHex(0x789fbe);
         if (!mat.matcapTexture) {
           mat.matcapTexture = hairMatcap;
-          mat.matcapFactor.set(0.085, 0.09, 0.105);
+          mat.matcapFactor.set(0.13, 0.15, 0.18);
         }
         if (mat.outlineColorFactor.getHex() === 0x000000) {
           mat.outlineColorFactor.setHex(0x2d223e);
@@ -172,9 +172,9 @@ const polishVrmMToonMaterials = (
       } else {
         mat.shadingToonyFactor = 0.88;
         mat.giEqualizationFactor = 0.54;
-        mat.parametricRimLiftFactor = 0.008;
+        mat.parametricRimLiftFactor = 0.038;
         mat.parametricRimFresnelPowerFactor = 3.0;
-        mat.parametricRimColorFactor.setHex(0x334157);
+        mat.parametricRimColorFactor.setHex(0x566482);
         if (n.includes('metal') && !mat.matcapTexture) {
           mat.matcapTexture = metalMatcap;
           mat.matcapFactor.set(0.6, 0.6, 0.6);

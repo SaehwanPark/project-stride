@@ -17,6 +17,10 @@ import {
 import { buildTrackWorld, type BuiltTrackHandle } from './track-builder';
 import { createVfxPool } from './vfx-pool';
 
+const lightBand = (progress: number, lo: number, hi: number) =>
+  THREE.MathUtils.smoothstep(progress, lo, lo + 0.024) *
+  (1 - THREE.MathUtils.smoothstep(progress, hi - 0.024, hi));
+
 export interface SceneVisualTelemetry {
   readonly runner: RunnerVisualMetrics | null;
   readonly screenFrameBottomPct: number;
@@ -178,15 +182,12 @@ export const createBasicScene = (
 
         const light = options?.poseOverride?.lighting;
         const progress = focus.progress01;
-        const band = (lo: number, hi: number) =>
-          THREE.MathUtils.smoothstep(progress, lo, lo + 0.024) *
-          (1 - THREE.MathUtils.smoothstep(progress, hi - 0.024, hi));
-        const forest = light ? Number(light === 'forest') : band(0.132, 0.32);
-        const coast = light ? Number(light === 'coast') : band(0.318, 0.58);
-        const back = light ? Number(light === 'backlight') : band(0.79, 0.91);
-        sun.intensity = 1.94 - 1.03 * forest + 0.11 * coast;
-        hemi.intensity = 0.86 + 0.18 * coast + 0.22 * back;
-        rimLight.intensity = 0.67 + 0.15 * forest + 0.23 * back;
+        const forest = light ? Number(light === 'forest') : lightBand(progress, 0.132, 0.32);
+        const coast = light ? Number(light === 'coast') : lightBand(progress, 0.318, 0.58);
+        const back = light ? Number(light === 'backlight') : lightBand(progress, 0.79, 0.91);
+        sun.intensity = 1.98 - 0.86 * forest + 0.11 * coast;
+        hemi.intensity = 1.02 + 0.18 * coast + 0.22 * back;
+        rimLight.intensity = 0.94 + 0.15 * forest + 0.23 * back;
         const facing = 0.6 - 1.46 * back;
         scratchKeyDir
           .set(
