@@ -48,6 +48,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
   const desiredTarget = new THREE.Vector3();
   const currentPos = new THREE.Vector3(0, 3.2, 6.5);
   const currentTarget = new THREE.Vector3(0, 1.0, 0);
+  const anchor = new THREE.Vector3();
   const forward = new THREE.Vector3();
   const right = new THREE.Vector3();
 
@@ -58,10 +59,6 @@ export const createCameraRig = (aspect: number): CameraRig => {
   let currentAngleName = 'rear';
   let initialized = false;
 
-  /**
-   * Speed-linked FOV strictly matching docs/04-visual-animation-spec.md §4.3:
-   * Idle 52° -> Cruising (14 m/s) 58° -> High-speed (21 m/s) 68° -> Zone (24+ m/s) 76°
-   */
   const computeTargetFov = (
     speed: number,
     modeTag: RunnerSnapshot['locomotion']['tag'],
@@ -73,13 +70,13 @@ export const createCameraRig = (aspect: number): CameraRig => {
     } else if (speed <= 14) {
       fov = lerp(52, 58, clamp(speed / 14, 0, 1));
     } else if (speed <= 21) {
-      fov = lerp(58, 68, clamp((speed - 14) / 7, 0, 1));
+      fov = lerp(58, 65, clamp((speed - 14) / 7, 0, 1));
     } else {
-      fov = lerp(68, 72.5, clamp((speed - 21) / 5, 0, 1));
+      fov = lerp(65, 69, clamp((speed - 21) / 5, 0, 1));
     }
-    if (modeTag === 'zone') fov = 76;
-    else if (isSlingshot) fov = Math.max(fov, 72);
-    else if (modeTag === 'last_spurt') fov = Math.max(fov, 70.5);
+    if (modeTag === 'zone') fov = 72;
+    else if (isSlingshot) fov = Math.max(fov, 69);
+    else if (modeTag === 'last_spurt') fov = Math.max(fov, 68);
     return clamp(fov, 52, 76);
   };
 
@@ -97,6 +94,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
     },
     setMode(nextMode: DebugCameraMode) {
       mode = nextMode;
+      freeLookIdleSec = freeLookYaw = 0;
     },
     resize(width: number, height: number) {
       camera.aspect = width / Math.max(1, height);
@@ -118,10 +116,10 @@ export const createCameraRig = (aspect: number): CameraRig => {
       const isSlingshot = focus.aero.tag === 'slingshot_burst';
       const isCorner = modeTag === 'corner_lean';
 
-      // Auto-center Free Look after 0.65s of no mouse input
+      // Leave a short inspection window, then settle within one second.
       freeLookIdleSec += safeDt;
-      if (freeLookIdleSec > 0.65) {
-        freeLookYaw += (0 - freeLookYaw) * Math.min(1, safeDt * 4.8);
+      if (freeLookIdleSec > 0.25) {
+        freeLookYaw *= Math.exp(-12 * safeDt);
         if (Math.abs(freeLookYaw) < 0.002) freeLookYaw = 0;
       }
 
@@ -143,7 +141,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
       if (snapImmediate) {
         swingYawRad = targetSwingYaw;
       } else {
-        swingYawRad += (targetSwingYaw - swingYawRad) * Math.min(1, safeDt * 5.2);
+        swingYawRad += (targetSwingYaw - swingYawRad) * -Math.expm1(-7 * safeDt);
       }
 
       // Default target slightly above chest so full 5.8-head runner rests at 25%~65% screen height
@@ -316,9 +314,8 @@ export const createCameraRig = (aspect: number): CameraRig => {
         case 'chase':
         case 'rear':
         default: {
-          // Heroic Uma Musume low-slung 3rd-person chase framing (clean sightline past rivals!)
-          const dist = isZone ? 3.12 : lerp(3.45, 3.25, clamp(speed / 24, 0, 1));
-          const height = isZone ? 1.5 : 1.66;
+          const dist = isZone ? 2.94 : lerp(4.05, 3.42, clamp(speed / 21, 0, 1));
+          const height = (isZone ? 1.55 : 1.78) + leanNorm * 0.24;
           const totalYaw = freeLookYaw + swingYawRad;
           const cosY = Math.cos(totalYaw);
           const sinY = Math.sin(totalYaw);
@@ -327,18 +324,22 @@ export const createCameraRig = (aspect: number): CameraRig => {
 
           desiredPos.set(
             focus.worldPos.x + backX * dist,
-            focus.worldPos.y + height,
+            focus.worldPos.y + height - forward.y * dist,
             focus.worldPos.z + backZ * dist,
           );
           desiredTarget.set(
             focus.worldPos.x + forward.x * 2.1,
-            focus.worldPos.y + (isZone ? 1.04 : 1.0),
+            focus.worldPos.y + 1.13 + forward.y * 2.1,
             focus.worldPos.z + forward.z * 2.1,
           );
           break;
         }
       }
 
+      // Keep smoothing in runner-relative space so speed cannot add follow distance.
+      anchor.copy(focus.worldPos);
+      desiredPos.sub(anchor);
+      desiredTarget.sub(anchor);
       if (!initialized || snapImmediate) {
         currentPos.copy(desiredPos);
         currentTarget.copy(desiredTarget);
@@ -346,21 +347,20 @@ export const createCameraRig = (aspect: number): CameraRig => {
         initialized = true;
       } else {
         const followRate = activeAngle === 'rear' || activeAngle === 'chase' ? 9.5 : 6.4;
-        const alpha = Math.min(1, safeDt * followRate);
+        const alpha = -Math.expm1(-safeDt * followRate);
         currentPos.lerp(desiredPos, alpha);
         currentTarget.lerp(desiredTarget, alpha);
-        // Smooth spring-damped FOV response (spec §4.3)
-        camera.fov += (targetFov - camera.fov) * Math.min(1, safeDt * 5.6);
+        camera.fov += (targetFov - camera.fov) * -Math.expm1(-safeDt * 5.6);
       }
 
+      camera.position.copy(currentPos).add(anchor);
       if ((isZone || isSlingshot) && !snapImmediate) {
         const shake = isZone ? 0.036 : 0.022;
-        currentPos.x += Math.sin(elapsedSec * 57) * shake;
-        currentPos.y += Math.cos(elapsedSec * 49) * shake;
+        camera.position.x += Math.sin(elapsedSec * 57) * shake;
+        camera.position.y += Math.cos(elapsedSec * 49) * shake;
       }
 
-      camera.position.copy(currentPos);
-      camera.lookAt(currentTarget);
+      camera.lookAt(desiredTarget.copy(currentTarget).add(anchor));
       camera.updateProjectionMatrix();
     },
   };
