@@ -9,9 +9,15 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.12.0`
+현재 런타임 기준 버전: `0.13.0`
 
 ## [Unreleased]
+
+## [0.13.0] - 2026-12-25
+
+### Added (CC0 Motion-Capture Locomotion Blend + Procedural Additive Layers)
+- `assets-pipeline/extract_ual_motions.py`·`public/assets/motions/cc0-locomotion.json` (59KB)·`public/assets/motions/ATTRIBUTION.md`: **CC0 1.0 Universal** 검증된 Quaternius *Universal Animation Library*의 `Idle_Loop`, `Jog_Fwd_Loop`, `Sprint_Loop` 3종을 왼발 착지 `phase = 0.0` 자동 위상 정렬된 32프레임 VRM 1.0 정규화 델타 쿼터니언 번들로 추출·편입.
+- `src/view/cc0-motion.ts`·`src/view/vrm-pipeline.ts`·`src/view/runner-view.ts`: VRM 0.x/1.0 자동 회전 극성 변환(`(-x, y, -z, w)`), `upperChest` 부재 시 `chest` 폴백 합성, `Idle ↔ Jog ↔ Sprint` 위상 동기화 Slerp 블렌딩 구현. 실제 모션 캡처 클립 위에 코너 린·스퍼트/존 전경각·탈진 슬라우치·머리 수평 안정화 가산 레이어(Additive Layer), SpringBone 바람, 표정, 트랙 법선 평면(`dot(toe - root, trackUp) = 0`) 밑창 접지 클램프 통합. (미로드 시 기존 2-Bone IK 절차적 폴백 자동 유지.)
 
 ## [0.12.0] - 2026-12-25
 
