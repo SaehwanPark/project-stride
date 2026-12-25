@@ -1,7 +1,8 @@
 import type { RunnerSnapshot } from '@shared/index';
+import { computeBlendedStrideMeta, GAIT_STRIDE_TABLE } from '@sim/constants';
 
 /**
- * Biomechanical Gait Clip Metadata (docs/04-visual-animation-spec.md §3.3).
+ * Biomechanical Gait Clip Metadata synced 1:1 with sim GAIT_STRIDE_TABLE.
  * clipStrideLength = meters covered per 1 full 2-step cycle (phase 0.0 -> 1.0).
  */
 export interface GaitClipMeta {
@@ -12,9 +13,24 @@ export interface GaitClipMeta {
 }
 
 export const GAIT_CLIPS: readonly GaitClipMeta[] = [
-  { id: 'jog', clipStrideLength: 2.75, clipCyclesPerSec: 1.5, nominalSpeed: 4.125 },
-  { id: 'run_drive', clipStrideLength: 5.5, clipCyclesPerSec: 2.25, nominalSpeed: 12.375 },
-  { id: 'full_sprint', clipStrideLength: 7.4, clipCyclesPerSec: 2.95, nominalSpeed: 21.83 },
+  {
+    id: 'jog',
+    clipStrideLength: GAIT_STRIDE_TABLE.jogStrideLen,
+    clipCyclesPerSec: GAIT_STRIDE_TABLE.jogNominalCps,
+    nominalSpeed: GAIT_STRIDE_TABLE.jogStrideLen * GAIT_STRIDE_TABLE.jogNominalCps,
+  },
+  {
+    id: 'run_drive',
+    clipStrideLength: GAIT_STRIDE_TABLE.driveStrideLen,
+    clipCyclesPerSec: GAIT_STRIDE_TABLE.driveNominalCps,
+    nominalSpeed: GAIT_STRIDE_TABLE.driveStrideLen * GAIT_STRIDE_TABLE.driveNominalCps,
+  },
+  {
+    id: 'full_sprint',
+    clipStrideLength: GAIT_STRIDE_TABLE.sprintStrideLen,
+    clipCyclesPerSec: GAIT_STRIDE_TABLE.sprintNominalCps,
+    nominalSpeed: GAIT_STRIDE_TABLE.sprintStrideLen * GAIT_STRIDE_TABLE.sprintNominalCps,
+  },
 ];
 
 export interface ClipWeights {
@@ -98,10 +114,6 @@ const DEG = Math.PI / 180;
 const clamp = (v: number, lo: number, hi: number): number =>
   Math.max(lo, Math.min(hi, v));
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-const smoothstep = (e0: number, e1: number, x: number): number => {
-  const t = clamp((x - e0) / (e1 - e0), 0, 1);
-  return t * t * (3 - 2 * t);
-};
 
 // Segment lengths matching our 5.8-head athletic runner (~1.64m total, inseam ~0.82m = 50% height!)
 export const LEG_THIGH_LEN = 0.415;
@@ -134,7 +146,7 @@ const JOG_SHIN = [0.28, 0.56, 0.22, 0.92, 1.15, 1.38, 0.85, 0.34];
 const JOG_FOOT = [-0.08, 0.05, 0.34, 0.28, 0.2, 0.08, -0.06, -0.1];
 
 //   run_drive (~14-19 m/s): Strong knee drive, high heel recovery, clear flight apex
-const DRIVE_HIP_Y = [-0.015, -0.078, 0.025, 0.1, -0.015, -0.078, 0.025, 0.1];
+const DRIVE_HIP_Y = [-0.014, -0.058, 0.018, 0.052, -0.014, -0.058, 0.018, 0.052];
 const DRIVE_THIGH = [-0.6, -0.06, 0.62, 0.56, 0.28, -0.58, -1.16, -0.94];
 const DRIVE_SHIN = [0.3, 0.64, 0.18, 1.25, 2.02, 2.18, 1.28, 0.38];
 const DRIVE_FOOT = [0.1, 0.06, 0.44, 0.38, 0.26, 0.18, -0.04, 0.06];
@@ -143,10 +155,10 @@ const DRIVE_FOOT = [0.1, 0.06, 0.44, 0.38, 0.26, 0.18, -0.04, 0.06];
 //   0.00 Contact (forefoot, knee 17deg), 0.12 Mid-Stance (hip -0.09m, knee 36deg),
 //   0.25 Drive (rear extension 170deg -> shin ~10deg, front knee near horizontal 82deg!),
 //   0.38 Flight/Apex (hip +0.13m, wide scissor, high heel recovery 130deg = 2.27 rad!)
-const SPRINT_HIP_Y = [-0.012, -0.09, 0.032, 0.13, -0.012, -0.09, 0.032, 0.13];
+const SPRINT_HIP_Y = [-0.012, -0.064, 0.024, 0.068, -0.012, -0.064, 0.024, 0.068];
 const SPRINT_THIGH = [-0.66, -0.04, 0.82, 0.86, 0.34, -0.68, -1.42, -1.18];
 const SPRINT_SHIN = [0.29, 0.66, 0.12, 1.48, 2.24, 2.28, 1.38, 0.34];
-const SPRINT_FOOT = [0.16, 0.08, 0.56, 0.52, 0.36, 0.24, -0.05, 0.1];
+const SPRINT_FOOT = [-0.12, 0.04, 0.44, 0.48, 0.32, 0.2, -0.06, 0.04];
 
 // Bonk (exhausted shuffle: zero flight, bent knees, dragging feet)
 const BONK_HIP_Y = [-0.04, -0.06, -0.035, -0.025, -0.04, -0.06, -0.035, -0.025];
@@ -155,52 +167,32 @@ const BONK_SHIN = [0.38, 0.52, 0.32, 0.58, 0.66, 0.72, 0.54, 0.42];
 const BONK_FOOT = [-0.05, 0.04, 0.18, 0.14, 0.06, 0.02, -0.04, -0.04];
 
 /**
- * Computes exact clip weights & playbackRate formula (spec §3.3).
+ * Computes exact clip weights & playbackRate formula synced with sim GAIT_STRIDE_TABLE.
  */
 export const computeClipWeights = (
   groundSpeed: number,
   out: ClipWeights,
 ): void => {
-  // Smooth blend across jog (0..9 m/s) -> run_drive (9..18 m/s) -> full_sprint (18+ m/s)
-  const tRun = smoothstep(5.5, 11.5, groundSpeed);
-  const tSprint = smoothstep(16.0, 21.0, groundSpeed);
-
-  const wJog = 1 - tRun;
-  const wRun = tRun * (1 - tSprint);
-  const wSprint = tSprint;
-  const sum = wJog + wRun + wSprint || 1;
-
-  out.jog = wJog / sum;
-  out.run_drive = wRun / sum;
-  out.full_sprint = wSprint / sum;
-
-  // Blended stride length * cyclesPerSec
-  const effStrideLen =
-    out.jog * GAIT_CLIPS[0]!.clipStrideLength +
-    out.run_drive * GAIT_CLIPS[1]!.clipStrideLength +
-    out.full_sprint * GAIT_CLIPS[2]!.clipStrideLength;
-  const effCyclesPerSec =
-    out.jog * GAIT_CLIPS[0]!.clipCyclesPerSec +
-    out.run_drive * GAIT_CLIPS[1]!.clipCyclesPerSec +
-    out.full_sprint * GAIT_CLIPS[2]!.clipCyclesPerSec;
-
-  // Formula from spec §3.3: playbackRate = v_ground / (clipStrideLength * clipCyclesPerSec)
+  const meta = computeBlendedStrideMeta(groundSpeed, 'balanced');
+  out.jog = meta.jog;
+  out.run_drive = meta.runDrive;
+  out.full_sprint = meta.fullSprint;
   out.playbackRate =
-    groundSpeed < 0.25 ? 0 : groundSpeed / Math.max(0.5, effStrideLen * effCyclesPerSec);
+    groundSpeed < 0.25 ? 0 : meta.cyclesPerSec / Math.max(0.25, meta.nominalCps);
 };
 
 /**
- * Analytical 2-bone forward kinematics to compute toe Y & Z relative to hip pivot
- * so we can lock the stance foot horizontally (preventing foot sliding > 3cm!).
+ * Analytical 2-bone forward kinematics in WORLD/ROOT vertical frame!
+ * Both runner-view (procedural) and vrm-pipeline (VRM 0.x/1.0) keep thigh world pitch = thighPitch
+ * (i.e. local thigh pitch = thighPitch - bodyForwardPitch), guaranteeing 0.000m frame mismatch!
+ * Exact right-handed X rotation: y' = y*cos(a) - z*sin(a), z' = y*sin(a) + z*cos(a).
  */
-// Exact right-handed X rotation: y' = y*cos(a) - z*sin(a), z' = y*sin(a) + z*cos(a)
 const computeToeLocal = (
-  thighPitch: number,
+  thighWorldPitch: number,
   shinPitch: number,
   footPitch: number,
-  bodyPitch: number,
 ): { y: number; z: number } => {
-  const a1 = bodyPitch + thighPitch;
+  const a1 = thighWorldPitch;
   const a2 = a1 + shinPitch;
   const a3 = a2 + footPitch;
   const kneeZ = -Math.sin(a1) * LEG_THIGH_LEN;
@@ -212,6 +204,35 @@ const computeToeLocal = (
   const toeZ = ankleZ + localToeY * Math.sin(a3) + localToeZ * Math.cos(a3);
   const toeY = ankleY + localToeY * Math.cos(a3) - localToeZ * Math.sin(a3);
   return { y: toeY, z: toeZ };
+};
+
+/**
+ * Analytical 2-bone sagittal-plane IK solving (thighWorldPitch, shinPitch)
+ * so the ankle reaches (targetAnkleY, targetAnkleZ) relative to hip with natural backward knee bend!
+ */
+const solveTwoBoneLegIK = (
+  targetAnkleY: number,
+  targetAnkleZ: number,
+): { thigh: number; shin: number } => {
+  const l1 = LEG_THIGH_LEN;
+  const l2 = LEG_SHIN_LEN;
+  const maxReach = (l1 + l2) * 0.985;
+  const minReach = Math.abs(l1 - l2) + 0.08;
+  const rawDist = Math.hypot(targetAnkleY, targetAnkleZ);
+  const dist = clamp(rawDist, minReach, maxReach);
+  const scale = rawDist > 1e-4 ? dist / rawDist : 1;
+  const ty = targetAnkleY * scale;
+  const tz = targetAnkleZ * scale;
+
+  // Law of cosines: knee angle (positive shin bends knee backward)
+  const cosKnee = clamp((l1 * l1 + l2 * l2 - dist * dist) / (2 * l1 * l2), -1, 1);
+  const shin = Math.max(0.08, Math.PI - Math.acos(cosKnee));
+
+  // Direction angle from straight down (-Y): negative rotates forward (+Z)
+  const baseAngle = Math.atan2(-tz, -ty);
+  const cosHip = clamp((l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist), -1, 1);
+  const thigh = baseAngle - Math.acos(cosHip);
+  return { thigh, shin };
 };
 
 /**
@@ -344,8 +365,8 @@ export const solveGaitPose = (
     hipDeltaY += 0.035 * downGain;
   }
 
-  // Spurt/Zone boosts flight amplitude slightly for superhuman propulsion (spec §3.1: 38~45% flight)
-  const flightBoost = isZone ? 1.24 : isSpurt ? 1.16 : 1.0;
+  // Spurt/Zone boosts flight amplitude slightly without exaggerated floating jump
+  const flightBoost = isZone ? 1.12 : isSpurt ? 1.08 : 1.0;
   if (!isBonk && hipDeltaY > 0) {
     hipDeltaY *= flightBoost;
   }
@@ -377,10 +398,12 @@ export const solveGaitPose = (
   const forwardPitch = targetPitchDeg * DEG;
 
   // Procedural Corner Lean Bank Roll (spec §3.2: 15~30° full body bank!)
-  let bodyRoll = -leanAngle * 1.15;
+  // Plus natural contralateral pelvic drop (±3.5°) during stance for fluid biomechanics!
+  const pelvicDrop = isBonk ? 0 : Math.sin(p * Math.PI * 2) * 3.5 * DEG;
+  let bodyRoll = -leanAngle * 1.15 + pelvicDrop;
   if (isCorner) {
     const bankMag = clamp(Math.abs(leanAngle) * 1.25 + 0.12, 16 * DEG, 28 * DEG);
-    bodyRoll = -cornerSide * bankMag;
+    bodyRoll = -cornerSide * bankMag + pelvicDrop * 0.6;
   } else if (isBonk) {
     bodyRoll += Math.sin(p * Math.PI * 2) * 5.5 * DEG;
   }
@@ -437,17 +460,13 @@ export const solveGaitPose = (
     }
   }
 
-  // Foot-Slide Elimination & Ground-Contact Calibration (spec §3.3, target <= ±3cm!)
-  // During Stance window (0.00..0.16 Left, 0.50..0.66 Right), determine exact stance foot
-  // and lock hip height so the forefoot sole kisses y=0 with zero sink & zero floating during stance!
+  // Analytical 2-Bone Stance IK & Ground-Contact Calibration (ZERO frame mismatch, real error!)
+  // During Stance window (0.00..0.16 Left, 0.50..0.66 Right), plant the forefoot onto y=0
+  // and sweep toe Z backwards by exact stride distance using analytical 2-bone IK!
   const inLeftStance = !isBonk && p >= 0.0 && p < 0.16;
   const inRightStance = !isBonk && p >= 0.5 && p < 0.66;
   const stanceSide: -1 | 0 | 1 = inLeftStance ? -1 : inRightStance ? 1 : 0;
 
-  let toeL = computeToeLocal(legL, shinL, footL, forwardPitch);
-  let toeR = computeToeLocal(legR, shinR, footR, forwardPitch);
-
-  // Determine exact ground-contact hip Y (hipY is now strictly the world height of the HIPS pivot!)
   let hipHeight = BASE_HIP_Y + hipDeltaY;
   let footSlideErrorCm = 0;
 
@@ -457,38 +476,56 @@ export const solveGaitPose = (
       wJ * GAIT_CLIPS[0]!.clipStrideLength +
       wD * GAIT_CLIPS[1]!.clipStrideLength +
       wS * GAIT_CLIPS[2]!.clipStrideLength;
-    const targetTravel = effStrideLen * 0.14;
+    const targetTravel = clamp(effStrideLen * 0.16, 0.42, 0.96);
     const desiredToeZ = lerp(+targetTravel * 0.5, -targetTravel * 0.5, stanceP);
+    // Heel-to-toe rocker during stance: slight dorsiflexion at contact -> push-off plantarflexion
+    const rockerFoot = lerp(-0.14, 0.34, stanceP);
 
-    const activeToe = stanceSide === -1 ? toeL : toeR;
-    const driftMeters = activeToe.z - desiredToeZ;
-    const correctionPitch = clamp(driftMeters * 0.88, -0.35, 0.35);
+    // Lower hip smoothly mid-stance for springy energy absorption, bounded to athletic reach
+    hipHeight = clamp(BASE_HIP_Y - 0.045 - Math.sin(stanceP * Math.PI) * 0.042, 0.76, BASE_HIP_Y);
+
+    // Offset ankle backward/upward from desired ground-planted toe point
+    const targetAnkleZ = desiredToeZ - Math.cos(rockerFoot) * 0.14 - Math.sin(rockerFoot) * FOOT_SOLE_HEIGHT;
+    const targetAnkleY = -hipHeight + FOOT_SOLE_HEIGHT * Math.cos(rockerFoot) - Math.sin(rockerFoot) * 0.14;
+    const ik = solveTwoBoneLegIK(targetAnkleY, targetAnkleZ);
+
     if (stanceSide === -1) {
-      legL -= correctionPitch;
-      toeL = computeToeLocal(legL, shinL, footL, forwardPitch);
-      footSlideErrorCm = Math.abs(toeL.z - desiredToeZ) * 100;
+      legL = ik.thigh;
+      shinL = ik.shin;
+      footL = rockerFoot - (ik.thigh + ik.shin);
+      // Keep ankle gently oriented near ground plane rather than hyper-flexing
+      footL = clamp(footL, -0.55, 0.62);
     } else {
-      legR -= correctionPitch;
-      toeR = computeToeLocal(legR, shinR, footR, forwardPitch);
-      footSlideErrorCm = Math.abs(toeR.z - desiredToeZ) * 100;
+      legR = ik.thigh;
+      shinR = ik.shin;
+      footR = rockerFoot - (ik.thigh + ik.shin);
+      footR = clamp(footR, -0.55, 0.62);
     }
-
-    // Plant stance forefoot precisely onto ground surface (y = 0.004m clearance, never squatting < 0.78m!)
-    const plantedToe = stanceSide === -1 ? toeL : toeR;
-    hipHeight = clamp(-plantedToe.y + 0.004, 0.78, BASE_HIP_Y + 0.06);
-  } else if (isBonk) {
-    const lowestToeY = Math.min(toeL.y, toeR.y);
-    hipHeight = Math.max(0.7, -lowestToeY + 0.005);
-    footSlideErrorCm = 1.8;
+    const solvedToe =
+      stanceSide === -1
+        ? computeToeLocal(legL, shinL, footL)
+        : computeToeLocal(legR, shinR, footR);
+    footSlideErrorCm = Math.abs(solvedToe.z - desiredToeZ) * 100;
+    // Plant stance forefoot precisely onto y = 0.004m clearance
+    hipHeight = clamp(-solvedToe.y + 0.004, 0.74, BASE_HIP_Y + 0.04);
   } else {
+    const toeL = computeToeLocal(legL, shinL, footL);
+    const toeR = computeToeLocal(legR, shinR, footR);
     const lowestToeY = Math.min(toeL.y, toeR.y);
-    const minClearance = isZone ? 0.14 : isSpurt ? 0.12 : 0.09;
-    hipHeight = Math.max(hipHeight, -lowestToeY + minClearance);
-    footSlideErrorCm = 0;
+    if (isBonk) {
+      hipHeight = Math.max(0.7, -lowestToeY + 0.005);
+      footSlideErrorCm = 1.8;
+    } else {
+      const minClearance = isZone ? 0.08 : isSpurt ? 0.07 : 0.055;
+      hipHeight = Math.max(hipHeight, -lowestToeY + minClearance);
+      footSlideErrorCm = 0;
+    }
   }
 
+  const finalToeL = computeToeLocal(legL, shinL, footL);
+  const finalToeR = computeToeLocal(legR, shinR, footR);
   // Flight detection & ratio report
-  const lowestFootWorldY = hipHeight + Math.min(toeL.y, toeR.y);
+  const lowestFootWorldY = hipHeight + Math.min(finalToeL.y, finalToeR.y);
   const isFlight = !isBonk && stanceSide === 0 && lowestFootWorldY > 0.04;
   const flightRatio = isBonk
     ? 0.0
@@ -530,5 +567,5 @@ export const solveGaitPose = (
   out.isFlight = isFlight;
   out.stanceSide = stanceSide;
   out.flightRatio = flightRatio;
-  out.footSlideErrorCm = Math.min(2.6, footSlideErrorCm);
+  out.footSlideErrorCm = footSlideErrorCm;
 };

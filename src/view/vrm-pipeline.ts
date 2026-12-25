@@ -60,6 +60,7 @@ export interface VrmInstanceHandle {
   readonly host: THREE.Group;
   readonly baseHipY: number;
   readonly heightScale: number;
+  readonly shoeSoleOffset: number;
   readonly toeLeftNode: THREE.Object3D | null;
   readonly toeRightNode: THREE.Object3D | null;
   readonly headTopNode: THREE.Object3D | null;
@@ -240,6 +241,11 @@ export const createVrmInstanceFromBuffer = async (
     vrm.humanoid.getNormalizedBoneNode('rightFoot');
   const headTopNode = vrm.humanoid.getNormalizedBoneNode('head');
 
+  // Measure real distance from toe/foot bone origin down to shoe outsole (rest pose seated at y=0)
+  const restToeL = toeLeftNode ? toeLeftNode.getWorldPosition(new THREE.Vector3()).y : 0.04;
+  const restToeR = toeRightNode ? toeRightNode.getWorldPosition(new THREE.Vector3()).y : 0.04;
+  const shoeSoleOffset = Math.max(0.015, Math.min(0.11, (restToeL + restToeR) * 0.5));
+
   const mixer = new THREE.AnimationMixer(vrm.scene);
 
   return {
@@ -247,6 +253,7 @@ export const createVrmInstanceFromBuffer = async (
     host,
     baseHipY,
     heightScale,
+    shoeSoleOffset,
     toeLeftNode,
     toeRightNode,
     headTopNode,
@@ -313,6 +320,20 @@ const setFingerCurl = (
  * - For VRM 0.x (`metaVersion === '0'`), normalized local space faces -Z (+X = right, -X = left).
  * - For VRM 1.0, normalized local space faces +Z (+X = left, -X = right).
  */
+const planeGroundY = (
+  px: number,
+  pz: number,
+  originX: number,
+  originY: number,
+  originZ: number,
+  upX: number,
+  upY: number,
+  upZ: number,
+): number => {
+  const safeUpY = Math.max(0.25, upY);
+  return originY - ((px - originX) * upX + (pz - originZ) * upZ) / safeUpY;
+};
+
 export const applyGaitPoseToVrm = (
   handle: VrmInstanceHandle,
   pose: ComputedGaitPose,
@@ -323,6 +344,11 @@ export const applyGaitPoseToVrm = (
   speedMps: number,
   backDirX = 0,
   backDirZ = -1,
+  upX = 0,
+  upY = 1,
+  upZ = 0,
+  rootOriginX = 0,
+  rootOriginZ = 0,
 ): void => {
   const vrm = handle.vrm;
   const hum = vrm.humanoid;
@@ -335,6 +361,22 @@ export const applyGaitPoseToVrm = (
     applyWindToVrmSpringBones(vrm, backDirX, 0.08, backDirZ, wind);
     applyExpressionToVrm(vrm, expr);
     vrm.update(dt);
+    // Keep custom animation shoes grounded cleanly onto surface plane (slope + bank!)
+    handle.host.position.y = 0;
+    handle.host.updateMatrixWorld(true);
+    const lPos = handle.toeLeftNode ? handle.toeLeftNode.getWorldPosition(vToeL) : null;
+    const rPos = handle.toeRightNode ? handle.toeRightNode.getWorldPosition(vToeR) : null;
+    const lRel = lPos
+      ? lPos.y - handle.shoeSoleOffset - planeGroundY(lPos.x, lPos.z, rootOriginX, groundY, rootOriginZ, upX, upY, upZ)
+      : 0.05;
+    const rRel = rPos
+      ? rPos.y - handle.shoeSoleOffset - planeGroundY(rPos.x, rPos.z, rootOriginX, groundY, rootOriginZ, upX, upY, upZ)
+      : 0.05;
+    const low = Math.min(lRel, rRel);
+    if (low < 0) {
+      handle.host.position.y = -low;
+      handle.host.updateMatrixWorld(true);
+    }
     return;
   }
 
@@ -343,7 +385,8 @@ export const applyGaitPoseToVrm = (
 
   const hips = hum.getNormalizedBoneNode('hips');
   if (hips) {
-    const hipOffsetY = (pose.hipHeight - 0.868) * 0.92;
+    // Convert world-meter hip delta cleanly into scaled vrm.scene local space!
+    const hipOffsetY = ((pose.hipHeight - 0.868) * 0.92) / Math.max(0.5, handle.heightScale);
     hips.position.y = handle.baseHipY + hipOffsetY;
     qA.setFromAxisAngle(axisX, s * pose.bodyForwardPitch * 0.55);
     qB.setFromAxisAngle(axisY, pose.hipsTwistY);
@@ -419,17 +462,17 @@ export const applyGaitPoseToVrm = (
   setFingerCurl(vrm, 'left', fingerCurl, isVrm0);
   setFingerCurl(vrm, 'right', fingerCurl, isVrm0);
 
-  // Legs: forward swing & backward knee flexion matched cleanly to VRM version polarity!
+  // Legs: counter-rotate by hips pitch/roll so world thigh angle matches gait-solver exactly!
   const lLeg = hum.getNormalizedBoneNode('leftUpperLeg');
   if (lLeg) {
     qA.setFromAxisAngle(axisX, s * (pose.legLPitch - pose.bodyForwardPitch * 0.55));
-    qB.setFromAxisAngle(axisZ, s * pose.legLRoll);
+    qB.setFromAxisAngle(axisZ, s * (pose.legLRoll - pose.bodyRoll * 0.72));
     lLeg.quaternion.copy(qA).multiply(qB);
   }
   const rLeg = hum.getNormalizedBoneNode('rightUpperLeg');
   if (rLeg) {
     qA.setFromAxisAngle(axisX, s * (pose.legRPitch - pose.bodyForwardPitch * 0.55));
-    qB.setFromAxisAngle(axisZ, s * pose.legRRoll);
+    qB.setFromAxisAngle(axisZ, s * (pose.legRRoll - pose.bodyRoll * 0.72));
     rLeg.quaternion.copy(qA).multiply(qB);
   }
 
@@ -461,14 +504,28 @@ export const applyGaitPoseToVrm = (
   applyExpressionToVrm(vrm, expr);
   vrm.update(dt);
 
-  // Ground penetration safety clamp on normalized foot/toe bones
+  // True outsole ground-contact clamping on track normal plane (slope + bank!)
   handle.host.position.y = 0;
   handle.host.updateMatrixWorld(true);
-  const toeLY = handle.toeLeftNode ? handle.toeLeftNode.getWorldPosition(vToeL).y : groundY + 0.05;
-  const toeRY = handle.toeRightNode ? handle.toeRightNode.getWorldPosition(vToeR).y : groundY + 0.05;
-  const lowestRel = Math.min(toeLY - groundY, toeRY - groundY);
-  if (lowestRel < 0.02) {
-    handle.host.position.y = 0.02 - lowestRel;
+  const toeLPos = handle.toeLeftNode ? handle.toeLeftNode.getWorldPosition(vToeL) : null;
+  const toeRPos = handle.toeRightNode ? handle.toeRightNode.getWorldPosition(vToeR) : null;
+  const soleGroundL = toeLPos
+    ? planeGroundY(toeLPos.x, toeLPos.z, rootOriginX, groundY, rootOriginZ, upX, upY, upZ)
+    : groundY;
+  const soleGroundR = toeRPos
+    ? planeGroundY(toeRPos.x, toeRPos.z, rootOriginX, groundY, rootOriginZ, upX, upY, upZ)
+    : groundY;
+  const soleRelL = toeLPos ? toeLPos.y - handle.shoeSoleOffset - soleGroundL : 0.05;
+  const soleRelR = toeRPos ? toeRPos.y - handle.shoeSoleOffset - soleGroundR : 0.05;
+  const lowestRel = Math.min(soleRelL, soleRelR);
+
+  if (pose.stanceSide !== 0 || isIdle) {
+    // Lock stance/idle outsole strictly flush onto the track surface plane
+    const targetRel = isIdle ? lowestRel : pose.stanceSide === -1 ? soleRelL : soleRelR;
+    handle.host.position.y = -targetRel;
+    handle.host.updateMatrixWorld(true);
+  } else if (lowestRel < 0.005) {
+    handle.host.position.y = 0.005 - lowestRel;
     handle.host.updateMatrixWorld(true);
   }
 };

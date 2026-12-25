@@ -76,6 +76,7 @@ const bootstrap = async (): Promise<void> => {
     playerLoadout: activeLoadout,
     rivalCount: 7,
   });
+  let prevSimState = simState;
   let lastEvents: DomainEvent[] = [];
   let recentEvents: string[] = [];
   let recordedPlayerFrames: InputFrame[] = [];
@@ -172,6 +173,7 @@ const bootstrap = async (): Promise<void> => {
       playerLoadout: latestTape.playerLoadout,
       rivalCount: latestTape.rivalCount,
     });
+    prevSimState = simState;
     lastEvents = [];
     mode = 'broadcast_replay';
     syncOverlays();
@@ -264,6 +266,7 @@ const bootstrap = async (): Promise<void> => {
       playerLoadout: activeLoadout,
       rivalCount: 7,
     });
+    prevSimState = simState;
     lastEvents = [];
     recentEvents = [];
     recordedPlayerFrames = [];
@@ -389,6 +392,7 @@ const bootstrap = async (): Promise<void> => {
       }
     }
     recordedPlayerFrames.push(playerInput);
+    prevSimState = simState;
     const outcome = stepWorld(simState, inputs, track);
     simState = outcome.nextState;
     lastEvents = [...outcome.events];
@@ -433,15 +437,90 @@ const bootstrap = async (): Promise<void> => {
         r.isPlayer ? playerInput : generateAiInput(r, simState.runners, track, simState.tick),
       );
     }
+    prevSimState = simState;
     const out = stepWorld(simState, inputs, track);
     simState = out.nextState;
     lastEvents = [...out.events];
     replayTick += 1;
   };
 
-  const renderOnce = (dt = SIM_DT, snapCamera = false): void => {
+  const lerpNum = (a: number, b: number, t: number): number => a + (b - a) * t;
+  const lerpAngle = (a: number, b: number, t: number): number =>
+    a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+  const lerpNormVec = (
+    a: { x: number; y: number; z: number },
+    b: { x: number; y: number; z: number },
+    t: number,
+  ): { x: number; y: number; z: number } => {
+    const x = lerpNum(a.x, b.x, t);
+    const y = lerpNum(a.y, b.y, t);
+    const z = lerpNum(a.z, b.z, t);
+    const len = Math.hypot(x, y, z) || 1;
+    return { x: x / len, y: y / len, z: z / len };
+  };
+
+  const renderOnce = (dt = SIM_DT, snapCamera = false, interpAlpha = 1): void => {
     const t0 = performance.now();
-    const snapshot = buildWorldSnapshot(simState, track, lastEvents);
+    const currSnap = buildWorldSnapshot(simState, track, lastEvents);
+    const snapshot =
+      interpAlpha >= 0.999 || prevSimState === simState
+        ? currSnap
+        : (() => {
+            const prevSnap = buildWorldSnapshot(prevSimState, track, lastEvents);
+            const alpha = Math.max(0, Math.min(1, interpAlpha));
+            return {
+              ...currSnap,
+              elapsedSec: lerpNum(prevSnap.elapsedSec, currSnap.elapsedSec, alpha),
+              runners: currSnap.runners.map((cr, idx) => {
+                const pr = prevSnap.runners[idx];
+                if (!pr || pr.id !== cr.id || pr.branchId !== cr.branchId) return cr;
+                const jumpDist = Math.hypot(
+                  cr.worldPos.x - pr.worldPos.x,
+                  cr.worldPos.y - pr.worldPos.y,
+                  cr.worldPos.z - pr.worldPos.z,
+                );
+                if (jumpDist > 4.0) return cr;
+                return {
+                  ...cr,
+                  worldPos: {
+                    x: lerpNum(pr.worldPos.x, cr.worldPos.x, alpha),
+                    y: lerpNum(pr.worldPos.y, cr.worldPos.y, alpha),
+                    z: lerpNum(pr.worldPos.z, cr.worldPos.z, alpha),
+                  },
+                  speed: lerpNum(pr.speed as number, cr.speed as number, alpha) as typeof cr.speed,
+                  stridePhase: lerpNum(
+                    pr.stridePhase as number,
+                    cr.stridePhase as number,
+                    alpha,
+                  ) as typeof cr.stridePhase,
+                  headingYaw: lerpAngle(
+                    pr.headingYaw as number,
+                    cr.headingYaw as number,
+                    alpha,
+                  ) as typeof cr.headingYaw,
+                  leanAngle: lerpNum(
+                    pr.leanAngle as number,
+                    cr.leanAngle as number,
+                    alpha,
+                  ) as typeof cr.leanAngle,
+                  bankAngle: lerpNum(
+                    pr.bankAngle as number,
+                    cr.bankAngle as number,
+                    alpha,
+                  ) as typeof cr.bankAngle,
+                  slope: lerpNum(pr.slope, cr.slope, alpha),
+                  forward: lerpNormVec(pr.forward, cr.forward, alpha),
+                  right: lerpNormVec(pr.right, cr.right, alpha),
+                  up: lerpNormVec(pr.up, cr.up, alpha),
+                  groundHeight: lerpNum(
+                    pr.groundHeight as number,
+                    cr.groundHeight as number,
+                    alpha,
+                  ) as typeof cr.groundHeight,
+                };
+              }),
+            };
+          })();
     const activeCut =
       mode === 'broadcast_replay' ? findActiveCut(replayCuts, replayTick) : null;
     if (activeCut) {
@@ -636,7 +715,8 @@ const bootstrap = async (): Promise<void> => {
       } else {
         accum = 0;
       }
-      renderOnce(dt || SIM_DT);
+      const alpha = mode === 'running' || mode === 'broadcast_replay' ? accum / SIM_DT : 1;
+      renderOnce(dt || SIM_DT, false, alpha);
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);

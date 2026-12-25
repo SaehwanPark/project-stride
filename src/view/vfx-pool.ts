@@ -197,9 +197,16 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
           const footSide: 'left' | 'right' = phase01 < 0.25 || phase01 >= 0.75 ? 'left' : 'right';
           const count = ev.surface === 'shallow_water' ? 7 : ev.surface === 'dirt' ? 5 : 4;
           if (footQuery && footQuery.getFootWorldPos(r.id, footSide, scratchFootPos)) {
+            // Anchor vertical burst height at the true track normal plane (slope + bank!)
+            const safeUpY = Math.max(0.25, r.up.y);
+            const footGroundY =
+              r.worldPos.y -
+              ((scratchFootPos.x - r.worldPos.x) * r.up.x +
+                (scratchFootPos.z - r.worldPos.z) * r.up.z) /
+                safeUpY;
             spawnBurstInternal(
               scratchFootPos.x,
-              scratchFootPos.y,
+              footGroundY + 0.02,
               scratchFootPos.z,
               r.forward.x,
               r.forward.z,

@@ -9,9 +9,17 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.10.0`
+현재 런타임 기준 버전: `0.11.0`
 
 ## [Unreleased]
+
+## [0.11.0] - 2026-12-25
+
+### Fixed (Gait Grounding, 2-Bone Stance IK, Stride Sync & 60Hz Interpolation)
+- `src/sim/constants.ts`·`src/sim/physics/step-runner.ts`·`src/view/gait-solver.ts`: 단일 정본 `GAIT_STRIDE_TABLE` / `computeBlendedStrideMeta()` 공유로 과속 케이던스(~2배, `10.8~14.8보/초` → 정상 스프린트 케이던스) 및 보폭 불일치(`0.31~0.52m`) 해소.
+- `src/view/gait-solver.ts`·`src/view/vrm-pipeline.ts`·`src/view/runner-view.ts`: `bodyForwardPitch`/`bodyRoll` 월드 좌표계 규약 통일(+18.4cm 공중 부양 / -51.2cm 관통 제거), 해석적 2-Bone 스탠스 IK, 발꿈치→발가락 구르기(ankle rocker), 반대쪽 골반 하강(pelvic drop), 거짓 `Math.min(2.6, footSlideErrorCm)` 클램핑 제거, 과도한 체공 피크 현실화.
+- `src/view/vrm-pipeline.ts`·`src/view/runner-view.ts`·`src/view/vfx-pool.ts`: `hips.position.y` `heightScale` 나눗셈 보정, 로드 시 실제 신발 밑창 오프셋(`shoeSoleOffset`) 실측, 경사/뱅크 법선 평면(`dot(toe - root, trackUp) = 0`) 기준 접지 클램프 및 발먼지 VFX 앵커, `root.quaternion` 지면 법선 72% 정렬 적용.
+- `src/sim/physics/step-runner.ts`·`src/app/main.ts`: `headingYaw` 최단 각도차 감쇠 보간 및 60Hz 고정 시뮬레이션 ↔ 렌더 프레임 간 `alpha` 스냅샷 보간 추가(120Hz/144Hz 떨림 제거).
 
 ## [0.10.0] - 2026-12-25
 
