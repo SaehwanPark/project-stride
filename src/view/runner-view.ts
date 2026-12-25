@@ -1378,54 +1378,56 @@ const buildArticulatedRig = (
     const foot = new THREE.Group();
     foot.position.y = -LEG_SHIN_LEN;
 
-    const shoeUpper = new THREE.Mesh(getSharedShoeGeo(), shoeMat);
-    shoeUpper.castShadow = !isGhost;
-    addChromaticOutline(shoeUpper, accentHex, 'cloth', isGhost, 0.75);
-    foot.add(shoeUpper);
+    if (!athlete) {
+      const shoeUpper = new THREE.Mesh(getSharedShoeGeo(), shoeMat);
+      shoeUpper.castShadow = !isGhost;
+      addChromaticOutline(shoeUpper, accentHex, 'cloth', isGhost, 0.75);
+      foot.add(shoeUpper);
 
-    // Crisp racing swoosh stripe hugging both sides of shoe upper
-    for (const s of [-1, 1]) {
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.015, 0.11), whiteMat);
-      stripe.position.set(s * 0.046, -0.006, 0.048);
-      stripe.rotation.x = -0.16;
-      foot.add(stripe);
+      // Crisp racing swoosh stripe hugging both sides of shoe upper
+      for (const s of [-1, 1]) {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.015, 0.11), whiteMat);
+        stripe.position.set(s * 0.046, -0.006, 0.048);
+        stripe.rotation.x = -0.16;
+        foot.add(stripe);
+      }
+
+      // Raised molded white collar & athletic heel cushion
+      const ankleCollar = new THREE.Mesh(
+        new THREE.TorusGeometry(0.036, 0.009, 8, 14),
+        whiteMat,
+      );
+      ankleCollar.rotation.x = Math.PI / 2 - 0.16;
+      ankleCollar.position.set(0, 0.032, -0.004);
+      foot.add(ankleCollar);
+
+      const laces = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.01, 0.056), goldMat);
+      laces.position.set(0, 0.036, 0.068);
+      laces.rotation.x = 0.36;
+      foot.add(laces);
+
+      // High-contrast spiked outsole plate facing downward (-Y)
+      const outsole = new THREE.Mesh(new THREE.PlaneGeometry(0.088, 0.212), soleMat);
+      outsole.rotation.x = Math.PI / 2;
+      outsole.position.set(0, -FOOT_SOLE_HEIGHT + 0.006, 0.054);
+      foot.add(outsole);
+
+      // Physical metallic forefoot spike studs that glint during heel recovery!
+      const studGeo = new THREE.ConeGeometry(0.008, 0.018, 6);
+      for (const [sx, sz] of [
+        [-0.025, 0.115],
+        [0.025, 0.115],
+        [0, 0.14],
+        [-0.027, 0.072],
+        [0.027, 0.072],
+      ] as const) {
+        const stud = new THREE.Mesh(studGeo, goldMat);
+        stud.rotation.x = Math.PI;
+        stud.position.set(sx, -FOOT_SOLE_HEIGHT - 0.002, sz);
+        foot.add(stud);
+      }
+
     }
-
-    // Raised molded white collar & athletic heel cushion
-    const ankleCollar = new THREE.Mesh(
-      new THREE.TorusGeometry(0.036, 0.009, 8, 14),
-      whiteMat,
-    );
-    ankleCollar.rotation.x = Math.PI / 2 - 0.16;
-    ankleCollar.position.set(0, 0.032, -0.004);
-    foot.add(ankleCollar);
-
-    const laces = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.01, 0.056), goldMat);
-    laces.position.set(0, 0.036, 0.068);
-    laces.rotation.x = 0.36;
-    foot.add(laces);
-
-    // High-contrast spiked outsole plate facing downward (-Y)
-    const outsole = new THREE.Mesh(new THREE.PlaneGeometry(0.088, 0.212), soleMat);
-    outsole.rotation.x = Math.PI / 2;
-    outsole.position.set(0, -FOOT_SOLE_HEIGHT + 0.006, 0.054);
-    foot.add(outsole);
-
-    // Physical metallic forefoot spike studs that glint during heel recovery!
-    const studGeo = new THREE.ConeGeometry(0.008, 0.018, 6);
-    for (const [sx, sz] of [
-      [-0.025, 0.115],
-      [0.025, 0.115],
-      [0, 0.14],
-      [-0.027, 0.072],
-      [0.027, 0.072],
-    ] as const) {
-      const stud = new THREE.Mesh(studGeo, goldMat);
-      stud.rotation.x = Math.PI;
-      stud.position.set(sx, -FOOT_SOLE_HEIGHT - 0.002, sz);
-      foot.add(stud);
-    }
-
     const toe = new THREE.Object3D();
     toe.position.set(0, -FOOT_SOLE_HEIGHT, 0.14);
     foot.add(toe);
@@ -1461,7 +1463,6 @@ const buildArticulatedRig = (
       hem.rotation.x = Math.PI / 2;
       hem.scale.y = 1.1;
       leg.thigh.add(hem);
-      for (const child of leg.foot.children) if (child !== leg.toe) child.visible = false;
     }
     const left = shoeRack(legLPair.foot, getSharedShoeGeo());
     const right = shoeRack(legRPair.foot, getSharedShoeGeo());
