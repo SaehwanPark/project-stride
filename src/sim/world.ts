@@ -386,6 +386,7 @@ export const buildWorldSnapshot = (
       lap: r.lap,
       finishTick: r.finishTick,
       stridePhase: r.stridePhase,
+      cornerExitBoostTicks: r.cornerExitBoostTicks,
       lastContact: r.lastContact,
       activeSkillTicks: r.activeSkillTicks,
       activeSkillLabel: r.activeSkillLabel,

@@ -1721,7 +1721,18 @@ export const createRunnerViewPool = (
       const height = 0.79 - 0.028 * load + rise * arc - drive * 0.038;
       pose.hipHeight = THREE.MathUtils.lerp(pose.hipHeight, height, clamp(speed / 5, 0, 1));
     }
-    rig.bodyPivot.position.y = pose.hipHeight;
+    const bank = clamp(leanAngle, -0.46, 0.46);
+    const exit = (runner?.cornerExitBoostTicks ?? 0) / 55;
+    const push = Math.sin(Math.PI * Math.min(1, (1 - exit) * 1.9));
+    if (exit > 0) {
+      pose.hipHeight -= 0.054 * push;
+      pose.bodyForwardPitch += 0.19 * push;
+      pose.headPitch -= 0.12 * push;
+      pose.chestPitch += 0.055 * push;
+      pose.armLPitch *= 1 + 0.29 * exit;
+      pose.armRPitch *= 1 + 0.29 * exit;
+    }
+    rig.bodyPivot.position.set(-bank * 0.19, pose.hipHeight - bank * bank * 0.12, 0);
     rig.bodyPivot.rotation.set(pose.bodyForwardPitch, 0, pose.bodyRoll);
 
     rig.hips.position.y = 0;
