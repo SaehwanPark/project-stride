@@ -1,0 +1,37 @@
+# Project STRIDE — Agent Guide
+
+웹 브라우저 기반 초고속 달리기 아케이드 레이싱 게임(PC 키보드+마우스, 싱글플레이 캠페인 & 고스트 타임어택). 현재 저장소는 기획·아키텍처·에이전트 하네스 문서 단계이며, 앱 코드는 아직 스캐폴딩되지 않았다.
+
+## 정본 문서 (Canonical Docs)
+
+- 기획·게임 루프·조작·튜닝: [01-game-design-proposal.md](docs/01-game-design-proposal.md)
+- 아키텍처·도메인 ADT·에셋 파이프라인: [02-tech-architecture-domain.md](docs/02-tech-architecture-domain.md)
+- 로드맵·3계층 QA 전략: [03-roadmap-qa-strategy.md](docs/03-roadmap-qa-strategy.md)
+- 코딩 표준·언어별 가드레일: [coding-standards.md](docs/engineering/coding-standards.md)
+- 테스트 전략·리팩토링 기준: [testing-strategy.md](docs/engineering/testing-strategy.md)
+- 변경 이력·버전 규칙(`a.b.c`): [CHANGELOG.md](CHANGELOG.md)
+
+## 핵심 불변식 (Non-Negotiable)
+
+- **계층 단절:** `src/shared/`·`src/sim/`에서 `three` 및 브라우저 DOM API import 금지. (`src/view/`·`src/ui/`는 읽기 전용 스냅샷·이벤트만 소비.)
+- **함수형 코어:** 상태 전이는 순수 함수(`StepWorld`)와 불변 데이터로 작성. `Math.random()` 금지(시드 PRNG 사용), 도메인 검증은 `throw` 대신 `Result`.
+- **타입 안전:** Branded Types·직교 ADT·완전성 검사로 불가능한 상태를 타입으로 차단.
+- **코드 규율:** 2스페이스 들여쓰기([.editorconfig](.editorconfig)), 작은 함수·파일, 린터·포맷터 적극 사용, 언어별 최적 패키지 매니저 사용(Python은 `uv`). 상세는 [coding-standards.md](docs/engineering/coding-standards.md).
+- **테스트 게이트:** 계약 기반 유닛테스트만 유지하고 과도한 테스트 금지. **코드베이스/런타임 행동 변화가 없으면 테스트·CI를 실행하지 않는다.** 상세는 [testing-strategy.md](docs/engineering/testing-strategy.md).
+- **UI 원칙:** 엔드유저 인지부하 최소화, 단정하고 유용한 UI, 동종 성공작 패턴 벤치마킹.
+- **버전·문서:** 수직 슬라이스 완료 시 관련 문서와 [CHANGELOG.md](CHANGELOG.md)를 갱신하고, WIP PR부터 `main` 병합·브랜치 삭제까지 표준 워크플로를 따른다.
+
+## 작업별 스킬 라우팅
+
+| 작업 유형 | 활성화할 스킬 |
+| --- | --- |
+| 수직 슬라이스 구현, PR/이슈 처리, `CHANGELOG` 갱신, `main` 병합 | [vertical-slice-workflow](.agents/skills/vertical-slice-workflow/SKILL.md) |
+| `src/shared/`·`src/sim/` 도메인 모델, ADT, 물리, 튜닝, AI, `DomainEvent` | [stride-domain-modeling](.agents/skills/stride-domain-modeling/SKILL.md) |
+| 테스트 작성·리팩토링, Headless 시뮬레이션, 밸런스·결정론, Playwright QA | [stride-headless-qa](.agents/skills/stride-headless-qa/SKILL.md) |
+| `VRoid`/`Mixamo`, `Bndrwe/bob` 프롭 빌드, 스플라인 코스 JSON | [stride-asset-pipeline](.agents/skills/stride-asset-pipeline/SKILL.md) |
+| `src/ui/` 개러지·HUD·결과창·에디터 UX 및 화면 설계 | [stride-ui-design](.agents/skills/stride-ui-design/SKILL.md) |
+| `src/view/` 카메라·모션·바람·VFX·오디오·중계 하이라이트 리플레이 | [stride-replay-camera](.agents/skills/stride-replay-camera/SKILL.md) |
+
+## 주의 사항
+
+- 스캐폴딩 전에는 존재하지 않는 `package.json` 스크립트나 테스트 명령을 가정하지 말고, 도입 시 이 문서의 검증 섹션에 실제 명령을 기록한다.
