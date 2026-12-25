@@ -1,0 +1,71 @@
+import type {
+  BranchId,
+  Meters,
+  MetersPerSec,
+  Radians,
+  Ratio01,
+  RunnerId,
+  Stamina,
+  Tick,
+} from '@shared/branded';
+import type {
+  AeroState,
+  LocomotionMode,
+  ResolvedStats,
+  RivalStrategy,
+  SkillId,
+  SurfaceType,
+  Vec3,
+} from '@shared/index';
+import type { PrngState } from './prng';
+
+export interface RunnerState {
+  readonly id: RunnerId;
+  readonly name: string;
+  readonly isPlayer: boolean;
+  readonly strategy: RivalStrategy;
+  readonly colorHex: number;
+  readonly accentHex: number;
+  readonly stats: ResolvedStats;
+  readonly s: Meters;
+  readonly d: Meters;
+  readonly branchId: BranchId;
+  readonly lap: number;
+  readonly speed: MetersPerSec;
+  readonly lateralVel: number;
+  readonly steerSmoothed: number;
+  readonly leanAngle: Radians;
+  readonly headingYaw: Radians;
+  readonly worldPos: Vec3;
+  readonly forward: Vec3;
+  readonly up: Vec3;
+  readonly right: Vec3;
+  readonly bankAngle: Radians;
+  readonly slope: number;
+  readonly surface: SurfaceType;
+  readonly stamina: Stamina;
+  readonly zoneCharge: Ratio01;
+  readonly locomotion: LocomotionMode;
+  readonly aero: AeroState;
+  readonly rank: number;
+  readonly finishTick: Tick | null;
+  readonly stridePhase: Radians;
+  readonly activeSkillTicks: Tick;
+  readonly activeSkillSpeedBonus: number;
+  readonly activeSkillStaminaSave: number;
+  readonly activeSkillLabel: string | null;
+  readonly usedSkillIds: readonly SkillId[];
+  readonly cornerExitBoostTicks: number;
+  readonly cornerLeanHeldTicks: number;
+  readonly draftCooldownTicks: number;
+  readonly lastFootstepHalfCycle: number;
+  readonly groundHeight: Meters;
+  readonly raceTimeBias: number;
+}
+
+export interface SimState {
+  readonly tick: Tick;
+  readonly prng: PrngState;
+  readonly runners: readonly RunnerState[];
+  readonly raceFinished: boolean;
+}

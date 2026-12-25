@@ -1,6 +1,14 @@
 # Project STRIDE — Agent Guide
 
-웹 브라우저 기반 초고속 달리기 아케이드 레이싱 게임(PC 키보드+마우스, 싱글플레이 캠페인 & 고스트 타임어택). 현재 저장소는 기획·아키텍처·에이전트 하네스 문서 단계이며, 앱 코드는 아직 스캐폴딩되지 않았다.
+웹 브라우저 기반 초고속 달리기 아케이드 레이싱 게임(PC 키보드+마우스, 싱글플레이 캠페인 & 고스트 타임어택).
+
+## 검증 명령 (Verification Commands)
+
+- 타입 검사: `pnpm typecheck`
+- 린트(계층 단절 포함): `pnpm lint`
+- Tier 1 Headless 테스트: `pnpm test`
+- 프로덕션 빌드: `pnpm build`
+- 개발 서버: `pnpm dev` (`?testMode=1`로 결정론 수동 스텝 모드 진입)
 
 ## 정본 문서 (Canonical Docs)
 
@@ -34,4 +42,5 @@
 
 ## 주의 사항
 
-- 스캐폴딩 전에는 존재하지 않는 `package.json` 스크립트나 테스트 명령을 가정하지 말고, 도입 시 이 문서의 검증 섹션에 실제 명령을 기록한다.
+- 코드 변경 후에는 `pnpm typecheck && pnpm lint && pnpm test && pnpm build`를 통해 계층 단절·타입·계약·번들 정합성을 확인한다.
+- **코드베이스/런타임 행동 변화가 없으면 테스트·CI를 실행하지 않는다.**

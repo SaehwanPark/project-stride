@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.vite/
+*.local
+.DS_Store
+test-results/
+playwright-report/
+.venv/
+__pycache__/
+*.pyc
+assets-pipeline/.bob-tmp/
