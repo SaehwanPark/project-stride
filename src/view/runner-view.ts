@@ -1900,6 +1900,7 @@ export const createRunnerViewPool = (
         upZ,
         rig.root.position.x,
         rig.root.position.z,
+        elapsedSec,
       );
       if (rig.vrmHandle.toeLeftNode) {
         rig.vrmHandle.toeLeftNode.getWorldPosition(scratchToeL);

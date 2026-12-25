@@ -9,6 +9,11 @@ import {
 } from '@pixiv/three-vrm';
 import type { ComputedGaitPose } from './gait-solver';
 import {
+  applyCc0LocomotionToVrm,
+  ensureCc0MotionBundle,
+  getCachedCc0MotionBundle,
+} from './cc0-motion';
+import {
   applyExpressionToVrm,
   applyWindToVrmSpringBones,
   tuneLoadedVrmSpringBones,
@@ -268,7 +273,11 @@ export const loadBundledVrmInstance = async (
   metalMatcap: THREE.Texture,
 ): Promise<VrmInstanceHandle | null> => {
   try {
-    const buf = await fetchCachedArrayBuffer(spec.file);
+    // Load the shared 59KB CC0 locomotion mocap bundle in parallel with the first VRM
+    const [buf] = await Promise.all([
+      fetchCachedArrayBuffer(spec.file),
+      ensureCc0MotionBundle(),
+    ]);
     return await createVrmInstanceFromBuffer(buf, hairMatcap, metalMatcap);
   } catch {
     return null;
@@ -349,6 +358,7 @@ export const applyGaitPoseToVrm = (
   upZ = 0,
   rootOriginX = 0,
   rootOriginZ = 0,
+  elapsedSec = 0,
 ): void => {
   const vrm = handle.vrm;
   const hum = vrm.humanoid;
@@ -382,6 +392,43 @@ export const applyGaitPoseToVrm = (
 
   const isIdle = speedMps < 0.45;
   const isBonk = expr.name === 'bonk';
+  const cc0Bundle = getCachedCc0MotionBundle();
+
+  if (cc0Bundle) {
+    applyCc0LocomotionToVrm(
+      cc0Bundle,
+      vrm,
+      handle.baseHipY,
+      handle.heightScale,
+      pose,
+      expr,
+      wind,
+      dt,
+      speedMps,
+      elapsedSec,
+      backDirX,
+      backDirZ,
+    );
+    // Exact outsole plane clamping on slope + bank!
+    handle.host.position.y = 0;
+    handle.host.updateMatrixWorld(true);
+    const lPos = handle.toeLeftNode ? handle.toeLeftNode.getWorldPosition(vToeL) : null;
+    const rPos = handle.toeRightNode ? handle.toeRightNode.getWorldPosition(vToeR) : null;
+    const lGround = lPos
+      ? planeGroundY(lPos.x, lPos.z, rootOriginX, groundY, rootOriginZ, upX, upY, upZ)
+      : groundY;
+    const rGround = rPos
+      ? planeGroundY(rPos.x, rPos.z, rootOriginX, groundY, rootOriginZ, upX, upY, upZ)
+      : groundY;
+    const lRel = lPos ? lPos.y - handle.shoeSoleOffset - lGround : 0.05;
+    const rRel = rPos ? rPos.y - handle.shoeSoleOffset - rGround : 0.05;
+    const lowest = Math.min(lRel, rRel);
+    if (isIdle || isBonk || lowest < 0.004) {
+      handle.host.position.y = isIdle ? -lowest : Math.max(0, 0.004 - lowest);
+      handle.host.updateMatrixWorld(true);
+    }
+    return;
+  }
 
   const hips = hum.getNormalizedBoneNode('hips');
   if (hips) {
