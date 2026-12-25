@@ -9,9 +9,18 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.0.0` (코드 스캐폴딩 전)
+현재 런타임 기준 버전: `0.1.0`
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-25
+
+### Added (Phase 1 — Headless Core & Test Bridge)
+- Vite + TypeScript(Strict) + Three.js + `@pixiv/three-vrm` + `@dimforge/rapier3d-compat` + Vitest + ESLint 계층 단절 규칙(`src/shared/`, `src/sim/`의 `three`/DOM/`Math.random()` 금지) 스캐폴딩.
+- `src/shared/` Branded Types(`Meters`, `MetersPerSec`, `Radians`, `Ratio01`, `Stamina`, `Tick`, `RunnerId`, `BranchId`, `StageId`, `ShoeId`, `SkillId`), `Result<T, E>`, 직교 ADT(`LocomotionMode`, `AeroState`, `RacePhase`, `SurfaceTable<T>`, `DomainEvent`), 런타임 트랙 스키마 검증기 구현.
+- `src/sim/` 순수 결정론 60Hz `stepWorld`, 시드 PRNG(mulberry32), 순수 TS Catmull-Rom `(s, d, branchId)` 트랙 수학, Rapier WASM 접지 검증 어댑터, `Result` 기반 튜닝 솔버, `ReplayTape` 재생기, 기본 테스트 오벌 트랙 구현.
+- `src/view/scene.ts` 기본 캡슐·리본 3D 투영 및 `src/app/main.ts` `?testMode=1` 결정론 수동 스텝 모드 + `window.__GAME_DEBUG__` 브릿지 구현.
+- Tier 1 Vitest 계약 테스트 5종(`tests/sim-contract.test.ts`): 60초 완주 불변식, `bonk_triggered` 전이, `ReplayTape` 결정론 오차 0, `TuningError` 검증, Rapier WASM 지면 레이캐스트.
 
 ### Documentation & Harness
 - `Bndrwe/bob`의 macOS Apple Silicon 네이티브(Metal) 지원 반영: 아키텍처·로드맵 문서 및 `stride-asset-pipeline` 스킬의 실행 환경 설명을 네이티브 우선(WSL/Docker 폴백)으로 갱신 (코드베이스/런타임 변경 없음 → 버전 변화 없음).

@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import { asRadians, asShoeId, asSkillId } from '@shared/branded';
+import type { InputFrame, RunnerId } from '@shared/index';
+import {
+  compileTrack,
+  createInitialSimState,
+  DEFAULT_LOADOUT,
+  ensureRapierInit,
+  generateAiInput,
+  generateAutopilotInput,
+  replayTapeHeadless,
+  buildReplayTape,
+  resolveTuning,
+  SIM_HZ,
+  stepWorld,
+  TEST_OVAL_STAGE,
+  TrackPhysicsWorld,
+} from '@sim/index';
+
+describe('Tier 1 — Headless Simulation Contracts', () => {
+  const track = compileTrack(TEST_OVAL_STAGE);
+
+  it('maintains speed, stamina, and finish invariants over a 60s autopilot run', () => {
+    let state = createInitialSimState({
+      track,
+      seed: 42,
+      playerLoadout: DEFAULT_LOADOUT,
+      rivalCount: 7,
+    });
+
+    let finished = false;
+    let sawFootstep = false;
+    for (let i = 0; i < SIM_HZ * 60; i++) {
+      const inputs = new Map<RunnerId, InputFrame>();
+      for (const r of state.runners) {
+        inputs.set(
+          r.id,
+          r.isPlayer
+            ? generateAutopilotInput(r, track)
+            : generateAiInput(r, state.runners, track, state.tick),
+        );
+      }
+      const outcome = stepWorld(state, inputs, track);
+      state = outcome.nextState;
+      const player = state.runners.find((r) => r.isPlayer)!;
+      expect(player.speed as number).toBeGreaterThanOrEqual(0);
+      expect(player.speed as number).toBeLessThanOrEqual(33.1);
+      expect(player.stamina as number).toBeGreaterThanOrEqual(0);
+      expect(player.stamina as number).toBeLessThanOrEqual((player.stats.staminaMax as number) + 0.01);
+      if (outcome.events.some((e) => e.tag === 'footstep' && e.runnerId === player.id)) {
+        sawFootstep = true;
+      }
+      if (state.raceFinished) {
+        finished = true;
+        break;
+      }
+    }
+
+    expect(sawFootstep).toBe(true);
+    expect(finished).toBe(true);
+  });
+
+  it('triggers bonk_triggered when stamina is depleted by sustained spurt', () => {
+    let state = createInitialSimState({
+      track,
+      seed: 99,
+      playerLoadout: DEFAULT_LOADOUT,
+      rivalCount: 1,
+    });
+    let sawBonk = false;
+    const spurtInput: InputFrame = {
+      steer: 0,
+      throttle: 1,
+      brake: 0,
+      spurt: true,
+      leanOrDraft: false,
+      lookYaw: asRadians(0),
+    };
+    for (let i = 0; i < SIM_HZ * 20; i++) {
+      const inputs = new Map<RunnerId, InputFrame>();
+      for (const r of state.runners) {
+        inputs.set(r.id, r.isPlayer ? spurtInput : generateAiInput(r, state.runners, track, state.tick));
+      }
+      const out = stepWorld(state, inputs, track);
+      state = out.nextState;
+      if (out.events.some((e) => e.tag === 'bonk_triggered' && e.runnerId === 'player')) {
+        sawBonk = true;
+        break;
+      }
+    }
+    expect(sawBonk).toBe(true);
+  });
+
+  it('replays ReplayTape with zero coordinate and rank drift', () => {
+    let state = createInitialSimState({
+      track,
+      seed: 1337,
+      playerLoadout: DEFAULT_LOADOUT,
+      rivalCount: 5,
+    });
+    const frames: InputFrame[] = [];
+    const events = [];
+    for (let i = 0; i < SIM_HZ * 15; i++) {
+      const inputs = new Map<RunnerId, InputFrame>();
+      const player = state.runners.find((r) => r.isPlayer)!;
+      const pInput = generateAutopilotInput(player, track);
+      frames.push(pInput);
+      for (const r of state.runners) {
+        inputs.set(r.id, r.isPlayer ? pInput : generateAiInput(r, state.runners, track, state.tick));
+      }
+      const out = stepWorld(state, inputs, track);
+      state = out.nextState;
+      events.push(...out.events);
+    }
+    const finalPlayer = state.runners.find((r) => r.isPlayer)!;
+    const tape = buildReplayTape(
+      track.id,
+      1337,
+      DEFAULT_LOADOUT,
+      5,
+      frames,
+      events,
+      {
+        tick: state.tick as number,
+        playerPos: finalPlayer.worldPos,
+        playerRank: finalPlayer.rank,
+        playerFinishTick: finalPlayer.finishTick as number | null,
+      },
+    );
+    const replayed = replayTapeHeadless(tape, track);
+    expect(replayed.finalPlayerPos.x).toBe(tape.finalPlayerPos.x);
+    expect(replayed.finalPlayerPos.y).toBe(tape.finalPlayerPos.y);
+    expect(replayed.finalPlayerPos.z).toBe(tape.finalPlayerPos.z);
+    expect(replayed.finalPlayerRank).toBe(tape.finalPlayerRank);
+  });
+
+  it('returns explicit Result errors for invalid tuning loadouts', () => {
+    const dup = resolveTuning({
+      style: 'pitch',
+      shoeId: asShoeId('aero_carbon'),
+      skillIds: [asSkillId('hill_grit'), asSkillId('hill_grit')],
+    });
+    expect(dup.ok).toBe(false);
+    if (!dup.ok) expect(dup.error.tag).toBe('duplicate_skill');
+
+    const overBudget = resolveTuning({
+      style: 'stride',
+      shoeId: asShoeId('trail_spike'),
+      skillIds: [
+        asSkillId('final_drive'),
+        asSkillId('draft_master'),
+        asSkillId('hill_grit'),
+      ],
+    });
+    expect(overBudget.ok).toBe(false);
+    if (!overBudget.ok) expect(overBudget.error.tag).toBe('skill_budget_exceeded');
+  });
+
+  it('initializes Rapier WASM cleanly in Node and resolves track ground height', async () => {
+    await ensureRapierInit();
+    const phys = new TrackPhysicsWorld(track);
+    const sample = track.samples[10]!;
+    const y = phys.queryGroundHeight(sample.position, -999);
+    expect(Math.abs((y as number) - sample.position.y)).toBeLessThan(1.5);
+    phys.dispose();
+  });
+});
