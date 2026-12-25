@@ -16,7 +16,12 @@ import type {
   SkillSpec,
   Tick,
 } from '@shared/index';
-import { SIM_DT, SURFACE_BASE_DRAG, SURFACE_STAMINA_MULT } from '../constants';
+import {
+  computeBlendedStrideMeta,
+  SIM_DT,
+  SURFACE_BASE_DRAG,
+  SURFACE_STAMINA_MULT,
+} from '../constants';
 import type { RunnerState } from '../state';
 import {
   effectiveMainS,
@@ -31,6 +36,11 @@ const clamp = (v: number, lo: number, hi: number): number =>
   Math.max(lo, Math.min(hi, v));
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+const lerpAngle = (a: number, b: number, t: number): number => {
+  const diff = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  return a + diff * t;
+};
 
 const checkSkillTrigger = (
   skill: SkillSpec,
@@ -77,9 +87,10 @@ export const stepRunner = (
   const totalCourseLen = (track.totalLength as number) * track.laps;
 
   if (runner.finishTick !== null) {
-    // Cooldown deceleration after finish line.
+    // Cooldown deceleration after finish line using exact stride sync.
     const nextSpeed = Math.max(0, (runner.speed as number) - 8 * SIM_DT);
     const sample = sampleTrackAt(track, runner.branchId, runner.s);
+    const strideMeta = computeBlendedStrideMeta(nextSpeed, runner.stats.style.tag);
     return {
       runner: {
         ...runner,
@@ -87,7 +98,7 @@ export const stepRunner = (
         locomotion: { tag: 'cruising' },
         aero: { tag: 'clean_air' },
         stridePhase: asRadians(
-          (runner.stridePhase as number) + nextSpeed * 0.42 * SIM_DT,
+          (runner.stridePhase as number) + strideMeta.cyclesPerSec * Math.PI * 2 * SIM_DT,
         ),
         worldPos: trackToWorldPos(sample, runner.d),
         groundHeight: asMeters(sample.position.y),
@@ -482,10 +493,10 @@ export const stepRunner = (
       : steerSmoothed * 0.22 + sample.curvature * speed * 0.04;
   const leanAngle = lerp(runner.leanAngle as number, clamp(targetLean, -0.48, 0.48), 0.16);
 
-  // Stride phase tied directly to physical speed to prevent foot sliding
-  const strideFreq =
-    runner.stats.style.tag === 'pitch' ? 0.56 : runner.stats.style.tag === 'stride' ? 0.4 : 0.47;
-  const stridePhase = (runner.stridePhase as number) + speed * strideFreq * SIM_DT * Math.PI * 1.1;
+  // Stride phase tied 1:1 to GAIT_STRIDE_TABLE so stance foot matches ground speed accurately.
+  const strideMeta = computeBlendedStrideMeta(speed, runner.stats.style.tag);
+  const stridePhase =
+    (runner.stridePhase as number) + strideMeta.cyclesPerSec * Math.PI * 2 * SIM_DT;
   const footstepHalfCycle = Math.floor(stridePhase / Math.PI);
   if (speed > 2.5 && footstepHalfCycle > runner.lastFootstepHalfCycle) {
     events.push({
@@ -496,6 +507,9 @@ export const stepRunner = (
       tick,
     });
   }
+
+  const targetYaw = headingYawFromForward(nextSample.forward) as number;
+  const smoothedYaw = lerpAngle(runner.headingYaw as number, targetYaw, clamp(16 * SIM_DT, 0, 1));
 
   const groundHeight =
     ctx.groundHeightOverride !== undefined ? ctx.groundHeightOverride : nextSample.position.y;
@@ -511,7 +525,7 @@ export const stepRunner = (
       lateralVel: clampedLatVel,
       steerSmoothed,
       leanAngle: asRadians(leanAngle),
-      headingYaw: headingYawFromForward(nextSample.forward),
+      headingYaw: asRadians(smoothedYaw),
       worldPos,
       forward: nextSample.forward,
       up: nextSample.up,

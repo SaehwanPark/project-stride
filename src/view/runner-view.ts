@@ -1598,6 +1598,9 @@ export const createRunnerViewPool = (
   const scratchToeR = new THREE.Vector3();
   const scratchGroundUp = new THREE.Vector3();
   const scratchWorldUp = new THREE.Vector3(0, 1, 0);
+  const scratchBlendedUp = new THREE.Vector3(0, 1, 0);
+  const scratchRootYawQuat = new THREE.Quaternion();
+  const scratchRootTiltQuat = new THREE.Quaternion();
   const scratchShadowQuat = new THREE.Quaternion();
   const scratchFlatRot = new THREE.Quaternion().setFromAxisAngle(
     new THREE.Vector3(1, 0, 0),
@@ -1632,6 +1635,8 @@ export const createRunnerViewPool = (
     upX: number,
     upY: number,
     upZ: number,
+    fwdX: number,
+    fwdZ: number,
     dt: number,
     elapsedSec: number,
     runnerOffset: number,
@@ -1671,8 +1676,17 @@ export const createRunnerViewPool = (
 
     rig.head.rotation.set(pose.headPitch, pose.headYaw, pose.headRoll);
 
-    rig.legL.rotation.set(pose.legLPitch, 0, pose.legLRoll);
-    rig.legR.rotation.set(pose.legRPitch, 0, pose.legRRoll);
+    // Counter-rotate procedural legs by bodyForwardPitch/Roll so world angles match gait-solver 1:1
+    rig.legL.rotation.set(
+      pose.legLPitch - pose.bodyForwardPitch,
+      0,
+      pose.legLRoll - pose.bodyRoll,
+    );
+    rig.legR.rotation.set(
+      pose.legRPitch - pose.bodyForwardPitch,
+      0,
+      pose.legRRoll - pose.bodyRoll,
+    );
     rig.shinL.rotation.set(pose.shinLPitch, 0, 0);
     rig.shinR.rotation.set(pose.shinRPitch, 0, 0);
     rig.footL.rotation.set(pose.footLPitch, 0, 0);
@@ -1871,9 +1885,22 @@ export const createRunnerViewPool = (
     // World-space toe matrix update & zero ground penetration clamp
     const groundY = rig.root.position.y;
     if (rig.vrmHandle) {
-      const backX = -Math.sin(rig.root.rotation.y);
-      const backZ = -Math.cos(rig.root.rotation.y);
-      applyGaitPoseToVrm(rig.vrmHandle, pose, expr, wind, safeDt, groundY, speed, backX, backZ);
+      applyGaitPoseToVrm(
+        rig.vrmHandle,
+        pose,
+        expr,
+        wind,
+        safeDt,
+        groundY,
+        speed,
+        -fwdX,
+        -fwdZ,
+        slope,
+        fwdX,
+        fwdZ,
+        rig.root.position.x,
+        rig.root.position.z,
+      );
       if (rig.vrmHandle.toeLeftNode) {
         rig.vrmHandle.toeLeftNode.getWorldPosition(scratchToeL);
       } else {
@@ -1951,7 +1978,13 @@ export const createRunnerViewPool = (
         }
         rig.root.visible = !(soloShot && !r.isPlayer) && !tooCloseToLens;
         rig.root.position.set(r.worldPos.x, r.worldPos.y, r.worldPos.z);
-        rig.root.rotation.set(0, r.headingYaw as number, 0);
+
+        // Align runner root gently with track slope & bank (75% ground tilt keeps feet planted while body stays athletic!)
+        scratchGroundUp.set(r.up.x, r.up.y, r.up.z).normalize();
+        scratchBlendedUp.copy(scratchWorldUp).lerp(scratchGroundUp, 0.72).normalize();
+        scratchRootTiltQuat.setFromUnitVectors(scratchWorldUp, scratchBlendedUp);
+        scratchRootYawQuat.setFromAxisAngle(scratchWorldUp, r.headingYaw as number);
+        rig.root.quaternion.copy(scratchRootTiltQuat).multiply(scratchRootYawQuat);
 
         const isOverridden = r.isPlayer && poseOverride !== null;
         const speed =
@@ -2011,6 +2044,8 @@ export const createRunnerViewPool = (
           r.up.x,
           r.up.y,
           r.up.z,
+          r.forward.x,
+          r.forward.z,
           dt,
           effElapsed,
           i * 1.13,
@@ -2041,6 +2076,8 @@ export const createRunnerViewPool = (
         0,
         1,
         0,
+        Math.sin(headingYaw),
+        Math.cos(headingYaw),
         0.016,
         0,
         0,
