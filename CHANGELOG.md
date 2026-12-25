@@ -9,9 +9,18 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.2.0`
+현재 런타임 기준 버전: `0.3.0`
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-25
+
+### Added (Phase 3 — Technical Stage, Bob Prop Pipeline & Browser Spline Editor)
+- `assets-pipeline/`: `uv` 기반 `build_props.py` 및 `glb_uv.py`(트라이플래너/박스 `TEXCOORD_0` UV 주입) 구축. `Bndrwe/bob` `.pipe` 모듈형 프롭 7종(`start_gate`, `guardrail`, `bridge_pillar`, `torii_gate`, `grandstand`, `lantern`, `stairs_step`) 네이티브 빌드 및 `bob inspect --json` watertight/non-manifold/bbox 규격 검증 통과(`public/assets/props/manifest.json`).
+- `public/assets/stages/coastal-shrine.json`: 대표 테크니컬 스테이지 **"해안 신사 그랑프리"** (어두운 숲길 터널 → 해안 절벽 다리 개방 → 자갈 스위치백 → 얕은 물 도섭 → 붉은 도리이 신사 계단 내리막 → 해안 최종 직선, 5종 노면 모두 포함 및 지름길 2종).
+- `src/view/track-builder.ts`: 절차적 텍스처(연석·중앙선·노면 그레인) 도로 리본, 교량 하부 데크 스커트, 숲길 터널 아치, 해안 절벽·바다·태양 환경, Bob GLB 프롭 스플라인 앵커 배치 및 가드레일 자동 배치.
+- `src/ui/stage-editor.ts`: `?editor=1` 개발용 브라우저 스플라인 에디터(고도·폭·뱅크각·노면 수정, JSON 복사, 즉시 주행 리빌드).
+- Tier 1 `tests/stage-autopilot.test.ts`: `coastal-shrine.json` 스키마·5종 노면 검증 및 정규 코스 + 모든 지름길(`cliff_ledge_cut`, `shrine_back_alley`) 오토파일럿 완주 테스트.
 
 ## [0.2.0] - 2026-12-25
 

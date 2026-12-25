@@ -1,6 +1,13 @@
 import '../ui/styles.css';
 import { asRadians, asTick } from '@shared/branded';
-import type { DebugTelemetry, DomainEvent, InputFrame, RunnerId } from '@shared/index';
+import {
+  parseStageDefinition,
+  type DebugTelemetry,
+  type DomainEvent,
+  type InputFrame,
+  type RunnerId,
+  type StageDefinition,
+} from '@shared/index';
 import {
   buildWorldSnapshot,
   compileTrack,
@@ -12,18 +19,33 @@ import {
   stepWorld,
   TEST_OVAL_STAGE,
 } from '@sim/index';
+import { createStageEditor } from '@ui/stage-editor';
 import { createBasicScene } from '@view/scene';
 import './debug-bridge';
 
 const isTestMode = (): boolean =>
   new URLSearchParams(window.location.search).get('testMode') === '1';
 
+const loadDefaultStage = async (): Promise<StageDefinition> => {
+  try {
+    const res = await fetch('/assets/stages/coastal-shrine.json');
+    if (!res.ok) return TEST_OVAL_STAGE;
+    const raw = (await res.json()) as unknown;
+    const parsed = parseStageDefinition(raw);
+    return parsed.ok ? parsed.value : TEST_OVAL_STAGE;
+  } catch {
+    return TEST_OVAL_STAGE;
+  }
+};
+
 const bootstrap = async (): Promise<void> => {
   await ensureRapierInit();
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
+  const uiRoot = document.getElementById('ui-root');
   if (!canvas) return;
 
-  const track = compileTrack(TEST_OVAL_STAGE);
+  let stageDef = await loadDefaultStage();
+  let track = compileTrack(stageDef);
   let simState = createInitialSimState({
     track,
     seed: 20261225,
@@ -65,6 +87,27 @@ const bootstrap = async (): Promise<void> => {
   });
 
   const sceneHandle = createBasicScene(canvas, track);
+  if (uiRoot && new URLSearchParams(window.location.search).get('editor') === '1') {
+    const editor = createStageEditor(uiRoot, stageDef, {
+      onApplyStage(nextStage) {
+        stageDef = nextStage;
+        track = compileTrack(stageDef);
+        sceneHandle.rebuildTrack(track);
+        simState = createInitialSimState({
+          track,
+          seed: 20261225,
+          playerLoadout: DEFAULT_LOADOUT,
+          rivalCount: 7,
+        });
+        recentEvents = [];
+        renderOnce(SIM_DT, true);
+      },
+      onClose() {
+        editor.setOpen(false);
+      },
+    });
+    editor.setOpen(true);
+  }
   window.addEventListener('resize', () => {
     sceneHandle.resize(window.innerWidth, window.innerHeight);
   });

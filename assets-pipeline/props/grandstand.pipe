@@ -1,0 +1,15 @@
+# Modular spectator grandstand (14m wide, 6m deep, 5.6m tall)
+_tier1 = box(14.0, 6.0, 0.9, z0=0)
+_tier2 = box(14.0, 4.6, 0.9, z0=0.85) | move(0, 0.7, 0)
+_tier3 = box(14.0, 3.2, 0.9, z0=1.7) | move(0, 1.4, 0)
+_tier4 = box(14.0, 1.8, 0.9, z0=2.55) | move(0, 2.1, 0)
+_back_wall = box(14.0, 0.45, 5.4, z0=0) | move(0, 2.8, 0)
+
+stand_tiers = _tier1
+  | add(_tier2)
+  | add(_tier3)
+  | add(_tier4)
+  | add(_back_wall)
+  | mat("concrete")
+
+stand_canopy = box(14.4, 6.2, 0.32, z0=5.2) | mat(color=(0.94, 0.96, 0.99), metallic=0.15, roughness=0.55)

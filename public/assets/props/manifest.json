@@ -1,0 +1,397 @@
+{
+  "bridge_pillar": {
+    "file": "/assets/props/bridge_pillar.glb",
+    "bytes": 4008,
+    "uvPrimitivesAdded": 1,
+    "watertight": true,
+    "bboxSizeBobZUp": [
+      11.5,
+      3.6,
+      26.0
+    ],
+    "partCount": 1,
+    "inspect": {
+      "ok": true,
+      "parts": {
+        "bridge_pillar": {
+          "faces": 52,
+          "watertight": true,
+          "components": 1,
+          "genus": 0,
+          "volume": 215.56397458744027,
+          "bbox_min": [
+            -5.75,
+            -1.7999999523162842,
+            0
+          ],
+          "bbox_max": [
+            5.75,
+            1.7999999523162842,
+            26
+          ],
+          "verts": 28,
+          "tris": 52,
+          "surface_area": 381.9199802684784,
+          "material": "concrete",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        }
+      }
+    }
+  },
+  "grandstand": {
+    "file": "/assets/props/grandstand.glb",
+    "bytes": 6692,
+    "uvPrimitivesAdded": 2,
+    "watertight": true,
+    "bboxSizeBobZUp": [
+      14.4,
+      6.2,
+      5.52
+    ],
+    "partCount": 2,
+    "inspect": {
+      "ok": true,
+      "parts": {
+        "stand_tiers": {
+          "faces": 84,
+          "watertight": true,
+          "components": 1,
+          "genus": 0,
+          "volume": 203.33250484198334,
+          "bbox_min": [
+            -7,
+            -3,
+            0
+          ],
+          "bbox_max": [
+            7,
+            3.0250000953674316,
+            5.400000095367432
+          ],
+          "verts": 44,
+          "tris": 84,
+          "surface_area": 348.94750603228806,
+          "material": "concrete",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        },
+        "stand_canopy": {
+          "faces": 12,
+          "watertight": true,
+          "components": 1,
+          "genus": 0,
+          "volume": 28.56961369018471,
+          "bbox_min": [
+            -7.199999809265137,
+            -3.0999999046325684,
+            5.199999809265137
+          ],
+          "bbox_max": [
+            7.199999809265137,
+            3.0999999046325684,
+            5.519999980926514
+          ],
+          "verts": 8,
+          "tris": 12,
+          "surface_area": 191.74399648284907,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        }
+      }
+    }
+  },
+  "guardrail": {
+    "file": "/assets/props/guardrail.glb",
+    "bytes": 10956,
+    "uvPrimitivesAdded": 1,
+    "watertight": true,
+    "bboxSizeBobZUp": [
+      6.0,
+      0.24,
+      1.08
+    ],
+    "partCount": 1,
+    "inspect": {
+      "ok": true,
+      "parts": {
+        "guardrail": {
+          "faces": 190,
+          "watertight": true,
+          "components": 1,
+          "genus": 2,
+          "volume": 0.4014959793748281,
+          "bbox_min": [
+            -3,
+            -0.1599999964237213,
+            0
+          ],
+          "bbox_max": [
+            3,
+            0.07999999821186066,
+            1.0800000429153442
+          ],
+          "verts": 93,
+          "tris": 190,
+          "surface_area": 9.449599614077828,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        }
+      }
+    }
+  },
+  "lantern": {
+    "file": "/assets/props/lantern.glb",
+    "bytes": 24532,
+    "uvPrimitivesAdded": 2,
+    "watertight": true,
+    "bboxSizeBobZUp": [
+      1.075,
+      1.075,
+      2.65
+    ],
+    "partCount": 2,
+    "inspect": {
+      "ok": true,
+      "parts": {
+        "lantern_stone": {
+          "faces": 786,
+          "watertight": true,
+          "components": 2,
+          "genus": 0,
+          "volume": 0.7292957286979217,
+          "bbox_min": [
+            -0.5374011397361755,
+            -0.5374011397361755,
+            0
+          ],
+          "bbox_max": [
+            0.5374011397361755,
+            0.5374011397361755,
+            2.6500000953674316
+          ],
+          "verts": 397,
+          "tris": 786,
+          "surface_area": 8.898859369843578,
+          "material": "concrete",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        },
+        "lantern_glow": {
+          "faces": 12,
+          "watertight": true,
+          "components": 1,
+          "genus": 0,
+          "volume": 0.10579997861385258,
+          "bbox_min": [
+            -0.23000000417232513,
+            -0.23000000417232513,
+            1.600000023841858
+          ],
+          "bbox_max": [
+            0.23000000417232513,
+            0.23000000417232513,
+            2.0999999046325684
+          ],
+          "verts": 8,
+          "tris": 12,
+          "surface_area": 1.3431998126983604,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        }
+      }
+    }
+  },
+  "stairs_step": {
+    "file": "/assets/props/stairs_step.glb",
+    "bytes": 4048,
+    "uvPrimitivesAdded": 1,
+    "watertight": true,
+    "bboxSizeBobZUp": [
+      9.85,
+      1.15,
+      0.58
+    ],
+    "partCount": 1,
+    "inspect": {
+      "ok": true,
+      "parts": {
+        "stairs_step": {
+          "faces": 54,
+          "watertight": true,
+          "components": 1,
+          "genus": 0,
+          "volume": 3.428700288003672,
+          "bbox_min": [
+            -4.925000190734863,
+            -0.574999988079071,
+            0
+          ],
+          "bbox_max": [
+            4.925000190734863,
+            0.574999988079071,
+            0.5799999833106995
+          ],
+          "verts": 29,
+          "tris": 54,
+          "surface_area": 30.008001520752888,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        }
+      }
+    }
+  },
+  "start_gate": {
+    "file": "/assets/props/start_gate.glb",
+    "bytes": 7776,
+    "uvPrimitivesAdded": 2,
+    "watertight": true,
+    "bboxSizeBobZUp": [
+      18.6,
+      1.8,
+      8.85
+    ],
+    "partCount": 2,
+    "inspect": {
+      "ok": true,
+      "parts": {
+        "gantry_frame": {
+          "faces": 92,
+          "watertight": true,
+          "components": 1,
+          "genus": 0,
+          "volume": 54.89051011467016,
+          "bbox_min": [
+            -9.300000190734863,
+            -0.8999999761581421,
+            0
+          ],
+          "bbox_max": [
+            9.300000190734863,
+            0.8999999761581421,
+            8.850000381469727
+          ],
+          "verts": 48,
+          "tris": 92,
+          "surface_area": 182.12501796484023,
+          "material": "aluminum",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        },
+        "gantry_banner": {
+          "faces": 12,
+          "watertight": true,
+          "components": 1,
+          "genus": 0,
+          "volume": 23.435988281250786,
+          "bbox_min": [
+            -8.399999618530273,
+            -0.7749999761581421,
+            7.75
+          ],
+          "bbox_max": [
+            8.399999618530273,
+            0.7749999761581421,
+            8.649999618530273
+          ],
+          "verts": 8,
+          "tris": 12,
+          "surface_area": 85.10998057365487,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        }
+      }
+    }
+  },
+  "torii_gate": {
+    "file": "/assets/props/torii_gate.glb",
+    "bytes": 20112,
+    "uvPrimitivesAdded": 3,
+    "watertight": true,
+    "bboxSizeBobZUp": [
+      18.0,
+      1.12,
+      7.91
+    ],
+    "partCount": 3,
+    "inspect": {
+      "ok": true,
+      "parts": {
+        "torii_wood": {
+          "faces": 280,
+          "watertight": true,
+          "components": 1,
+          "genus": 1,
+          "volume": 19.660710890620702,
+          "bbox_min": [
+            -8.600000381469727,
+            -0.4749999940395355,
+            0
+          ],
+          "bbox_max": [
+            8.600000381469727,
+            0.4749999940395355,
+            7.679999828338623
+          ],
+          "verts": 140,
+          "tris": 280,
+          "surface_area": 113.26850649700697,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        },
+        "torii_cap": {
+          "faces": 24,
+          "watertight": true,
+          "components": 2,
+          "genus": 0,
+          "volume": 7.450093105190959,
+          "bbox_min": [
+            -9,
+            -0.5600000023841858,
+            6
+          ],
+          "bbox_max": [
+            9,
+            0.5600000023841858,
+            7.909999847412109
+          ],
+          "verts": 16,
+          "tris": 24,
+          "surface_area": 56.69438700673581,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        },
+        "torii_base": {
+          "faces": 88,
+          "watertight": true,
+          "components": 2,
+          "genus": 0,
+          "volume": 1.5746399960041206,
+          "bbox_min": [
+            -6.340000152587891,
+            -0.5400000214576721,
+            0
+          ],
+          "bbox_max": [
+            6.340000152587891,
+            0.5400000214576721,
+            0.8999999761581421
+          ],
+          "verts": 48,
+          "tris": 88,
+          "surface_area": 9.536930680335685,
+          "material": "concrete",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        }
+      }
+    }
+  }
+}

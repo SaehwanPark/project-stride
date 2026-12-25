@@ -1,0 +1,99 @@
+{
+  "id": "coastal-shrine",
+  "nameKo": "해안 신사 그랑프리",
+  "nameEn": "Coastal Shrine Grand Prix",
+  "descriptionKo": "어두운 숲길 터널을 빠져나와 탁 트인 해안 절벽 다리와 붉은 도리이 신사 계단을 질주하는 대표 테크니컬 스테이지.",
+  "laps": 1,
+  "biome": "coastal_shrine",
+  "points": [
+    { "position": { "x": 0, "y": 4, "z": 0 }, "width": 15, "bank": 0 },
+    { "position": { "x": 0, "y": 6, "z": -95 }, "width": 14, "bank": 0 },
+    { "position": { "x": -18, "y": 14, "z": -190 }, "width": 12.5, "bank": -0.06 },
+    { "position": { "x": -35, "y": 23, "z": -290 }, "width": 12, "bank": -0.04 },
+    { "position": { "x": -12, "y": 28, "z": -385 }, "width": 13.5, "bank": 0.14 },
+    { "position": { "x": 62, "y": 29, "z": -450 }, "width": 14.5, "bank": 0.18 },
+    { "position": { "x": 158, "y": 28, "z": -455 }, "width": 14.5, "bank": 0.16 },
+    { "position": { "x": 245, "y": 26, "z": -400 }, "width": 14, "bank": 0.1 },
+    { "position": { "x": 285, "y": 22, "z": -305 }, "width": 13, "bank": 0.14 },
+    { "position": { "x": 255, "y": 17, "z": -210 }, "width": 12.5, "bank": -0.1 },
+    { "position": { "x": 280, "y": 12, "z": -115 }, "width": 13, "bank": 0.08 },
+    { "position": { "x": 250, "y": 8, "z": -18 }, "width": 12, "bank": 0.04 },
+    { "position": { "x": 185, "y": 5, "z": 58 }, "width": 13, "bank": 0.06 },
+    { "position": { "x": 92, "y": 4, "z": 88 }, "width": 14.5, "bank": 0 },
+    { "position": { "x": -8, "y": 4, "z": 88 }, "width": 15.5, "bank": 0 }
+  ],
+  "surfaces": [
+    { "startT": 0.0, "endT": 0.15, "surface": "asphalt" },
+    { "startT": 0.15, "endT": 0.24, "surface": "turf" },
+    { "startT": 0.24, "endT": 0.32, "surface": "dirt" },
+    { "startT": 0.32, "endT": 0.56, "surface": "asphalt" },
+    { "startT": 0.56, "endT": 0.69, "surface": "dirt" },
+    { "startT": 0.69, "endT": 0.79, "surface": "shallow_water" },
+    { "startT": 0.79, "endT": 0.9, "surface": "stairs" },
+    { "startT": 0.9, "endT": 1.0, "surface": "asphalt" }
+  ],
+  "tunnels": [
+    { "startT": 0.14, "endT": 0.31, "height": 7.5, "style": "forest_canopy" }
+  ],
+  "branches": [
+    {
+      "id": "cliff_ledge_cut",
+      "labelKo": "절벽 능선 지름길",
+      "forkT": 0.34,
+      "mergeT": 0.53,
+      "isShortcut": true,
+      "side": 1,
+      "points": [
+        { "position": { "x": 62, "y": 29, "z": -450 }, "width": 8.0, "bank": 0.04 },
+        { "position": { "x": 122, "y": 27.5, "z": -392 }, "width": 6.8, "bank": 0.05 },
+        { "position": { "x": 190, "y": 26.5, "z": -362 }, "width": 6.8, "bank": 0.03 },
+        { "position": { "x": 245, "y": 26, "z": -400 }, "width": 8.2, "bank": 0 }
+      ],
+      "surfaces": [
+        { "startT": 0.0, "endT": 0.55, "surface": "turf" },
+        { "startT": 0.55, "endT": 1.0, "surface": "dirt" }
+      ]
+    },
+    {
+      "id": "shrine_back_alley",
+      "labelKo": "신사 뒷길 돌계단",
+      "forkT": 0.71,
+      "mergeT": 0.89,
+      "isShortcut": true,
+      "side": 1,
+      "points": [
+        { "position": { "x": 280, "y": 12, "z": -115 }, "width": 7.5, "bank": 0 },
+        { "position": { "x": 236, "y": 9.8, "z": -56 }, "width": 6.4, "bank": 0 },
+        { "position": { "x": 198, "y": 6.8, "z": -8 }, "width": 6.4, "bank": 0 },
+        { "position": { "x": 185, "y": 5, "z": 58 }, "width": 7.5, "bank": 0 }
+      ],
+      "surfaces": [
+        { "startT": 0.0, "endT": 0.35, "surface": "dirt" },
+        { "startT": 0.35, "endT": 1.0, "surface": "stairs" }
+      ]
+    }
+  ],
+  "props": [
+    { "kind": "start_gate", "branchId": "main", "t": 0.012, "lateralOffset": 0, "scale": 1.0, "yawOffset": 0 },
+    { "kind": "start_gate", "branchId": "main", "t": 0.992, "lateralOffset": 0, "scale": 1.0, "yawOffset": 0 },
+    { "kind": "grandstand", "branchId": "main", "t": 0.03, "lateralOffset": -12.5, "scale": 1.05, "yawOffset": 1.5708 },
+    { "kind": "grandstand", "branchId": "main", "t": 0.055, "lateralOffset": 12.5, "scale": 1.05, "yawOffset": -1.5708 },
+    { "kind": "grandstand", "branchId": "main", "t": 0.96, "lateralOffset": -12.5, "scale": 1.05, "yawOffset": 1.5708 },
+    { "kind": "grandstand", "branchId": "main", "t": 0.96, "lateralOffset": 12.5, "scale": 1.05, "yawOffset": -1.5708 },
+    { "kind": "bridge_pillar", "branchId": "main", "t": 0.36, "lateralOffset": 0, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "bridge_pillar", "branchId": "main", "t": 0.42, "lateralOffset": 0, "scale": 1.2, "yawOffset": 0 },
+    { "kind": "bridge_pillar", "branchId": "main", "t": 0.48, "lateralOffset": 0, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "bridge_pillar", "branchId": "main", "t": 0.54, "lateralOffset": 0, "scale": 1.05, "yawOffset": 0 },
+    { "kind": "torii_gate", "branchId": "main", "t": 0.8, "lateralOffset": 0, "scale": 0.98, "yawOffset": 0 },
+    { "kind": "torii_gate", "branchId": "main", "t": 0.835, "lateralOffset": 0, "scale": 0.98, "yawOffset": 0 },
+    { "kind": "torii_gate", "branchId": "main", "t": 0.87, "lateralOffset": 0, "scale": 0.98, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.79, "lateralOffset": -7.8, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.79, "lateralOffset": 7.8, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.825, "lateralOffset": -7.8, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.825, "lateralOffset": 7.8, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.86, "lateralOffset": -7.8, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.86, "lateralOffset": 7.8, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.895, "lateralOffset": -7.8, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.895, "lateralOffset": 7.8, "scale": 1.15, "yawOffset": 0 }
+  ]
+}
