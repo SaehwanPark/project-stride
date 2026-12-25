@@ -9,9 +9,17 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.9.0`
+현재 런타임 기준 버전: `0.10.0`
 
 ## [Unreleased]
+
+## [0.10.0] - 2026-12-25
+
+### Added (Slice 2 — Cinematic Post-FX, Alpha-Card Foliage & Bob Stadium Architecture)
+- `src/view/postfx-pass.ts`·`src/view/scene.ts`: `DepthTexture` 기반 8-tap 골든 앵글 보케 DOF(전경 피사체 헤일로 억제를 위한 깊이 인식 가중치 적용), 고속 주행 연동 12-tap 인터리브드 방사형 모션 블러(히어로 중앙부 보호 및 고스팅 제거), 브로드캐스트 채도 부스트(+9%) 및 비네팅을 결합한 선형 HDR 시네마틱 포스트 FX 패스 편입(`RenderPass` 단일 렌더 통합).
+- `src/view/foliage-cards.ts`·`src/view/track-builder.ts`: 512×512 절차적 알파 컷아웃 활엽수·5잎 벚꽃 클러스터 텍스처와 6평면 교차 곡면 크라운(`clusterGeo`), 바람 흔들림 버텍스 스웨이 및 선형 색공간 보정으로 숲길 터널·해안 섬·신사 벚꽃 가로수의 구형 수목을 전면 교체.
+- `assets-pipeline/props/`(`scoreboard.pipe`, `light_tower.pipe`, `distance_pole.pipe`, 업그레이드된 `grandstand.pipe`) 및 `public/assets/props/`: `Bndrwe/bob` 기반 신규·보강 스타디움 프롭 4종 제작 및 10/10 watertight 검증 완료(`manifest.json` 갱신).
+- `src/view/track-builder.ts`: 스타트/피니시 직선 대형 LED 전광판(`PROJECT STRIDE · GRAND PRIX` / `LIVE · 1,402m`), 4기 조명탑(`tower_lamps` 발광), 200m 단위 양면 원판 거리 표지폴(`2`/`4`/`6`/`8`/`10`/`12`), 해안 만 위 관중석·전광판·조명탑 콘크리트 기초 교각(pier) 접지 추가.
 
 ## [0.9.0] - 2026-12-25
 
