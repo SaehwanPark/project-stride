@@ -154,19 +154,20 @@ export const createCameraRig = (aspect: number): CameraRig => {
       );
 
       switch (activeAngle) {
+    // From +forward looking toward runner, screen-LEFT is +right and screen-RIGHT is -right!
         case 'showcase': {
-          const drift = Math.sin(elapsedSec * 0.35) * 0.08;
+          const drift = Math.sin(elapsedSec * 0.35) * 0.06;
           desiredPos.set(
-            focus.worldPos.x + forward.x * 4.35 + right.x * (0.72 + drift),
-            focus.worldPos.y + 0.96,
-            focus.worldPos.z + forward.z * 4.35 + right.z * (0.72 + drift),
+            focus.worldPos.x + forward.x * 3.45 - right.x * (0.48 + drift),
+            focus.worldPos.y + 1.08,
+            focus.worldPos.z + forward.z * 3.45 - right.z * (0.48 + drift),
           );
           desiredTarget.set(
-            focus.worldPos.x + right.x * 1.15,
-            focus.worldPos.y + 0.88,
-            focus.worldPos.z + right.z * 1.15,
+            focus.worldPos.x - right.x * 0.96,
+            focus.worldPos.y + 0.98,
+            focus.worldPos.z - right.z * 0.96,
           );
-          targetFov = 54;
+          targetFov = 45;
           break;
         }
         case 'front_closeup': {
@@ -315,9 +316,9 @@ export const createCameraRig = (aspect: number): CameraRig => {
         case 'chase':
         case 'rear':
         default: {
-          // Calibrated so character occupies ~38~46% of screen height (spec §4.3: 25%~65%!)
-          const dist = isZone ? 3.85 : lerp(4.2, 4.05, clamp(speed / 24, 0, 1));
-          const height = isZone ? 1.72 : 1.88;
+          // Heroic Uma Musume low-slung 3rd-person chase framing (clean sightline past rivals!)
+          const dist = isZone ? 3.12 : lerp(3.45, 3.25, clamp(speed / 24, 0, 1));
+          const height = isZone ? 1.5 : 1.66;
           const totalYaw = freeLookYaw + swingYawRad;
           const cosY = Math.cos(totalYaw);
           const sinY = Math.sin(totalYaw);
@@ -330,9 +331,9 @@ export const createCameraRig = (aspect: number): CameraRig => {
             focus.worldPos.z + backZ * dist,
           );
           desiredTarget.set(
-            focus.worldPos.x + forward.x * 2.4,
-            focus.worldPos.y + (isZone ? 1.1 : 1.06),
-            focus.worldPos.z + forward.z * 2.4,
+            focus.worldPos.x + forward.x * 2.1,
+            focus.worldPos.y + (isZone ? 1.04 : 1.0),
+            focus.worldPos.z + forward.z * 2.1,
           );
           break;
         }

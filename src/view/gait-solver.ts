@@ -365,10 +365,13 @@ export const solveGaitPose = (
     targetPitchDeg = lerp(12, 18, clamp((speed - 8) / 8, 0, 1)); // spec: 12~18°
   }
 
-  // Uphill adds +10~15° forward lean beyond ground slope; downhill eases -8°
+  // Uphill adds gentle extra lean, strictly capped so torso never folds > 38.5°
   if (!isBonk) {
-    if (slope > 0.02) targetPitchDeg += clamp((slopeAngle * 180) / Math.PI + 12, 8, 16);
-    else if (slope < -0.02) targetPitchDeg -= clamp(Math.abs((slopeAngle * 180) / Math.PI) * 0.4 + 6, 3, 9);
+    if (slope > 0.02) targetPitchDeg += clamp((slopeAngle * 180) / Math.PI + 6, 4, 9);
+    else if (slope < -0.02) {
+      targetPitchDeg -= clamp(Math.abs((slopeAngle * 180) / Math.PI) * 0.4 + 6, 3, 9);
+    }
+    targetPitchDeg = clamp(targetPitchDeg, 12, 38.5);
   }
 
   const forwardPitch = targetPitchDeg * DEG;
@@ -470,9 +473,9 @@ export const solveGaitPose = (
       footSlideErrorCm = Math.abs(toeR.z - desiredToeZ) * 100;
     }
 
-    // Plant stance forefoot precisely onto ground surface (y = 0.004m clearance)
+    // Plant stance forefoot precisely onto ground surface (y = 0.004m clearance, never squatting < 0.78m!)
     const plantedToe = stanceSide === -1 ? toeL : toeR;
-    hipHeight = Math.max(0.68, -plantedToe.y + 0.004);
+    hipHeight = clamp(-plantedToe.y + 0.004, 0.78, BASE_HIP_Y + 0.06);
   } else if (isBonk) {
     const lowestToeY = Math.min(toeL.y, toeR.y);
     hipHeight = Math.max(0.7, -lowestToeY + 0.005);

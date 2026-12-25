@@ -20,63 +20,63 @@ export interface MToonPreset {
  */
 export const MTOON_PRESETS: Readonly<Record<MToonPartKind, MToonPreset>> = {
   skin: {
-    shadingToonyFactor: 0.75,
-    shadingShiftFactor: -0.05,
-    giEqualizationFactor: 0.72,
-    rimLift: 0.14,
-    rimFresnelPower: 4.5,
-    outlineWidthMeters: 0.0014,
+    shadingToonyFactor: 0.78,
+    shadingShiftFactor: -0.08,
+    giEqualizationFactor: 0.56,
+    rimLift: 0.22,
+    rimFresnelPower: 4.0,
+    outlineWidthMeters: 0.0016,
     matcapFactor: 0.0,
     angelRingFactor: 0.0,
   },
   face: {
-    shadingToonyFactor: 0.72,
-    shadingShiftFactor: -0.08,
-    giEqualizationFactor: 0.78,
-    rimLift: 0.12,
-    rimFresnelPower: 4.5,
-    outlineWidthMeters: 0.001,
+    shadingToonyFactor: 0.76,
+    shadingShiftFactor: -0.14,
+    giEqualizationFactor: 0.64,
+    rimLift: 0.16,
+    rimFresnelPower: 4.2,
+    outlineWidthMeters: 0.0014,
     matcapFactor: 0.0,
     angelRingFactor: 0.0,
   },
   hair: {
-    shadingToonyFactor: 0.88,
-    shadingShiftFactor: 0.0,
-    giEqualizationFactor: 0.68,
-    rimLift: 0.22,
+    shadingToonyFactor: 0.9,
+    shadingShiftFactor: -0.02,
+    giEqualizationFactor: 0.44,
+    rimLift: 0.2,
     rimFresnelPower: 3.4,
-    outlineWidthMeters: 0.0022,
-    matcapFactor: 0.18,
-    angelRingFactor: 0.72,
+    outlineWidthMeters: 0.0026,
+    matcapFactor: 0.11,
+    angelRingFactor: 0.46,
   },
   cloth: {
-    shadingToonyFactor: 0.9,
-    shadingShiftFactor: -0.03,
-    giEqualizationFactor: 0.66,
-    rimLift: 0.22,
+    shadingToonyFactor: 0.92,
+    shadingShiftFactor: -0.04,
+    giEqualizationFactor: 0.4,
+    rimLift: 0.2,
     rimFresnelPower: 3.2,
-    outlineWidthMeters: 0.0024,
+    outlineWidthMeters: 0.0027,
     matcapFactor: 0.0,
     angelRingFactor: 0.0,
   },
   metal: {
-    shadingToonyFactor: 0.93,
+    shadingToonyFactor: 0.95,
     shadingShiftFactor: 0.0,
-    giEqualizationFactor: 0.62,
-    rimLift: 0.25,
-    rimFresnelPower: 2.8,
-    outlineWidthMeters: 0.0017,
-    matcapFactor: 0.85,
+    giEqualizationFactor: 0.44,
+    rimLift: 0.38,
+    rimFresnelPower: 2.6,
+    outlineWidthMeters: 0.002,
+    matcapFactor: 0.95,
     angelRingFactor: 0.0,
   },
   shoe_sole: {
-    shadingToonyFactor: 0.88,
-    shadingShiftFactor: -0.02,
-    giEqualizationFactor: 0.65,
-    rimLift: 0.18,
-    rimFresnelPower: 3.5,
-    outlineWidthMeters: 0.0018,
-    matcapFactor: 0.35,
+    shadingToonyFactor: 0.9,
+    shadingShiftFactor: -0.03,
+    giEqualizationFactor: 0.5,
+    rimLift: 0.26,
+    rimFresnelPower: 3.2,
+    outlineWidthMeters: 0.002,
+    matcapFactor: 0.42,
     angelRingFactor: 0.0,
   },
 };
@@ -107,6 +107,8 @@ export const updateSharedMToonLighting = (
 ): void => {
   sharedLighting.sunDir.value.copy(sunDirection).normalize();
   sharedLighting.rimDir.value.copy(rimDirection).normalize();
+  sharedLighting.ambientColor.value.setHex(0xd2e4ff);
+  sharedLighting.lightColor.value.setHex(0xfff5dc);
 };
 
 /**
@@ -117,23 +119,23 @@ export const computeChromaticShadeColor = (
   kind: MToonPartKind,
 ): THREE.Color => {
   if (kind === 'skin' || kind === 'face') {
-    // Spec §2.1: Warm peach/coral shadow (#DFA092 family) instead of muddy grey!
-    return new THREE.Color(0xdfa092);
+    // Rich warm peach/coral-rose shadow for vibrant anime skin contrast (never grey!)
+    return new THREE.Color(0xda9286);
   }
   const c = new THREE.Color(baseHex);
   const hsl = { h: 0, s: 0, l: 0 };
   c.getHSL(hsl);
 
   if (kind === 'cloth' && hsl.s < 0.14 && hsl.l > 0.78) {
-    // Spec §2.1: White fabric shadow uses cool sky/lavender (#B6C5E2)
-    return new THREE.Color(0xb6c5e2);
+    // Crisp cool sky-lavender shadow on white fabric (Uma Musume trademark!)
+    return new THREE.Color(0x9fb2de);
   }
 
-  // Shift hue by 15 degrees (0.042 in [0,1]) toward cooler indigo/purple or warmer amber-rose
-  const shift = hsl.h > 0.1 && hsl.h < 0.55 ? 0.042 : -0.042;
+  // Shift hue ~18 degrees into richer cool-indigo or warm-plum shadow
+  const shift = hsl.h > 0.1 && hsl.h < 0.55 ? 0.05 : -0.05;
   const h = (hsl.h + shift + 1) % 1;
-  const s = Math.min(0.95, Math.max(0.28, hsl.s * 1.18 + 0.06));
-  const l = Math.max(0.18, hsl.l * (kind === 'metal' ? 0.52 : 0.68));
+  const s = Math.min(0.95, Math.max(0.36, hsl.s * 1.25 + 0.1));
+  const l = Math.max(0.16, hsl.l * (kind === 'metal' ? 0.44 : kind === 'hair' ? 0.56 : 0.6));
   return new THREE.Color().setHSL(h, s, l);
 };
 
@@ -238,12 +240,13 @@ const MTOON_FRAG = /* glsl */ `
     vec3 giLift = mix(vec3(1.0), uAmbientColor, 1.0 - uGiEqualization);
     vec3 col = mix(shadeCol, baseCol, litFactor) * mix(uLightColor, vec3(1.0), 0.55) * giLift;
 
-    // Crisp Angel Ring anisotropic hair highlight band across crown
+    // Crisp Angel Ring anisotropic hair highlight band across crown (balanced so hair keeps rich color!)
     if (uAngelRingFactor > 0.01) {
-      float band = exp(-pow((Nv.y - 0.34) * 7.8, 2.0));
-      float strandBreak = 0.72 + 0.28 * sin(vUv.x * 58.0 + Nv.x * 6.0);
-      float viewMask = smoothstep(-0.15, 0.65, dot(N, V));
-      col += uAngelRingColor * band * strandBreak * viewMask * uAngelRingFactor * 0.58;
+      float band1 = exp(-pow((Nv.y - 0.38) * 10.5, 2.0));
+      float band2 = exp(-pow((Nv.y - 0.2) * 16.0, 2.0)) * 0.22;
+      float strandBreak = 0.65 + 0.35 * sin(vUv.x * 68.0 + Nv.x * 5.0);
+      float viewMask = smoothstep(-0.1, 0.62, dot(N, V));
+      col += uAngelRingColor * (band1 + band2) * strandBreak * viewMask * uAngelRingFactor * 0.48;
     }
 
     // MatCap reflection (metal buckles, shoe spikes, subtle hair sheen)
@@ -467,9 +470,11 @@ export const createSoftContactShadowTexture = (): THREE.CanvasTexture => {
 };
 
 /**
- * High-resolution 1024x1024 anime face & iris atlas (spec §2.2).
- * Eyes are crisp layered anime irises with glowing lower crescent + 3 catchlights.
- * Dynamic expressions/blink/mouth sit as separate 3D overlays so zero texture uploads occur per frame.
+ * High-resolution 1024x1024 Uma Musume-style anime face & jewel iris atlas.
+ * Engineered to match createAnimeHeadGeometry()'s planar front UV projection (u=0.5, v=0.5 = nose bridge center):
+ * - Larger, lower-set sparkling almond eyes with deep cool sclera shadow
+ * - Multi-stop saturated jewel iris + luminous lower crescent + radial rays + 3 sharp catchlights
+ * - Airbrushed warm coral-pink cheek blush + sweet sculpted smile & delicate nose highlight
  */
 export const createAnimeFaceAtlas1024 = (eyeHex: number): THREE.CanvasTexture => {
   const w = 1024;
@@ -479,178 +484,187 @@ export const createAnimeFaceAtlas1024 = (eyeHex: number): THREE.CanvasTexture =>
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
-  // Warm radiant peach anime skin base
-  ctx.fillStyle = '#ffe8d8';
+  // Radiant porcelain-peach anime skin base with subtle crown warmth
+  ctx.fillStyle = '#ffe9db';
   ctx.fillRect(0, 0, w, h);
 
-  // Sphere UV mapping: u=0.5 faces +Z forward when sphere is rotated -PI/2 around Y
+  // Planar front UV center (matches createAnimeHeadGeometry frontal mapping!)
   const cx = w * 0.5;
   const cy = h * 0.5;
 
-  // Soft forehead ambient warmth
-  const fhGrad = ctx.createRadialGradient(cx, cy - 150, 20, cx, cy - 120, 280);
-  fhGrad.addColorStop(0, 'rgba(255, 246, 236, 0.55)');
-  fhGrad.addColorStop(1, 'rgba(255, 224, 204, 0)');
-  ctx.fillStyle = fhGrad;
+  // Soft cheek-to-forehead ambient blush wash
+  const faceGlow = ctx.createRadialGradient(cx, cy + 20, 40, cx, cy + 30, 320);
+  faceGlow.addColorStop(0, 'rgba(255, 248, 242, 0.65)');
+  faceGlow.addColorStop(1, 'rgba(255, 214, 194, 0)');
+  ctx.fillStyle = faceGlow;
   ctx.fillRect(0, 0, w, h);
 
-  // Delicate anime cheek blush with soft oblique lines
+  // Smooth airbrushed Uma Musume cheek blush (ZERO harsh scratch marks!)
   for (const side of [-1, 1]) {
-    const bx = cx + side * 78;
-    const by = cy + 68;
-    const grad = ctx.createRadialGradient(bx, by, 4, bx, by, 38);
-    grad.addColorStop(0, 'rgba(255, 118, 138, 0.42)');
-    grad.addColorStop(1, 'rgba(255, 118, 138, 0)');
+    const bx = cx + side * 124;
+    const by = cy + 122;
+    const grad = ctx.createRadialGradient(bx, by, 6, bx, by, 72);
+    grad.addColorStop(0, 'rgba(255, 118, 146, 0.56)');
+    grad.addColorStop(0.55, 'rgba(255, 142, 162, 0.24)');
+    grad.addColorStop(1, 'rgba(255, 142, 162, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.ellipse(bx, by, 38, 20, 0, 0, Math.PI * 2);
+    ctx.ellipse(bx, by, 72, 34, side * -0.06, 0, Math.PI * 2);
     ctx.fill();
-
-    // Subtle anime blush diagonal strokes
-    ctx.strokeStyle = 'rgba(255, 108, 132, 0.34)';
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = 'round';
-    for (let k = -1; k <= 1; k++) {
-      ctx.beginPath();
-      ctx.moveTo(bx + k * 9 - 3, by + 5);
-      ctx.lineTo(bx + k * 9 + 3, by - 5);
-      ctx.stroke();
-    }
   }
 
   const eyeCol = new THREE.Color(eyeHex);
-  const irisTop = eyeCol.clone().multiplyScalar(0.32).getStyle();
-  const irisMid = eyeCol.clone().getStyle();
-  const irisLowGlow = eyeCol.clone().lerp(new THREE.Color(0xffffff), 0.68).getStyle();
+  const irisDeep = eyeCol.clone().multiplyScalar(0.24).getStyle();
+  const irisMid = eyeCol.clone().lerp(new THREE.Color(0x6366f1), 0.16).getStyle();
+  const irisBright = eyeCol.clone().lerp(new THREE.Color(0xffffff), 0.62).getStyle();
+  const irisGlowBottom = eyeCol.clone().lerp(new THREE.Color(0xfff1f9), 0.8).getStyle();
 
-  // Large sparkling Uma Musume style anime eyes
+  // Large sparkling lower-set Uma Musume eyes
   for (const side of [-1, 1]) {
-    const ex = cx + side * 72;
-    const ey = cy + 6;
+    const ex = cx + side * 130;
+    const ey = cy + 20;
 
-    // Soft eyelid crease above sclera
-    ctx.strokeStyle = 'rgba(138, 86, 72, 0.55)';
-    ctx.lineWidth = 4.0;
+    // Delicate upper eyelid fold crease
+    ctx.strokeStyle = 'rgba(132, 74, 68, 0.62)';
+    ctx.lineWidth = 4.6;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(ex, ey - 42, 38, 16, side * -0.06, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.ellipse(ex, ey - 58, 62, 22, side * -0.08, Math.PI * 1.15, Math.PI * 1.85);
     ctx.stroke();
 
-    // Sclera with cool upper ambient shadow band
+    // Almond sclera with crisp cool lavender upper shadow band
     ctx.save();
     ctx.beginPath();
-    ctx.ellipse(ex, ey, 46, 62, side * -0.04, 0, Math.PI * 2);
-    ctx.fillStyle = '#fffdfd';
+    ctx.ellipse(ex, ey, 72, 82, side * -0.06, 0, Math.PI * 2);
+    ctx.fillStyle = '#fffdfe';
     ctx.fill();
     ctx.clip();
 
-    const scShadow = ctx.createLinearGradient(ex, ey - 62, ex, ey - 14);
-    scShadow.addColorStop(0, 'rgba(182, 192, 224, 0.52)');
-    scShadow.addColorStop(1, 'rgba(182, 192, 224, 0)');
+    const scShadow = ctx.createLinearGradient(ex, ey - 84, ex, ey - 10);
+    scShadow.addColorStop(0, 'rgba(148, 152, 206, 0.56)');
+    scShadow.addColorStop(0.55, 'rgba(176, 182, 226, 0.22)');
+    scShadow.addColorStop(1, 'rgba(176, 182, 226, 0)');
     ctx.fillStyle = scShadow;
-    ctx.fillRect(ex - 54, ey - 68, 108, 60);
+    ctx.fillRect(ex - 90, ey - 90, 180, 90);
 
-    // Outer deep iris rim
-    ctx.fillStyle = '#251a3d';
+    // Outer deep plum-indigo iris ring
+    ctx.fillStyle = '#1f1538';
     ctx.beginPath();
-    ctx.ellipse(ex, ey + 6, 35, 48, 0, 0, Math.PI * 2);
+    ctx.ellipse(ex - side * 4, ey + 6, 56, 70, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Layered multi-stop iris gradient
-    const iGrad = ctx.createLinearGradient(ex, ey - 38, ex, ey + 48);
-    iGrad.addColorStop(0.0, irisTop);
-    iGrad.addColorStop(0.48, irisMid);
-    iGrad.addColorStop(0.84, irisLowGlow);
-    iGrad.addColorStop(1.0, '#ffffff');
+    // Rich saturated multi-stop jewel iris gradient
+    const iGrad = ctx.createLinearGradient(ex, ey - 56, ex, ey + 72);
+    iGrad.addColorStop(0.0, irisDeep);
+    iGrad.addColorStop(0.42, irisMid);
+    iGrad.addColorStop(0.76, irisBright);
+    iGrad.addColorStop(1.0, irisGlowBottom);
     ctx.fillStyle = iGrad;
     ctx.beginPath();
-    ctx.ellipse(ex, ey + 8, 30, 42, 0, 0, Math.PI * 2);
+    ctx.ellipse(ex - side * 4, ey + 8, 49, 62, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Luminous lower crescent glow (classic Uma Musume jewel eye)
-    ctx.strokeStyle = irisLowGlow;
-    ctx.lineWidth = 6.5;
+    // Soft upper dark iris shadow crescent (creates gorgeous anime depth!)
+    ctx.fillStyle = 'rgba(26, 16, 54, 0.58)';
     ctx.beginPath();
-    ctx.ellipse(ex, ey + 15, 22, 26, 0, Math.PI * 0.14, Math.PI * 0.86);
+    ctx.ellipse(ex - side * 4, ey - 24, 52, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Luminous lower jewel crescent glow
+    ctx.strokeStyle = irisGlowBottom;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.ellipse(ex - side * 4, ey + 20, 36, 36, 0, Math.PI * 0.14, Math.PI * 0.86);
     ctx.stroke();
 
-    // Sharp vertical radial iris texture lines
-    ctx.strokeStyle = 'rgba(255,255,255,0.26)';
-    ctx.lineWidth = 2.2;
-    for (let a = -0.7; a <= 0.7; a += 0.28) {
+    // Fine radial jewel rays inside iris
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+    ctx.lineWidth = 2.8;
+    for (let a = -0.82; a <= 0.82; a += 0.24) {
       ctx.beginPath();
-      ctx.moveTo(ex + Math.sin(a) * 11, ey + 8 + Math.cos(a) * 14);
-      ctx.lineTo(ex + Math.sin(a) * 27, ey + 8 + Math.cos(a) * 36);
+      ctx.moveTo(ex - side * 4 + Math.sin(a) * 16, ey + 10 + Math.cos(a) * 20);
+      ctx.lineTo(ex - side * 4 + Math.sin(a) * 44, ey + 10 + Math.cos(a) * 52);
       ctx.stroke();
     }
 
-    // Deep glossy pupil
-    ctx.fillStyle = '#1b1330';
+    // Glossy deep violet pupil + tiny inner sparkle ring
+    ctx.fillStyle = '#18102c';
     ctx.beginPath();
-    ctx.ellipse(ex, ey + 2, 14.5, 22, 0, 0, Math.PI * 2);
+    ctx.ellipse(ex - side * 4, ey + 4, 21, 30, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3 crisp anime catchlights (spec §1.1!)
+    // 3 iconic Uma Musume catchlights + miniature diamond glint
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.ellipse(ex - 12, ey - 18, 12.5, 15.5, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(ex - side * 4 - 18, ey - 26, 19, 23, -0.25, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(ex + 14, ey - 8, 6.2, 0, Math.PI * 2);
+    ctx.arc(ex - side * 4 + 22, ey - 10, 9.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(ex + 11, ey + 23, 6.8, 0, Math.PI * 2);
+    ctx.ellipse(ex - side * 4 + 14, ey + 34, 13, 8, -0.3, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
 
-    // Thick layered upper eyelash arch in dark chromatic plum-brown
-    ctx.strokeStyle = '#2d1c2e';
-    ctx.lineWidth = 14.5;
+    // Thick velvet plum-black upper eyelash arch tapering smoothly at outer wing
+    ctx.strokeStyle = '#2a162a';
+    ctx.lineWidth = 21;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(ex, ey - 4, 48, 48, side * -0.04, Math.PI * 1.07, Math.PI * 1.93);
+    ctx.ellipse(ex, ey - 4, 75, 68, side * -0.06, Math.PI * 1.08, Math.PI * 1.92);
     ctx.stroke();
 
-    // Winged outer lash flick
-    ctx.lineWidth = 7.5;
+    // Winged double anime eyelash flicks
+    ctx.lineWidth = 10.5;
     ctx.beginPath();
-    ctx.moveTo(ex + side * 44, ey - 20);
-    ctx.lineTo(ex + side * 60, ey - 34);
+    ctx.moveTo(ex + side * 66, ey - 28);
+    ctx.lineTo(ex + side * 90, ey - 44);
+    ctx.stroke();
+    ctx.lineWidth = 6.2;
+    ctx.beginPath();
+    ctx.moveTo(ex + side * 70, ey - 8);
+    ctx.lineTo(ex + side * 88, ey - 16);
     ctx.stroke();
 
-    // Secondary delicate lash accent
-    ctx.lineWidth = 4.2;
+    // Crisp colored soft highlight across the middle of the upper lash
+    ctx.strokeStyle = 'rgba(130, 72, 92, 0.48)';
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(ex + side * 46, ey - 8);
-    ctx.lineTo(ex + side * 58, ey - 14);
+    ctx.ellipse(ex, ey - 11, 56, 56, side * -0.06, Math.PI * 1.32, Math.PI * 1.66);
     ctx.stroke();
 
-    // Subtle lower eyelash rim
-    ctx.strokeStyle = 'rgba(78, 46, 56, 0.55)';
-    ctx.lineWidth = 3.8;
+    // Delicate lower lash corner accent
+    ctx.strokeStyle = 'rgba(66, 36, 48, 0.65)';
+    ctx.lineWidth = 5.5;
     ctx.beginPath();
-    ctx.ellipse(ex, ey + 11, 35, 46, 0, Math.PI * 0.24, Math.PI * 0.76);
+    ctx.ellipse(ex, ey + 14, 58, 66, 0, Math.PI * 0.2, Math.PI * 0.78);
     ctx.stroke();
   }
 
-  // Tiny sculpted anime nose dot + delicate specular highlight
-  ctx.fillStyle = '#cf8c7a';
+  // Tiny sculpted anime nose dot + crisp specular blip
+  ctx.fillStyle = '#cf8674';
   ctx.beginPath();
-  ctx.arc(cx, cy + 72, 3.6, 0, Math.PI * 2);
+  ctx.arc(cx, cy + 126, 5.0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
   ctx.beginPath();
-  ctx.arc(cx - 2, cy + 65, 2.4, 0, Math.PI * 2);
+  ctx.arc(cx - 2, cy + 116, 3.8, 0, Math.PI * 2);
   ctx.fill();
 
-  // Cheerful expressive anime mouth line baked subtly below nose (accented by 3D expression overlay)
-  ctx.strokeStyle = '#c45b68';
-  ctx.lineWidth = 5.5;
+  // Sweet expressive curved smile nestled gracefully near chin
+  ctx.strokeStyle = '#c25264';
+  ctx.lineWidth = 7.2;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(cx - 26, cy + 106);
-  ctx.quadraticCurveTo(cx, cy + 122, cx + 26, cy + 106);
+  ctx.moveTo(cx - 32, cy + 190);
+  ctx.quadraticCurveTo(cx, cy + 214, cx + 32, cy + 190);
   ctx.stroke();
+  // Soft lower lip blush shine
+  ctx.fillStyle = 'rgba(255, 166, 178, 0.42)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 218, 18, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -659,7 +673,7 @@ export const createAnimeFaceAtlas1024 = (eyeHex: number): THREE.CanvasTexture =>
 };
 
 /**
- * High-resolution 1024x1024 Hair Strand Atlas (spec §2.2 — zero flat gradients!).
+ * High-resolution 1024x1024 Hair Strand Atlas with rich silky ombre tips + fine vertical strands!
  */
 export const createHairStrandAtlas1024 = (hairHex: number): THREE.CanvasTexture => {
   const w = 1024;
@@ -671,23 +685,38 @@ export const createHairStrandAtlas1024 = (hairHex: number): THREE.CanvasTexture 
   const rng = createViewRng(hairHex & 0xfffff);
 
   const base = new THREE.Color(hairHex);
+  const rootDark = base.clone().multiplyScalar(0.84).getStyle();
   const mid = base.clone().getStyle();
-  const strandLight = base.clone().lerp(new THREE.Color(0xffffff), 0.24).getStyle();
-  const strandDark = base.clone().multiplyScalar(0.84).getStyle();
+  const tipTint = base.clone().lerp(new THREE.Color(0xfde6f5), 0.24).getStyle();
+  const strandLight = base.clone().lerp(new THREE.Color(0xffffff), 0.34).getStyle();
+  const strandDark = base.clone().lerp(new THREE.Color(0x2d1e4a), 0.36).getStyle();
 
-  // Seamless uniform base along Y so multi-segment hair/tail chains NEVER show repeating horizontal bands!
-  ctx.fillStyle = mid;
+  // Subtle vertical root-to-tip ombre gradient (makes swept ribbon hair locks look lush & painted!)
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0.0, rootDark);
+  grad.addColorStop(0.32, mid);
+  grad.addColorStop(0.76, mid);
+  grad.addColorStop(1.0, tipTint);
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Fine continuous vertical hair strands
-  for (let i = 0; i < 420; i++) {
+  // Fine continuous silky vertical hair strand lines (faded near top pole so spheres show zero asterisk!)
+  for (let i = 0; i < 620; i++) {
     const x = rng() * w;
-    const width = 1.8 + rng() * 5.2;
-    ctx.globalAlpha = 0.08 + rng() * 0.14;
-    ctx.fillStyle = rng() > 0.48 ? strandLight : strandDark;
+    const width = 1.6 + rng() * 6.0;
+    ctx.globalAlpha = 0.08 + rng() * 0.16;
+    ctx.fillStyle = rng() > 0.44 ? strandLight : strandDark;
     ctx.fillRect(x, 0, width, h);
   }
   ctx.globalAlpha = 1.0;
+
+  // Smooth crown fade at top UV edge prevents UV-pole pinch artifacts on sphere caps
+  const poleFade = ctx.createLinearGradient(0, 0, 0, h * 0.22);
+  poleFade.addColorStop(0.0, rootDark);
+  poleFade.addColorStop(0.45, mid);
+  poleFade.addColorStop(1.0, 'rgba(0,0,0,0)');
+  ctx.fillStyle = poleFade;
+  ctx.fillRect(0, 0, w, h * 0.22);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;

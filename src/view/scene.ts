@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { CameraCutAngle, WorldSnapshot } from '@shared/index';
 import type { CompiledTrack } from '@sim/track-math';
 import { createCameraRig, type DebugCameraMode } from './camera-rig';
@@ -63,15 +67,15 @@ export const createBasicScene = (
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
-  // Spec §2.2: AgX high-key crisp tone mapping prevents ACES yellowing/graying of white outfits!
-  renderer.toneMapping = THREE.AgXToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  // Neutral crisp anime tone mapping preserves pure whites & rich saturated turf/sky/silks!
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.96;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x52a8f2);
-  scene.fog = new THREE.FogExp2(0xd2ecff, 0.0008);
+  scene.background = new THREE.Color(0x288ef5);
+  scene.fog = new THREE.FogExp2(0x9bd4ff, 0.00052);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -85,10 +89,10 @@ export const createBasicScene = (
   const rimDirection = new THREE.Vector3(-0.56, 0.42, 0.71).normalize();
   updateSharedMToonLighting(sunDirection, rimDirection);
 
-  const hemi = new THREE.HemisphereLight(0xf4faff, 0x5c9b6f, 1.32);
+  const hemi = new THREE.HemisphereLight(0xbde4ff, 0x2f6b42, 0.88);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfff7e6, 2.05);
+  const sun = new THREE.DirectionalLight(0xfff1d2, 2.25);
   sun.position.set(160, 220, -200);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -99,15 +103,29 @@ export const createBasicScene = (
   sun.shadow.camera.right = shadowSpan;
   sun.shadow.camera.top = shadowSpan;
   sun.shadow.camera.bottom = -shadowSpan;
-  sun.shadow.bias = -0.0005;
+  sun.shadow.bias = -0.00045;
   scene.add(sun);
   scene.add(sun.target);
 
-  // Runner-tracking crisp cool backlight rim light for clear silhouette separation
-  const rimLight = new THREE.DirectionalLight(0xc8eeff, 1.15);
+  // Runner-tracking crisp cool backlight rim light for dramatic Uma Musume silhouette pop
+  const rimLight = new THREE.DirectionalLight(0x7fd8ff, 1.38);
   rimLight.position.set(-120, 80, 140);
   scene.add(rimLight);
   scene.add(rimLight.target);
+
+  // High-threshold selective HDR bloom (ONLY sun disc, lanterns & Zone energy glow — NO white haze!)
+  const composer = new EffectComposer(renderer);
+  const renderPass = new RenderPass(scene, cameraRig.camera);
+  const bloomPass = new UnrealBloomPass(
+    new THREE.Vector2(window.innerWidth, window.innerHeight),
+    0.14,
+    0.34,
+    1.18,
+  );
+  const outputPass = new OutputPass();
+  composer.addPass(renderPass);
+  composer.addPass(bloomPass);
+  composer.addPass(outputPass);
 
   let envFx: EnvironmentFxHandle = createEnvironmentFx(
     sunDirection,
@@ -141,19 +159,6 @@ export const createBasicScene = (
     },
     render(snapshot, dt, options) {
       trackHandle.update(snapshot.elapsedSec);
-      runners.updateAll(
-        snapshot.runners,
-        dt,
-        snapshot.elapsedSec,
-        options?.poseOverride ?? null,
-      );
-      vfx.consume(snapshot, snapshot.events, dt, runners);
-      if (options?.ghostPos) {
-        runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
-      } else {
-        runners.updateGhost(null, 0, 0);
-      }
-
       const focus =
         (options?.focusRunnerId
           ? snapshot.runners.find((r) => r.id === options.focusRunnerId)
@@ -164,8 +169,6 @@ export const createBasicScene = (
       if (focus) {
         lastFocusId = focus.id;
 
-        // Track crisp directional sunlight & backlight rim relative to the active runner's forward!
-        // Key light sits 40° elevation on her front-right diagonal so face & eyes stay brightly lit.
         scratchKeyDir
           .set(
             focus.forward.x * 0.6 + focus.right.x * 0.45,
@@ -210,8 +213,22 @@ export const createBasicScene = (
         );
       }
 
+      runners.updateAll(
+        snapshot.runners,
+        dt,
+        snapshot.elapsedSec,
+        options?.poseOverride ?? null,
+        cameraRig.camera.position,
+      );
+      vfx.consume(snapshot, snapshot.events, dt, runners);
+      if (options?.ghostPos) {
+        runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
+      } else {
+        runners.updateGhost(null, 0, 0);
+      }
+
       envFx.update(snapshot.elapsedSec, cameraRig.camera.position);
-      renderer.render(scene, cameraRig.camera);
+      composer.render();
     },
     getVisualTelemetry(runnerId = lastFocusId) {
       const runnerMetrics = runners.getPlayerVisualMetrics(runnerId);
@@ -256,6 +273,8 @@ export const createBasicScene = (
     resize(width, height) {
       cameraRig.resize(width, height);
       renderer.setSize(width, height, false);
+      composer.setSize(width, height);
+      bloomPass.resolution.set(width, height);
     },
     dispose() {
       trackHandle.dispose();
@@ -263,6 +282,7 @@ export const createBasicScene = (
       runners.dispose();
       vfx.dispose();
       envTex.dispose();
+      composer.dispose();
       renderer.dispose();
     },
   };
