@@ -25,6 +25,7 @@ import {
 import type { RunnerState } from '../state';
 import {
   effectiveMainS,
+  evalBlendedSurfaceFactor,
   headingYawFromForward,
   sampleTrackAt,
   trackToWorldPos,
@@ -87,8 +88,8 @@ export const stepRunner = (
   const totalCourseLen = (track.totalLength as number) * track.laps;
 
   if (runner.finishTick !== null) {
-    // Cooldown deceleration after finish line using exact stride sync.
-    const nextSpeed = Math.max(0, (runner.speed as number) - 8 * SIM_DT);
+    // Cooldown into an easy victory jog (never freezes upright on the finish line)
+    const nextSpeed = Math.max(3.2, (runner.speed as number) - 7.5 * SIM_DT);
     const sample = sampleTrackAt(track, runner.branchId, runner.s);
     const strideMeta = computeBlendedStrideMeta(nextSpeed, runner.stats.style.tag);
     return {
@@ -112,9 +113,10 @@ export const stepRunner = (
   const brake = clamp(rawInput.brake, 0, 1);
 
   const sample = sampleTrackAt(track, runner.branchId, runner.s);
-  const surfaceDrag = SURFACE_BASE_DRAG[sample.surface];
-  const shoeGrip = runner.stats.surfaceGrip[sample.surface];
-  const surfaceStaminaMult = SURFACE_STAMINA_MULT[sample.surface];
+  // Smooth physical surface transitions over pre-baked ±10m blend weights (O(1) hot path!)
+  const surfaceDrag = evalBlendedSurfaceFactor(sample, SURFACE_BASE_DRAG);
+  const shoeGrip = evalBlendedSurfaceFactor(sample, runner.stats.surfaceGrip);
+  const surfaceStaminaMult = evalBlendedSurfaceFactor(sample, SURFACE_STAMINA_MULT);
   const combinedGrip = surfaceDrag * shoeGrip;
 
   // Inertial racing-style steering (prevents foot sliding / instant snapping)
@@ -444,8 +446,16 @@ export const stepRunner = (
   if (activeBranch) {
     if (nextS >= (activeBranch.length as number)) {
       const overshoot = nextS - (activeBranch.length as number);
+      const mergeEnd = sampleTrackAt(track, activeBranch.id, activeBranch.length);
+      const mergeMain = sampleTrackAt(track, MAIN_BRANCH_ID, (activeBranch.mergeS as number) + overshoot);
+      const prevWorld = trackToWorldPos(mergeEnd, nextD);
+      const relX = prevWorld.x - mergeMain.position.x;
+      const relZ = prevWorld.z - mergeMain.position.z;
+      const mainHalf = Math.max(2.0, (mergeMain.width as number) * 0.5 - 0.65);
       nextBranchId = MAIN_BRANCH_ID;
       nextS = (activeBranch.mergeS as number) + overshoot;
+      // Preserve lateral world position seamlessly when rejoining main track!
+      nextD = clamp(relX * mergeMain.right.x + relZ * mergeMain.right.z, -mainHalf, mainHalf);
     }
   } else {
     // Check shortcut branch fork entry
@@ -458,9 +468,15 @@ export const stepRunner = (
             ? nextD > (sample.width as number) * 0.16
             : nextD < -(sample.width as number) * 0.16;
         if (enteredOnSide) {
+          const branchStart = sampleTrackAt(track, branch.id, 0);
+          const prevWorld = trackToWorldPos(sample, nextD);
+          const relX = prevWorld.x - branchStart.position.x;
+          const relZ = prevWorld.z - branchStart.position.z;
+          const branchHalf = Math.max(1.5, (branchStart.width as number) * 0.5 - 0.65);
           nextBranchId = branch.id;
           nextS = Math.max(0, nextS - forkS);
-          nextD = 0;
+          // Preserve lateral world position seamlessly (zero instant d=0 teleport!)
+          nextD = clamp(relX * branchStart.right.x + relZ * branchStart.right.z, -branchHalf, branchHalf);
           events.push({
             tag: 'shortcut_entered',
             runnerId: runner.id,

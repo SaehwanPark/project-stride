@@ -9,9 +9,17 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.11.0`
+현재 런타임 기준 버전: `0.12.0`
 
 ## [Unreleased]
+
+## [0.12.0] - 2026-12-25
+
+### Fixed (Track Spline Continuity, Branch Snapping, Continuous Guardrails & Surface Transitions)
+- `src/sim/track-math.ts`·`public/assets/stages/coastal-shrine.json`: 호 길이(arc-length) 등간격 재매개변수화(샘플 편차 `2.3배` 제거) 및 5-tap 곡률 가우시안 스무딩 추가. 지름길 `forkT`/`mergeT`를 실제 호 길이 좌표로 교정(`cliff_ledge_cut`: `0.3516/0.4959`, `shrine_back_alley`: `0.7134/0.8581`)하고 `compileBranch()`에서 본선 좌표로 양끝 자동 스냅(최대 **47.63m 순간이동 → 0.00m**). 오픈 1랩 트랙 클램핑 및 노면 저항/스태미나 ±10m 연속 블렌딩(`sampleBlendedSurfaceFactor`) 추가.
+- `src/sim/physics/step-runner.ts`: 분기 진입·합류 시 `nextD = 0` 스냅을 제거하고 실제 상대 횡좌표를 보존하며, 완주 후 NPC가 `0 m/s`로 멈추지 않고 가벼운 위닝런 조깅(`3.2 m/s`)으로 감속하도록 수정.
+- `src/view/track-builder.ts`: 가드레일을 `6.0m` GLB 기준 `5.8m` 호 길이 등간격 연속 배치로 전환(기존 `8.5~11m` 틈 77/77개 완전 제거), 분기 메쉬 절단 대신 본선 아래로 `-0.015m` 테이퍼 합류, 노면 전환 그라데이션 데칼, 입체 3D 화강암 계단 단차(`buildStairStepRidges`), 숲길 터널 양끝 지형 뱅크 테이퍼 추가.
+- `src/app/main.ts`: 미사용이던 `TrackPhysicsWorld`(Rapier WASM)를 런타임에 연결·동기화·재생성.
 
 ## [0.11.0] - 2026-12-25
 

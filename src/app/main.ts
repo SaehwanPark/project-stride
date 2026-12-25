@@ -22,6 +22,7 @@ import {
   SIM_DT,
   stepWorld,
   TEST_OVAL_STAGE,
+  TrackPhysicsWorld,
 } from '@sim/index';
 import { createGarageOverlay } from '@ui/garage';
 import { createHud } from '@ui/hud';
@@ -77,6 +78,7 @@ const bootstrap = async (): Promise<void> => {
     rivalCount: 7,
   });
   let prevSimState = simState;
+  let physicsWorld = new TrackPhysicsWorld(track);
   let lastEvents: DomainEvent[] = [];
   let recentEvents: string[] = [];
   let recordedPlayerFrames: InputFrame[] = [];
@@ -192,6 +194,8 @@ const bootstrap = async (): Promise<void> => {
       track = compileTrack(stageDef);
       ghostRecord = loadGhostRecord(track.id);
       sceneHandle.rebuildTrack(track);
+      physicsWorld.dispose();
+      physicsWorld = new TrackPhysicsWorld(track);
       garage.updateTrack(track, ghostRecord?.bestTimeSec ?? null);
       startRace(activeLoadout);
     },
@@ -395,6 +399,10 @@ const bootstrap = async (): Promise<void> => {
     prevSimState = simState;
     const outcome = stepWorld(simState, inputs, track);
     simState = outcome.nextState;
+    for (const r of simState.runners) {
+      physicsWorld.syncRunner(r.id, r.worldPos);
+    }
+    physicsWorld.step();
     lastEvents = [...outcome.events];
     for (const ev of outcome.events) {
       if (ev.tag !== 'footstep') {

@@ -28,6 +28,7 @@ export interface SplineSample {
   readonly slope: number;
   readonly curvature: number;
   readonly surface: SurfaceType;
+  readonly surfaceWeights: Readonly<Record<SurfaceType, number>>;
 }
 
 export interface CompiledBranch {
@@ -125,12 +126,15 @@ const sampleRawPolyline = (
   surfaces: readonly SurfaceSegment[],
 ): { samples: SplineSample[]; totalLength: number; elevationGain: number } => {
   const n = points.length;
-  const positions: Vec3[] = [];
-  const widths: number[] = [];
-  const banks: number[] = [];
+  // Pass 1: high-resolution raw Catmull-Rom curve for exact arc-length reparameterization
+  const denseCount = Math.max(sampleCount * 4, 384);
+  const rawPositions: Vec3[] = [];
+  const rawWidths: number[] = [];
+  const rawBanks: number[] = [];
+  const rawCumS: number[] = [0];
 
-  for (let i = 0; i <= sampleCount; i++) {
-    const t = i / sampleCount;
+  for (let i = 0; i <= denseCount; i++) {
+    const t = i / denseCount;
     const scaled = t * (n - 1);
     const idx = Math.min(Math.floor(scaled), n - 2);
     const u = scaled - idx;
@@ -140,15 +144,46 @@ const sampleRawPolyline = (
     const p2 = points[Math.min(n - 1, idx + 1)]!;
     const p3 = points[Math.min(n - 1, idx + 2)]!;
 
-    positions.push(catmullRom(p0.position, p1.position, p2.position, p3.position, u));
-    widths.push(Math.max(3, catmullRomScalar(p0.width, p1.width, p2.width, p3.width, u)));
-    banks.push(catmullRomScalar(p0.bank, p1.bank, p2.bank, p3.bank, u));
+    const pos = catmullRom(p0.position, p1.position, p2.position, p3.position, u);
+    rawPositions.push(pos);
+    rawWidths.push(Math.max(3, catmullRomScalar(p0.width, p1.width, p2.width, p3.width, u)));
+    rawBanks.push(catmullRomScalar(p0.bank, p1.bank, p2.bank, p3.bank, u));
+    if (i > 0) {
+      rawCumS.push(rawCumS[i - 1]! + vecLen(vecSub(pos, rawPositions[i - 1]!)));
+    }
+  }
+
+  const totalLength = rawCumS[denseCount] ?? 1;
+
+  // Pass 2: uniform arc-length resampling (eliminates 2.3x spacing unevenness & speed jitter)
+  const positions: Vec3[] = [];
+  const widths: number[] = [];
+  const banks: number[] = [];
+  let cursor = 0;
+  for (let i = 0; i <= sampleCount; i++) {
+    const targetS = (i / sampleCount) * totalLength;
+    while (cursor < denseCount - 1 && rawCumS[cursor + 1]! < targetS) {
+      cursor += 1;
+    }
+    const s0 = rawCumS[cursor]!;
+    const s1 = rawCumS[cursor + 1]!;
+    const alpha = Math.max(0, Math.min(1, (targetS - s0) / Math.max(1e-6, s1 - s0)));
+    const a = rawPositions[cursor]!;
+    const b = rawPositions[cursor + 1]!;
+    positions.push({
+      x: lerp(a.x, b.x, alpha),
+      y: lerp(a.y, b.y, alpha),
+      z: lerp(a.z, b.z, alpha),
+    });
+    widths.push(lerp(rawWidths[cursor]!, rawWidths[cursor + 1]!, alpha));
+    banks.push(lerp(rawBanks[cursor]!, rawBanks[cursor + 1]!, alpha));
   }
 
   let accumS = 0;
   let elevationGain = 0;
   const worldUp: Vec3 = { x: 0, y: 1, z: 0 };
-  const samples: SplineSample[] = [];
+  const rawCurvatures: number[] = [];
+  const partial: Omit<SplineSample, 'curvature' | 'surfaceWeights'>[] = [];
 
   for (let i = 0; i <= sampleCount; i++) {
     const pos = positions[i]!;
@@ -197,12 +232,12 @@ const sampleRawPolyline = (
       const dot = Math.max(-1, Math.min(1, v1.x * v2.x + v1.z * v2.z));
       const dYaw = Math.atan2(crossY, dot);
       const ds = Math.max(0.25, vecLen(vecSub(nextPos, prevPos)) * 0.5);
-      // Right-hand Y-up: turning right yields negative crossY from v1 x v2 when heading -Z.
       curvature = -dYaw / ds;
     }
+    rawCurvatures.push(curvature);
 
     const t = i / sampleCount;
-    samples.push({
+    partial.push({
       t,
       s: asMeters(accumS),
       position: pos,
@@ -212,10 +247,41 @@ const sampleRawPolyline = (
       width: asMeters(widths[i]!),
       bank: asRadians(bankAngle),
       slope,
-      curvature,
       surface: findSurfaceAtT(surfaces, t),
     });
   }
+
+  // Pass 3: 5-tap Gaussian smoothing on curvature + pre-baked ±10m surface blend weights (O(1) hot path!)
+  const partialCount = partial.length;
+  const samples: SplineSample[] = partial.map((item, i) => {
+    const weights = [1, 2, 4, 2, 1];
+    let sum = 0;
+    let wSum = 0;
+    for (let k = -2; k <= 2; k++) {
+      const idx = Math.max(0, Math.min(sampleCount, i + k));
+      const w = weights[k + 2]!;
+      sum += rawCurvatures[idx]! * w;
+      wSum += w;
+    }
+    const surfWeights: Record<SurfaceType, number> = {
+      asphalt: 0,
+      dirt: 0,
+      turf: 0,
+      shallow_water: 0,
+      stairs: 0,
+    };
+    let swSum = 0;
+    for (let k = -3; k <= 3; k++) {
+      const idx = Math.max(0, Math.min(partialCount - 1, i + k));
+      const w = k === 0 ? 3 : 4 - Math.abs(k);
+      surfWeights[partial[idx]!.surface] += w;
+      swSum += w;
+    }
+    for (const key of Object.keys(surfWeights) as SurfaceType[]) {
+      surfWeights[key] /= swSum;
+    }
+    return { ...item, curvature: sum / wSum, surfaceWeights: surfWeights };
+  });
 
   return { samples, totalLength: accumS, elevationGain };
 };
@@ -231,7 +297,7 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
   const branchList: CompiledBranch[] = [];
 
   for (const spec of stage.branches) {
-    const compiled = compileBranch(spec, totalLength);
+    const compiled = compileBranch(spec, samples, totalLength);
     branches.set(compiled.id, compiled);
     branchList.push(compiled);
   }
@@ -273,9 +339,26 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
   };
 };
 
-const compileBranch = (spec: BranchSpec, mainLength: number): CompiledBranch => {
+const compileBranch = (
+  spec: BranchSpec,
+  mainSamples: readonly SplineSample[],
+  mainLength: number,
+): CompiledBranch => {
+  // Snap branch endpoints directly onto main track forkT/mergeT coordinates (0.00m seam gap!)
+  const forkSample = interpolateSampleAtS(mainSamples, spec.forkT * mainLength);
+  const mergeSample = interpolateSampleAtS(mainSamples, spec.mergeT * mainLength);
+  const snappedPoints = spec.points.map((pt, idx) => {
+    if (idx === 0) {
+      return { position: forkSample.position, width: pt.width, bank: forkSample.bank };
+    }
+    if (idx === spec.points.length - 1) {
+      return { position: mergeSample.position, width: pt.width, bank: mergeSample.bank };
+    }
+    return pt;
+  });
+
   const { samples, totalLength } = sampleRawPolyline(
-    spec.points,
+    snappedPoints,
     DEFAULT_BRANCH_SAMPLES,
     spec.surfaces,
   );
@@ -343,6 +426,14 @@ export const interpolateSampleAtS = (
   );
   const up = vecNormalize(vecCross(right, forward), a.up);
 
+  const surfaceWeights: Record<SurfaceType, number> = {
+    asphalt: lerp(a.surfaceWeights.asphalt, b.surfaceWeights.asphalt, u),
+    dirt: lerp(a.surfaceWeights.dirt, b.surfaceWeights.dirt, u),
+    turf: lerp(a.surfaceWeights.turf, b.surfaceWeights.turf, u),
+    shallow_water: lerp(a.surfaceWeights.shallow_water, b.surfaceWeights.shallow_water, u),
+    stairs: lerp(a.surfaceWeights.stairs, b.surfaceWeights.stairs, u),
+  };
+
   return {
     t: lerp(a.t, b.t, u),
     s: asMeters(clampedS),
@@ -359,6 +450,7 @@ export const interpolateSampleAtS = (
     slope: lerp(a.slope, b.slope, u),
     curvature: lerp(a.curvature, b.curvature, u),
     surface: u < 0.5 ? a.surface : b.surface,
+    surfaceWeights,
   };
 };
 
@@ -371,7 +463,27 @@ export const sampleTrackAt = (
   if (branch) {
     return interpolateSampleAtS(branch.samples, s);
   }
-  return interpolateSampleAtS(track.samples, s, track.totalLength);
+  // Open 1-lap tracks clamp cleanly at start/finish instead of wrapping across an open gap
+  return interpolateSampleAtS(
+    track.samples,
+    s,
+    track.laps > 1 ? track.totalLength : undefined,
+  );
+};
+
+/** O(1) dot product reading pre-baked surface transition weights from a SplineSample. */
+export const evalBlendedSurfaceFactor = (
+  sample: SplineSample,
+  table: Readonly<Record<SurfaceType, number>>,
+): number => {
+  const w = sample.surfaceWeights;
+  return (
+    w.asphalt * table.asphalt +
+    w.dirt * table.dirt +
+    w.turf * table.turf +
+    w.shallow_water * table.shallow_water +
+    w.stairs * table.stairs
+  );
 };
 
 export const sampleTrackAtNormalizedT = (

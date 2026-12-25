@@ -61,14 +61,14 @@ export const resolveTuning = (
     case 'pitch':
       accel += 1.55 * (1 + style.cadenceBonus);
       cornerGrip += style.cornerGripBonus;
-      topSpeed -= 0.45;
-      staminaEfficiency += 0.03;
+      topSpeed -= 0.15;
+      staminaEfficiency += 0.04;
       break;
     case 'stride':
-      topSpeed += style.topSpeedBonus;
+      topSpeed += style.topSpeedBonus * 0.72;
       downhillBonus += style.downhillAccelBonus;
-      accel -= 0.6;
-      cornerGrip -= 0.07;
+      accel -= 0.65;
+      cornerGrip -= 0.12;
       break;
     case 'balanced':
       topSpeed += 0.35;

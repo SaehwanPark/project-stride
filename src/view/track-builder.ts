@@ -458,6 +458,8 @@ const buildSurfaceSubRibbon = (
   material: THREE.Material,
   uvRepeatPerMeter = 0.085,
   yOffset = 0.01,
+  taperEndsMeters = 0,
+  totalLength = 0,
 ): THREE.Mesh => {
   const positions: number[] = [];
   const uvs: number[] = [];
@@ -466,12 +468,20 @@ const buildSurfaceSubRibbon = (
   for (let i = 0; i < samples.length; i++) {
     const s = samples[i]!;
     const hw = (s.width as number) * 0.5;
+    let localY = yOffset;
+    if (taperEndsMeters > 0 && totalLength > 0) {
+      const distStart = s.s as number;
+      const distEnd = totalLength - (s.s as number);
+      const edgeFade = Math.min(1, Math.min(distStart, distEnd) / taperEndsMeters);
+      // Taper branch endpoints smoothly flush underneath the main deck (-0.015m -> yOffset)
+      localY = -0.015 + (yOffset + 0.015) * edgeFade;
+    }
     positions.push(
       s.position.x - s.right.x * hw,
-      s.position.y - s.right.y * hw + yOffset,
+      s.position.y - s.right.y * hw + localY,
       s.position.z - s.right.z * hw,
       s.position.x + s.right.x * hw,
-      s.position.y + s.right.y * hw + yOffset,
+      s.position.y + s.right.y * hw + localY,
       s.position.z + s.right.z * hw,
     );
     const v = (s.s as number) * uvRepeatPerMeter;
@@ -496,6 +506,8 @@ const buildTexturedTrackRibbons = (
   samples: readonly SplineSample[],
   materials: Record<SurfaceType, THREE.Material>,
   group: THREE.Group,
+  taperEndsMeters = 0,
+  totalLength = 0,
 ): void => {
   if (samples.length < 2) return;
   let runStart = 0;
@@ -508,11 +520,98 @@ const buildTexturedTrackRibbons = (
       if (slice.length >= 2) {
         const surf = samples[runStart]!.surface;
         const uvRate = surf === 'stairs' ? 0.14 : surf === 'turf' ? 0.065 : 0.085;
-        group.add(buildSurfaceSubRibbon(slice, materials[surf], uvRate, 0.02));
+        group.add(
+          buildSurfaceSubRibbon(slice, materials[surf], uvRate, 0.02, taperEndsMeters, totalLength),
+        );
       }
       runStart = i;
     }
   }
+};
+
+/** Soft feathered transition decal bridging adjacent surface textures seamlessly! */
+const buildSurfaceTransitionDecals = (
+  samples: readonly SplineSample[],
+  group: THREE.Group,
+): THREE.Texture[] => {
+  const created: THREE.Texture[] = [];
+  const makeTransTex = (): THREE.CanvasTexture => {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 128;
+    const ctx = c.getContext('2d')!;
+    const grad = ctx.createLinearGradient(0, 0, 0, 128);
+    grad.addColorStop(0.0, 'rgba(255,255,255,0)');
+    grad.addColorStop(0.45, 'rgba(255,255,255,0.52)');
+    grad.addColorStop(0.55, 'rgba(255,255,255,0.52)');
+    grad.addColorStop(1.0, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 128);
+    // Subtle cross-joint racing threshold line
+    ctx.fillStyle = 'rgba(15,23,42,0.22)';
+    ctx.fillRect(16, 60, 224, 8);
+    const tex = configureCanvasTex(c, false);
+    created.push(tex);
+    return tex;
+  };
+  const transTex = makeTransTex();
+  const transMat = new THREE.MeshBasicMaterial({
+    map: transTex,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+  });
+
+  for (let i = 1; i < samples.length; i++) {
+    if (samples[i]!.surface !== samples[i - 1]!.surface) {
+      const s = samples[i]!;
+      const strip = new THREE.Mesh(
+        new THREE.PlaneGeometry((s.width as number) - 0.8, 3.8),
+        transMat,
+      );
+      strip.position.set(s.position.x, s.position.y + 0.048, s.position.z);
+      strip.rotation.order = 'YXZ';
+      strip.rotation.y = Math.atan2(s.forward.x, s.forward.z);
+      strip.rotation.x = -Math.PI / 2;
+      group.add(strip);
+    }
+  }
+  return created;
+};
+
+/** Physical 3D beveled stone stair nosing ridges along stairs sections for real light & shadows! */
+const buildStairStepRidges = (samples: readonly SplineSample[], group: THREE.Group): void => {
+  const stepMat = createAnimeToonMaterial(0xe6d9bf);
+  const riserGeo = new THREE.BoxGeometry(1, 0.085, 0.34);
+  const stairSamples = samples.filter((s) => s.surface === 'stairs');
+  if (stairSamples.length === 0) return;
+
+  const mesh = new THREE.InstancedMesh(riserGeo, stepMat, stairSamples.length);
+  mesh.receiveShadow = true;
+  mesh.castShadow = true;
+  const m = new THREE.Matrix4();
+  const p = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  const scl = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  const wUp = new THREE.Vector3(0, 1, 0);
+  const qTilt = new THREE.Quaternion();
+  const qYaw = new THREE.Quaternion();
+
+  stairSamples.forEach((s, idx) => {
+    p.set(s.position.x, s.position.y + 0.028, s.position.z);
+    up.set(s.up.x, s.up.y, s.up.z).normalize();
+    qTilt.setFromUnitVectors(wUp, up);
+    qYaw.setFromAxisAngle(wUp, Math.atan2(s.forward.x, s.forward.z));
+    q.copy(qTilt).multiply(qYaw);
+    scl.set((s.width as number) - 1.4, 1, 1);
+    m.compose(p, q, scl);
+    mesh.setMatrixAt(idx, m);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  group.add(mesh);
 };
 
 const buildDeckSkirt = (
@@ -609,6 +708,10 @@ const buildLushForestTunnel = (
       const t = tunnel.startT + ((tunnel.endT - tunnel.startT) * i) / steps;
       const s = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
       const hw = (s.width as number) * 0.5 + 0.35;
+      // Smoothly taper earth banks down at tunnel entry/exit (eliminates abrupt vertical cliff cuts!)
+      const edgeTaper = Math.min(1, Math.min(i, steps - i) / 5);
+      const bankTopY = s.position.y - 0.1 - (1 - edgeTaper) * 4.5;
+      const bankOutY = s.position.y - 14.0;
 
       for (const side of [-1, 1]) {
         const innerX = s.position.x + s.right.x * side * hw;
@@ -616,8 +719,8 @@ const buildLushForestTunnel = (
         const outerX = s.position.x + s.right.x * side * (hw + 22);
         const outerZ = s.position.z + s.right.z * side * (hw + 22);
         bankPositions.push(
-          innerX, s.position.y - 0.1, innerZ,
-          outerX, s.position.y - 14.0, outerZ,
+          innerX, bankTopY, innerZ,
+          outerX, bankOutY, outerZ,
         );
       }
 
@@ -1165,24 +1268,21 @@ export const buildTrackWorld = (
 
   buildTexturedTrackRibbons(track.samples, surfaceMaterials, group);
   group.add(buildDeckSkirt(track.samples, skirtMat));
+  const transitionTextures = buildSurfaceTransitionDecals(track.samples, group);
+  buildStairStepRidges(track.samples, group);
 
+  // Render every branch seamlessly down to its snapped fork/merge endpoints (zero cut gaps!)
   for (const branch of track.branchList) {
-    const safeBranchSamples = branch.samples.filter((bs) => {
-      let minDist = Infinity;
-      let mainHalfW = 7.0;
-      for (let m = 0; m < track.samples.length; m += 2) {
-        const ms = track.samples[m]!;
-        const d = Math.hypot(bs.position.x - ms.position.x, bs.position.z - ms.position.z);
-        if (d < minDist) {
-          minDist = d;
-          mainHalfW = (ms.width as number) * 0.5;
-        }
-      }
-      return minDist >= mainHalfW + 0.85;
-    });
-    if (safeBranchSamples.length >= 2) {
-      buildTexturedTrackRibbons(safeBranchSamples, surfaceMaterials, group);
-      group.add(buildDeckSkirt(safeBranchSamples, skirtMat));
+    if (branch.samples.length >= 2) {
+      buildTexturedTrackRibbons(
+        branch.samples,
+        surfaceMaterials,
+        group,
+        14.0,
+        branch.length as number,
+      );
+      group.add(buildDeckSkirt(branch.samples.slice(3, Math.max(4, branch.samples.length - 3)), skirtMat));
+      buildStairStepRidges(branch.samples, group);
     }
   }
 
@@ -1439,17 +1539,24 @@ export const buildTrackWorld = (
       }
     }
 
+    // Continuous arc-length spaced guardrails (5.8m pitch for 6.0m GLB = zero gaps!)
     const railTpl = templates.get('guardrail');
     if (railTpl) {
-      for (let i = 0; i < track.samples.length - 1; i += 4) {
-        const s = track.samples[i]!;
-        if (s.t < 0.08 || s.t > 0.94) continue;
-        const nearFork = track.branchList.some(
-          (b) => Math.abs(s.t - b.forkT) < 0.035 || Math.abs(s.t - b.mergeT) < 0.035,
-        );
-        if (nearFork) continue;
+      const totalLen = track.totalLength as number;
+      const startS = totalLen * 0.08;
+      const endS = totalLen * 0.94;
+      for (let sPos = startS; sPos <= endS; sPos += 5.8) {
+        const t = sPos / totalLen;
+        const s = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
         const hw = (s.width as number) * 0.5 + 0.28;
         for (const side of [-1, 1]) {
+          // Leave clean open merge/fork apron only on the branch side itself
+          const nearFork = track.branchList.some(
+            (b) =>
+              b.side === side &&
+              (Math.abs(t - b.forkT) < 0.024 || Math.abs(t - b.mergeT) < 0.024),
+          );
+          if (nearFork) continue;
           const rail = railTpl.clone(true);
           const mat = createPropPlacementMatrix(s, side * hw, 1.0, Math.PI * 0.5, 0);
           rail.applyMatrix4(mat);
@@ -1577,6 +1684,7 @@ export const buildTrackWorld = (
       standBannerB.dispose();
       jumbotronTex.dispose();
       distanceDiscTextures.forEach((t) => t.dispose());
+      transitionTextures.forEach((t) => t.dispose());
       foliage.dispose();
       festival.dispose();
       skirtMat.dispose();
