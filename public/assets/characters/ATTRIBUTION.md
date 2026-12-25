@@ -10,7 +10,7 @@ All bundled `.vrm` files in this directory are official **VRoid Studio sample mo
 
 | File | Original Title | Embedded License | Role |
 | --- | --- | --- | --- |
-| `Sendagaya_Shino.vrm` | Sendagaya Shino | `CC0` (`commercial=Allow`) | Player Hero & Rival Archetype 0 |
+| `Sendagaya_Shino.vrm` | Sendagaya Shino | `CC0` (`commercial=Allow`) | Rival Archetype 0 (legacy player through S08) |
 | `Victoria_Rubin.vrm` | Victoria Rubin | `CC0` (`commercial=Allow`) | Rival Archetype 1 |
 | `Vita.vrm` | Vita | `CC0` (`commercial=Allow`) | Rival Archetype 2 |
 | `Vivi.vrm` | Vivi | `CC0` (`commercial=Allow`) | Rival Archetype 3 |

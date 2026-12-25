@@ -176,7 +176,7 @@ export const createInitialSimState = (options: CreateWorldOptions): SimState => 
     const isPlayer = i === 0;
     const preset = isPlayer ? null : RIVAL_PRESETS[i - 1]!;
     const id = asRunnerId(isPlayer ? 'player' : `rival_${i}`);
-    const name = isPlayer ? (options.playerName ?? '스트라이드 러너') : preset!.name;
+    const name = isPlayer ? (options.playerName ?? '한이솔') : preset!.name;
 
     const loadout: TuningLoadout = isPlayer
       ? playerLoadout
@@ -356,6 +356,8 @@ export const buildWorldSnapshot = (
       effectiveMainS(track, r.branchId, r.s);
     return {
       id: r.id,
+      shoeId: r.stats.shoe.id,
+      style: r.stats.style.tag,
       name: r.name,
       isPlayer: r.isPlayer,
       strategy: r.strategy,

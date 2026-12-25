@@ -77,7 +77,27 @@ export const createFootfalls = (ctx: AudioContext) => {
     gain.gain.value = volume * (0.18 + 0.31 * step.intensity);
     const stereo = ctx.createStereoPanner();
     stereo.pan.value = pan;
-    source.connect(gain).connect(stereo).connect(output);
+    const sole = ctx.createBiquadFilter();
+    sole.type = 'peaking';
+    const carbon = step.shoeId === 'aero_carbon';
+    const spike = step.shoeId === 'trail_spike';
+    const hydro = step.shoeId === 'hydro_runner';
+    sole.frequency.value = carbon ? 2800 : spike ? 5100 : hydro ? 540 : 165;
+    sole.Q.value = spike ? 2.3 : 0.85;
+    sole.gain.value = carbon ? 5 : spike ? 7 : hydro ? 4 : 2;
+    source.playbackRate.value *= carbon ? 1.09 : spike ? 0.94 : hydro ? 1.03 : 1;
+    // Hard plates rebound once. Studs produce a later high-frequency tap.
+    if (carbon || spike || hydro) {
+      const echo = ctx.createDelay(0.08);
+      echo.delayTime.value = carbon ? 0.019 : spike ? 0.033 : 0.058;
+      const rebound = ctx.createGain();
+      rebound.gain.value = spike ? 0.57 : carbon ? 0.36 : 0.25;
+      const filter = ctx.createBiquadFilter();
+      filter.type = hydro ? 'lowpass' : 'highpass';
+      filter.frequency.value = hydro ? 650 : spike ? 2100 : 950;
+      source.connect(filter).connect(echo).connect(rebound).connect(gain);
+    }
+    source.connect(sole).connect(gain).connect(stereo).connect(output);
     source.start(when);
     return source;
   };

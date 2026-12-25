@@ -6,6 +6,7 @@ import type {
   Ratio01,
   RunnerId,
   StageId,
+  ShoeId,
   Stamina,
   Tick,
 } from './branded';
@@ -21,6 +22,8 @@ import type {
 } from './types';
 
 export interface RunnerSnapshot {
+  readonly shoeId: ShoeId;
+  readonly style: TuningLoadout['style'];
   readonly id: RunnerId;
   readonly name: string;
   readonly isPlayer: boolean;

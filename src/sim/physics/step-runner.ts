@@ -528,6 +528,7 @@ export const stepRunner = (
     const forward = nextSample.forward;
     events.push({
       tag: 'footstep',
+      shoeId: runner.stats.shoe.id,
       cycle: Math.floor(footstepHalfCycle / 2),
       foot,
       up: nextSample.up,

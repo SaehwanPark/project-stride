@@ -1,3 +1,4 @@
+import { shoeRack } from './shoes';
 import * as THREE from 'three';
 import { type VRM, VRMUtils } from '@pixiv/three-vrm';
 import type { RunnerSnapshot, Vec3 } from '@shared/index';
@@ -112,6 +113,7 @@ interface FlowingHairPivot {
 interface ArticulatedRig {
   readonly root: THREE.Group;
   readonly bodyPivot: THREE.Group;
+  readonly equip?: ReturnType<typeof shoeRack>;
   readonly hips: THREE.Group;
   readonly chest: THREE.Group;
   readonly head: THREE.Group;
@@ -850,7 +852,8 @@ const buildArticulatedRig = (
   const hairMc = getSharedHairMatCap();
 
   const baseColor = new THREE.Color(colorHex);
-  const hairHex = HAIR_PALETTES[archetypeIndex % HAIR_PALETTES.length]!;
+  const athlete = bibNumber === 1;
+  const hairHex = athlete ? 0x273467 : HAIR_PALETTES[archetypeIndex % HAIR_PALETTES.length]!;
   const sockHex = 0x202742;
   const goldHex = 0xfbbf24;
 
@@ -1375,54 +1378,56 @@ const buildArticulatedRig = (
     const foot = new THREE.Group();
     foot.position.y = -LEG_SHIN_LEN;
 
-    const shoeUpper = new THREE.Mesh(getSharedShoeGeo(), shoeMat);
-    shoeUpper.castShadow = !isGhost;
-    addChromaticOutline(shoeUpper, accentHex, 'cloth', isGhost, 0.75);
-    foot.add(shoeUpper);
+    if (!athlete) {
+      const shoeUpper = new THREE.Mesh(getSharedShoeGeo(), shoeMat);
+      shoeUpper.castShadow = !isGhost;
+      addChromaticOutline(shoeUpper, accentHex, 'cloth', isGhost, 0.75);
+      foot.add(shoeUpper);
 
-    // Crisp racing swoosh stripe hugging both sides of shoe upper
-    for (const s of [-1, 1]) {
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.015, 0.11), whiteMat);
-      stripe.position.set(s * 0.046, -0.006, 0.048);
-      stripe.rotation.x = -0.16;
-      foot.add(stripe);
+      // Crisp racing swoosh stripe hugging both sides of shoe upper
+      for (const s of [-1, 1]) {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.015, 0.11), whiteMat);
+        stripe.position.set(s * 0.046, -0.006, 0.048);
+        stripe.rotation.x = -0.16;
+        foot.add(stripe);
+      }
+
+      // Raised molded white collar & athletic heel cushion
+      const ankleCollar = new THREE.Mesh(
+        new THREE.TorusGeometry(0.036, 0.009, 8, 14),
+        whiteMat,
+      );
+      ankleCollar.rotation.x = Math.PI / 2 - 0.16;
+      ankleCollar.position.set(0, 0.032, -0.004);
+      foot.add(ankleCollar);
+
+      const laces = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.01, 0.056), goldMat);
+      laces.position.set(0, 0.036, 0.068);
+      laces.rotation.x = 0.36;
+      foot.add(laces);
+
+      // High-contrast spiked outsole plate facing downward (-Y)
+      const outsole = new THREE.Mesh(new THREE.PlaneGeometry(0.088, 0.212), soleMat);
+      outsole.rotation.x = Math.PI / 2;
+      outsole.position.set(0, -FOOT_SOLE_HEIGHT + 0.006, 0.054);
+      foot.add(outsole);
+
+      // Physical metallic forefoot spike studs that glint during heel recovery!
+      const studGeo = new THREE.ConeGeometry(0.008, 0.018, 6);
+      for (const [sx, sz] of [
+        [-0.025, 0.115],
+        [0.025, 0.115],
+        [0, 0.14],
+        [-0.027, 0.072],
+        [0.027, 0.072],
+      ] as const) {
+        const stud = new THREE.Mesh(studGeo, goldMat);
+        stud.rotation.x = Math.PI;
+        stud.position.set(sx, -FOOT_SOLE_HEIGHT - 0.002, sz);
+        foot.add(stud);
+      }
+
     }
-
-    // Raised molded white collar & athletic heel cushion
-    const ankleCollar = new THREE.Mesh(
-      new THREE.TorusGeometry(0.036, 0.009, 8, 14),
-      whiteMat,
-    );
-    ankleCollar.rotation.x = Math.PI / 2 - 0.16;
-    ankleCollar.position.set(0, 0.032, -0.004);
-    foot.add(ankleCollar);
-
-    const laces = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.01, 0.056), goldMat);
-    laces.position.set(0, 0.036, 0.068);
-    laces.rotation.x = 0.36;
-    foot.add(laces);
-
-    // High-contrast spiked outsole plate facing downward (-Y)
-    const outsole = new THREE.Mesh(new THREE.PlaneGeometry(0.088, 0.212), soleMat);
-    outsole.rotation.x = Math.PI / 2;
-    outsole.position.set(0, -FOOT_SOLE_HEIGHT + 0.006, 0.054);
-    foot.add(outsole);
-
-    // Physical metallic forefoot spike studs that glint during heel recovery!
-    const studGeo = new THREE.ConeGeometry(0.008, 0.018, 6);
-    for (const [sx, sz] of [
-      [-0.025, 0.115],
-      [0.025, 0.115],
-      [0, 0.14],
-      [-0.027, 0.072],
-      [0.027, 0.072],
-    ] as const) {
-      const stud = new THREE.Mesh(studGeo, goldMat);
-      stud.rotation.x = Math.PI;
-      stud.position.set(sx, -FOOT_SOLE_HEIGHT - 0.002, sz);
-      foot.add(stud);
-    }
-
     const toe = new THREE.Object3D();
     toe.position.set(0, -FOOT_SOLE_HEIGHT, 0.14);
     foot.add(toe);
@@ -1434,6 +1439,35 @@ const buildArticulatedRig = (
   };
   const legLPair = makeLeg(-1);
   const legRPair = makeLeg(1);
+  let equip: ReturnType<typeof shoeRack> | undefined;
+  if (athlete) {
+    // Isol's track kit uses the articulated rig, with a high ponytail and fitted split shorts.
+    for (const part of [earLeft, earRight, tailRoot, backBow, frontRibbon, skirtMesh, petticoatMesh,
+      beltBuckle, beltTrim, frontPlacket, collarTrim, ribbonLeft, ribbonRight, ribbonKnot]) {
+      part.visible = false;
+    }
+    for (const lock of hairPivots) {
+      lock.pivot.position.y += 0.055;
+      lock.pivot.scale.set(0.72, 0.54, 0.76);
+    }
+    bibMesh.scale.set(1.22, 1.19, 1);
+    bibMesh.position.y = 0.183;
+    const frontBib = bibMesh.clone();
+    frontBib.position.z = 0.132;
+    chest.add(frontBib);
+    for (const leg of [legLPair, legRPair]) {
+      const shorts = makeSculptedLathe([[0.081,0.024],[0.086,-0.072],[0.078,-0.186]],20,1,1.1);
+      leg.thigh.add(new THREE.Mesh(shorts, sockMat));
+      const hem = new THREE.Mesh(new THREE.TorusGeometry(0.078,0.006,6,20),accentMat);
+      hem.position.y = -0.177;
+      hem.rotation.x = Math.PI / 2;
+      hem.scale.y = 1.1;
+      leg.thigh.add(hem);
+    }
+    const left = shoeRack(legLPair.foot, getSharedShoeGeo());
+    const right = shoeRack(legRPair.foot, getSharedShoeGeo());
+    equip = (id) => { left(id); right(id); };
+  }
 
   // Curved dynamic wind-ribbon speed trails for Zone / Last Spurt!
   const auraGroup = new THREE.Group();
@@ -1480,6 +1514,7 @@ const buildArticulatedRig = (
   return {
     root,
     bodyPivot,
+    ...(equip ? { equip } : {}),
     hips,
     chest,
     head,
@@ -1619,7 +1654,7 @@ export const createRunnerViewPool = (
     const rig = buildArticulatedRig(r.colorHex, r.accentHex, bib, archetypeIdx, false);
     scene.add(rig.root);
     rigs.set(r.id, rig);
-    attachBundledVrm(rig);
+    if (!r.isPlayer) attachBundledVrm(rig);
     return rig;
   };
 
@@ -1972,6 +2007,7 @@ export const createRunnerViewPool = (
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
         const rig = getOrCreate(r, i);
+        rig.equip?.(r.shoeId);
         rig.draftRing.visible = !broadcast && r.isPlayer;
         let tooCloseToLens = false;
         if (!r.isPlayer && cameraPos) {
