@@ -218,5 +218,6 @@ export interface DebugTelemetry {
   readonly rendererBackend: string;
   readonly recentEvents: readonly string[];
   readonly runnerCount: number;
+  readonly activeRivalFootfalls: number;
   readonly visual?: DebugVisualMetrics;
 }
