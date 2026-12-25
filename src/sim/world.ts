@@ -189,12 +189,13 @@ export const createInitialSimState = (options: CreateWorldOptions): SimState => 
     const statsResult = resolveTuning(loadout);
     const stats = statsResult.ok ? statsResult.value : playerStats;
 
-    // Staggered starting grid across track width
+    // Staggered starting grid across track width with clear player camera sightline
     const row = Math.floor(i / 4);
     const col = i % 4;
-    const spread = Math.min(2.6, (startSample.width as number) / 5.2);
-    const d = (col - 1.5) * spread;
-    const startS = Math.max(0, 6 - row * 2.4);
+    const spread = Math.min(2.7, (startSample.width as number) / 4.8);
+    const rowOffset = row % 2 === 1 ? spread * 0.52 : 0;
+    const d = isPlayer ? 0 : (col - 1.5) * spread + rowOffset + (Math.abs((col - 1.5) * spread + rowOffset) < 1.3 ? 1.85 : 0);
+    const startS = isPlayer ? 4.5 : Math.max(2, 9.2 - row * 2.8);
     const sample = sampleTrackAt(track, MAIN_BRANCH_ID, startS);
 
     const biasStep = nextRange(prng, isPlayer ? 1.0 : 0.968, isPlayer ? 1.0 : 1.028);
