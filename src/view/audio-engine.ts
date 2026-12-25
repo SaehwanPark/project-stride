@@ -1,3 +1,4 @@
+import { SIM_DT } from '@sim/constants';
 import type { DomainEvent, SurfaceTable, WorldSnapshot } from '@shared/index';
 
 const FOOTSTEP_FREQ: SurfaceTable<number> = {
@@ -27,6 +28,7 @@ export const createAudioEngine = (): AudioEngine => {
   let noiseBuffer: AudioBuffer | null = null;
   let muted = false;
   let lastHeartAt = 0;
+  let clockOrigin: number | null = null;
 
   const init = (): void => {
     if (ctx || typeof AudioContext === 'undefined') return;
@@ -61,9 +63,8 @@ export const createAudioEngine = (): AudioEngine => {
     }
   };
 
-  const playFootstep = (freq: number, intensity: number): void => {
+  const playFootstep = (freq: number, intensity: number, now: number): void => {
     if (!ctx || muted) return;
-    const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
@@ -77,9 +78,8 @@ export const createAudioEngine = (): AudioEngine => {
     osc.stop(now + 0.065);
   };
 
-  const playChime = (baseHz: number, endHz: number, duration = 0.34): void => {
+  const playChime = (baseHz: number, endHz: number, duration: number, now: number): void => {
     if (!ctx || muted) return;
-    const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
@@ -148,17 +148,25 @@ export const createAudioEngine = (): AudioEngine => {
         }
       }
 
+      // A stable clock preserves sub-frame spacing. Rebase after suspension or a seek.
+      const frameTime = ctx.currentTime;
+      const origin = frameTime - snapshot.elapsedSec + 0.018;
+      if (clockOrigin === null || Math.abs(origin - clockOrigin) > 0.035) clockOrigin = origin;
       for (const ev of events) {
+        const when = Math.max(
+          frameTime,
+          clockOrigin + ('tick' in ev ? ev.tick : ev.finishTick) * SIM_DT,
+        );
         if (ev.tag === 'footstep' && ev.runnerId === player.id) {
-          playFootstep(FOOTSTEP_FREQ[ev.surface], ev.intensity as number);
+          playFootstep(FOOTSTEP_FREQ[ev.surface], ev.intensity, when);
         } else if (ev.tag === 'zone_activated' && ev.runnerId === player.id) {
-          playChime(523, 1046, 0.42);
+          playChime(523, 1046, 0.42, when);
         } else if (ev.tag === 'slingshot_triggered' && ev.runnerId === player.id) {
-          playChime(392, 784, 0.28);
+          playChime(392, 784, 0.28, when);
         } else if (ev.tag === 'overtake' && ev.passerId === player.id) {
-          playChime(440, 660, 0.18);
+          playChime(440, 660, 0.18, when);
         } else if (ev.tag === 'shortcut_entered' && ev.runnerId === player.id) {
-          playChime(330, 620, 0.24);
+          playChime(330, 620, 0.24, when);
         }
       }
     },

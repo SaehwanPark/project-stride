@@ -24,17 +24,9 @@ interface ParticleSlot {
   scale: number;
 }
 
-export interface FootWorldQuery {
-  getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
-}
-
 export interface VfxPool {
-  consume(
-    snapshot: WorldSnapshot,
-    events: readonly DomainEvent[],
-    dt: number,
-    footQuery?: FootWorldQuery,
-  ): void;
+  consume(snapshot: WorldSnapshot, events: readonly DomainEvent[], dt: number): void;
+  reset(): void;
   spawnContactBurstAt(worldPos: THREE.Vector3, surface: SurfaceType, count?: number): void;
   dispose(): void;
 }
@@ -66,7 +58,7 @@ const createSoftPuffTexture = (): THREE.CanvasTexture => {
 
 /**
  * Zero-allocation instanced soft-puff particle pool driven strictly by DomainEvents.
- * Anchors footstep dust/turf/water splashes to the EXACT world-space toe bone position!
+ * Use the sim contact plane, even when several steps precede a render.
  */
 export const createVfxPool = (scene: THREE.Scene): VfxPool => {
   const geo = new THREE.SphereGeometry(0.11, 7, 6);
@@ -112,7 +104,6 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
   const scratchScale = new THREE.Vector3();
   const scratchMatrix = new THREE.Matrix4();
   const scratchColor = new THREE.Color();
-  const scratchFootPos = new THREE.Vector3();
 
   // Hide all instances initially
   scratchScale.set(0, 0, 0);
@@ -166,9 +157,7 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       const spreadX = (pseudoRand() - 0.5) * 1.9;
       const spreadZ = (pseudoRand() - 0.5) * 1.9;
       const lift =
-        surface === 'shallow_water'
-          ? 2.1 + pseudoRand() * 2.2
-          : 0.65 + pseudoRand() * 1.25;
+        surface === 'shallow_water' ? 2.1 + pseudoRand() * 2.2 : 0.65 + pseudoRand() * 1.25;
       spawn(
         wx + spreadX * 0.08,
         Math.max(0.04, wy + 0.02),
@@ -184,46 +173,33 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
   };
 
   return {
-    consume(snapshot, events, dt, footQuery) {
+    reset() {
+      writeCursor = 0;
+      spawnSeq = 1;
+      scratchMatrix.makeScale(0, 0, 0);
+      for (const [i, slot] of slots.entries()) {
+        slot.active = false;
+        mesh.setMatrixAt(i, scratchMatrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    },
+    consume(snapshot, events, dt) {
       const safeDt = Math.min(0.05, Math.max(0.001, dt));
       let colorDirty = false;
 
       for (const ev of events) {
         if (ev.tag === 'footstep') {
-          const r = snapshot.runners.find((item) => item.id === ev.runnerId);
-          if (!r) continue;
-          const phase01 = (((r.stridePhase as number) / (Math.PI * 2)) % 1 + 1) % 1;
-          // Phase 0.00 = left forefoot contact, phase 0.50 = right forefoot contact
-          const footSide: 'left' | 'right' = phase01 < 0.25 || phase01 >= 0.75 ? 'left' : 'right';
           const count = ev.surface === 'shallow_water' ? 7 : ev.surface === 'dirt' ? 5 : 4;
-          if (footQuery && footQuery.getFootWorldPos(r.id, footSide, scratchFootPos)) {
-            // Anchor vertical burst height at the true track normal plane (slope + bank!)
-            const safeUpY = Math.max(0.25, r.up.y);
-            const footGroundY =
-              r.worldPos.y -
-              ((scratchFootPos.x - r.worldPos.x) * r.up.x +
-                (scratchFootPos.z - r.worldPos.z) * r.up.z) /
-                safeUpY;
-            spawnBurstInternal(
-              scratchFootPos.x,
-              footGroundY + 0.02,
-              scratchFootPos.z,
-              r.forward.x,
-              r.forward.z,
-              ev.surface,
-              count,
-            );
-          } else {
-            spawnBurstInternal(
-              r.worldPos.x,
-              r.worldPos.y + 0.05,
-              r.worldPos.z,
-              r.forward.x,
-              r.forward.z,
-              ev.surface,
-              count,
-            );
-          }
+          const { contact, forward } = ev;
+          spawnBurstInternal(
+            contact.x,
+            contact.y + 0.02,
+            contact.z,
+            forward.x,
+            forward.z,
+            ev.surface,
+            count,
+          );
           colorDirty = true;
         } else if (ev.tag === 'zone_activated' || ev.tag === 'slingshot_triggered') {
           const r = snapshot.runners.find((item) => item.id === ev.runnerId);
