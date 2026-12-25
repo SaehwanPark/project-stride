@@ -51,6 +51,8 @@ export interface BasicSceneHandle {
   setCameraAngle(angle: DebugCameraMode): void;
   addFreeLookDelta(dx: number): void;
   loadCustomVrm(url: string): Promise<boolean>;
+  loadCustomMotion(url: string): Promise<boolean>;
+  readonly loadedVrmCount: number;
   resize(width: number, height: number): void;
   dispose(): void;
 }
@@ -134,7 +136,7 @@ export const createBasicScene = (
   scene.add(envFx.group);
 
   let trackHandle: BuiltTrackHandle = buildTrackWorld(scene, track, onPropsLoaded);
-  const runners = createRunnerViewPool(scene);
+  const runners = createRunnerViewPool(scene, onPropsLoaded);
   const vfx = createVfxPool(scene);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
@@ -269,6 +271,12 @@ export const createBasicScene = (
     },
     loadCustomVrm(url) {
       return runners.loadCustomVrm(url);
+    },
+    loadCustomMotion(url) {
+      return runners.loadCustomMotion(url);
+    },
+    get loadedVrmCount() {
+      return runners.loadedVrmCount;
     },
     resize(width, height) {
       cameraRig.resize(width, height);

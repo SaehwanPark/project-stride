@@ -17,6 +17,7 @@ export interface GameDebugBridge {
     leanOrDraft?: boolean;
   } | null): void;
   listRivals(): readonly { id: string; name: string; strategy: string; rank: number }[];
+  getLoadedVrmCount(): number;
 }
 
 declare global {

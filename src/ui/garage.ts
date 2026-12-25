@@ -116,6 +116,8 @@ export interface GarageCallbacks {
   readonly onStartRace: (loadout: TuningLoadout) => void;
   readonly onLoadoutChange: (loadout: TuningLoadout) => void;
   readonly onToggleEditor?: () => void;
+  readonly onLoadCustomVrm?: (url: string) => void;
+  readonly onLoadCustomMotion?: (url: string) => void;
 }
 
 export interface GarageOverlayHandle {
@@ -227,6 +229,8 @@ export const createGarageOverlay = (
           </div>
           <div class="header-right">
             <span class="ghost-badge">PB: ${bestLabel}</span>
+            ${callbacks.onLoadCustomVrm ? '<label class="btn-secondary small file-pill">VRM 교체<input type="file" accept=".vrm,.glb" data-act="upload-vrm" hidden /></label>' : ''}
+            ${callbacks.onLoadCustomMotion ? '<label class="btn-secondary small file-pill">모션 교체<input type="file" accept=".glb,.gltf" data-act="upload-motion" hidden /></label>' : ''}
             ${callbacks.onToggleEditor ? '<button type="button" class="btn-secondary small" data-act="editor">코스 에디터</button>' : ''}
           </div>
         </header>
@@ -353,6 +357,20 @@ export const createGarageOverlay = (
 
     root.querySelector('[data-act="editor"]')?.addEventListener('click', () => {
       callbacks.onToggleEditor?.();
+    });
+
+    root.querySelector('[data-act="upload-vrm"]')?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file || !callbacks.onLoadCustomVrm) return;
+      const url = URL.createObjectURL(file);
+      callbacks.onLoadCustomVrm(url);
+    });
+
+    root.querySelector('[data-act="upload-motion"]')?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file || !callbacks.onLoadCustomMotion) return;
+      const url = URL.createObjectURL(file);
+      callbacks.onLoadCustomMotion(url);
     });
   };
 

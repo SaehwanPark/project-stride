@@ -9,9 +9,17 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.8.0`
+현재 런타임 기준 버전: `0.9.0`
 
 ## [Unreleased]
+
+## [0.9.0] - 2026-12-25
+
+### Added (Slice 1 — Real CC0 VRoid VRM Cast, Humanoid Gait & Mixamo Pipeline)
+- `public/assets/characters/` (`Sendagaya_Shino.vrm`, `Victoria_Rubin.vrm`, `Vita.vrm`, `Vivi.vrm`, `manifest.json`, `ATTRIBUTION.md`) 및 `assets-pipeline/optimize_vrms.py`: 내장 메타데이터(`licenseName: "CC0"`, `commercialUssageName: "Allow"`) 검증을 통과한 공식 VRoid Studio 샘플 아바타 4종 편입 및 `uv run --with pillow` 텍스처 최적화(~63MB → ~22MB, 리그·알파·메타데이터 100% 보존).
+- `src/view/vrm-pipeline.ts`: `ArrayBuffer` 캐시 기반 8주자 독립 인스턴스 파싱(`createVrmInstanceFromBuffer`), `VRMUtils.rotateVRM0` 기반 **VRM 0.x / 1.0 자동 회전 극성 보정** 쿼터니언 리타게팅(`applyGaitPoseToVrm` — 골반·척추·가슴·목·머리·어깨·양팔·팔꿈치·손가락 컬·허벅지·무릎·발목·SpringBone·BlendShape 전신 구동), 공식 Mixamo 본 매핑 기반 `AnimationClip` 리타게팅 로더(`loadMixamoClipIntoVrm`), 원본 텍스처를 보존하는 MToon 1.0Outdoor 튜닝 추가.
+- `src/view/spring-expression.ts`: 정지 상태(`speed = 0`)에서 머리카락이 중력 방향(`-Y`)으로 자연스럽게 떨어지고 고속 주행 시 후방 바람 방향과 난류가 스케일링되도록 `applyWindToVrmSpringBones` 개선.
+- `src/view/runner-view.ts`·`src/view/scene.ts`·`src/ui/garage.ts`·`src/ui/styles.css`·`src/app/debug-bridge.ts`·`src/app/main.ts`: 4종 CC0 VRM 자동 로드(로드 전 절차적 캐릭터 심리스 폴백), VRM 발끝/머리 본 기반 VFX/프레이밍 연동, 개러지 헤더 `VRM 교체`·`모션 교체` 라이브 파일 업로더, `window.__GAME_DEBUG__.getLoadedVrmCount()` 추가.
 
 ## [0.8.0] - 2026-12-25
 

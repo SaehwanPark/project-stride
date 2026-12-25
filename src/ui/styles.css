@@ -289,6 +289,12 @@ progress::-moz-progress-bar {
   font-size: 11px;
 }
 
+.file-pill {
+  display: inline-flex;
+  align-items: center;
+  user-select: none;
+}
+
 .garage-grid {
   display: grid;
   grid-template-columns: 270px 1fr;
