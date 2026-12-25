@@ -1,12 +1,99 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { type VRM, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
-import type { RunnerSnapshot } from '@shared/index';
-import { addAnimeOutline, createAnimeToonMaterial } from './toon-utils';
+import type { RunnerSnapshot, Vec3 } from '@shared/index';
+import {
+  BASE_HIP_Y,
+  createComputedGaitPose,
+  FOOT_SOLE_HEIGHT,
+  LEG_SHIN_LEN,
+  LEG_THIGH_LEN,
+  solveGaitPose,
+  type ComputedGaitPose,
+} from './gait-solver';
+import {
+  addChromaticOutline,
+  createAnimeFaceAtlas1024,
+  createAnimeMToonMaterial,
+  createCrispBibTexture,
+  createHairMatCapTexture,
+  createHairStrandAtlas1024,
+  createMetalMatCapTexture,
+  createOutfitAtlas2048,
+  createShoeOutsoleAtlas1024,
+  createSoftContactShadowTexture,
+  tuneLoadedVrmMToon,
+} from './mtoon-materials';
+import {
+  applyExpressionToVrm,
+  applyWindToVrmSpringBones,
+  computeSpringWind,
+  createExpressionState,
+  solveExpressionState,
+  tuneLoadedVrmSpringBones,
+  type ExpressionState,
+  type SpringWindResult,
+} from './spring-expression';
+
+export interface DebugPoseOverride {
+  readonly mode?: RunnerSnapshot['locomotion']['tag'];
+  readonly aero?: RunnerSnapshot['aero']['tag'];
+  readonly speedMps?: number;
+  readonly phase01?: number;
+  readonly cornerSide?: -1 | 1;
+  readonly leanAngle?: number;
+  readonly slope?: number;
+  readonly staminaRatio?: number;
+  readonly isFinished?: boolean;
+  readonly elapsedSec?: number;
+  readonly soloShot?: boolean;
+}
+
+export interface RunnerVisualMetrics {
+  readonly torsoPitchDeg: number;
+  readonly cornerRollDeg: number;
+  readonly headPitchDeg: number;
+  readonly headRollDeg: number;
+  readonly headYawDeg: number;
+  readonly hipHeightM: number;
+  readonly footSlideErrorCm: number;
+  readonly flightRatio: number;
+  readonly isFlight: boolean;
+  readonly springWindStrength: number;
+  readonly activeClipWeights: {
+    readonly jog: number;
+    readonly run_drive: number;
+    readonly full_sprint: number;
+    readonly playbackRate: number;
+  };
+  readonly contactShadowScale: number;
+  readonly contactShadowOpacity: number;
+  readonly expressionState: ExpressionState['name'];
+  readonly skirtMaxDeflectionDeg: number;
+  readonly toeLWorld: Vec3;
+  readonly toeRWorld: Vec3;
+  readonly phase01: number;
+}
 
 interface ChainSegment {
   readonly pivot: THREE.Group;
   readonly basePitch: number;
+}
+
+interface SkirtPanel {
+  readonly pivot: THREE.Group;
+  readonly angle: number; // radial angle around hips (0 = +Z front, PI = -Z back)
+  readonly dirX: number;
+  readonly dirZ: number;
+  readonly baseFlare: number;
+}
+
+interface FaceExpressionRig {
+  readonly browL: THREE.Mesh;
+  readonly browR: THREE.Mesh;
+  readonly lidL: THREE.Mesh;
+  readonly lidR: THREE.Mesh;
+  readonly mouth: THREE.Mesh;
 }
 
 interface ArticulatedRig {
@@ -15,6 +102,8 @@ interface ArticulatedRig {
   readonly hips: THREE.Group;
   readonly chest: THREE.Group;
   readonly head: THREE.Group;
+  readonly headTarget: THREE.Object3D;
+  readonly faceExpr: FaceExpressionRig;
   readonly earLeft: THREE.Group;
   readonly earRight: THREE.Group;
   readonly ponytailRoot: THREE.Group;
@@ -23,6 +112,7 @@ interface ArticulatedRig {
   readonly tailSegs: readonly ChainSegment[];
   readonly ribbonLeft: readonly ChainSegment[];
   readonly ribbonRight: readonly ChainSegment[];
+  readonly skirtPanels: readonly SkirtPanel[];
   readonly armL: THREE.Group;
   readonly armR: THREE.Group;
   readonly foreArmL: THREE.Group;
@@ -33,175 +123,94 @@ interface ArticulatedRig {
   readonly shinR: THREE.Group;
   readonly footL: THREE.Group;
   readonly footR: THREE.Group;
+  readonly toeL: THREE.Object3D;
+  readonly toeR: THREE.Object3D;
   readonly auraGroup: THREE.Group;
-  readonly auraRingA: THREE.Mesh;
-  readonly auraRingB: THREE.Mesh;
+  readonly auraStreaks: readonly THREE.Mesh[];
   readonly draftRing: THREE.Mesh;
   readonly contactShadow: THREE.Mesh;
   hairSpringAngle: number;
   hairSpringVel: number;
   tailSpringYaw: number;
   tailSpringYawVel: number;
+  skirtMaxDeflectionDeg: number;
   vrm: VRM | null;
   readonly ownedTextures: THREE.Texture[];
+  readonly pose: ComputedGaitPose;
+  readonly expr: ExpressionState;
+  readonly wind: SpringWindResult;
+  readonly metrics: {
+    torsoPitchDeg: number;
+    cornerRollDeg: number;
+    headPitchDeg: number;
+    headRollDeg: number;
+    headYawDeg: number;
+    hipHeightM: number;
+    footSlideErrorCm: number;
+    flightRatio: number;
+    isFlight: boolean;
+    springWindStrength: number;
+    contactShadowScale: number;
+    contactShadowOpacity: number;
+    toeLWorld: { x: number; y: number; z: number };
+    toeRWorld: { x: number; y: number; z: number };
+  };
 }
 
-const createAnimeFaceTexture = (eyeHex: number): THREE.CanvasTexture => {
-  const w = 512;
-  const h = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    // Warm anime peach skin base
-    ctx.fillStyle = '#ffe9da';
-    ctx.fillRect(0, 0, w, h);
+const RAD2DEG = 180 / Math.PI;
+const clamp = (v: number, lo: number, hi: number): number =>
+  Math.max(lo, Math.min(hi, v));
 
-    // Subtle rosy forehead/cheek ambient wash (face sits around u=0.25 or u=0.5 depending on sphere mapping;
-    // we rotate the head mesh so UV center u=0.5 faces +Z forward!)
-    const cx = w * 0.5;
-    const cy = h * 0.54;
-    const eyeCol = new THREE.Color(eyeHex);
-    const irisDark = eyeCol.clone().multiplyScalar(0.45).getStyle();
-    const irisMid = eyeCol.clone().getStyle();
-    const irisBright = eyeCol.clone().lerp(new THREE.Color(0xffffff), 0.55).getStyle();
+// Shared lazily created textures reused across all runners (zero duplicate GPU uploads)
+let sharedMetalMatCap: THREE.CanvasTexture | null = null;
+let sharedHairMatCap: THREE.CanvasTexture | null = null;
+let sharedShadowTex: THREE.CanvasTexture | null = null;
 
-    // Soft anime cheek blush
-    for (const side of [-1, 1]) {
-      const bx = cx + side * 48;
-      const by = cy + 28;
-      const grad = ctx.createRadialGradient(bx, by, 2, bx, by, 20);
-      grad.addColorStop(0, 'rgba(255, 130, 148, 0.48)');
-      grad.addColorStop(1, 'rgba(255, 130, 148, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.ellipse(bx, by, 20, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Large expressive anime eyes
-    for (const side of [-1, 1]) {
-      const ex = cx + side * 34;
-      const ey = cy + 2;
-
-      // Sclera (white)
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.ellipse(ex, ey, 19, 23, side * -0.05, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Iris gradient
-      const iGrad = ctx.createLinearGradient(ex, ey - 18, ex, ey + 20);
-      iGrad.addColorStop(0, irisDark);
-      iGrad.addColorStop(0.55, irisMid);
-      iGrad.addColorStop(1, irisBright);
-      ctx.fillStyle = iGrad;
-      ctx.beginPath();
-      ctx.ellipse(ex, ey + 2, 13.5, 17.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Pupil
-      ctx.fillStyle = '#1e1633';
-      ctx.beginPath();
-      ctx.ellipse(ex, ey + 1, 6.2, 8.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Primary bright anime catchlight
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.ellipse(ex - 5, ey - 7, 5.2, 6.2, -0.25, 0, Math.PI * 2);
-      ctx.fill();
-      // Secondary lower glint
-      ctx.beginPath();
-      ctx.arc(ex + 5, ey + 8, 2.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Thick dark upper eyelash arch
-      ctx.strokeStyle = '#241936';
-      ctx.lineWidth = 6.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.ellipse(ex, ey - 3, 20, 18, side * -0.05, Math.PI * 1.08, Math.PI * 1.92);
-      ctx.stroke();
-
-      // Outer lash flick
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(ex + side * 18, ey - 8);
-      ctx.lineTo(ex + side * 24, ey - 13);
-      ctx.stroke();
-
-      // Lower subtle lash line
-      ctx.lineWidth = 2.0;
-      ctx.strokeStyle = 'rgba(42, 28, 60, 0.45)';
-      ctx.beginPath();
-      ctx.ellipse(ex, ey + 4, 15, 17, 0, Math.PI * 0.22, Math.PI * 0.78);
-      ctx.stroke();
-
-      // Determined expressive eyebrow
-      ctx.strokeStyle = '#2f2042';
-      ctx.lineWidth = 3.6;
-      ctx.beginPath();
-      ctx.moveTo(ex - side * 14, ey - 28);
-      ctx.quadraticCurveTo(ex, ey - 33, ex + side * 15, ey - 26);
-      ctx.stroke();
-    }
-
-    // Tiny cute nose dot
-    ctx.fillStyle = '#d99a82';
-    ctx.beginPath();
-    ctx.arc(cx, cy + 24, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Cheerful confident anime smile
-    ctx.strokeStyle = '#a85358';
-    ctx.lineWidth = 3.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx - 11, cy + 38);
-    ctx.quadraticCurveTo(cx, cy + 46, cx + 11, cy + 38);
-    ctx.stroke();
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+const getSharedMetalMatCap = (): THREE.CanvasTexture => {
+  if (!sharedMetalMatCap) sharedMetalMatCap = createMetalMatCapTexture();
+  return sharedMetalMatCap;
+};
+const getSharedHairMatCap = (): THREE.CanvasTexture => {
+  if (!sharedHairMatCap) sharedHairMatCap = createHairMatCapTexture();
+  return sharedHairMatCap;
+};
+const getSharedShadowTex = (): THREE.CanvasTexture => {
+  if (!sharedShadowTex) sharedShadowTex = createSoftContactShadowTexture();
+  return sharedShadowTex;
 };
 
-const createBibTexture = (bibNumber: number, accentHex: number, primaryHex: number): THREE.CanvasTexture => {
-  const size = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    ctx.fillStyle = '#fffdf7';
-    ctx.fillRect(0, 0, size, size);
-
-    ctx.strokeStyle = `#${primaryHex.toString(16).padStart(6, '0')}`;
-    ctx.lineWidth = 10;
-    ctx.strokeRect(6, 6, size - 12, size - 12);
-
-    // Top racing accent bar
-    ctx.fillStyle = `#${accentHex.toString(16).padStart(6, '0')}`;
-    ctx.fillRect(10, 10, size - 20, 18);
-
-    // Crisp bib numeral
-    ctx.fillStyle = '#18181b';
-    ctx.font = '900 66px system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(bibNumber).padStart(2, '0'), size * 0.5, size * 0.6);
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+/**
+ * Smooth sculpted LatheGeometry helper for natural athletic anime proportions
+ * (no blunt raw cylinders!). Automatically orders profile points BOTTOM->TOP
+ * (ascending Y) so Three.js LatheGeometry ALWAYS generates OUTWARD-facing normals
+ * (critical for both MToon shading AND inverted-hull chromatic outlines!).
+ */
+const makeSculptedLathe = (
+  profile: readonly (readonly [number, number])[],
+  segments = 16,
+  scaleX = 1.0,
+  scaleZ = 1.0,
+): THREE.LatheGeometry => {
+  const ordered =
+    profile.length >= 2 && profile[0]![1] > profile[profile.length - 1]![1]
+      ? [...profile].reverse()
+      : profile;
+  const pts = ordered.map(([r, y]) => new THREE.Vector2(Math.max(0.002, r), y));
+  const geo = new THREE.LatheGeometry(pts, segments);
+  if (scaleX !== 1 || scaleZ !== 1) geo.scale(scaleX, 1, scaleZ);
+  geo.computeVertexNormals();
+  return geo;
 };
 
+/**
+ * Builds a seamless flowing multi-segment hair / tail / ribbon chain.
+ * Uses overlapping tapered lathe teardrop segments (NO ugly black seam rings or bobbles!).
+ */
 const createFlowingChain = (
   parent: THREE.Group,
   material: THREE.Material,
+  _baseHex: number,
+  _kind: 'hair' | 'cloth',
   radii: readonly number[],
   lengths: readonly number[],
   basePitches: readonly number[],
@@ -209,34 +218,180 @@ const createFlowingChain = (
   scaleX = 1.0,
   scaleZ = 1.0,
 ): ChainSegment[] => {
-    const segs: ChainSegment[] = [];
+  const segs: ChainSegment[] = [];
   let host: THREE.Group = parent;
   for (let i = 0; i < lengths.length; i++) {
     const rTop = radii[i]!;
-    const rBot = radii[i + 1] ?? rTop * 0.45;
+    const rBot = radii[i + 1] ?? rTop * 0.35;
+    const rMid = Math.max(rTop, rBot) * (i === 0 ? 1.08 : 1.02);
     const len = lengths[i]!;
     const pivot = new THREE.Group();
     if (i > 0) {
-      pivot.position.set(0, -lengths[i - 1]! * 0.88, 0);
+      pivot.position.set(0, -lengths[i - 1]! * 0.84, 0);
     }
-    const geo = new THREE.CylinderGeometry(rTop, rBot, len, 12);
-    const mesh = new THREE.Mesh(geo, material);
-    mesh.position.y = -len * 0.48;
-    mesh.scale.set(scaleX, 1, scaleZ);
-    mesh.castShadow = !isGhost;
-    // Do NOT outline individual chain segments (prevents horizontal black carrot rings!)
-    pivot.add(mesh);
 
-    // Smooth overlapping joint sphere for seamless flowing hair/tail curve
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(rTop * 1.0, 10, 8), material);
-    cap.scale.set(scaleX, 0.92, scaleZ);
-    pivot.add(cap);
+    const geo = makeSculptedLathe(
+      [
+        [rTop * 0.88, 0.045],
+        [rTop * 1.0, -len * 0.14],
+        [rMid, -len * 0.5],
+        [rBot * 0.98, -len * 0.85],
+        [rBot, -len * 1.05],
+      ],
+      16,
+      scaleX,
+      scaleZ,
+    );
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.castShadow = !isGhost;
+    pivot.add(mesh);
 
     host.add(pivot);
     segs.push({ pivot, basePitch: basePitches[i] ?? 0 });
     host = pivot;
   }
   return segs;
+};
+
+/**
+ * Creates a gracefully curved Uma Musume horse ear (rounded organic teardrop, never sharp cone).
+ */
+const makeSculptedEar = (
+  side: -1 | 1,
+  hairMat: THREE.Material,
+  innerEarMat: THREE.Material,
+  accentMat: THREE.Material,
+  hairHex: number,
+  isGhost: boolean,
+): THREE.Group => {
+  const ear = new THREE.Group();
+  ear.position.set(side * 0.088, 0.258, 0.012);
+  ear.rotation.set(-0.14, side * -0.18, side * -0.2);
+
+  const outerGeo = makeSculptedLathe(
+    [
+      [0.032, 0.0],
+      [0.046, 0.045],
+      [0.043, 0.1],
+      [0.029, 0.155],
+      [0.011, 0.19],
+      [0.002, 0.205],
+    ],
+    12,
+    0.85,
+    0.58,
+  );
+  const outer = new THREE.Mesh(outerGeo, hairMat);
+  outer.castShadow = !isGhost;
+  addChromaticOutline(outer, hairHex, 'hair', isGhost, 0.82);
+  ear.add(outer);
+
+  const innerGeo = makeSculptedLathe(
+    [
+      [0.018, 0.018],
+      [0.028, 0.055],
+      [0.024, 0.1],
+      [0.012, 0.145],
+      [0.002, 0.168],
+    ],
+    10,
+    0.78,
+    0.26,
+  );
+  const inner = new THREE.Mesh(innerGeo, innerEarMat);
+  inner.position.set(0, 0, 0.018);
+  ear.add(inner);
+
+  if (side === 1) {
+    const ribbonBand = new THREE.Mesh(
+      new THREE.TorusGeometry(0.033, 0.01, 6, 14),
+      accentMat,
+    );
+    ribbonBand.rotation.x = Math.PI * 0.5;
+    ribbonBand.scale.set(0.9, 0.65, 1);
+    ribbonBand.position.y = 0.042;
+    ear.add(ribbonBand);
+
+    const smallBow = new THREE.Mesh(
+      new THREE.BoxGeometry(0.052, 0.026, 0.018),
+      accentMat,
+    );
+    smallBow.position.set(0.025, 0.048, 0.022);
+    smallBow.rotation.z = -0.35;
+    ear.add(smallBow);
+  }
+  return ear;
+};
+
+/**
+ * Builds the 14-panel overlapping articulated pleated skirt hinged at the waist belt.
+ * Uses trapezoidal flared geometry + inner dark lining so zero gaps open between pleats
+ * even during maximum 85° High Knee or 28° Corner Lean thigh-capsule deflection!
+ */
+const buildPleatedSkirtPanels = (
+  hips: THREE.Group,
+  outfitMat: THREE.Material,
+  whiteTrimMat: THREE.Material,
+  primaryHex: number,
+  isGhost: boolean,
+): SkirtPanel[] => {
+  const count = 14;
+  const panels: SkirtPanel[] = [];
+  // Inner flared waist yoke sits cleanly underneath belt so zero triangular gaps appear!
+  const yokeGeo = makeSculptedLathe(
+    [
+      [0.21, -0.11],
+      [0.185, -0.05],
+      [0.155, 0.01],
+      [0.132, 0.058],
+    ],
+    18,
+    1.05,
+    0.92,
+  );
+  const yoke = new THREE.Mesh(yokeGeo, outfitMat);
+  yoke.castShadow = !isGhost;
+  hips.add(yoke);
+
+  // Tapered flared pleat panel (narrower at waist, wider at ruffle hem)
+  const panelGeo = new THREE.BoxGeometry(0.168, 0.285, 0.018, 2, 1, 1);
+  const posAttr = panelGeo.attributes.position as THREE.BufferAttribute;
+  for (let v = 0; v < posAttr.count; v++) {
+    const y = posAttr.getY(v);
+    if (y < 0) {
+      posAttr.setX(v, posAttr.getX(v) * 1.44);
+    } else {
+      posAttr.setX(v, posAttr.getX(v) * 0.78);
+    }
+  }
+  panelGeo.translate(0, -0.14, 0);
+  panelGeo.computeVertexNormals();
+
+  const ruffleGeo = new THREE.BoxGeometry(0.242, 0.038, 0.021);
+  ruffleGeo.translate(0, -0.272, 0);
+
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2;
+    const dirX = Math.sin(angle);
+    const dirZ = Math.cos(angle);
+    const pivot = new THREE.Group();
+    pivot.position.set(dirX * 0.13, 0.048, dirZ * 0.112);
+    pivot.rotation.y = angle;
+    const baseFlare = 0.36;
+    pivot.rotation.x = -baseFlare;
+
+    const panel = new THREE.Mesh(panelGeo, outfitMat);
+    panel.castShadow = !isGhost;
+    addChromaticOutline(panel, primaryHex, 'cloth', isGhost, 0.42);
+    pivot.add(panel);
+
+    const ruffle = new THREE.Mesh(ruffleGeo, whiteTrimMat);
+    pivot.add(ruffle);
+
+    hips.add(pivot);
+    panels.push({ pivot, angle, dirX, dirZ, baseFlare });
+  }
+  return panels;
 };
 
 const buildArticulatedRig = (
@@ -250,374 +405,453 @@ const buildArticulatedRig = (
   root.add(bodyPivot);
 
   const ownedTextures: THREE.Texture[] = [];
-  const opacity = isGhost ? 0.34 : 1.0;
+  const opacity = isGhost ? 0.32 : 1.0;
   const transparent = isGhost;
+  const metalMc = getSharedMetalMatCap();
+  const hairMc = getSharedHairMatCap();
 
   // Harmonized vibrant anime racing palette
   const baseColor = new THREE.Color(colorHex);
-  const hairHex = baseColor.clone().lerp(new THREE.Color(0x281e3b), 0.34).getHex();
-  const hairHighlightHex = baseColor.clone().lerp(new THREE.Color(0xffffff), 0.25).getHex();
-  const sockHex = 0x1f2538;
+  const hairHex = baseColor.clone().lerp(new THREE.Color(0x281e3b), 0.28).getHex();
+  const sockHex = 0x242c44;
+  const goldHex = 0xfbbf24;
 
-  const primaryMat = createAnimeToonMaterial(colorHex, { transparent, opacity });
-  const accentMat = createAnimeToonMaterial(accentHex, { transparent, opacity });
-  const whiteMat = createAnimeToonMaterial(0xfbfbfd, { transparent, opacity });
-  const goldMat = createAnimeToonMaterial(0xfbbf24, { transparent, opacity });
-  const skinMat = createAnimeToonMaterial(0xffe9da, { transparent, opacity });
-  const innerEarMat = createAnimeToonMaterial(0xffb4c4, { transparent, opacity });
-  const darkMat = createAnimeToonMaterial(sockHex, { transparent, opacity });
-  const hairMat = createAnimeToonMaterial(hairHex, { transparent, opacity });
-  const hairTipMat = createAnimeToonMaterial(hairHighlightHex, { transparent, opacity });
-  const shoeMat = createAnimeToonMaterial(accentHex, {
-    emissive: isGhost ? colorHex : 0x000000,
-    emissiveIntensity: isGhost ? 0.35 : 0,
+  // High-resolution procedural atlases (spec §2.2!)
+  const faceTex = createAnimeFaceAtlas1024(colorHex);
+  const hairTex = createHairStrandAtlas1024(hairHex);
+  const outfitTex = createOutfitAtlas2048(colorHex, accentHex);
+  const soleTex = createShoeOutsoleAtlas1024(accentHex);
+  const bibTex = createCrispBibTexture(bibNumber, accentHex, colorHex);
+  ownedTextures.push(faceTex, hairTex, outfitTex, soleTex, bibTex);
+
+  // Exact MToon 1.0 shader materials with chromatic shade colors & zero #000000 outlines!
+  const primaryMat = createAnimeMToonMaterial(colorHex, 'cloth', { transparent, opacity });
+  const skirtMat = createAnimeMToonMaterial(0xffffff, 'cloth', {
+    map: outfitTex,
     transparent,
     opacity,
   });
-
-  const faceTex = createAnimeFaceTexture(colorHex);
-  const bibTex = createBibTexture(bibNumber, accentHex, colorHex);
-  ownedTextures.push(faceTex, bibTex);
-  const faceMat = createAnimeToonMaterial(0xffffff, {
+  const accentMat = createAnimeMToonMaterial(accentHex, 'cloth', { transparent, opacity });
+  const whiteMat = createAnimeMToonMaterial(0xfbfdff, 'cloth', { transparent, opacity });
+  const goldMat = createAnimeMToonMaterial(goldHex, 'metal', {
+    matcap: metalMc,
+    transparent,
+    opacity,
+  });
+  const skinMat = createAnimeMToonMaterial(0xffe8d8, 'skin', { transparent, opacity });
+  const innerEarMat = createAnimeMToonMaterial(0xffb4c4, 'skin', { transparent, opacity });
+  const sockMat = createAnimeMToonMaterial(sockHex, 'cloth', { transparent, opacity });
+  const hairMat = createAnimeMToonMaterial(0xffffff, 'hair', {
+    map: hairTex,
+    matcap: hairMc,
+    angelRingColor: baseColor.clone().lerp(new THREE.Color(0xffffff), 0.78),
+    transparent,
+    opacity,
+  });
+  const shoeMat = createAnimeMToonMaterial(accentHex, 'cloth', {
+    transparent,
+    opacity,
+    emissiveBoost: isGhost ? 0.35 : 0.0,
+  });
+  const soleMat = createAnimeMToonMaterial(0xffffff, 'shoe_sole', {
+    map: soleTex,
+    matcap: metalMc,
+    transparent,
+    opacity,
+  });
+  const faceMat = createAnimeMToonMaterial(0xffffff, 'face', {
     map: faceTex,
+    faceNormalMix: 0.9, // Spherical normal transfer -> zero polygon cheek/nose shadows!
+    faceCenterLocal: new THREE.Vector3(0, 0.0, 0.0),
     transparent,
     opacity,
   });
-  const bibMat = createAnimeToonMaterial(0xffffff, {
+  const bibMat = createAnimeMToonMaterial(0xffffff, 'cloth', {
     map: bibTex,
     transparent,
     opacity,
   });
 
-  // Grounded soft contact shadow disc (always keeps feet looking firmly planted)
+  // Soft radial feathered ground-normal-aligned Contact Shadow (spec §4.3)
   const contactShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.42, 20),
+    new THREE.PlaneGeometry(0.95, 1.15),
     new THREE.MeshBasicMaterial({
-      color: 0x1a2638,
+      map: getSharedShadowTex(),
       transparent: true,
-      opacity: isGhost ? 0 : 0.28,
+      opacity: isGhost ? 0 : 0.56,
       depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
     }),
   );
   contactShadow.rotation.x = -Math.PI / 2;
-  contactShadow.position.y = 0.03;
+  contactShadow.position.y = 0.025;
   root.add(contactShadow);
 
-  // Hips / Waist group
+  // Hips / Waist group (5.8-head athletic ratio, inseam ~0.82m = 51% total height!)
   const hips = new THREE.Group();
-  hips.position.y = 0.94;
+  hips.position.y = BASE_HIP_Y;
   bodyPivot.add(hips);
 
-  const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.175, 0.16, 14), darkMat);
-  pelvis.scale.set(1.06, 1, 0.88);
+  const pelvisGeo = makeSculptedLathe(
+    [
+      [0.105, 0.11],
+      [0.125, 0.05],
+      [0.145, -0.02],
+      [0.132, -0.09],
+      [0.095, -0.12],
+    ],
+    14,
+    1.08,
+    0.88,
+  );
+  const pelvis = new THREE.Mesh(pelvisGeo, sockMat);
   hips.add(pelvis);
 
-  // Flared pleated racing skirt + crisp white ruffle hem + belt sash
-  const skirtOuter = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.165, 0.32, 0.26, 16, 1, false),
-    primaryMat,
-  );
-  skirtOuter.position.y = -0.04;
-  skirtOuter.scale.set(1.05, 1, 0.94);
-  addAnimeOutline(skirtOuter, 1.055, isGhost);
-  hips.add(skirtOuter);
+  // Articulated 12-panel pleated racing skirt with thigh-capsule collision deflection!
+  const skirtPanels = buildPleatedSkirtPanels(hips, skirtMat, whiteMat, colorHex, isGhost);
 
-  const skirtHem = new THREE.Mesh(
-    new THREE.TorusGeometry(0.315, 0.028, 8, 22),
-    whiteMat,
-  );
-  skirtHem.rotation.x = Math.PI / 2;
-  skirtHem.scale.set(1.04, 0.94, 1);
-  skirtHem.position.y = -0.165;
-  addAnimeOutline(skirtHem, 1.08, isGhost);
-  hips.add(skirtHem);
-
+  // Tailored waist belt & metallic buckle
   const waistBelt = new THREE.Mesh(
-    new THREE.TorusGeometry(0.165, 0.026, 8, 20),
-    darkMat,
+    new THREE.TorusGeometry(0.132, 0.022, 8, 22),
+    sockMat,
   );
   waistBelt.rotation.x = Math.PI / 2;
-  waistBelt.scale.set(1.05, 0.9, 1);
-  waistBelt.position.y = 0.085;
+  waistBelt.scale.set(1.06, 0.88, 1);
+  waistBelt.position.y = 0.068;
+  addChromaticOutline(waistBelt, sockHex, 'cloth', isGhost, 0.72);
   hips.add(waistBelt);
 
-  const beltBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.055, 0.03), goldMat);
-  beltBuckle.position.set(0, 0.085, 0.165);
+  const beltBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.048, 0.026), goldMat);
+  beltBuckle.position.set(0, 0.068, 0.124);
+  addChromaticOutline(beltBuckle, goldHex, 'metal', isGhost, 0.8);
   hips.add(beltBuckle);
 
-  // Back sash bow where the tail emerges cleanly
-  const backBow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.06), accentMat);
-  backBow.position.set(0, 0.06, -0.175);
-  addAnimeOutline(backBow, 1.08, isGhost);
+  // Sculpted back sash bow anchoring horse tail cleanly
+  const backBow = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.065, 0.048), accentMat);
+  backBow.position.set(0, 0.045, -0.138);
+  addChromaticOutline(backBow, accentHex, 'cloth', isGhost, 0.78);
   hips.add(backBow);
 
-  // Connected articulated horse tail anchored directly into the back sash
+  // Seamless flowing articulated horse tail
   const tailRoot = new THREE.Group();
-  tailRoot.position.set(0, 0.04, -0.185);
+  tailRoot.position.set(0, 0.032, -0.155);
   const tailSegs = createFlowingChain(
     tailRoot,
     hairMat,
-    [0.062, 0.088, 0.082, 0.056, 0.012],
-    [0.14, 0.19, 0.2, 0.17],
-    [0.18, 0.08, -0.04, -0.08],
+    hairHex,
+    'hair',
+    [0.056, 0.084, 0.078, 0.052, 0.012],
+    [0.14, 0.2, 0.21, 0.18],
+    [0.16, 0.06, -0.04, -0.08],
     isGhost,
     0.92,
-    1.15,
+    1.18,
   );
   hips.add(tailRoot);
 
-  // Upper Torso / Tailored Racing Silks Jacket
+  // Upper Torso / Tailored Racing Silks Jacket (graceful waist-to-shoulder taper!)
   const chest = new THREE.Group();
-  chest.position.y = 0.09;
+  chest.position.y = 0.085;
   hips.add(chest);
 
-  const torso = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.168, 0.135, 0.39, 14),
-    primaryMat,
+  const torsoGeo = makeSculptedLathe(
+    [
+      [0.105, 0.0],
+      [0.118, 0.09],
+      [0.142, 0.2],
+      [0.152, 0.29],
+      [0.136, 0.355],
+      [0.052, 0.375],
+    ],
+    16,
+    1.08,
+    0.82,
   );
-  torso.position.y = 0.195;
-  torso.scale.set(1.06, 1, 0.84);
-  addAnimeOutline(torso, 1.055, isGhost);
+  const torso = new THREE.Mesh(torsoGeo, primaryMat);
+  torso.castShadow = !isGhost;
+  addChromaticOutline(torso, colorHex, 'cloth', isGhost, 0.85);
   chest.add(torso);
 
-  // Crisp tapered white sailor racing collar wrapping upper chest & shoulders
-  const sailorCollar = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.165, 0.188, 0.09, 16),
-    whiteMat,
+  // Tapered white sailor racing collar
+  const collarGeo = makeSculptedLathe(
+    [
+      [0.172, 0.285],
+      [0.164, 0.325],
+      [0.138, 0.368],
+      [0.068, 0.372],
+    ],
+    18,
+    1.12,
+    0.88,
   );
-  sailorCollar.position.y = 0.345;
-  sailorCollar.scale.set(1.1, 1, 0.88);
-  addAnimeOutline(sailorCollar, 1.05, isGhost);
+  const sailorCollar = new THREE.Mesh(collarGeo, whiteMat);
+  addChromaticOutline(sailorCollar, 0xffffff, 'cloth', isGhost, 0.72);
   chest.add(sailorCollar);
 
-  // Gold shoulder trim ring
   const collarTrim = new THREE.Mesh(
-    new THREE.TorusGeometry(0.184, 0.014, 8, 22),
+    new THREE.TorusGeometry(0.164, 0.011, 8, 22),
     goldMat,
   );
   collarTrim.rotation.x = Math.PI / 2;
-  collarTrim.scale.set(1.1, 0.88, 1);
-  collarTrim.position.y = 0.305;
+  collarTrim.scale.set(1.12, 0.88, 1);
+  collarTrim.position.y = 0.292;
   chest.add(collarTrim);
 
   // Cute butterfly front racing bow ribbon
   const frontRibbon = new THREE.Group();
-  frontRibbon.position.set(0, 0.315, 0.168);
-  const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), goldMat);
-  const bowWingL = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 8), accentMat);
+  frontRibbon.position.set(0, 0.29, 0.148);
+  const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), goldMat);
+  const bowWingL = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.08, 8), accentMat);
   bowWingL.rotation.z = -Math.PI * 0.5;
-  bowWingL.position.x = -0.045;
-  bowWingL.scale.set(1, 1, 0.45);
-  const bowWingR = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 8), accentMat);
+  bowWingL.position.x = -0.04;
+  bowWingL.scale.set(1, 1, 0.42);
+  const bowWingR = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.08, 8), accentMat);
   bowWingR.rotation.z = Math.PI * 0.5;
-  bowWingR.position.x = 0.045;
-  bowWingR.scale.set(1, 1, 0.45);
+  bowWingR.position.x = 0.04;
+  bowWingR.scale.set(1, 1, 0.42);
   frontRibbon.add(bowKnot, bowWingL, bowWingR);
   chest.add(frontRibbon);
 
-  // Crisp non-clipping back bib number plate
-  const bibMesh = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.175, 0.018), bibMat);
-  bibMesh.position.set(0, 0.19, -0.156);
+  // Crisp 512x512 back racing bib plate (3rd-person focal point!)
+  const bibMesh = new THREE.Mesh(new THREE.BoxGeometry(0.168, 0.155, 0.014), bibMat);
+  bibMesh.position.set(0, 0.175, -0.132);
   chest.add(bibMesh);
 
-  // Flowing multi-segment twin ribbons attached flush behind the collar
-  const ribbonKnot = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), accentMat);
-  ribbonKnot.position.set(0, 0.35, -0.168);
+  // Flowing twin back ribbons attached behind sailor collar
+  const ribbonKnot = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), accentMat);
+  ribbonKnot.position.set(0, 0.325, -0.146);
   chest.add(ribbonKnot);
 
   const ribbonRootL = new THREE.Group();
-  ribbonRootL.position.set(-0.048, 0.34, -0.172);
-  ribbonRootL.rotation.z = -0.16;
+  ribbonRootL.position.set(-0.042, 0.315, -0.15);
+  ribbonRootL.rotation.z = -0.18;
   const ribbonLeft = createFlowingChain(
     ribbonRootL,
     accentMat,
-    [0.032, 0.03, 0.026],
-    [0.16, 0.18, 0.16],
-    [0.52, 0.22, 0.12],
+    accentHex,
+    'cloth',
+    [0.028, 0.026, 0.022],
+    [0.16, 0.19, 0.17],
+    [0.32, 0.16, 0.08],
     isGhost,
     1.15,
-    0.28,
+    0.24,
   );
   chest.add(ribbonRootL);
 
   const ribbonRootR = new THREE.Group();
-  ribbonRootR.position.set(0.048, 0.34, -0.172);
-  ribbonRootR.rotation.z = 0.16;
+  ribbonRootR.position.set(0.042, 0.315, -0.15);
+  ribbonRootR.rotation.z = 0.18;
   const ribbonRight = createFlowingChain(
     ribbonRootR,
     primaryMat,
-    [0.032, 0.03, 0.026],
-    [0.18, 0.19, 0.16],
-    [0.48, 0.26, 0.14],
+    colorHex,
+    'cloth',
+    [0.028, 0.026, 0.022],
+    [0.18, 0.2, 0.18],
+    [0.3, 0.18, 0.08],
     isGhost,
     1.15,
-    0.28,
+    0.24,
   );
   chest.add(ribbonRootR);
 
-  // Neck
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.064, 0.11, 10), skinMat);
-  neck.position.y = 0.425;
+  // Graceful slim neck
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.05, 0.09, 12), skinMat);
+  neck.position.y = 0.395;
+  addChromaticOutline(neck, 0xffe8d8, 'skin', isGhost, 0.65);
   chest.add(neck);
 
-  // Head group (cute expressive anime proportions)
+  // Head group (5.8-head refined anime proportion!)
   const head = new THREE.Group();
-  head.position.y = 0.47;
+  head.position.y = 0.435;
   chest.add(head);
 
-  // Rotate sphere -PI/2 around Y so texture u=0.5 faces straight +Z (forward)!
-  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.185, 22, 18), faceMat);
-  headMesh.position.y = 0.155;
+  const headTarget = new THREE.Object3D();
+  headTarget.position.set(0, 0.31, 0);
+  head.add(headTarget);
+
+  // Rotate sphere -PI/2 around Y so texture u=0.5 faces straight +Z forward!
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.145, 26, 22), faceMat);
+  headMesh.position.y = 0.132;
   headMesh.rotation.y = -Math.PI / 2;
-  headMesh.scale.set(1.0, 0.96, 0.98);
+  headMesh.scale.set(0.98, 1.0, 0.96);
   headMesh.castShadow = !isGhost;
-  addAnimeOutline(headMesh, 1.045, isGhost);
+  addChromaticOutline(headMesh, 0xffe8d8, 'face', isGhost, 0.9);
   head.add(headMesh);
 
-  // Full coverage back + crown anime hair shell (zero bald spots!)
+  // Dynamic 3D facial expression overlays (eyebrows, eyelids for blink/bonk, mouth)
+  const browMat = createAnimeMToonMaterial(0x3a2436, 'hair', { transparent, opacity });
+  const browGeo = new THREE.BoxGeometry(0.034, 0.005, 0.004);
+  const browL = new THREE.Mesh(browGeo, browMat);
+  browL.position.set(-0.04, 0.168, 0.133);
+  const browR = new THREE.Mesh(browGeo, browMat);
+  browR.position.set(0.04, 0.168, 0.133);
+
+  const lidGeo = new THREE.BoxGeometry(0.048, 0.003, 0.006);
+  const lidL = new THREE.Mesh(lidGeo, skinMat);
+  lidL.position.set(-0.04, 0.135, 0.14);
+  lidL.scale.y = 0.01;
+  const lidR = new THREE.Mesh(lidGeo, skinMat);
+  lidR.position.set(0.04, 0.135, 0.14);
+  lidR.scale.y = 0.01;
+
+  // Dynamic open-mouth cavity shown during panting/shouting/finish (smile line is crisp on face atlas!)
+  const mouthMat = createAnimeMToonMaterial(0xd96272, 'skin', { transparent, opacity });
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), mouthMat);
+  mouth.position.set(0, 0.088, 0.131);
+  mouth.scale.set(0.95, 0.01, 0.45);
+  head.add(browL, browR, lidL, lidR, mouth);
+
+  // Full seamless anime hair shell with textured vertical strands + Angel Ring!
   const hairBack = new THREE.Mesh(
-    new THREE.SphereGeometry(0.198, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.68),
+    new THREE.SphereGeometry(0.156, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.68),
     hairMat,
   );
-  hairBack.position.set(0, 0.165, -0.015);
-  hairBack.rotation.x = -0.78;
-  hairBack.scale.set(1.02, 1.02, 1.06);
-  addAnimeOutline(hairBack, 1.045, isGhost);
+  hairBack.position.set(0, 0.142, -0.016);
+  hairBack.rotation.x = -0.82;
+  hairBack.scale.set(1.03, 1.03, 1.08);
+  addChromaticOutline(hairBack, hairHex, 'hair', isGhost, 0.9);
   head.add(hairBack);
 
   const hairCrown = new THREE.Mesh(
-    new THREE.SphereGeometry(0.202, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.45),
+    new THREE.SphereGeometry(0.159, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.48),
     hairMat,
   );
-  hairCrown.position.set(0, 0.175, 0.0);
-  addAnimeOutline(hairCrown, 1.04, isGhost);
+  hairCrown.position.set(0, 0.146, 0.0);
+  addChromaticOutline(hairCrown, hairHex, 'hair', isGhost, 0.85);
   head.add(hairCrown);
 
-  // Subtle glossy anime halo highlight ring across hair crown
-  const haloRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.145, 0.016, 6, 20, Math.PI * 1.1),
-    hairTipMat,
-  );
-  haloRing.position.set(0, 0.255, 0.045);
-  haloRing.rotation.set(Math.PI * 0.36, 0, Math.PI * 0.95);
-  head.add(haloRing);
-
-  // Slightly lower upper bangs framing the sparkling anime eyes cleanly
+  // Layered sculpted bangs framing the sparkling jewel eyes
   for (const [bx, bz, rotZ, rotX, len] of [
-    [-0.088, 0.158, 0.18, -0.22, 0.165],
-    [-0.03, 0.172, 0.06, -0.26, 0.145],
-    [0.03, 0.172, -0.06, -0.26, 0.145],
-    [0.088, 0.158, -0.18, -0.22, 0.165],
+    [-0.072, 0.125, 0.2, -0.24, 0.132],
+    [-0.028, 0.136, 0.07, -0.28, 0.115],
+    [0.024, 0.136, -0.06, -0.28, 0.118],
+    [0.07, 0.125, -0.2, -0.24, 0.134],
   ] as const) {
-    const bang = new THREE.Mesh(new THREE.ConeGeometry(0.048, len, 8), hairMat);
-    bang.position.set(bx, 0.228, bz);
+    const bang = new THREE.Mesh(new THREE.ConeGeometry(0.038, len, 10), hairMat);
+    bang.position.set(bx, 0.188, bz);
     bang.rotation.set(Math.PI + rotX, 0, rotZ);
-    bang.scale.set(1.1, 1, 0.46);
+    bang.scale.set(1.06, 1, 0.42);
     head.add(bang);
   }
   for (const side of [-1, 1]) {
-    const sideLock = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.28, 8), hairMat);
-    sideLock.position.set(side * 0.165, 0.10, 0.06);
-    sideLock.rotation.set(Math.PI - 0.12, 0, side * -0.14);
-    sideLock.scale.set(0.85, 1, 0.65);
-    addAnimeOutline(sideLock, 1.07, isGhost);
+    const sideLock = new THREE.Mesh(
+      makeSculptedLathe(
+        [
+          [0.036, 0.0],
+          [0.04, -0.08],
+          [0.028, -0.17],
+          [0.006, -0.24],
+        ],
+        10,
+        0.78,
+        0.55,
+      ),
+      hairMat,
+    );
+    sideLock.position.set(side * 0.136, 0.155, 0.048);
+    sideLock.rotation.set(0.08, 0, side * 0.1);
+    addChromaticOutline(sideLock, hairHex, 'hair', isGhost, 0.72);
     head.add(sideLock);
   }
 
-  // Iconic Expressive Horse Ears (layered outer fur + soft pink inner ear!)
-  const makeEar = (side: -1 | 1): THREE.Group => {
-    const ear = new THREE.Group();
-    ear.position.set(side * 0.108, 0.315, 0.015);
-    ear.rotation.set(-0.14, side * -0.16, side * -0.22);
+  // Sculpted Horse Ears
+  const earLeft = makeSculptedEar(-1, hairMat, innerEarMat, accentMat, hairHex, isGhost);
+  const earRight = makeSculptedEar(1, hairMat, innerEarMat, accentMat, hairHex, isGhost);
+  head.add(earLeft, earRight);
 
-    const outer = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.21, 10), hairMat);
-    outer.position.y = 0.095;
-    outer.scale.set(0.88, 1, 0.62);
-    addAnimeOutline(outer, 1.075, isGhost);
-    ear.add(outer);
-
-    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.145, 8), innerEarMat);
-    inner.position.set(0, 0.088, 0.022);
-    inner.scale.set(0.8, 1, 0.35);
-    ear.add(inner);
-
-      // Subtle decorative ear band ribbon sitting snugly on the right ear base
-    if (side === 1) {
-      const earRibbon = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 6, 12), accentMat);
-      earRibbon.rotation.x = Math.PI * 0.5;
-      earRibbon.position.y = 0.06;
-      ear.add(earRibbon);
-    }
-
-    head.add(ear);
-    return ear;
-  };
-  const earLeft = makeEar(-1);
-  const earRight = makeEar(1);
-
-  // Connected articulated ponytail anchored cleanly at the back of the head!
+  // Flowing articulated ponytail
   const ponytailRoot = new THREE.Group();
-  ponytailRoot.position.set(0, 0.215, -0.175);
-  const hairTie = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.022, 8, 14), accentMat);
+  ponytailRoot.position.set(0, 0.182, -0.148);
+  const hairTie = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.017, 8, 16), accentMat);
   hairTie.rotation.x = Math.PI * 0.15;
-  addAnimeOutline(hairTie, 1.08, isGhost);
+  addChromaticOutline(hairTie, accentHex, 'cloth', isGhost, 0.78);
   ponytailRoot.add(hairTie);
 
   const ponytailSegs = createFlowingChain(
     ponytailRoot,
     hairMat,
-    [0.064, 0.088, 0.078, 0.048, 0.012],
-    [0.14, 0.19, 0.2, 0.16],
-    [0.16, 0.08, -0.04, -0.08],
+    hairHex,
+    'hair',
+    [0.056, 0.082, 0.072, 0.044, 0.01],
+    [0.14, 0.2, 0.21, 0.17],
+    [0.14, 0.06, -0.04, -0.08],
     isGhost,
     0.96,
-    1.1,
+    1.12,
   );
   head.add(ponytailRoot);
 
-  // Sculpted Arms
+  // Sculpted Arms (graceful puff sleeve -> tapered bare arm -> wristband -> athletic glove)
   const makeArm = (side: -1 | 1): { upper: THREE.Group; lower: THREE.Group } => {
     const upper = new THREE.Group();
-    upper.position.set(side * 0.21, 0.33, 0);
+    upper.position.set(side * 0.18, 0.305, 0);
 
-    const shoulderPuff = new THREE.Mesh(new THREE.SphereGeometry(0.066, 10, 10), primaryMat);
-    addAnimeOutline(shoulderPuff, 1.06, isGhost);
+    const shoulderPuff = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 10), primaryMat);
+    addChromaticOutline(shoulderPuff, colorHex, 'cloth', isGhost, 0.78);
     upper.add(shoulderPuff);
 
-    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.044, 0.2, 6, 10), skinMat);
-    upperArm.position.y = -0.135;
-    addAnimeOutline(upperArm, 1.065, isGhost);
+    const upperArmGeo = makeSculptedLathe(
+      [
+        [0.036, 0.0],
+        [0.038, -0.09],
+        [0.033, -0.18],
+        [0.03, -0.235],
+      ],
+      12,
+    );
+    const upperArm = new THREE.Mesh(upperArmGeo, skinMat);
+    addChromaticOutline(upperArm, 0xffe8d8, 'skin', isGhost, 0.78);
     upper.add(upperArm);
 
-    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.052, 0.125, 10), primaryMat);
-    sleeve.position.y = -0.055;
-    addAnimeOutline(sleeve, 1.065, isGhost);
+    const sleeve = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.049, 0.044, 0.11, 12),
+      primaryMat,
+    );
+    sleeve.position.y = -0.045;
+    addChromaticOutline(sleeve, colorHex, 'cloth', isGhost, 0.78);
     upper.add(sleeve);
 
-    const sleeveTrim = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.01, 6, 12), whiteMat);
+    const sleeveTrim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.045, 0.008, 6, 14),
+      whiteMat,
+    );
     sleeveTrim.rotation.x = Math.PI / 2;
-    sleeveTrim.position.y = -0.115;
+    sleeveTrim.position.y = -0.098;
     upper.add(sleeveTrim);
 
     const lower = new THREE.Group();
-    lower.position.y = -0.255;
+    lower.position.y = -0.235;
 
-    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), skinMat);
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), skinMat);
     lower.add(elbow);
 
-    const foreMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.185, 6, 10), skinMat);
-    foreMesh.position.y = -0.11;
-    addAnimeOutline(foreMesh, 1.065, isGhost);
+    const foreGeo = makeSculptedLathe(
+      [
+        [0.032, 0.0],
+        [0.035, -0.06],
+        [0.026, -0.16],
+        [0.022, -0.205],
+      ],
+      12,
+    );
+    const foreMesh = new THREE.Mesh(foreGeo, skinMat);
+    addChromaticOutline(foreMesh, 0xffe8d8, 'skin', isGhost, 0.78);
     lower.add(foreMesh);
 
-    const wristBand = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.042, 0.05, 10), accentMat);
-    wristBand.position.y = -0.19;
+    const wristBand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.032, 0.045, 12),
+      accentMat,
+    );
+    wristBand.position.y = -0.175;
     lower.add(wristBand);
 
-    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.047, 10, 8), whiteMat);
-    glove.position.y = -0.235;
-    glove.scale.set(0.95, 1.05, 0.85);
-    addAnimeOutline(glove, 1.07, isGhost);
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 10), whiteMat);
+    glove.position.y = -0.215;
+    glove.scale.set(0.88, 1.12, 0.8);
+    addChromaticOutline(glove, 0xffffff, 'cloth', isGhost, 0.75);
     lower.add(glove);
 
     upper.add(lower);
@@ -627,111 +861,179 @@ const buildArticulatedRig = (
   const armLPair = makeArm(-1);
   const armRPair = makeArm(1);
 
-  // Sculpted Athletic Legs + High Racing Socks + Detailed Sneakers
+  // Sculpted Athletic Legs (curved quad/hamstring thigh -> knee -> calf -> ankle -> spike shoe!)
   const makeLeg = (
     side: -1 | 1,
-  ): { thigh: THREE.Group; shin: THREE.Group; foot: THREE.Group } => {
+  ): { thigh: THREE.Group; shin: THREE.Group; foot: THREE.Group; toe: THREE.Object3D } => {
     const thigh = new THREE.Group();
-    thigh.position.set(side * 0.095, -0.04, 0);
+    thigh.position.set(side * 0.088, -0.015, 0);
 
-    const thighMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.078, 0.058, 0.4, 12),
-      skinMat,
+    const thighGeo = makeSculptedLathe(
+      [
+        [0.072, 0.0],
+        [0.076, -0.09],
+        [0.066, -0.22],
+        [0.052, -0.34],
+        [0.046, -LEG_THIGH_LEN],
+      ],
+      14,
+      0.96,
+      1.06,
     );
-    thighMesh.position.y = -0.2;
+    const thighMesh = new THREE.Mesh(thighGeo, skinMat);
     thighMesh.castShadow = !isGhost;
-    addAnimeOutline(thighMesh, 1.06, isGhost);
+    addChromaticOutline(thighMesh, 0xffe8d8, 'skin', isGhost, 0.85);
     thigh.add(thighMesh);
 
-    const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), skinMat);
-    kneeCap.position.y = -0.4;
+    const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), skinMat);
+    kneeCap.position.y = -LEG_THIGH_LEN;
     thigh.add(kneeCap);
 
     const shin = new THREE.Group();
-    shin.position.y = -0.4;
+    shin.position.y = -LEG_THIGH_LEN;
 
-    // Upper calf skin strip peeking above racing sock
-    const upperCalf = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.054, 0.1, 10), skinMat);
-    upperCalf.position.y = -0.04;
+    // Upper knee/calf bare skin strip peeking above racing sock
+    const upperCalfGeo = makeSculptedLathe(
+      [
+        [0.046, 0.0],
+        [0.05, -0.06],
+        [0.048, -0.095],
+      ],
+      14,
+    );
+    const upperCalf = new THREE.Mesh(upperCalfGeo, skinMat);
+    addChromaticOutline(upperCalf, 0xffe8d8, 'skin', isGhost, 0.72);
     shin.add(upperCalf);
 
-    // High-top striped racing sock
-    const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.043, 0.34, 12), darkMat);
-    sock.position.y = -0.245;
+    // Sculpted calf gastrocnemius curve tapering sharply to athletic ankle!
+    const sockGeo = makeSculptedLathe(
+      [
+        [0.049, -0.088],
+        [0.054, -0.145],
+        [0.048, -0.24],
+        [0.036, -0.34],
+        [0.034, -LEG_SHIN_LEN],
+      ],
+      14,
+      0.96,
+      1.06,
+    );
+    const sock = new THREE.Mesh(sockGeo, sockMat);
     sock.castShadow = !isGhost;
-    addAnimeOutline(sock, 1.065, isGhost);
+    addChromaticOutline(sock, sockHex, 'cloth', isGhost, 0.82);
     shin.add(sock);
 
-    const sockBand1 = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.011, 6, 14), accentMat);
+    const sockBand1 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.049, 0.009, 6, 16),
+      accentMat,
+    );
     sockBand1.rotation.x = Math.PI / 2;
     sockBand1.position.y = -0.095;
     shin.add(sockBand1);
 
-    const sockBand2 = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.008, 6, 14), whiteMat);
+    const sockBand2 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.051, 0.007, 6, 16),
+      whiteMat,
+    );
     sockBand2.rotation.x = Math.PI / 2;
-    sockBand2.position.y = -0.125;
+    sockBand2.position.y = -0.122;
     shin.add(sockBand2);
 
-    // Multi-part athletic running shoe
+    // Athletic running shoe with high-contrast textured outsole & metallic spike studs!
     const foot = new THREE.Group();
-    foot.position.y = -0.43;
+    foot.position.y = -LEG_SHIN_LEN;
 
-    const shoeUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.135, 6, 10), shoeMat);
+    const shoeUpper = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.045, 0.125, 8, 12),
+      shoeMat,
+    );
     shoeUpper.rotation.x = Math.PI / 2;
-    shoeUpper.position.set(0, -0.015, 0.055);
-    shoeUpper.scale.set(1.0, 1.0, 0.78);
+    shoeUpper.position.set(0, -0.012, 0.055);
+    shoeUpper.scale.set(0.95, 1.0, 0.72);
     shoeUpper.castShadow = !isGhost;
-    addAnimeOutline(shoeUpper, 1.065, isGhost);
+    addChromaticOutline(shoeUpper, accentHex, 'cloth', isGhost, 0.8);
     foot.add(shoeUpper);
 
-    const shoeSole = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.036, 0.245), whiteMat);
-    shoeSole.position.set(0, -0.048, 0.055);
-    foot.add(shoeSole);
-
-    const shoeStripe = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.024, 0.1), primaryMat);
-    shoeStripe.position.set(0, -0.018, 0.06);
+    // Crisp side racing stripe
+    const shoeStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(0.094, 0.018, 0.095),
+      primaryMat,
+    );
+    shoeStripe.position.set(0, -0.014, 0.052);
     foot.add(shoeStripe);
+
+    // High-contrast white midsole
+    const shoeMidsole = new THREE.Mesh(
+      new THREE.BoxGeometry(0.098, 0.02, 0.228),
+      whiteMat,
+    );
+    shoeMidsole.position.set(0, -0.036, 0.055);
+    foot.add(shoeMidsole);
+
+    // Textured contrasting outsole with bright metallic spike glints facing DOWN (-Y)
+    const outsole = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.096, 0.222),
+      soleMat,
+    );
+    outsole.rotation.x = Math.PI / 2;
+    outsole.position.set(0, -FOOT_SOLE_HEIGHT, 0.055);
+    foot.add(outsole);
+
+    // Physical metallic forefoot spike studs that catch backlight when kicking up!
+    const studGeo = new THREE.ConeGeometry(0.008, 0.018, 6);
+    for (const [sx, sz] of [
+      [-0.026, 0.12],
+      [0.026, 0.12],
+      [0, 0.145],
+      [-0.028, 0.075],
+      [0.028, 0.075],
+    ] as const) {
+      const stud = new THREE.Mesh(studGeo, goldMat);
+      stud.rotation.x = Math.PI;
+      stud.position.set(sx, -FOOT_SOLE_HEIGHT - 0.007, sz);
+      foot.add(stud);
+    }
+
+    // Exact toe-bone tracking node for VFX/sound sync & foot-slide verification
+    const toe = new THREE.Object3D();
+    toe.position.set(0, -FOOT_SOLE_HEIGHT, 0.14);
+    foot.add(toe);
 
     shin.add(foot);
     thigh.add(shin);
     hips.add(thigh);
-    return { thigh, shin, foot };
+    return { thigh, shin, foot, toe };
   };
   const legLPair = makeLeg(-1);
   const legRPair = makeLeg(1);
 
-  // Sleek swirling anime Zone/Slingshot energy rings (replaces the ugly giant white cone!)
+  // Sleek swept-backward wind-streak speed aura (NO awkward waist hula hoops!)
   const auraGroup = new THREE.Group();
-  auraGroup.position.y = 0.9;
+  auraGroup.position.set(0, 0.9, -0.35);
   root.add(auraGroup);
 
-  const auraMatA = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const auraRingA = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.028, 6, 32, Math.PI * 1.45), auraMatA);
-  auraRingA.rotation.x = Math.PI * 0.42;
-  auraGroup.add(auraRingA);
+  const auraStreaks: THREE.Mesh[] = [];
+  const streakGeo = new THREE.PlaneGeometry(0.06, 1.55);
+  streakGeo.rotateX(Math.PI / 2);
+  for (let i = 0; i < 6; i++) {
+    const ang = (i / 6) * Math.PI * 2;
+    const mat = new THREE.MeshBasicMaterial({
+      color: i % 2 === 0 ? 0x38bdf8 : 0xfef08a,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const streak = new THREE.Mesh(streakGeo, mat);
+    streak.position.set(Math.cos(ang) * 0.62, Math.sin(ang) * 0.56, -0.55 - (i % 3) * 0.3);
+    auraGroup.add(streak);
+    auraStreaks.push(streak);
+  }
 
-  const auraMatB = new THREE.MeshBasicMaterial({
-    color: 0xfef08a,
-    transparent: true,
-    opacity: 0,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const auraRingB = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.022, 6, 28, Math.PI * 1.3), auraMatB);
-  auraRingB.rotation.set(Math.PI * 0.35, 0, Math.PI * 0.7);
-  auraGroup.add(auraRingB);
-
-  // Subtle slipstream / corner-lean ground indicator ring
+  // Subtle translucent ground ring for drafting / corner lean
   const draftRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.5, 0.62, 32),
+    new THREE.RingGeometry(0.56, 0.63, 32),
     new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
@@ -741,7 +1043,7 @@ const buildArticulatedRig = (
     }),
   );
   draftRing.rotation.x = -Math.PI / 2;
-  draftRing.position.y = 0.05;
+  draftRing.position.y = 0.032;
   root.add(draftRing);
 
   return {
@@ -750,6 +1052,8 @@ const buildArticulatedRig = (
     hips,
     chest,
     head,
+    headTarget,
+    faceExpr: { browL, browR, lidL, lidR, mouth },
     earLeft,
     earRight,
     ponytailRoot,
@@ -758,6 +1062,7 @@ const buildArticulatedRig = (
     tailSegs,
     ribbonLeft,
     ribbonRight,
+    skirtPanels,
     armL: armLPair.upper,
     armR: armRPair.upper,
     foreArmL: armLPair.lower,
@@ -768,23 +1073,56 @@ const buildArticulatedRig = (
     shinR: legRPair.shin,
     footL: legLPair.foot,
     footR: legRPair.foot,
+    toeL: legLPair.toe,
+    toeR: legRPair.toe,
     auraGroup,
-    auraRingA,
-    auraRingB,
+    auraStreaks,
     draftRing,
     contactShadow,
     hairSpringAngle: 0,
     hairSpringVel: 0,
     tailSpringYaw: 0,
     tailSpringYawVel: 0,
+    skirtMaxDeflectionDeg: 0,
     vrm: null,
     ownedTextures,
+    pose: createComputedGaitPose(),
+    expr: createExpressionState(),
+    wind: { windStrength: 0, turbulenceX: 0, turbulenceY: 0 },
+    metrics: {
+      torsoPitchDeg: 0,
+      cornerRollDeg: 0,
+      headPitchDeg: 0,
+      headRollDeg: 0,
+      headYawDeg: 0,
+      hipHeightM: BASE_HIP_Y,
+      footSlideErrorCm: 0,
+      flightRatio: 0,
+      isFlight: false,
+      springWindStrength: 0,
+      contactShadowScale: 1,
+      contactShadowOpacity: 0.56,
+      toeLWorld: { x: 0, y: 0, z: 0 },
+      toeRWorld: { x: 0, y: 0, z: 0 },
+    },
   };
 };
 
 export interface RunnerViewPool {
-  updateAll(runners: readonly RunnerSnapshot[], dt: number, elapsedSec: number): void;
-  updateGhost(pos: { x: number; y: number; z: number } | null, headingYaw: number, stridePhase: number): void;
+  updateAll(
+    runners: readonly RunnerSnapshot[],
+    dt: number,
+    elapsedSec: number,
+    poseOverride?: DebugPoseOverride | null,
+  ): void;
+  updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number): void;
+  getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
+  getPlayerVisualMetrics(runnerId: string): RunnerVisualMetrics | null;
+  getRunnerBounds(
+    runnerId: string,
+    footOut: THREE.Vector3,
+    headOut: THREE.Vector3,
+  ): boolean;
   loadCustomVrm(url: string): Promise<boolean>;
   dispose(): void;
 }
@@ -794,6 +1132,20 @@ export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
   const ghostRig = buildArticulatedRig(0xe0f2fe, 0x38bdf8, 0, true);
   ghostRig.root.visible = false;
   scene.add(ghostRig.root);
+
+  // Pre-allocated scratch vectors & quaternions (ZERO hot-loop allocations!)
+  const scratchToeL = new THREE.Vector3();
+  const scratchToeR = new THREE.Vector3();
+  const scratchGroundUp = new THREE.Vector3();
+  const scratchWorldUp = new THREE.Vector3(0, 1, 0);
+  const scratchShadowQuat = new THREE.Quaternion();
+  const scratchFlatRot = new THREE.Quaternion().setFromAxisAngle(
+    new THREE.Vector3(1, 0, 0),
+    -Math.PI / 2,
+  );
+  const scratchThighDirL = new THREE.Vector3();
+  const scratchThighDirR = new THREE.Vector3();
+  const skirtRawPushes = new Float32Array(16);
 
   const getOrCreate = (r: RunnerSnapshot, index: number): ArticulatedRig => {
     const existing = rigs.get(r.id);
@@ -805,218 +1157,390 @@ export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
     return rig;
   };
 
-  const applyPose = (
+  const applyRigPoseAndPhysics = (
     rig: ArticulatedRig,
     speed: number,
-    stridePhase: number,
+    phase01: number,
     leanAngle: number,
+    slope: number,
     staminaRatio: number,
     modeTag: RunnerSnapshot['locomotion']['tag'],
     aeroTag: RunnerSnapshot['aero']['tag'],
+    cornerSide: -1 | 1,
+    isFinished: boolean,
+    upX: number,
+    upY: number,
+    upZ: number,
     dt: number,
     elapsedSec: number,
     runnerOffset: number,
+    snapPhysics: boolean,
   ): void => {
     const safeDt = Math.min(0.05, Math.max(0.001, dt));
-    const speedNorm = Math.min(1.25, speed / 20.5);
+    const pose = rig.pose;
+    const expr = rig.expr;
+    const wind = rig.wind;
+
+    // 1. Solve phase-synchronized biomechanics + additive procedural layers
+    solveGaitPose(
+      speed,
+      phase01,
+      leanAngle,
+      slope,
+      staminaRatio,
+      modeTag,
+      cornerSide,
+      elapsedSec,
+      runnerOffset,
+      pose,
+    );
+
     const isIdle = speed < 0.45;
-    const isSpurt = modeTag === 'last_spurt' || modeTag === 'zone';
     const isBonk = modeTag === 'bonk';
+    const isZone = modeTag === 'zone';
+    const isSpurt = modeTag === 'last_spurt' || isZone;
 
-    if (isIdle) {
-      // Energetic starting-grid athletic ready stance (breathing + gentle sway)
-      const breath = Math.sin(elapsedSec * 2.6 + runnerOffset);
-      rig.bodyPivot.position.y = -0.05 + breath * 0.008;
-      rig.bodyPivot.rotation.set(0.14, 0, 0);
-      rig.hips.position.y = 0.94;
-      rig.chest.rotation.set(0.08 + breath * 0.02, 0.06, 0);
-      rig.head.rotation.set(-0.16, -0.06, 0);
+  // 2. Apply skeletal rotations — rotate bodyPivot AROUND THE HIPS JOINT (world Y = hipHeight!)
+    // so pitching forward 35° NEVER swings the feet downward through the asphalt!
+    rig.bodyPivot.position.y = pose.hipHeight;
+    rig.bodyPivot.rotation.set(pose.bodyForwardPitch, 0, pose.bodyRoll);
 
-      // Staggered sprinter ready legs (left slightly forward, knees soft)
-      rig.legL.rotation.set(-0.26, 0, 0);
-      rig.shinL.rotation.set(0.32, 0, 0);
-      rig.footL.rotation.set(-0.06, 0, 0);
-      rig.legR.rotation.set(0.18, 0, 0);
-      rig.shinR.rotation.set(0.28, 0, 0);
-      rig.footR.rotation.set(-0.26, 0, 0);
+    rig.hips.position.y = 0;
+    rig.hips.rotation.set(0, pose.hipsTwistY, 0);
 
-      // Poised bent arms
-      rig.armL.rotation.set(0.26, 0, 0.14);
-      rig.foreArmL.rotation.set(-0.85, 0, 0);
-      rig.armR.rotation.set(-0.28, 0, -0.14);
-      rig.foreArmR.rotation.set(-0.92, 0, 0);
-    } else {
-      const swingAmp = Math.min(1.18, 0.22 + speedNorm * 0.9);
-      const bob = Math.abs(Math.sin(stridePhase)) * (0.04 + speedNorm * 0.11);
-      rig.bodyPivot.position.y = bob;
+    rig.chest.position.y = 0.085 + pose.shoulderHeave;
+    rig.chest.rotation.set(pose.chestPitch, pose.chestTwistY, 0);
 
-      const forwardPitch = isBonk
-        ? 0.36 + Math.sin(elapsedSec * 9) * 0.05
-        : isSpurt
-          ? 0.32
-          : 0.1 + speedNorm * 0.18;
-      rig.bodyPivot.rotation.set(forwardPitch, 0, -leanAngle);
+    rig.head.rotation.set(pose.headPitch, pose.headYaw, pose.headRoll);
 
-      const fatigue = Math.max(0, 1 - staminaRatio);
-      const breathAmp = 0.012 + fatigue * 0.032 + (isBonk ? 0.04 : 0);
-      rig.chest.position.y = 0.09 + Math.sin(elapsedSec * (4.5 + fatigue * 7.5)) * breathAmp;
-      rig.chest.rotation.set(0, Math.sin(stridePhase) * (0.08 + speedNorm * 0.13), 0);
-      rig.head.rotation.set(-forwardPitch * 0.72, -rig.chest.rotation.y * 0.55, leanAngle * 0.3);
+    rig.legL.rotation.set(pose.legLPitch, 0, pose.legLRoll);
+    rig.legR.rotation.set(pose.legRPitch, 0, pose.legRRoll);
+    rig.shinL.rotation.set(pose.shinLPitch, 0, 0);
+    rig.shinR.rotation.set(pose.shinRPitch, 0, 0);
+    rig.footL.rotation.set(pose.footLPitch, 0, 0);
+    rig.footR.rotation.set(pose.footRPitch, 0, 0);
 
-      const sinP = Math.sin(stridePhase);
-      const cosP = Math.cos(stridePhase);
-      rig.legL.rotation.set(-sinP * swingAmp, 0, 0);
-      rig.legR.rotation.set(sinP * swingAmp, 0, 0);
-      rig.shinL.rotation.set(Math.max(0.14, (cosP * 0.5 + 0.5) * swingAmp * 1.18), 0, 0);
-      rig.shinR.rotation.set(Math.max(0.14, (-cosP * 0.5 + 0.5) * swingAmp * 1.18), 0, 0);
-      rig.footL.rotation.set(sinP * 0.28, 0, 0);
-      rig.footR.rotation.set(-sinP * 0.28, 0, 0);
+    rig.armL.rotation.set(pose.armLPitch, 0, pose.armLRoll);
+    rig.armR.rotation.set(pose.armRPitch, 0, pose.armRRoll);
+    rig.foreArmL.rotation.set(pose.foreArmLPitch, 0, 0);
+    rig.foreArmR.rotation.set(pose.foreArmRPitch, 0, 0);
 
-      rig.armL.rotation.set(sinP * swingAmp * 0.9, 0, 0.08);
-      rig.armR.rotation.set(-sinP * swingAmp * 0.9, 0, -0.08);
-      rig.foreArmL.rotation.set(-(0.95 + speedNorm * 0.5), 0, 0);
-      rig.foreArmR.rotation.set(-(0.95 + speedNorm * 0.5), 0, 0);
+    // 3. Analytical Thigh/Hips Capsule Collider -> Smooth Neighbor-Coupled Skirt Panel Push-Out (0% clipping!)
+    scratchThighDirL.set(
+      Math.sin(pose.legLRoll) * 0.9,
+      -Math.cos(pose.legLPitch),
+      -Math.sin(pose.legLPitch),
+    );
+    scratchThighDirR.set(
+      Math.sin(pose.legRRoll) * 0.9,
+      -Math.cos(pose.legRPitch),
+      -Math.sin(pose.legRPitch),
+    );
+
+    const panelCount = rig.skirtPanels.length;
+    for (let i = 0; i < panelCount; i++) {
+      const sp = rig.skirtPanels[i]!;
+      const dotL = sp.dirX * scratchThighDirL.x + sp.dirZ * scratchThighDirL.z;
+      const dotR = sp.dirX * scratchThighDirR.x + sp.dirZ * scratchThighDirR.z;
+      skirtRawPushes[i] = Math.max(0, dotL, dotR);
     }
 
-    // Spring-damper wind physics flowing along connected multi-segment ponytail, tail, & ribbons
-    const targetLift = isIdle ? 0.1 : Math.min(0.95, speedNorm * 0.72 + (isSpurt ? 0.22 : 0));
-    const hairForce = (targetLift - rig.hairSpringAngle) * 38 - rig.hairSpringVel * 6.4;
-    rig.hairSpringVel += hairForce * safeDt;
-    rig.hairSpringAngle += rig.hairSpringVel * safeDt;
+    let maxDeflDeg = 0;
+    for (let i = 0; i < panelCount; i++) {
+      const sp = rig.skirtPanels[i]!;
+      const prev = skirtRawPushes[(i + panelCount - 1) % panelCount] ?? 0;
+      const next = skirtRawPushes[(i + 1) % panelCount] ?? 0;
+      const coupled = Math.max(skirtRawPushes[i] ?? 0, Math.max(prev, next) * 0.58);
+      const backLift = Math.max(0, -sp.dirZ) * clamp(speed / 22, 0, 1) * 0.22;
+      const neededFlare = sp.baseFlare + coupled * 0.56 + backLift;
+      sp.pivot.rotation.x = -neededFlare;
+      const defl = (neededFlare - sp.baseFlare) * RAD2DEG;
+      if (defl > maxDeflDeg) maxDeflDeg = defl;
+    }
+    rig.skirtMaxDeflectionDeg = maxDeflDeg;
 
-    const flutter = Math.sin(elapsedSec * (isIdle ? 2.4 : 10 + speedNorm * 14) + runnerOffset) *
-      (isIdle ? 0.035 : 0.075 + speedNorm * 0.1);
+    // 4. Dynamic SpringBone Wind + High-Frequency Turbulence (spec §4.1!)
+    computeSpringWind(speed, elapsedSec, runnerOffset, wind);
+    const targetLift = isIdle
+      ? 0.14
+      : clamp(0.28 + (wind.windStrength / 5.0) * 1.15 + (isSpurt ? 0.16 : 0), 0.14, 1.48);
 
-    // POSITIVE X rotation sweeps a -Y downward child chain strictly BACKWARD (-Z) — zero clipping into chest!
-    const liftAngle = +(0.26 + rig.hairSpringAngle * 0.85);
-    rig.ponytailRoot.rotation.set(liftAngle, Math.sin(elapsedSec * 4 + runnerOffset) * 0.06, 0);
-    rig.ponytailSegs.forEach((seg, i) => {
-      seg.pivot.rotation.x =
-        seg.basePitch * (1 - Math.min(0.75, speedNorm * 0.6)) +
-        flutter * (0.45 + i * 0.3) +
-        speedNorm * 0.04;
-    });
+    if (snapPhysics) {
+      rig.hairSpringAngle = targetLift;
+      rig.hairSpringVel = 0;
+      rig.tailSpringYaw = clamp(-leanAngle * 1.1, -0.45, 0.45);
+      rig.tailSpringYawVel = 0;
+    } else {
+      const hairForce = (targetLift - rig.hairSpringAngle) * 44 - rig.hairSpringVel * 7.2;
+      rig.hairSpringVel += hairForce * safeDt;
+      rig.hairSpringAngle += rig.hairSpringVel * safeDt;
 
-    const targetTailYaw = Math.max(-0.45, Math.min(0.45, -leanAngle * 1.1));
-    const tailForce = (targetTailYaw - rig.tailSpringYaw) * 28 - rig.tailSpringYawVel * 5.0;
-    rig.tailSpringYawVel += tailForce * safeDt;
-    rig.tailSpringYaw += rig.tailSpringYawVel * safeDt;
+      const targetTailYaw = clamp(-leanAngle * 1.1, -0.45, 0.45);
+      const tailForce = (targetTailYaw - rig.tailSpringYaw) * 32 - rig.tailSpringYawVel * 5.6;
+      rig.tailSpringYawVel += tailForce * safeDt;
+      rig.tailSpringYaw += rig.tailSpringYawVel * safeDt;
+    }
 
-    rig.tailRoot.rotation.set(
-      +(0.32 + rig.hairSpringAngle * 0.72),
-      rig.tailSpringYaw + Math.sin(elapsedSec * 3.1 + runnerOffset) * 0.08,
+    const flutterAmp = isIdle ? 0.025 : 0.055 + (wind.windStrength / 5.0) * 0.095;
+    // Subtract bodyForwardPitch and headPitch so high-speed hair streams HORIZONTALLY behind!
+    const worldHorizComp = -(pose.bodyForwardPitch + pose.headPitch) * 0.65;
+    const liftAngle = clamp(
+      rig.hairSpringAngle + worldHorizComp + wind.turbulenceY * flutterAmp * 0.35,
+      0.16,
+      1.52,
+    );
+
+    rig.ponytailRoot.rotation.set(
+      liftAngle,
+      wind.turbulenceX * 0.065,
       0,
     );
-    rig.tailSegs.forEach((seg, i) => {
+    for (let i = 0; i < rig.ponytailSegs.length; i++) {
+      const seg = rig.ponytailSegs[i]!;
+      const horizFlatten = clamp(wind.windStrength / 3.6, 0, 1);
       seg.pivot.rotation.x =
-        seg.basePitch * (1 - Math.min(0.7, speedNorm * 0.55)) +
-        flutter * (0.4 + i * 0.28);
-    });
-
-    // Twin collar ribbons stream strictly BACKWARD behind the shoulders
-    rig.ribbonLeft.forEach((seg, i) => {
-      seg.pivot.rotation.x =
-        i === 0
-          ? +(0.22 + rig.hairSpringAngle * 0.92) + flutter * 0.45
-          : flutter * (0.55 + i * 0.35) + speedNorm * 0.05;
-    });
-    rig.ribbonRight.forEach((seg, i) => {
-      seg.pivot.rotation.x =
-        i === 0
-          ? +(0.24 + rig.hairSpringAngle * 0.96) - flutter * 0.4
-          : -flutter * (0.55 + i * 0.35) + speedNorm * 0.05;
-    });
-
-    // Ears expressively perked when fast, drooped slightly when tired/bonked
-    const earPitch = isBonk ? 0.48 : isIdle ? -0.1 : -0.22 - speedNorm * 0.15;
-    rig.earLeft.rotation.x = earPitch + Math.sin(elapsedSec * 5 + runnerOffset) * 0.04;
-    rig.earRight.rotation.x = earPitch - Math.sin(elapsedSec * 5.7 + runnerOffset) * 0.04;
-
-    // Ground contact shadow softens as feet lift mid-stride
-    const shadowMat = rig.contactShadow.material as THREE.MeshBasicMaterial;
-    if (shadowMat.opacity > 0) {
-      shadowMat.opacity = isIdle ? 0.32 : Math.max(0.16, 0.3 - rig.bodyPivot.position.y * 0.6);
+        seg.basePitch * (1 - horizFlatten * 0.85) +
+        wind.turbulenceY * flutterAmp * (0.4 + i * 0.32);
     }
 
-    // Sleek swirling anime Zone / Slingshot / Spurt aura rings
-    const matA = rig.auraRingA.material as THREE.MeshBasicMaterial;
-    const matB = rig.auraRingB.material as THREE.MeshBasicMaterial;
-    if (modeTag === 'zone') {
-      matA.color.setHex(0x38bdf8);
-      matB.color.setHex(0xfef08a);
-      matA.opacity = 0.72 + Math.sin(elapsedSec * 18) * 0.16;
-      matB.opacity = 0.62;
-      rig.auraRingA.rotation.z += safeDt * 7.5;
-      rig.auraRingB.rotation.z -= safeDt * 9.0;
-      rig.auraGroup.position.y = 0.75 + Math.sin(elapsedSec * 10) * 0.25;
-    } else if (aeroTag === 'slingshot_burst') {
-      matA.color.setHex(0xfef08a);
-      matB.color.setHex(0x38bdf8);
-      matA.opacity = 0.65;
-      matB.opacity = 0.45;
-      rig.auraRingA.rotation.z += safeDt * 10;
-      rig.auraRingB.rotation.z -= safeDt * 8;
-      rig.auraGroup.position.y = 0.85;
-    } else if (modeTag === 'last_spurt') {
-      matA.color.setHex(0xf97316);
-      matB.color.setHex(0xfde047);
-      matA.opacity = 0.48 + Math.sin(elapsedSec * 16) * 0.12;
-      matB.opacity = 0.32;
-      rig.auraRingA.rotation.z += safeDt * 6;
-      rig.auraRingB.rotation.z -= safeDt * 5;
-      rig.auraGroup.position.y = 0.7;
-    } else {
-      matA.opacity = 0;
-      matB.opacity = 0;
+    const tailLift = clamp(
+      0.22 + rig.hairSpringAngle * 0.92 - pose.bodyForwardPitch * 0.4,
+      0.22,
+      1.48,
+    );
+    rig.tailRoot.rotation.set(
+      tailLift,
+      rig.tailSpringYaw + wind.turbulenceX * 0.08,
+      0,
+    );
+    for (let i = 0; i < rig.tailSegs.length; i++) {
+      const seg = rig.tailSegs[i]!;
+      const horizFlatten = clamp(wind.windStrength / 3.6, 0, 1);
+      seg.pivot.rotation.x =
+        seg.basePitch * (1 - horizFlatten * 0.85) +
+        wind.turbulenceX * flutterAmp * (0.35 + i * 0.28);
+    }
+
+    for (let i = 0; i < rig.ribbonLeft.length; i++) {
+      const seg = rig.ribbonLeft[i]!;
+      seg.pivot.rotation.x =
+        i === 0
+          ? clamp(0.18 + rig.hairSpringAngle * 0.95, 0.2, 1.5) + wind.turbulenceY * flutterAmp * 0.4
+          : wind.turbulenceX * flutterAmp * (0.65 + i * 0.35);
+    }
+    for (let i = 0; i < rig.ribbonRight.length; i++) {
+      const seg = rig.ribbonRight[i]!;
+      seg.pivot.rotation.x =
+        i === 0
+          ? clamp(0.2 + rig.hairSpringAngle * 0.98, 0.22, 1.52) - wind.turbulenceY * flutterAmp * 0.35
+          : -wind.turbulenceX * flutterAmp * (0.65 + i * 0.35);
+    }
+
+    // 5. Expressive Horse Ears (spec §4.1: perked -> laid back -35° at Zone/Spurt -> drooped on Bonk!)
+    const earPitch = isBonk
+      ? 0.56
+      : isSpurt
+        ? -0.61 // -35 degrees aerodynamic lay-back!
+        : isIdle
+          ? -0.1
+          : -0.22 - clamp(speed / 24, 0, 1) * 0.2;
+    const earSplay = isBonk ? 0.55 : 0.2;
+    rig.earLeft.rotation.set(
+      earPitch + wind.turbulenceY * 0.03,
+      0.18,
+      earSplay,
+    );
+    rig.earRight.rotation.set(
+      earPitch - wind.turbulenceX * 0.03,
+      -0.18,
+      -earSplay,
+    );
+
+    // 6. Facial Expression BlendShapes + Natural Blink (spec §4.2)
+    solveExpressionState(
+      modeTag,
+      aeroTag,
+      isFinished,
+      phase01 * Math.PI * 2,
+      elapsedSec,
+      runnerOffset,
+      expr,
+    );
+    rig.faceExpr.browL.position.y = 0.168 + expr.browHeight;
+    rig.faceExpr.browR.position.y = 0.168 + expr.browHeight;
+    rig.faceExpr.browL.rotation.z = -expr.browAngle;
+    rig.faceExpr.browR.rotation.z = expr.browAngle;
+
+    const blinkScale = Math.max(0.01, expr.blink * 10.5);
+    rig.faceExpr.lidL.scale.y = blinkScale;
+    rig.faceExpr.lidR.scale.y = blinkScale;
+
+    // Show open mouth cavity cleanly only on battle-cry / bonk / panting states
+    const openFactor = expr.mouthOpen > 0.22 ? (expr.mouthOpen - 0.22) * 1.6 : 0;
+    rig.faceExpr.mouth.visible = openFactor > 0.05;
+    rig.faceExpr.mouth.scale.set(0.85 + openFactor * 0.5, 0.1 + openFactor * 1.15, 0.45);
+    rig.faceExpr.mouth.rotation.z = 0;
+
+    // 7. Ground-Normal-Aligned Soft Contact Shadow reacting to hipHeight (spec §4.3!)
+    const shadowHeightOffset = Math.max(0, pose.hipHeight - (BASE_HIP_Y - 0.06));
+    const shadowScale = clamp(1.0 - shadowHeightOffset * 1.35, 0.68, 1.05);
+    const shadowOpacity =
+      rig.root === ghostRig.root
+        ? 0
+        : clamp(0.6 - shadowHeightOffset * 1.45, 0.24, 0.62);
+    rig.contactShadow.scale.set(shadowScale, shadowScale, 1);
+    const shMat = rig.contactShadow.material as THREE.MeshBasicMaterial;
+    shMat.opacity = shadowOpacity;
+    scratchGroundUp.set(upX, upY, upZ).normalize();
+    scratchShadowQuat.setFromUnitVectors(scratchWorldUp, scratchGroundUp);
+    rig.contactShadow.quaternion.copy(scratchShadowQuat).multiply(scratchFlatRot);
+
+    // 8. Sleek wind-streak speed aura (swept backward, NEVER slices torso!)
+    const showAura = isZone || aeroTag === 'slingshot_burst' || modeTag === 'last_spurt';
+    for (let i = 0; i < rig.auraStreaks.length; i++) {
+      const s = rig.auraStreaks[i]!;
+      const mat = s.material as THREE.MeshBasicMaterial;
+      if (!showAura) {
+        mat.opacity = 0;
+      } else {
+        const isZoneCol = isZone ? 0x38bdf8 : modeTag === 'last_spurt' ? 0xf97316 : 0xfef08a;
+        mat.color.setHex(i % 2 === 0 ? isZoneCol : 0xfef08a);
+        const pulse = 0.45 + 0.55 * Math.sin(elapsedSec * 16 + i * 1.4);
+        mat.opacity = (isZone ? 0.58 : 0.36) * pulse;
+        s.position.z = -0.75 - ((elapsedSec * 6.5 + i * 0.45) % 1.4);
+      }
     }
 
     // Subtle ground ring for drafting / corner lean
     const ringMat = rig.draftRing.material as THREE.MeshBasicMaterial;
     if (aeroTag === 'drafting') {
       ringMat.color.setHex(0x38bdf8);
-      ringMat.opacity = 0.6 + Math.sin(elapsedSec * 12) * 0.16;
+      ringMat.opacity = 0.48 + Math.sin(elapsedSec * 12) * 0.14;
     } else if (modeTag === 'corner_lean') {
       ringMat.color.setHex(0xfacc15);
-      ringMat.opacity = 0.55;
+      ringMat.opacity = 0.44;
     } else {
       ringMat.opacity = 0;
     }
 
-    // Optional real VRM bone & SpringBone update hook
+    // Update exact world-space toe matrices and enforce ZERO ground penetration!
+    rig.root.updateMatrixWorld(true);
+    rig.toeL.getWorldPosition(scratchToeL);
+    rig.toeR.getWorldPosition(scratchToeR);
+    const groundY = rig.root.position.y;
+    const minToeRelY = Math.min(scratchToeL.y - groundY, scratchToeR.y - groundY);
+    if (minToeRelY < 0.008) {
+      const liftY = 0.008 - minToeRelY;
+      rig.bodyPivot.position.y += liftY;
+      rig.root.updateMatrixWorld(true);
+      rig.toeL.getWorldPosition(scratchToeL);
+      rig.toeR.getWorldPosition(scratchToeR);
+    }
+
+    rig.metrics.torsoPitchDeg = pose.bodyForwardPitch * RAD2DEG;
+    rig.metrics.cornerRollDeg = -pose.bodyRoll * RAD2DEG;
+    rig.metrics.headPitchDeg = pose.headPitch * RAD2DEG;
+    rig.metrics.headRollDeg = pose.headRoll * RAD2DEG;
+    rig.metrics.headYawDeg = pose.headYaw * RAD2DEG;
+    rig.metrics.hipHeightM = pose.hipHeight;
+    rig.metrics.footSlideErrorCm = pose.footSlideErrorCm;
+    rig.metrics.flightRatio = pose.flightRatio;
+    rig.metrics.isFlight = pose.isFlight;
+    rig.metrics.springWindStrength = wind.windStrength;
+    rig.metrics.contactShadowScale = shadowScale;
+    rig.metrics.contactShadowOpacity = shadowOpacity;
+    rig.metrics.toeLWorld.x = scratchToeL.x;
+    rig.metrics.toeLWorld.y = scratchToeL.y;
+    rig.metrics.toeLWorld.z = scratchToeL.z;
+    rig.metrics.toeRWorld.x = scratchToeR.x;
+    rig.metrics.toeRWorld.y = scratchToeR.y;
+    rig.metrics.toeRWorld.z = scratchToeR.z;
+
+    // 9. Optional Real Loaded VRM Humanoid + SpringBone Wind + Expression Hook
     if (rig.vrm) {
-      const humanoid = rig.vrm.humanoid;
-      const spine = humanoid.getNormalizedBoneNode('spine');
-      if (spine) spine.rotation.x = isIdle ? 0.1 : 0.25;
-      const lUpperLeg = humanoid.getNormalizedBoneNode('leftUpperLeg');
-      const rUpperLeg = humanoid.getNormalizedBoneNode('rightUpperLeg');
-      const sinP = Math.sin(stridePhase);
-      if (lUpperLeg) lUpperLeg.rotation.x = -sinP * 0.85;
-      if (rUpperLeg) rUpperLeg.rotation.x = sinP * 0.85;
-      if (rig.vrm.springBoneManager) {
-        rig.vrm.update(safeDt);
-      }
+      const hum = rig.vrm.humanoid;
+      const spine = hum.getNormalizedBoneNode('spine');
+      const headBone = hum.getNormalizedBoneNode('head');
+      const lUpper = hum.getNormalizedBoneNode('leftUpperLeg');
+      const rUpper = hum.getNormalizedBoneNode('rightUpperLeg');
+      const lLower = hum.getNormalizedBoneNode('leftLowerLeg');
+      const rLower = hum.getNormalizedBoneNode('rightLowerLeg');
+      if (spine) spine.rotation.set(pose.bodyForwardPitch, pose.chestTwistY, pose.bodyRoll);
+      if (headBone) headBone.rotation.set(pose.headPitch, pose.headYaw, pose.headRoll);
+      if (lUpper) lUpper.rotation.x = pose.legLPitch;
+      if (rUpper) rUpper.rotation.x = pose.legRPitch;
+      if (lLower) lLower.rotation.x = pose.shinLPitch;
+      if (rLower) rLower.rotation.x = pose.shinRPitch;
+      applyWindToVrmSpringBones(rig.vrm, 0, 0.12, -1, wind);
+      applyExpressionToVrm(rig.vrm, expr);
+      rig.vrm.update(safeDt);
     }
   };
 
   return {
-    updateAll(runners, dt, elapsedSec) {
+    updateAll(runners, dt, elapsedSec, poseOverride = null) {
+      const soloShot = poseOverride?.soloShot === true;
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
         const rig = getOrCreate(r, i);
+        rig.root.visible = !(soloShot && !r.isPlayer);
         rig.root.position.set(r.worldPos.x, r.worldPos.y, r.worldPos.z);
         rig.root.rotation.set(0, r.headingYaw as number, 0);
-        const staminaRatio = (r.stamina as number) / Math.max(1, r.staminaMax as number);
-        applyPose(
+
+        const isOverridden = r.isPlayer && poseOverride !== null;
+        const speed = isOverridden && poseOverride.speedMps !== undefined
+          ? poseOverride.speedMps
+          : (r.speed as number);
+        const phase01 = isOverridden && poseOverride.phase01 !== undefined
+          ? poseOverride.phase01
+          : (((r.stridePhase as number) / (Math.PI * 2)) % 1 + 1) % 1;
+        const modeTag = isOverridden && poseOverride.mode !== undefined
+          ? poseOverride.mode
+          : r.locomotion.tag;
+        const aeroTag = isOverridden && poseOverride.aero !== undefined
+          ? poseOverride.aero
+          : r.aero.tag;
+        const cornerSide: -1 | 1 = isOverridden && poseOverride.cornerSide !== undefined
+          ? poseOverride.cornerSide
+          : r.locomotion.tag === 'corner_lean'
+            ? r.locomotion.side
+            : (r.leanAngle as number) >= 0
+              ? 1
+              : -1;
+        const leanAngle = isOverridden && poseOverride.leanAngle !== undefined
+          ? poseOverride.leanAngle
+          : (r.leanAngle as number);
+        const slope = isOverridden && poseOverride.slope !== undefined
+          ? poseOverride.slope
+          : r.slope;
+        const staminaRatio = isOverridden && poseOverride.staminaRatio !== undefined
+          ? poseOverride.staminaRatio
+          : (r.stamina as number) / Math.max(1, r.staminaMax as number);
+        const isFinished = isOverridden && poseOverride.isFinished !== undefined
+          ? poseOverride.isFinished
+          : r.finishTick !== null;
+        const effElapsed = isOverridden && poseOverride.elapsedSec !== undefined
+          ? poseOverride.elapsedSec
+          : elapsedSec;
+
+        applyRigPoseAndPhysics(
           rig,
-          r.speed as number,
-          r.stridePhase as number,
-          r.leanAngle as number,
+          speed,
+          phase01,
+          leanAngle,
+          slope,
           staminaRatio,
-          r.locomotion.tag,
-          r.aero.tag,
+          modeTag,
+          aeroTag,
+          cornerSide,
+          isFinished,
+          r.up.x,
+          r.up.y,
+          r.up.z,
           dt,
-          elapsedSec,
+          effElapsed,
           i * 1.13,
+          isOverridden,
         );
       }
     },
@@ -1029,7 +1553,71 @@ export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
       ghostRig.root.visible = true;
       ghostRig.root.position.set(pos.x, pos.y, pos.z);
       ghostRig.root.rotation.set(0, headingYaw, 0);
-      applyPose(ghostRig, 18, stridePhase, 0, 1, 'cruising', 'clean_air', 0.016, 0, 0);
+      applyRigPoseAndPhysics(
+        ghostRig,
+        18,
+        ((stridePhase / (Math.PI * 2)) % 1 + 1) % 1,
+        0,
+        0,
+        1,
+        'cruising',
+        'clean_air',
+        1,
+        false,
+        0,
+        1,
+        0,
+        0.016,
+        0,
+        0,
+        false,
+      );
+    },
+
+    getFootWorldPos(runnerId, foot, out) {
+      const rig = rigs.get(runnerId);
+      if (!rig) return false;
+      const node = foot === 'left' ? rig.toeL : rig.toeR;
+      node.getWorldPosition(out);
+      return true;
+    },
+
+    getRunnerBounds(runnerId, footOut, headOut) {
+      const rig = rigs.get(runnerId);
+      if (!rig) return false;
+      footOut.copy(rig.root.position);
+      rig.headTarget.getWorldPosition(headOut);
+      return true;
+    },
+
+    getPlayerVisualMetrics(runnerId) {
+      const rig = rigs.get(runnerId);
+      if (!rig) return null;
+      return {
+        torsoPitchDeg: rig.metrics.torsoPitchDeg,
+        cornerRollDeg: rig.metrics.cornerRollDeg,
+        headPitchDeg: rig.metrics.headPitchDeg,
+        headRollDeg: rig.metrics.headRollDeg,
+        headYawDeg: rig.metrics.headYawDeg,
+        hipHeightM: rig.metrics.hipHeightM,
+        footSlideErrorCm: rig.metrics.footSlideErrorCm,
+        flightRatio: rig.metrics.flightRatio,
+        isFlight: rig.metrics.isFlight,
+        springWindStrength: rig.metrics.springWindStrength,
+        activeClipWeights: {
+          jog: rig.pose.clips.jog,
+          run_drive: rig.pose.clips.run_drive,
+          full_sprint: rig.pose.clips.full_sprint,
+          playbackRate: rig.pose.clips.playbackRate,
+        },
+        contactShadowScale: rig.metrics.contactShadowScale,
+        contactShadowOpacity: rig.metrics.contactShadowOpacity,
+        expressionState: rig.expr.name,
+        skirtMaxDeflectionDeg: rig.skirtMaxDeflectionDeg,
+        toeLWorld: { ...rig.metrics.toeLWorld },
+        toeRWorld: { ...rig.metrics.toeRWorld },
+        phase01: rig.pose.phase01,
+      };
     },
 
     async loadCustomVrm(url: string): Promise<boolean> {
@@ -1040,6 +1628,8 @@ export const createRunnerViewPool = (scene: THREE.Scene): RunnerViewPool => {
         const vrm = gltf.userData.vrm as VRM | undefined;
         if (!vrm) return false;
         VRMUtils.removeUnnecessaryVertices(gltf.scene);
+        tuneLoadedVrmMToon(vrm, getSharedHairMatCap(), getSharedMetalMatCap());
+        tuneLoadedVrmSpringBones(vrm);
         const playerRig = rigs.get('player');
         if (playerRig) {
           playerRig.bodyPivot.visible = false;

@@ -161,6 +161,36 @@ export type RacePhase =
   | RacePhaseFinished
   | RacePhaseBroadcastReplay;
 
+export interface DebugVisualMetrics {
+  readonly torsoPitchDeg: number;
+  readonly cornerRollDeg: number;
+  readonly headPitchDeg: number;
+  readonly headRollDeg: number;
+  readonly headYawDeg: number;
+  readonly hipHeightM: number;
+  readonly footSlideErrorCm: number;
+  readonly flightRatio: number;
+  readonly isFlight: boolean;
+  readonly springWindStrength: number;
+  readonly activeClipWeights: {
+    readonly jog: number;
+    readonly run_drive: number;
+    readonly full_sprint: number;
+    readonly playbackRate: number;
+  };
+  readonly contactShadowScale: number;
+  readonly contactShadowOpacity: number;
+  readonly expressionState: string;
+  readonly skirtMaxDeflectionDeg: number;
+  readonly toeLWorld: Vec3;
+  readonly toeRWorld: Vec3;
+  readonly phase01: number;
+  readonly screenFrameBottomPct: number;
+  readonly screenFrameTopPct: number;
+  readonly screenHeightPct: number;
+  readonly cameraSwingYawDeg: number;
+}
+
 export interface DebugTelemetry {
   readonly phase: RacePhase['tag'];
   readonly tick: number;
@@ -188,4 +218,5 @@ export interface DebugTelemetry {
   readonly rendererBackend: string;
   readonly recentEvents: readonly string[];
   readonly runnerCount: number;
+  readonly visual?: DebugVisualMetrics;
 }

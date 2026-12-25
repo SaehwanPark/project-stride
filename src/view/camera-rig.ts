@@ -1,11 +1,23 @@
 import * as THREE from 'three';
 import type { CameraCutAngle, RunnerSnapshot } from '@shared/index';
 
-export type DebugCameraMode = 'auto' | 'rear' | 'side' | 'front' | 'showcase' | CameraCutAngle;
+export type DebugCameraMode =
+  | 'auto'
+  | 'rear'
+  | 'side'
+  | 'front'
+  | 'showcase'
+  | 'front_closeup'
+  | 'side_profile'
+  | 'foot_closeup'
+  | 'corner_front45'
+  | 'side_45'
+  | CameraCutAngle;
 
 export interface CameraRig {
   readonly camera: THREE.PerspectiveCamera;
   readonly currentAngleName: string;
+  readonly currentSwingYawDeg: number;
   addFreeLookDelta(dx: number): void;
   setMode(mode: DebugCameraMode): void;
   update(
@@ -14,6 +26,8 @@ export interface CameraRig {
     elapsedSec: number,
     broadcastOverride?: CameraCutAngle | null,
     snapImmediate?: boolean,
+    overrideSpeedMps?: number | null,
+    overrideLocomotion?: RunnerSnapshot['locomotion']['tag'] | null,
   ): void;
   resize(width: number, height: number): void;
 }
@@ -21,28 +35,61 @@ export interface CameraRig {
 const clamp = (v: number, lo: number, hi: number): number =>
   Math.max(lo, Math.min(hi, v));
 
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+const RAD2DEG = 180 / Math.PI;
+const DEG2RAD = Math.PI / 180;
+
 export const createCameraRig = (aspect: number): CameraRig => {
-  const camera = new THREE.PerspectiveCamera(60, aspect, 0.2, 2000);
+  const camera = new THREE.PerspectiveCamera(52, aspect, 0.15, 2000);
 
   // Pre-allocated scratch vectors to keep per-frame allocations at zero
   const desiredPos = new THREE.Vector3();
   const desiredTarget = new THREE.Vector3();
-  const currentPos = new THREE.Vector3(0, 4, 8);
-  const currentTarget = new THREE.Vector3(0, 1.4, 0);
+  const currentPos = new THREE.Vector3(0, 3.2, 6.5);
+  const currentTarget = new THREE.Vector3(0, 1.0, 0);
   const forward = new THREE.Vector3();
   const right = new THREE.Vector3();
 
   let mode: DebugCameraMode = 'auto';
   let freeLookYaw = 0;
   let freeLookIdleSec = 0;
-  let swingOffset = 0;
+  let swingYawRad = 0;
   let currentAngleName = 'rear';
   let initialized = false;
+
+  /**
+   * Speed-linked FOV strictly matching docs/04-visual-animation-spec.md §4.3:
+   * Idle 52° -> Cruising (14 m/s) 58° -> High-speed (21 m/s) 68° -> Zone (24+ m/s) 76°
+   */
+  const computeTargetFov = (
+    speed: number,
+    modeTag: RunnerSnapshot['locomotion']['tag'],
+    isSlingshot: boolean,
+  ): number => {
+    let fov: number;
+    if (speed <= 0.5) {
+      fov = 52;
+    } else if (speed <= 14) {
+      fov = lerp(52, 58, clamp(speed / 14, 0, 1));
+    } else if (speed <= 21) {
+      fov = lerp(58, 68, clamp((speed - 14) / 7, 0, 1));
+    } else {
+      fov = lerp(68, 72.5, clamp((speed - 21) / 5, 0, 1));
+    }
+    if (modeTag === 'zone') fov = 76;
+    else if (isSlingshot) fov = Math.max(fov, 72);
+    else if (modeTag === 'last_spurt') fov = Math.max(fov, 70.5);
+    return clamp(fov, 52, 76);
+  };
 
   return {
     camera,
     get currentAngleName() {
       return currentAngleName;
+    },
+    get currentSwingYawDeg() {
+      return swingYawRad * RAD2DEG;
     },
     addFreeLookDelta(dx: number) {
       freeLookYaw = clamp(freeLookYaw - dx * 0.0045, -1.65, 1.65);
@@ -55,12 +102,21 @@ export const createCameraRig = (aspect: number): CameraRig => {
       camera.aspect = width / Math.max(1, height);
       camera.updateProjectionMatrix();
     },
-    update(focus, dt, elapsedSec, broadcastOverride = null, snapImmediate = false) {
+    update(
+      focus,
+      dt,
+      elapsedSec,
+      broadcastOverride = null,
+      snapImmediate = false,
+      overrideSpeedMps = null,
+      overrideLocomotion = null,
+    ) {
       const safeDt = Math.min(0.1, Math.max(0.001, dt));
-      const speed = focus.speed as number;
-      const isZone = focus.locomotion.tag === 'zone';
-      const isSpurt = focus.locomotion.tag === 'last_spurt';
+      const speed = overrideSpeedMps !== null ? overrideSpeedMps : (focus.speed as number);
+      const modeTag = overrideLocomotion !== null ? overrideLocomotion : focus.locomotion.tag;
+      const isZone = modeTag === 'zone';
       const isSlingshot = focus.aero.tag === 'slingshot_burst';
+      const isCorner = modeTag === 'corner_lean';
 
       // Auto-center Free Look after 0.65s of no mouse input
       freeLookIdleSec += safeDt;
@@ -75,58 +131,129 @@ export const createCameraRig = (aspect: number): CameraRig => {
       const activeAngle: DebugCameraMode = broadcastOverride ?? (mode === 'auto' ? 'rear' : mode);
       currentAngleName = activeAngle;
 
-      // Dynamic FOV expands with speed + subtle surge on Zone / Slingshot / Spurt
-      let targetFov = 58 + Math.min(20, speed * 0.72);
-      if (isZone) targetFov += 7.5;
-      else if (isSlingshot) targetFov += 5.5;
-      else if (isSpurt) targetFov += 4.0;
+      let targetFov = computeTargetFov(speed, modeTag, isSlingshot);
 
-      // Corner outward dynamic swing ("back problem" solution)
-      const targetSwing = (focus.leanAngle as number) * 5.2;
-      swingOffset += (targetSwing - swingOffset) * Math.min(1, safeDt * 5.0);
+      // Corner outward dynamic swing Yaw 8° ~ 15° (spec §4.3 — solves the "back problem"!)
+      const leanNorm = clamp(Math.abs(focus.leanAngle as number) / 0.34, 0, 1);
+      const swingSign = (focus.leanAngle as number) >= 0 ? -1 : 1; // swing camera OUTSIDE the corner
+      const targetSwingYaw = isCorner
+        ? swingSign * lerp(8, 15, Math.max(0.35, leanNorm)) * DEG2RAD
+        : swingSign * leanNorm * 10 * DEG2RAD;
 
+      if (snapImmediate) {
+        swingYawRad = targetSwingYaw;
+      } else {
+        swingYawRad += (targetSwingYaw - swingYawRad) * Math.min(1, safeDt * 5.2);
+      }
+
+      // Default target slightly above chest so full 5.8-head runner rests at 25%~65% screen height
       desiredTarget.set(
-        focus.worldPos.x + forward.x * 1.4,
-        focus.worldPos.y + 1.25,
-        focus.worldPos.z + forward.z * 1.4,
+        focus.worldPos.x + forward.x * 0.65,
+        focus.worldPos.y + 1.02,
+        focus.worldPos.z + forward.z * 0.65,
       );
 
       switch (activeAngle) {
         case 'showcase': {
-          // Crisp Uma Musume garage hero camera positioned cleanly inside the clear pocket (s=4.5..8.35, avoiding rival row!)
-          // Wide 64deg FOV frames her full ears-to-cleats silhouette on the left third with coastal sky headroom.
-          const drift = Math.sin(elapsedSec * 0.35) * 0.12;
+          const drift = Math.sin(elapsedSec * 0.35) * 0.08;
           desiredPos.set(
-            focus.worldPos.x + forward.x * 3.75 + right.x * (1.28 + drift),
-            focus.worldPos.y + 1.06,
-            focus.worldPos.z + forward.z * 3.75 + right.z * (1.28 + drift),
+            focus.worldPos.x + forward.x * 4.35 + right.x * (0.72 + drift),
+            focus.worldPos.y + 0.96,
+            focus.worldPos.z + forward.z * 4.35 + right.z * (0.72 + drift),
           );
           desiredTarget.set(
-            focus.worldPos.x + right.x * 1.06,
-            focus.worldPos.y + 0.98,
-            focus.worldPos.z + right.z * 1.06,
+            focus.worldPos.x + right.x * 1.15,
+            focus.worldPos.y + 0.88,
+            focus.worldPos.z + right.z * 1.15,
           );
-          targetFov = 64;
+          targetFov = 54;
           break;
         }
-        case 'side': {
+        case 'front_closeup': {
+          // Shot 1 (docs/04 §5.1): Front 3/4 closeup showing full 5.8-head figure, face, catchlights & MToon shading
           desiredPos.set(
-            focus.worldPos.x + right.x * 4.8,
-            focus.worldPos.y + 1.38,
-            focus.worldPos.z + right.z * 4.8,
+            focus.worldPos.x + forward.x * 2.55 + right.x * 0.95,
+            focus.worldPos.y + 1.24,
+            focus.worldPos.z + forward.z * 2.55 + right.z * 0.95,
+          );
+          desiredTarget.set(
+            focus.worldPos.x,
+            focus.worldPos.y + 1.0,
+            focus.worldPos.z,
+          );
+          targetFov = 48;
+          break;
+        }
+        case 'side_profile':
+        case 'side': {
+          // Shot 2 (docs/04 §5.1): True 90° lateral profile framing full flight scissor + horizontal hair
+          desiredPos.set(
+            focus.worldPos.x + right.x * 3.65,
+            focus.worldPos.y + 1.08,
+            focus.worldPos.z + right.z * 3.65,
+          );
+          desiredTarget.set(
+            focus.worldPos.x + forward.x * 0.08,
+            focus.worldPos.y + 0.92,
+            focus.worldPos.z + forward.z * 0.08,
+          );
+          targetFov = 48;
+          break;
+        }
+        case 'foot_closeup': {
+          // Shot 3 (docs/04 §5.1): Low ankle-height 3/4 closeup on forefoot contact, shadow & VFX
+          desiredPos.set(
+            focus.worldPos.x + right.x * 2.15 + forward.x * 0.65,
+            focus.worldPos.y + 0.42,
+            focus.worldPos.z + right.z * 2.15 + forward.z * 0.65,
+          );
+          desiredTarget.set(
+            focus.worldPos.x + forward.x * 0.08,
+            focus.worldPos.y + 0.36,
+            focus.worldPos.z + forward.z * 0.08,
+          );
+          targetFov = 46;
+          break;
+        }
+        case 'corner_front45': {
+          // Shot 4a (docs/04 §5.1): Front 45° angle revealing bank roll, head level stabilization & skirt clearance
+          desiredPos.set(
+            focus.worldPos.x + forward.x * 2.15 + right.x * 1.95,
+            focus.worldPos.y + 1.15,
+            focus.worldPos.z + forward.z * 2.15 + right.z * 1.95,
+          );
+          desiredTarget.set(
+            focus.worldPos.x,
+            focus.worldPos.y + 0.88,
+            focus.worldPos.z,
+          );
+          targetFov = 48;
+          break;
+        }
+        case 'side_45': {
+          // Shot 6 (docs/04 §5.1): Side 45° revealing bonk droop, hunched shoulders & expression
+          desiredPos.set(
+            focus.worldPos.x + forward.x * 1.85 + right.x * 2.15,
+            focus.worldPos.y + 1.28,
+            focus.worldPos.z + forward.z * 1.85 + right.z * 2.15,
+          );
+          desiredTarget.set(
+            focus.worldPos.x,
+            focus.worldPos.y + 0.92,
+            focus.worldPos.z,
           );
           targetFov = 46;
           break;
         }
         case 'front': {
           desiredPos.set(
-            focus.worldPos.x + forward.x * 3.4 + right.x * 0.65,
-            focus.worldPos.y + 1.58,
-            focus.worldPos.z + forward.z * 3.4 + right.z * 0.65,
+            focus.worldPos.x + forward.x * 2.9 + right.x * 0.7,
+            focus.worldPos.y + 1.28,
+            focus.worldPos.z + forward.z * 2.9 + right.z * 0.7,
           );
           desiredTarget.set(
             focus.worldPos.x,
-            focus.worldPos.y + 1.28,
+            focus.worldPos.y + 1.0,
             focus.worldPos.z,
           );
           targetFov = 46;
@@ -134,36 +261,35 @@ export const createCameraRig = (aspect: number): CameraRig => {
         }
         case 'side_track': {
           desiredPos.set(
-            focus.worldPos.x + right.x * 8.8 + forward.x * 4.2,
-            focus.worldPos.y + 2.0,
-            focus.worldPos.z + right.z * 8.8 + forward.z * 4.2,
+            focus.worldPos.x + right.x * 7.8 + forward.x * 3.8,
+            focus.worldPos.y + 1.85,
+            focus.worldPos.z + right.z * 7.8 + forward.z * 3.8,
           );
           targetFov = 40;
           break;
         }
         case 'low_hero': {
           desiredPos.set(
-            focus.worldPos.x + forward.x * 4.0 - right.x * 2.5,
-            focus.worldPos.y + 0.78,
-            focus.worldPos.z + forward.z * 4.0 - right.z * 2.5,
+            focus.worldPos.x + forward.x * 3.6 - right.x * 2.1,
+            focus.worldPos.y + 0.72,
+            focus.worldPos.z + forward.z * 3.6 - right.z * 2.1,
           );
           desiredTarget.set(
             focus.worldPos.x,
-            focus.worldPos.y + 1.15,
+            focus.worldPos.y + 1.0,
             focus.worldPos.z,
           );
           targetFov = 48;
           break;
         }
         case 'helicopter': {
-          // Stay outside/below canopy height when inside the forest tunnel
           const inTunnelBand =
             (focus.progress01 as number) > 0.13 && (focus.progress01 as number) < 0.32;
           if (inTunnelBand) {
             desiredPos.set(
-              focus.worldPos.x - forward.x * 7.5 + right.x * 2.4,
-              focus.worldPos.y + 3.4,
-              focus.worldPos.z - forward.z * 7.5 + right.z * 2.4,
+              focus.worldPos.x - forward.x * 6.8 + right.x * 2.2,
+              focus.worldPos.y + 3.1,
+              focus.worldPos.z - forward.z * 6.8 + right.z * 2.2,
             );
             targetFov = 58;
           } else {
@@ -179,9 +305,9 @@ export const createCameraRig = (aspect: number): CameraRig => {
         }
         case 'finish_photo': {
           desiredPos.set(
-            focus.worldPos.x + right.x * 11.0,
-            focus.worldPos.y + 1.8,
-            focus.worldPos.z + right.z * 11.0,
+            focus.worldPos.x + right.x * 9.5,
+            focus.worldPos.y + 1.6,
+            focus.worldPos.z + right.z * 9.5,
           );
           targetFov = 36;
           break;
@@ -189,18 +315,24 @@ export const createCameraRig = (aspect: number): CameraRig => {
         case 'chase':
         case 'rear':
         default: {
-          const dist = 5.4 + Math.min(1.5, speed * 0.052);
-          const height = 2.38 - (isZone ? 0.22 : 0);
-          const cosY = Math.cos(freeLookYaw);
-          const sinY = Math.sin(freeLookYaw);
+          // Calibrated so character occupies ~38~46% of screen height (spec §4.3: 25%~65%!)
+          const dist = isZone ? 3.85 : lerp(4.2, 4.05, clamp(speed / 24, 0, 1));
+          const height = isZone ? 1.72 : 1.88;
+          const totalYaw = freeLookYaw + swingYawRad;
+          const cosY = Math.cos(totalYaw);
+          const sinY = Math.sin(totalYaw);
           const backX = -forward.x * cosY + right.x * sinY;
           const backZ = -forward.z * cosY + right.z * sinY;
-          const lateral = -swingOffset;
 
           desiredPos.set(
-            focus.worldPos.x + backX * dist + right.x * lateral,
+            focus.worldPos.x + backX * dist,
             focus.worldPos.y + height,
-            focus.worldPos.z + backZ * dist + right.z * lateral,
+            focus.worldPos.z + backZ * dist,
+          );
+          desiredTarget.set(
+            focus.worldPos.x + forward.x * 2.4,
+            focus.worldPos.y + (isZone ? 1.1 : 1.06),
+            focus.worldPos.z + forward.z * 2.4,
           );
           break;
         }
@@ -216,11 +348,12 @@ export const createCameraRig = (aspect: number): CameraRig => {
         const alpha = Math.min(1, safeDt * followRate);
         currentPos.lerp(desiredPos, alpha);
         currentTarget.lerp(desiredTarget, alpha);
-        camera.fov += (targetFov - camera.fov) * Math.min(1, safeDt * 6.0);
+        // Smooth spring-damped FOV response (spec §4.3)
+        camera.fov += (targetFov - camera.fov) * Math.min(1, safeDt * 5.6);
       }
 
       if ((isZone || isSlingshot) && !snapImmediate) {
-        const shake = isZone ? 0.05 : 0.032;
+        const shake = isZone ? 0.036 : 0.022;
         currentPos.x += Math.sin(elapsedSec * 57) * shake;
         currentPos.y += Math.cos(elapsedSec * 49) * shake;
       }
