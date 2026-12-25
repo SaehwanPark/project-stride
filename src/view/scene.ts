@@ -4,9 +4,22 @@ import type { CameraCutAngle, WorldSnapshot } from '@shared/index';
 import type { CompiledTrack } from '@sim/track-math';
 import { createCameraRig, type DebugCameraMode } from './camera-rig';
 import { createEnvironmentFx, type EnvironmentFxHandle } from './environment-fx';
-import { createRunnerViewPool } from './runner-view';
+import { updateSharedMToonLighting } from './mtoon-materials';
+import {
+  createRunnerViewPool,
+  type DebugPoseOverride,
+  type RunnerVisualMetrics,
+} from './runner-view';
 import { buildTrackWorld, type BuiltTrackHandle } from './track-builder';
 import { createVfxPool } from './vfx-pool';
+
+export interface SceneVisualTelemetry {
+  readonly runner: RunnerVisualMetrics | null;
+  readonly screenFrameBottomPct: number;
+  readonly screenFrameTopPct: number;
+  readonly screenHeightPct: number;
+  readonly cameraSwingYawDeg: number;
+}
 
 export interface BasicSceneHandle {
   readonly renderer: THREE.WebGLRenderer;
@@ -25,8 +38,11 @@ export interface BasicSceneHandle {
       ghostPos?: { x: number; y: number; z: number } | null;
       ghostYaw?: number;
       ghostPhase?: number;
+      poseOverride?: DebugPoseOverride | null;
     },
   ): void;
+  getVisualTelemetry(runnerId?: string): SceneVisualTelemetry;
+  spawnTestFootstepVfx(runnerId: string, foot: 'left' | 'right', surface: WorldSnapshot['runners'][number]['surface']): void;
   rebuildTrack(nextTrack: CompiledTrack): void;
   setCameraAngle(angle: DebugCameraMode): void;
   addFreeLookDelta(dx: number): void;
@@ -47,16 +63,16 @@ export const createBasicScene = (
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  // Spec §2.2: AgX high-key crisp tone mapping prevents ACES yellowing/graying of white outfits!
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.06;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x52a8f2);
-  scene.fog = new THREE.FogExp2(0xc7e7ff, 0.0009);
+  scene.fog = new THREE.FogExp2(0xd2ecff, 0.0008);
 
-  // Subtle IBL so metallic Bob props and shallow water catch realistic coastal sky highlights
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
@@ -64,30 +80,34 @@ export const createBasicScene = (
 
   const cameraRig = createCameraRig(window.innerWidth / Math.max(1, window.innerHeight));
 
-  // Sunlit anime key/fill/rim lighting rig
-  const sunDirection = new THREE.Vector3(0.46, 0.34, -0.82).normalize();
-  const hemi = new THREE.HemisphereLight(0xf0f8ff, 0x3b6e5c, 1.25);
+  // Clear sunlit front-diagonal key (~40° elevation) + cool backlight rim light (spec §2.2!)
+  const sunDirection = new THREE.Vector3(0.48, 0.68, -0.55).normalize();
+  const rimDirection = new THREE.Vector3(-0.56, 0.42, 0.71).normalize();
+  updateSharedMToonLighting(sunDirection, rimDirection);
+
+  const hemi = new THREE.HemisphereLight(0xf4faff, 0x5c9b6f, 1.32);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfff3d1, 2.05);
-  sun.position.set(160, 220, -240);
+  const sun = new THREE.DirectionalLight(0xfff7e6, 2.05);
+  sun.position.set(160, 220, -200);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 10;
   sun.shadow.camera.far = 220;
-  const shadowSpan = 34;
+  const shadowSpan = 32;
   sun.shadow.camera.left = -shadowSpan;
   sun.shadow.camera.right = shadowSpan;
   sun.shadow.camera.top = shadowSpan;
   sun.shadow.camera.bottom = -shadowSpan;
-  sun.shadow.bias = -0.0006;
+  sun.shadow.bias = -0.0005;
   scene.add(sun);
   scene.add(sun.target);
 
-  // Subtle cool anime rim backlight separates silhouettes cleanly from sky & road
-  const rimLight = new THREE.DirectionalLight(0xbbe6ff, 0.65);
+  // Runner-tracking crisp cool backlight rim light for clear silhouette separation
+  const rimLight = new THREE.DirectionalLight(0xc8eeff, 1.15);
   rimLight.position.set(-120, 80, 140);
   scene.add(rimLight);
+  scene.add(rimLight.target);
 
   let envFx: EnvironmentFxHandle = createEnvironmentFx(
     sunDirection,
@@ -100,6 +120,17 @@ export const createBasicScene = (
   const vfx = createVfxPool(scene);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
+  // Pre-allocated scratch vectors (zero hot-loop allocations!)
+  const scratchFootBound = new THREE.Vector3();
+  const scratchHeadBound = new THREE.Vector3();
+  const scratchFootNdc = new THREE.Vector3();
+  const scratchHeadNdc = new THREE.Vector3();
+  const scratchKeyDir = new THREE.Vector3();
+  const scratchRimDir = new THREE.Vector3();
+  const scratchVfxFoot = new THREE.Vector3();
+
+  let lastFocusId = 'player';
+
   return {
     renderer,
     scene,
@@ -110,8 +141,13 @@ export const createBasicScene = (
     },
     render(snapshot, dt, options) {
       trackHandle.update(snapshot.elapsedSec);
-      runners.updateAll(snapshot.runners, dt, snapshot.elapsedSec);
-      vfx.consume(snapshot, snapshot.events, dt);
+      runners.updateAll(
+        snapshot.runners,
+        dt,
+        snapshot.elapsedSec,
+        options?.poseOverride ?? null,
+      );
+      vfx.consume(snapshot, snapshot.events, dt, runners);
       if (options?.ghostPos) {
         runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
       } else {
@@ -126,15 +162,40 @@ export const createBasicScene = (
         snapshot.runners[0];
 
       if (focus) {
-        // Keep the crisp directional shadow frustum locked onto the active runner across the entire 1,400m course!
+        lastFocusId = focus.id;
+
+        // Track crisp directional sunlight & backlight rim relative to the active runner's forward!
+        // Key light sits 40° elevation on her front-right diagonal so face & eyes stay brightly lit.
+        scratchKeyDir
+          .set(
+            focus.forward.x * 0.6 + focus.right.x * 0.45,
+            0.76,
+            focus.forward.z * 0.6 + focus.right.z * 0.45,
+          )
+          .normalize();
+        scratchRimDir
+          .set(
+            -focus.forward.x * 0.72 - focus.right.x * 0.42,
+            0.52,
+            -focus.forward.z * 0.72 - focus.right.z * 0.42,
+          )
+          .normalize();
+        updateSharedMToonLighting(scratchKeyDir, scratchRimDir);
+
         sun.position.set(
-          focus.worldPos.x + 56,
-          focus.worldPos.y + 72,
-          focus.worldPos.z - 64,
+          focus.worldPos.x + scratchKeyDir.x * 78,
+          focus.worldPos.y + scratchKeyDir.y * 78,
+          focus.worldPos.z + scratchKeyDir.z * 78,
         );
         sun.target.position.set(focus.worldPos.x, focus.worldPos.y, focus.worldPos.z);
 
-        const prevMode = cameraRig.currentAngleName;
+        rimLight.position.set(
+          focus.worldPos.x + scratchRimDir.x * 48,
+          focus.worldPos.y + scratchRimDir.y * 48,
+          focus.worldPos.z + scratchRimDir.z * 48,
+        );
+        rimLight.target.position.set(focus.worldPos.x, focus.worldPos.y + 1.0, focus.worldPos.z);
+
         if (options?.overrideCameraMode) {
           cameraRig.setMode(options.overrideCameraMode);
         }
@@ -144,14 +205,36 @@ export const createBasicScene = (
           snapshot.elapsedSec,
           options?.broadcastAngle ?? null,
           options?.snapCamera ?? false,
+          options?.poseOverride?.speedMps ?? null,
+          options?.poseOverride?.mode ?? null,
         );
-        if (options?.overrideCameraMode && prevMode !== options.overrideCameraMode) {
-          // Restore next frame when caller passes explicit override
-        }
       }
 
       envFx.update(snapshot.elapsedSec, cameraRig.camera.position);
       renderer.render(scene, cameraRig.camera);
+    },
+    getVisualTelemetry(runnerId = lastFocusId) {
+      const runnerMetrics = runners.getPlayerVisualMetrics(runnerId);
+      let bottomPct = 0;
+      let topPct = 0;
+      if (runners.getRunnerBounds(runnerId, scratchFootBound, scratchHeadBound)) {
+        scratchFootNdc.copy(scratchFootBound).project(cameraRig.camera);
+        scratchHeadNdc.copy(scratchHeadBound).project(cameraRig.camera);
+        bottomPct = (scratchFootNdc.y * 0.5 + 0.5) * 100;
+        topPct = (scratchHeadNdc.y * 0.5 + 0.5) * 100;
+      }
+      return {
+        runner: runnerMetrics,
+        screenFrameBottomPct: Math.round(bottomPct * 10) / 10,
+        screenFrameTopPct: Math.round(topPct * 10) / 10,
+        screenHeightPct: Math.round(Math.abs(topPct - bottomPct) * 10) / 10,
+        cameraSwingYawDeg: Math.round(cameraRig.currentSwingYawDeg * 10) / 10,
+      };
+    },
+    spawnTestFootstepVfx(runnerId, foot, surface) {
+      if (runners.getFootWorldPos(runnerId, foot, scratchVfxFoot)) {
+        vfx.spawnContactBurstAt(scratchVfxFoot, surface, 8);
+      }
     },
     rebuildTrack(nextTrack) {
       trackHandle.dispose();

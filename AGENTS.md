@@ -15,6 +15,7 @@
 - 기획·게임 루프·조작·튜닝: [01-game-design-proposal.md](docs/01-game-design-proposal.md)
 - 아키텍처·도메인 ADT·에셋 파이프라인: [02-tech-architecture-domain.md](docs/02-tech-architecture-domain.md)
 - 로드맵·3계층 QA 전략: [03-roadmap-qa-strategy.md](docs/03-roadmap-qa-strategy.md)
+- 비주얼·인체·모션·시각 검수 기준: [04-visual-animation-spec.md](docs/04-visual-animation-spec.md)
 - 코딩 표준·언어별 가드레일: [coding-standards.md](docs/engineering/coding-standards.md)
 - 테스트 전략·리팩토링 기준: [testing-strategy.md](docs/engineering/testing-strategy.md)
 - 변경 이력·버전 규칙(`a.b.c`): [CHANGELOG.md](CHANGELOG.md)

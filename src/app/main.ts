@@ -30,6 +30,7 @@ import { createStageEditor } from '@ui/stage-editor';
 import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 import { createBasicScene } from '@view/scene';
+import type { DebugPoseOverride } from '@view/runner-view';
 import {
   loadGhostRecord,
   sampleGhostPoseAtTime,
@@ -89,6 +90,7 @@ const bootstrap = async (): Promise<void> => {
   let lastFrameMs = 0;
   let avgFrameMs = 16.6;
   let cameraAngle = 'rear';
+  let poseOverride: DebugPoseOverride | null = null;
   let forcedInput: {
     steer?: number;
     throttle?: number;
@@ -447,6 +449,7 @@ const bootstrap = async (): Promise<void> => {
       ghostPos: ghostPose?.pos ?? null,
       ghostYaw: ghostPose?.yaw ?? 0,
       ghostPhase: ghostPose?.phase ?? 0,
+      poseOverride,
     });
 
     const player = snapshot.runners.find((r) => r.isPlayer);
@@ -456,14 +459,16 @@ const bootstrap = async (): Promise<void> => {
         lastEvents,
         mode === 'broadcast_replay',
         activeReplayCutLabel,
+        isTestMode(),
       );
       audio.update(snapshot, lastEvents);
       if (player) {
-        const sp = player.speed as number;
+        const sp = poseOverride?.speedMps ?? (player.speed as number);
+        const locoTag = poseOverride?.mode ?? player.locomotion.tag;
         const boostBonus =
-          player.locomotion.tag === 'zone'
+          locoTag === 'zone'
             ? 0.45
-            : player.aero.tag === 'slingshot_burst' || player.locomotion.tag === 'last_spurt'
+            : player.aero.tag === 'slingshot_burst' || locoTag === 'last_spurt'
               ? 0.3
               : 0;
         const alpha = Math.max(0, Math.min(0.65, (sp - 16.5) * 0.045 + boostBonus));
@@ -481,12 +486,14 @@ const bootstrap = async (): Promise<void> => {
     const snap = buildWorldSnapshot(simState, track, lastEvents);
     const player = snap.runners.find((r) => r.isPlayer) ?? snap.runners[0]!;
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+    const vis = sceneHandle.getVisualTelemetry(player.id);
+    const speedMps = poseOverride?.speedMps ?? (player.speed as number);
     return {
       phase: mode,
       tick: snap.tick as number,
       elapsedSec: snap.elapsedSec,
-      speedMps: player.speed as number,
-      speedKmh: (player.speed as number) * 3.6,
+      speedMps,
+      speedKmh: speedMps * 3.6,
       stamina: player.stamina as number,
       staminaMax: player.staminaMax as number,
       zoneCharge: player.zoneCharge as number,
@@ -497,8 +504,8 @@ const bootstrap = async (): Promise<void> => {
       s: player.s as number,
       d: player.d as number,
       worldPos: player.worldPos,
-      locomotion: player.locomotion.tag,
-      aero: player.aero.tag,
+      locomotion: poseOverride?.mode ?? player.locomotion.tag,
+      aero: poseOverride?.aero ?? player.aero.tag,
       cameraFov: sceneHandle.camera.fov,
       cameraAngle,
       frameCount,
@@ -508,6 +515,15 @@ const bootstrap = async (): Promise<void> => {
       rendererBackend: sceneHandle.backendName,
       recentEvents,
       runnerCount: snap.runners.length,
+      visual: vis.runner
+        ? {
+            ...vis.runner,
+            screenFrameBottomPct: vis.screenFrameBottomPct,
+            screenFrameTopPct: vis.screenFrameTopPct,
+            screenHeightPct: vis.screenHeightPct,
+            cameraSwingYawDeg: vis.cameraSwingYawDeg,
+          }
+        : undefined,
     };
   };
 
@@ -530,6 +546,12 @@ const bootstrap = async (): Promise<void> => {
         angle === 'side' ||
         angle === 'front' ||
         angle === 'chase' ||
+        angle === 'showcase' ||
+        angle === 'front_closeup' ||
+        angle === 'side_profile' ||
+        angle === 'foot_closeup' ||
+        angle === 'corner_front45' ||
+        angle === 'side_45' ||
         angle === 'side_track' ||
         angle === 'low_hero' ||
         angle === 'helicopter' ||
@@ -538,6 +560,18 @@ const bootstrap = async (): Promise<void> => {
         sceneHandle.setCameraAngle(angle);
       }
       renderOnce(SIM_DT, true);
+    },
+    setPoseOverride(override) {
+      poseOverride = override;
+      renderOnce(SIM_DT, true);
+    },
+    spawnFootstepVfx(foot) {
+      const snap = buildWorldSnapshot(simState, track, lastEvents);
+      const player = snap.runners.find((r) => r.isPlayer) ?? snap.runners[0];
+      if (player) {
+        sceneHandle.spawnTestFootstepVfx(player.id, foot, player.surface);
+        renderOnce(SIM_DT, true);
+      }
     },
     startRace(loadout) {
       startRace({ ...activeLoadout, ...loadout });

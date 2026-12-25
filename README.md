@@ -5,7 +5,7 @@
 웹 브라우저에서 즐기는 **초고속 달리기 3D 아케이드 레이싱 게임**(PC 키보드 + 마우스, 싱글플레이 & 고스트 타임어택)입니다.  
 차량 레이싱의 코너링·슬립스트림·튜닝 문법을 인간형 캐릭터의 보폭, 기울기, 체력 배분, 바람 물리로 재해석했습니다.
 
-현재 런타임 버전: **`0.6.0`** (상세 이력은 [CHANGELOG.md](CHANGELOG.md) 참고)
+현재 런타임 버전: **`0.7.0`** (상세 이력은 [CHANGELOG.md](CHANGELOG.md) 참고)
 
 ## 주요 특징
 
@@ -98,6 +98,7 @@ uv run python build_props.py
 - [게임 기획 제안서](docs/01-game-design-proposal.md) — 컨셉, 코어 루프, 조작·튜닝 설계
 - [기술 아키텍처 및 도메인 설계서](docs/02-tech-architecture-domain.md) — 5계층 구조, Branded Types, ADT
 - [개발 로드맵 및 QA 전략서](docs/03-roadmap-qa-strategy.md) — Phase 1~5 로드맵과 3계층 자동 검증
+- [비주얼·인체·모션 구현 명세서](docs/04-visual-animation-spec.md) — MToon 1.0, 보행 역학, SpringBone, 6컷 시각 QA 기준
 - [코딩 표준](docs/engineering/coding-standards.md) · [테스트 전략](docs/engineering/testing-strategy.md)
 - [AGENTS.md](AGENTS.md) — AI 에이전트 작업 규율 및 스킬 라우팅
 - [CHANGELOG.md](CHANGELOG.md) — 버전 규칙 및 변경 이력

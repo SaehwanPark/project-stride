@@ -1,9 +1,12 @@
 import type { DebugTelemetry, TuningLoadout } from '@shared/index';
+import type { DebugPoseOverride } from '@view/runner-view';
 
 export interface GameDebugBridge {
   advance(ticks: number): DebugTelemetry;
   getTelemetry(): DebugTelemetry;
   setCameraAngle(angle: string): void;
+  setPoseOverride(override: DebugPoseOverride | null): void;
+  spawnFootstepVfx(foot: 'left' | 'right'): void;
   startRace(loadout?: Partial<TuningLoadout>): void;
   openGarage(): void;
   startReplay(): void;

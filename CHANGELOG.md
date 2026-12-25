@@ -9,9 +9,20 @@
 - **Minor (`b++`, `c=0`):** 엔드유저 입장에서 의미 있는 행동 변화나 경험 변화가 드러날 때.
 - **Major (`a++`, `b=0`, `c=0`):** 메이저 릴리즈 변경 시.
 
-현재 런타임 기준 버전: `0.6.0`
+현재 런타임 기준 버전: `0.7.0`
 
 ## [Unreleased]
+
+## [0.7.0] - 2026-12-25
+
+### Changed (TA Visual, MToon 1.0, Biomechanics Gait & 6-Shot QA Upgrade)
+- `src/view/mtoon-materials.ts`: `docs/04-visual-animation-spec.md` §2.1 기준 부위별(`skin`/`face`/`hair`/`cloth`/`metal`/`shoe_sole`) MToon 1.0 커스텀 GLSL 셰이더 추가. 무채색 그림자·검은 외곽선을 제거하고 따뜻한 코랄 피부 그림자(`#DFA092`), 스카이/라벤더 흰 천 그림자(`#B6C5E2`), ±15° 유채색 시프트, 월드 미터 단위 유채색 외곽선(`#6E4238` 등), `giEqualizationFactor 0.62~0.78`, 얼굴 구형 노멀 보정(`faceNormalMix: 0.90`), 동적 엔젤링, 금속 MatCap 적용. 고해상도 캔버스 아틀라스(얼굴/홍채/3캐치라이트 `1024×1024`, 이음매 없는 세로 결 머리카락 `1024×1024`, 주름 AO·스티치 의상 `2048×2048`, 밑창·스파이크 `1024×1024`, 빕 `512×512`, 소프트 방사형 Contact Shadow `256×256`) 및 로드된 VRM 자동 튜닝(`tuneLoadedVrmMToon`) 추가.
+- `src/view/gait-solver.ts`: 3단계 기저 클립(`jog`, `run_drive`, `full_sprint`) 위상 동기화(Phase Sync) 블렌딩 및 `clipStrideLength` 재생률 공식 구현. 4단계 보행 역학(Contact, Mid-Stance, Drive/Toe-Off, Flight Apex), `LocomotionMode`·경사별 절차적 본 보정(`last_spurt` `33.0°`/`zone` `35.5°` + 머리 80% 역보정, `corner_lean` `-28.0°` + 머리 65% 수평 안정화·에이펙스 시선 선행, `bonk` 체공 소멸·고개 숙임 `+10.9°`), `hips` 중심 회전 및 지지 구간 해석 보정으로 발 미끄러짐 `≤ 2.60cm` 달성.
+- `src/view/spring-expression.ts`: 이동 속도 기반 후방 바람 외력 `clamp((v/22)^1.5*3.5, 0, 5.0)` + `6.4~11.4Hz` 다주파 난류 주입, 상태별 귀 각도(`-35°` 젖힘/`bonk` 처짐), 5종 상태 Expression BlendShape·자연 눈 깜빡임·VRM `SpringBoneManager`/`expressionManager` 연동 훅 추가.
+- `src/view/runner-view.ts`: `LatheGeometry` 자동 외향 와인딩 보정 기반 5.8등신(인심 ~51%) 체형, 이웃 연동 14패널 플리츠 스커트 + 허리 내부 요크 + 허벅지 캡슐 회피(클리핑 0건), 3D 눈썹·눈꺼풀·입 오버레이, 발끝 본 월드 좌표(`toeLWorld`/`toeRWorld`) 조회 및 후처리 바닥 클램프(`≥ 0.008m`), 지면 노멀 정렬·`hipHeight` 반응형 Contact Shadow, 뒤로 흐르는 속도 스트릭 오라로 전면 교체.
+- `src/view/scene.ts`·`src/view/camera-rig.ts`·`src/view/vfx-pool.ts`·`src/view/track-builder.ts`: `AgXToneMapping`(`exposure: 1.06`) 및 주자 추적 키/쿨 림라이트 리빌드, 속도 연동 FOV(`52° → 58° → 68° → 76.0°`), 코너 바깥쪽 스윙(`-10.4°`), 3인칭 프레이밍(`28.7~56.9%`), 발끝 월드 좌표 소프트 더스트/물보라 파티클 풀, 터널 캐노피 측면 가시성 확장.
+- `src/shared/snapshot.ts`·`src/app/debug-bridge.ts`·`src/app/main.ts`·`src/ui/hud.ts`: 6컷 시각 QA용 디버그 카메라 5종(`front_closeup`, `side_profile`, `foot_closeup`, `corner_front45`, `side_45`), `setPoseOverride`/`spawnFootstepVfx`, `DebugVisualMetrics` 텔레메트리 확장 및 `?testMode=1` HUD 즉시 갱신 추가.
+- `docs/04-visual-animation-spec.md`: 비주얼·인체·모션·6컷 시각 검수 기준서 정본 편입.
 
 ## [0.6.0] - 2026-12-25
 

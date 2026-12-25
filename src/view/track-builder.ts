@@ -402,22 +402,22 @@ const buildLushForestTunnel = (track: CompiledTrack, group: THREE.Group): void =
         }
       }
 
-      // Layered multi-tone leafy puffs arching organically overhead (higher airy clearance, no road intrusion)
+      // Layered multi-tone leafy puffs arching organically overhead (wide airy clearance for side cameras!)
       const archPuffs = 7;
       for (let k = 0; k < archPuffs; k++) {
         const frac = k / (archPuffs - 1);
         const ang = frac * Math.PI;
-        const rX = hw + 3.4 + (rng() - 0.5) * 1.4;
-        const rY = 9.8 + Math.sin(ang) * 2.6 + (rng() - 0.5) * 1.4;
+        const rX = hw + 6.4 + (rng() - 0.5) * 1.4;
+        const rY = 10.6 + Math.sin(ang) * 2.8 + (rng() - 0.5) * 1.2;
         const isSakura = rng() > 0.86;
         const mat = isSakura ? sakuraMat : leafMats[Math.floor(rng() * leafMats.length)]!;
         const puff = new THREE.Mesh(puffGeo, mat);
         puff.position.set(
           s.position.x + s.right.x * Math.cos(ang) * rX,
-          s.position.y + Math.sin(ang) * rY + 2.0,
+          s.position.y + Math.sin(ang) * rY + 2.8,
           s.position.z + s.right.z * Math.cos(ang) * rX,
         );
-        const sc = 3.0 + rng() * 2.1;
+        const sc = 3.0 + rng() * 2.0;
         puff.scale.set(sc * 1.15, sc * 0.88, sc * 1.25);
         group.add(puff);
       }

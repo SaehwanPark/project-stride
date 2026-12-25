@@ -15,7 +15,13 @@ export interface HudCallbacks {
 export interface HudHandle {
   readonly element: HTMLElement;
   setVisible(visible: boolean): void;
-  update(snapshot: WorldSnapshot, events: readonly DomainEvent[], isReplay?: boolean, replayReason?: string): void;
+  update(
+    snapshot: WorldSnapshot,
+    events: readonly DomainEvent[],
+    isReplay?: boolean,
+    replayReason?: string,
+    forceUpdate?: boolean,
+  ): void;
   dispose(): void;
 }
 
@@ -138,7 +144,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       root.classList.toggle('hidden', !visible);
       if (!visible) elPip.classList.add('hidden');
     },
-    update(snapshot, events, isReplay = false, replayReason) {
+    update(snapshot, events, isReplay = false, replayReason, forceUpdate = false) {
       const player = snapshot.runners.find((r) => r.isPlayer) ?? snapshot.runners[0];
       if (!player) return;
 
@@ -162,9 +168,9 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
         pipHideAt = 0;
       }
 
-      // Low-frequency DOM throttle (~16Hz) to keep main thread lean
+      // Low-frequency DOM throttle (~16Hz) to keep main thread lean (bypassed in deterministic testMode!)
       const now = performance.now();
-      if (now - lastRenderAt < 58 && !isReplay) return;
+      if (now - lastRenderAt < 58 && !isReplay && !forceUpdate) return;
       lastRenderAt = now;
 
       const mins = Math.floor(snapshot.elapsedSec / 60);
