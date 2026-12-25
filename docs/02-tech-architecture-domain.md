@@ -1,0 +1,163 @@
+---
+title: 기술 아키텍처 및 함수형 도메인 설계서
+stack: TypeScript, Vite, Three.js (WebGPU/WebGL), @pixiv/three-vrm, Rapier WASM
+paradigm: Functional Core (ADT / Type-Safe) + Imperative Shell
+---
+
+# 기술 아키텍처 및 함수형 도메인 설계서
+
+## 1. 기술 스택 및 하이브리드 에셋 파이프라인
+
+### 1.1 핵심 기술 스택
+* **언어 & 번들러:** TypeScript (Strict Mode), Vite.
+* **3D 렌더링 & 서브컬처 비주얼:** Three.js (`WebGPURenderer` + WebGL 폴백), `@pixiv/three-vrm` (MToon 툰 셰이더, 표정, 머리카락·의상 SpringBone 물리 자동 지원).
+* **물리 엔진:** Rapier WASM (Node Headless 환경과 브라우저 환경에서 동일한 결정론 물리 실행).
+* **UI:** HTML/CSS 오버레이(경량 React 또는 Preact)로 차량 튜닝 개러지, 스탯 그래프, 인게임 HUD 및 개발용 스테이지 에디터 신속 구현.
+
+### 1.2 블렌더 부담을 최소화한 3분할 에셋 파이프라인
+대형 3D 툴(Blender) 의존도를 낮추고 AI 코딩 에이전트와의 협업 효율을 극대화하기 위해 에셋 제작을 3개 도구로 분업합니다.
+
+| 제작 영역 | 담당 도구 | 출력 및 연동 방식 | 비고 |
+|---|---|---|---|
+| **캐릭터 & 모션** | `VRoid Studio` + `Mixamo` | VRM 모델 + 리타게팅 달리기·스퍼트·턴 클립 | MToon·SpringBone 즉시 활용, 추후 커스텀 모션 교체 가능 |
+| **코스 구조물 & 프롭** | **`Bndrwe/bob`** (헤드리스 3D 엔진) | `.pipe` 스크립트 → Y-up GLB + UV 변환(`glb_uv.py`) + `bbox` JSON | 게이트·난간·교량·계단 등 모듈형 정적 프롭을 AI 에이전트가 대량 생성·검증 (Linux/WSL/Docker 구동) |
+| **테크니컬 코스 레이아웃** | **자체 브라우저 스플라인 에디터** | `CatmullRomCurve3` 기반 트랙 JSON (고저차·뱅크각·노면·지름길·프롭 앵커) | 브라우저에서 코스 수정 즉시 캐릭터를 뛰게 해보며 손맛 검증 |
+
+---
+
+## 2. 하이레벨 5계층 모듈 아키텍처
+
+**핵심 원칙:** 시뮬레이션(`sim/`)과 렌더링(`view/`)을 완전히 단절합니다. ESLint 규칙으로 `shared/`와 `sim/`에서 `three` 및 브라우저 DOM API의 import를 원천 금지합니다.
+
+```text
+project-root/
+├── assets-pipeline/          # [오프라인/MCP] Bob .pipe 스크립트, GLB/UV 빌드, bbox 검증
+├── public/assets/            # 빌드된 GLB 프롭, VRM, 모션 클립, 스테이지 JSON
+└── src/
+    ├── shared/               # [의존성 0] 공용 타입, Branded Types, 트랙/튜닝 스키마, ADT
+    ├── sim/                  # [Headless 코어] 60Hz 순수 TS 시뮬레이션 + Rapier WASM
+    │   ├── world.ts          # 결정론 루프, 시드 PRNG
+    │   ├── track-math.ts     # 트랙 상대 좌표(s, d, branchId) ↔ 3D 월드·뱅크각 변환
+    │   ├── physics/          # 관성 조향, 코너 린, 경사/노면 저항, 슬립스트림·체력 연산
+    │   ├── tuning-solver.ts  # Result 기반 튜닝 검증 및 파생 스탯 솔버
+    │   ├── ai/               # 각질별(도주·선행·선입·추입) AI 입력 생성기
+    │   └── replay.ts         # 시드 + InputFrame 배열 녹화 및 결정론 재생
+    ├── view/                 # [Three.js 셸] Sim 스냅샷·이벤트를 읽기 전용으로 투영
+    │   ├── track-builder.ts  # 트랙 JSON → 절차적 도로 메시 + Bob GLB 인스턴싱 배치
+    │   ├── runner-view.ts    # VRM 속도 연동 모션 블렌딩, 코너 기울기, SpringBone 바람
+    │   ├── camera-rig.ts     # 3인칭 추격(FOV·스윙·Auto-Center) & 중계 리플레이 캠
+    │   ├── vfx-pool.ts       # 노면별 파티클·스피드라인 오브젝트 풀
+    │   └── audio-engine.ts   # Web Audio 발소리(모션 페이즈 동기화)·바람·심박
+    ├── ui/                   # [HTML 오버레이] 튜닝 개러지, HUD, 브라우저 스플라인 에디터
+    └── app/                  # [런타임 & 브릿지] 입력 어댑터, 실시간/테스트 루프, __GAME_DEBUG__
+```
+
+### 2.1 핵심 구조적 결정 3가지
+1. **트랙 상대 좌표계 `(s, d, branchId)` + Rapier 하이브리드:** 진행 거리 `s`, 중심선 오프셋 `d`, 분기 ID `branchId` 위에서 AI 라인 추종·슬립스트림·순위·지름길을 깔끔하게 계산하고, Rapier는 충돌·지면 접지·점프 보정에 집중시킵니다.
+2. **`InputFrame` 단일 파이프라인:** 플레이어, AI 라이벌, 리플레이 재생기, Headless 테스트 봇이 모두 동일한 `InputFrame`을 `sim`에 주입합니다. 이를 통해 수 KB짜리 입력 로그만으로 우마무스메식 중계 하이라이트 리플레이를 오차 없이 재현합니다.
+3. **단방향 데이터 흐름:** `InputFrame 수집` → `sim.stepWorld (60Hz 고정)` → `WorldSnapshot + DomainEvent 출력` → `view (모니터 주사율 보간 렌더링)` & `ui (저빈도 HUD 갱신)`.
+
+---
+
+## 3. 타입 안전 · ADT 기반 함수형 도메인 설계
+
+**“불가능한 상태를 타입으로 원천 차단(Make Illegal States Unrepresentable)”**하는 것을 목표로 합니다.
+
+### 3.1 단위 · 식별자 안전망 (Branded Types)
+거리(m), 속도(m/s), 비율(0~1), 라디안, 체력, 틱 간 혼동을 컴파일 타임에 차단합니다.
+
+```ts
+declare const brand: unique symbol;
+type Brand<T, Name extends string> = T & { readonly [brand]: Name };
+
+export type Meters = Brand<number, 'Meters'>;
+export type MetersPerSec = Brand<number, 'MetersPerSec'>;
+export type Radians = Brand<number, 'Radians'>;
+export type Ratio01 = Brand<number, 'Ratio01'>;
+export type Stamina = Brand<number, 'Stamina'>;
+export type Tick = Brand<number, 'Tick'>;
+
+export type RunnerId = Brand<string, 'RunnerId'>;
+export type BranchId = Brand<string, 'BranchId'>;
+export type StageId = Brand<string, 'StageId'>;
+```
+
+### 3.2 직교 상태 ADT 및 최상위 FSM
+모순된 불리언 플래그(`isZone && isBonked` 등)를 제거하기 위해 상호 배타적인 축은 Sum Type으로, 동시 성립 축은 Product Type으로 분리합니다.
+
+```ts
+// 주행 모드 (상호 배타적)
+export type LocomotionMode =
+  | { readonly tag: 'cruising' }
+  | { readonly tag: 'corner_lean'; readonly side: -1 | 1; readonly bankAssist: Ratio01 }
+  | { readonly tag: 'last_spurt'; readonly intensity: Ratio01 }
+  | { readonly tag: 'zone'; readonly remainingTicks: Tick }
+  | { readonly tag: 'bonk'; readonly recoveryTicks: Tick }
+  | { readonly tag: 'airborne'; readonly verticalVel: MetersPerSec };
+
+// 공기역학 상태 (LocomotionMode와 직교)
+export type AeroState =
+  | { readonly tag: 'clean_air' }
+  | { readonly tag: 'drafting'; readonly targetId: RunnerId; readonly charge: Ratio01 }
+  | { readonly tag: 'slingshot_burst'; readonly remainingTicks: Tick };
+
+// 게임 전체 생명주기 FSM
+export type RacePhase =
+  | { readonly tag: 'garage'; readonly stageId: StageId; readonly loadout: TuningLoadout }
+  | { readonly tag: 'countdown'; readonly remainingTicks: Tick; readonly sim: SimState }
+  | { readonly tag: 'running'; readonly sim: SimState }
+  | { readonly tag: 'finished'; readonly sim: SimState; readonly summary: RaceSummary; readonly tape: ReplayTape }
+  | { readonly tag: 'broadcast_replay'; readonly tape: ReplayTape; readonly playbackTick: Tick; readonly cut: CameraCut };
+```
+
+### 3.3 완전성 검사(Exhaustiveness) 및 `Result` 기반 튜닝 솔버
+노면 타입을 확장할 때 물리·신발 상성·파티클·사운드 누락을 컴파일러가 강제 검출하며, 튜닝 유효성 검사는 `throw` 대신 명시적 `Result`를 반환합니다.
+
+```ts
+export type SurfaceType = 'asphalt' | 'dirt' | 'turf' | 'shallow_water' | 'stairs';
+export type SurfaceTable<T> = Readonly<Record<SurfaceType, T>>;
+
+export type RunningStyle =
+  | { readonly tag: 'pitch'; readonly cadenceBonus: number; readonly cornerGripBonus: number }
+  | { readonly tag: 'stride'; readonly topSpeedBonus: number; readonly downhillAccelBonus: number }
+  | { readonly tag: 'balanced' };
+
+export type Result<T, E> =
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly error: E };
+
+export type TuningError =
+  | { readonly tag: 'skill_budget_exceeded'; readonly used: number; readonly max: number }
+  | { readonly tag: 'duplicate_skill'; readonly skillId: string };
+```
+
+### 3.4 순수 전이 함수 & `DomainEvent`
+시뮬레이션은 부수효과(오디오·파티클·카메라)를 직접 호출하지 않고 다음 상태와 도메인 이벤트 배열만 반환합니다. `Math.random()`은 금지하고 `SimState`에 포함된 시드 PRNG를 상태 전이로 갱신합니다.
+
+```ts
+export type DomainEvent =
+  | { readonly tag: 'footstep'; readonly runnerId: RunnerId; readonly surface: SurfaceType; readonly intensity: Ratio01 }
+  | { readonly tag: 'slipstream_locked'; readonly runnerId: RunnerId; readonly targetId: RunnerId }
+  | { readonly tag: 'zone_activated'; readonly runnerId: RunnerId; readonly tick: Tick }
+  | { readonly tag: 'overtake'; readonly passerId: RunnerId; readonly passedId: RunnerId; readonly newRank: number }
+  | { readonly tag: 'bonk_triggered'; readonly runnerId: RunnerId }
+  | { readonly tag: 'shortcut_entered'; readonly runnerId: RunnerId; readonly branchId: BranchId }
+  | { readonly tag: 'runner_finished'; readonly runnerId: RunnerId; readonly rank: number; readonly finishTick: Tick };
+
+export interface StepOutcome {
+  readonly nextState: SimState;
+  readonly events: readonly DomainEvent[];
+}
+
+export type StepWorld = (
+  state: SimState,
+  inputs: ReadonlyMap<RunnerId, InputFrame>,
+  track: CompiledTrack,
+) => StepOutcome;
+```
+
+* **`DomainEvent`의 다중 활용:** VFX/오디오 트리거, 카메라 연출, **하이라이트 리플레이 카메라 컷 자동 편성**, 그리고 Headless 테스트의 선언적 단언에 공통으로 사용됩니다.
+
+### 3.5 함수형 순수성과 60fps+ GC 성능의 균형 전략
+* **도메인 코어(`sim/`):** 주자 8~12명 규모의 얕고 평탄한 불변 상태만 갱신하고, 거대한 정적 데이터(`CompiledTrack`)는 상태 외부의 읽기 전용 환경 인자로 분리해 복사 비용을 없앱니다.
+* **렌더링 셸(`view/`):** 초당 120~144회 실행되는 행렬·벡터 보간 및 파티클 루프는 **스냅샷 더블 버퍼링, 사전 할당 스크래치 벡터, 오브젝트 풀링**을 적용해 매 프레임 GC 스터터링을 방지합니다.
