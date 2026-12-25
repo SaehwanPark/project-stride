@@ -1895,9 +1895,9 @@ export const createRunnerViewPool = (
         speed,
         -fwdX,
         -fwdZ,
-        slope,
-        fwdX,
-        fwdZ,
+        upX,
+        upY,
+        upZ,
         rig.root.position.x,
         rig.root.position.z,
       );

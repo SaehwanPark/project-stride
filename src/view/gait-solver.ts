@@ -146,7 +146,7 @@ const JOG_SHIN = [0.28, 0.56, 0.22, 0.92, 1.15, 1.38, 0.85, 0.34];
 const JOG_FOOT = [-0.08, 0.05, 0.34, 0.28, 0.2, 0.08, -0.06, -0.1];
 
 //   run_drive (~14-19 m/s): Strong knee drive, high heel recovery, clear flight apex
-const DRIVE_HIP_Y = [-0.015, -0.078, 0.025, 0.1, -0.015, -0.078, 0.025, 0.1];
+const DRIVE_HIP_Y = [-0.014, -0.058, 0.018, 0.052, -0.014, -0.058, 0.018, 0.052];
 const DRIVE_THIGH = [-0.6, -0.06, 0.62, 0.56, 0.28, -0.58, -1.16, -0.94];
 const DRIVE_SHIN = [0.3, 0.64, 0.18, 1.25, 2.02, 2.18, 1.28, 0.38];
 const DRIVE_FOOT = [0.1, 0.06, 0.44, 0.38, 0.26, 0.18, -0.04, 0.06];
@@ -155,7 +155,7 @@ const DRIVE_FOOT = [0.1, 0.06, 0.44, 0.38, 0.26, 0.18, -0.04, 0.06];
 //   0.00 Contact (forefoot, knee 17deg), 0.12 Mid-Stance (hip -0.09m, knee 36deg),
 //   0.25 Drive (rear extension 170deg -> shin ~10deg, front knee near horizontal 82deg!),
 //   0.38 Flight/Apex (hip +0.13m, wide scissor, high heel recovery 130deg = 2.27 rad!)
-const SPRINT_HIP_Y = [-0.012, -0.09, 0.032, 0.13, -0.012, -0.09, 0.032, 0.13];
+const SPRINT_HIP_Y = [-0.012, -0.064, 0.024, 0.068, -0.012, -0.064, 0.024, 0.068];
 const SPRINT_THIGH = [-0.66, -0.04, 0.82, 0.86, 0.34, -0.68, -1.42, -1.18];
 const SPRINT_SHIN = [0.29, 0.66, 0.12, 1.48, 2.24, 2.28, 1.38, 0.34];
 const SPRINT_FOOT = [-0.12, 0.04, 0.44, 0.48, 0.32, 0.2, -0.06, 0.04];
@@ -365,8 +365,8 @@ export const solveGaitPose = (
     hipDeltaY += 0.035 * downGain;
   }
 
-  // Spurt/Zone boosts flight amplitude slightly for superhuman propulsion (spec §3.1: 38~45% flight)
-  const flightBoost = isZone ? 1.24 : isSpurt ? 1.16 : 1.0;
+  // Spurt/Zone boosts flight amplitude slightly without exaggerated floating jump
+  const flightBoost = isZone ? 1.12 : isSpurt ? 1.08 : 1.0;
   if (!isBonk && hipDeltaY > 0) {
     hipDeltaY *= flightBoost;
   }
@@ -516,7 +516,7 @@ export const solveGaitPose = (
       hipHeight = Math.max(0.7, -lowestToeY + 0.005);
       footSlideErrorCm = 1.8;
     } else {
-      const minClearance = isZone ? 0.11 : isSpurt ? 0.095 : 0.075;
+      const minClearance = isZone ? 0.08 : isSpurt ? 0.07 : 0.055;
       hipHeight = Math.max(hipHeight, -lowestToeY + minClearance);
       footSlideErrorCm = 0;
     }

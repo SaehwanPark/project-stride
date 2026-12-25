@@ -320,6 +320,20 @@ const setFingerCurl = (
  * - For VRM 0.x (`metaVersion === '0'`), normalized local space faces -Z (+X = right, -X = left).
  * - For VRM 1.0, normalized local space faces +Z (+X = left, -X = right).
  */
+const planeGroundY = (
+  px: number,
+  pz: number,
+  originX: number,
+  originY: number,
+  originZ: number,
+  upX: number,
+  upY: number,
+  upZ: number,
+): number => {
+  const safeUpY = Math.max(0.25, upY);
+  return originY - ((px - originX) * upX + (pz - originZ) * upZ) / safeUpY;
+};
+
 export const applyGaitPoseToVrm = (
   handle: VrmInstanceHandle,
   pose: ComputedGaitPose,
@@ -330,9 +344,9 @@ export const applyGaitPoseToVrm = (
   speedMps: number,
   backDirX = 0,
   backDirZ = -1,
-  slope = 0,
-  fwdX = 0,
-  fwdZ = -1,
+  upX = 0,
+  upY = 1,
+  upZ = 0,
   rootOriginX = 0,
   rootOriginZ = 0,
 ): void => {
@@ -347,16 +361,16 @@ export const applyGaitPoseToVrm = (
     applyWindToVrmSpringBones(vrm, backDirX, 0.08, backDirZ, wind);
     applyExpressionToVrm(vrm, expr);
     vrm.update(dt);
-    // Keep custom animation shoes grounded cleanly onto surface plane as well
+    // Keep custom animation shoes grounded cleanly onto surface plane (slope + bank!)
     handle.host.position.y = 0;
     handle.host.updateMatrixWorld(true);
     const lPos = handle.toeLeftNode ? handle.toeLeftNode.getWorldPosition(vToeL) : null;
     const rPos = handle.toeRightNode ? handle.toeRightNode.getWorldPosition(vToeR) : null;
     const lRel = lPos
-      ? lPos.y - handle.shoeSoleOffset - (groundY + ((lPos.x - rootOriginX) * fwdX + (lPos.z - rootOriginZ) * fwdZ) * slope)
+      ? lPos.y - handle.shoeSoleOffset - planeGroundY(lPos.x, lPos.z, rootOriginX, groundY, rootOriginZ, upX, upY, upZ)
       : 0.05;
     const rRel = rPos
-      ? rPos.y - handle.shoeSoleOffset - (groundY + ((rPos.x - rootOriginX) * fwdX + (rPos.z - rootOriginZ) * fwdZ) * slope)
+      ? rPos.y - handle.shoeSoleOffset - planeGroundY(rPos.x, rPos.z, rootOriginX, groundY, rootOriginZ, upX, upY, upZ)
       : 0.05;
     const low = Math.min(lRel, rRel);
     if (low < 0) {
@@ -490,16 +504,16 @@ export const applyGaitPoseToVrm = (
   applyExpressionToVrm(vrm, expr);
   vrm.update(dt);
 
-  // True outsole ground-contact clamping on track slope plane (zero sink & zero bounce!)
+  // True outsole ground-contact clamping on track normal plane (slope + bank!)
   handle.host.position.y = 0;
   handle.host.updateMatrixWorld(true);
   const toeLPos = handle.toeLeftNode ? handle.toeLeftNode.getWorldPosition(vToeL) : null;
   const toeRPos = handle.toeRightNode ? handle.toeRightNode.getWorldPosition(vToeR) : null;
   const soleGroundL = toeLPos
-    ? groundY + ((toeLPos.x - rootOriginX) * fwdX + (toeLPos.z - rootOriginZ) * fwdZ) * slope
+    ? planeGroundY(toeLPos.x, toeLPos.z, rootOriginX, groundY, rootOriginZ, upX, upY, upZ)
     : groundY;
   const soleGroundR = toeRPos
-    ? groundY + ((toeRPos.x - rootOriginX) * fwdX + (toeRPos.z - rootOriginZ) * fwdZ) * slope
+    ? planeGroundY(toeRPos.x, toeRPos.z, rootOriginX, groundY, rootOriginZ, upX, upY, upZ)
     : groundY;
   const soleRelL = toeLPos ? toeLPos.y - handle.shoeSoleOffset - soleGroundL : 0.05;
   const soleRelR = toeRPos ? toeRPos.y - handle.shoeSoleOffset - soleGroundR : 0.05;
