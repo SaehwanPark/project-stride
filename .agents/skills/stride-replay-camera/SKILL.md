@@ -1,11 +1,19 @@
 ---
 name: stride-replay-camera
-description: Implement or tune src/view rendering, 3rd-person chase/swing camera, VRM runner animation/SpringBone wind, surface VFX/audio feedback, or DomainEvent-driven broadcast highlight replays.
+description: Implement or tune src/view rendering, 3rd-person chase/swing camera, VRM runner animation/SpringBone wind, surface VFX, or DomainEvent-driven broadcast highlight replays.
 ---
 
 # Stride Replay & Camera
 
 `src/view/` 명령형 셸에서 초고속 질주감, "등짝 문제" 해결 카메라, 중계 하이라이트 리플레이, 그리고 GC 없는 60fps+ 렌더링 성능을 동시에 달성한다. 기획 의도는 [01-game-design-proposal.md](../../../docs/01-game-design-proposal.md), 셸 성능 원칙은 [02-tech-architecture-domain.md](../../../docs/02-tech-architecture-domain.md)를 따른다.
+
+## 0. 실시간 구도와 승인
+
+[화면 명세 V1~V6](../../../docs/04-visual-animation-spec.md)와 [검수표](../../../docs/06-review-guide.md)를 적용한다.
+
+1. 같은 입력으로 현재 프레임의 주자 기준점을 따라가고 상대 오프셋만 감쇠한다. 두 보폭의 화면 점유율과 코너 출구 가림을 프레임률별로 비교한다.
+2. 전신 클립과 위상·IK·풍압·표정의 순서를 확인한다. 후방 무HUD 판독과 최종 밑창 월드 궤적을 먼저 확인하고 필요한 관절만 수정한다.
+3. 추월은 접근·교차·순서 변화를 두 주자로 보여준다. 발동 연출 중 입력을 막지 않는다. 판정 이후에만 슬로모션을 쓰고 재생 시 HUD·오디오·기록 저장을 분리한다.
 
 ## 1. 3인칭 추격 카메라 규칙
 
@@ -17,7 +25,7 @@ description: Implement or tune src/view rendering, 3rd-person chase/swing camera
 
 - **모션 동기화:** VRM 달리기·전력 질주·코너 린 클립의 재생 속도를 실제 이동 속도·보폭 페이즈에 맞춰 발 미끄러짐을 최소화한다.
 - **후방 디테일:** 머리카락·꼬리·의상 SpringBone 바람 물리, 호흡 시 어깨 들썩임.
-- **이벤트 구동 연출:** `DomainEvent`(`footstep`, `slipstream_locked`, `zone_activated`, `overtake`, `bonk_triggered`, `shortcut_entered`, `runner_finished`)만 구독해 노면별 흙먼지·물보라·스피드라인·발소리·바람·심박 사운드를 트리거한다.
+- **이벤트 구동 연출** 스냅샷은 연속 상태, 이벤트는 개별 사건에 쓴다. 발생 틱의 발과 노면에 입자를 붙인다. [오디오 스킬](../stride-audio/SKILL.md)과 발음 시점을 맞춘다.
 
 ## 3. 중계 하이라이트 리플레이
 
@@ -29,4 +37,4 @@ description: Implement or tune src/view rendering, 3rd-person chase/swing camera
 
 - **읽기 전용 투영:** `view/`에서 `SimState`를 변이하거나 게임 규칙을 재계산하지 않는다.
 - **무할당 핫패스:** 초당 120~144회 보간 루프는 스냅샷 더블 버퍼링, 사전 할당 스크래치 벡터, 오브젝트 풀링(`vfx-pool.ts`)을 사용해 프레임당 임시 객체 할당을 제거한다.
-- **렌더러 호환:** Three.js `WebGPURenderer`를 기본으로 하되 WebGL 폴백 경로를 깨뜨리지 않는다.
+- **렌더러 호환** 현재 WebGL2 경로에서 비교한다. 백엔드 교체는 별도 범위다.

@@ -13,6 +13,9 @@
 
 ## [Unreleased]
 
+### 문서와 작업 절차
+- v0.14.3 감사에 따라 기획·시청각 명세·검수표·에이전트 스킬을 개편하고 [다음 24개 슬라이스](docs/03-roadmap-qa-strategy.md)를 등록했다. 런타임 변경과 버전 인상은 없다.
+
 ## [0.14.3] - 2026-12-25
 
 ### Changed (Diagonal Rear-Outward L-Drive Backswing)

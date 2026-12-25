@@ -1,6 +1,6 @@
 ---
 title: 기술 아키텍처 및 함수형 도메인 설계서
-stack: TypeScript, Vite, Three.js (WebGPU/WebGL), @pixiv/three-vrm, Rapier WASM
+stack: TypeScript, Vite, Three.js (WebGL2), @pixiv/three-vrm, Rapier WASM
 paradigm: Functional Core (ADT / Type-Safe) + Imperative Shell
 ---
 
@@ -10,20 +10,27 @@ paradigm: Functional Core (ADT / Type-Safe) + Imperative Shell
 
 ### 1.1 핵심 기술 스택
 * **언어 & 번들러:** TypeScript (Strict Mode), Vite.
-* **3D 렌더링 & 서브컬처 비주얼:** Three.js (`WebGPURenderer` + WebGL 폴백), `@pixiv/three-vrm` (MToon 툰 셰이더, 표정, 머리카락·의상 SpringBone 물리 자동 지원).
+* **3D 렌더링 & 서브컬처 비주얼:** Three.js (`WebGLRenderer`, WebGPU 전환은 별도 검토), `@pixiv/three-vrm` (MToon 툰 셰이더, 표정, 머리카락·의상 SpringBone 물리 자동 지원).
 * **물리 엔진:** Rapier WASM (Node Headless 환경과 브라우저 환경에서 동일한 결정론 물리 실행).
-* **UI:** HTML/CSS 오버레이(경량 React 또는 Preact)로 차량 튜닝 개러지, 스탯 그래프, 인게임 HUD 및 개발용 스테이지 에디터 신속 구현.
+* **UI:** DOM과 CSS 오버레이로 선수 튜닝 개러지, 스탯 그래프, 인게임 HUD 및 개발용 스테이지 에디터 신속 구현.
 
-### 1.2 블렌더 부담을 최소화한 3분할 에셋 파이프라인
-대형 3D 툴(Blender) 의존도를 낮추고 AI 코딩 에이전트와의 협업 효율을 극대화하기 위해 에셋 제작을 3개 도구로 분업합니다.
+### 1.2 제작물 경계
+
+시제품과 승인된 제작물을 구분하고 변환·사용 조건을 기록한다.
 
 | 제작 영역 | 담당 도구 | 출력 및 연동 방식 | 비고 |
 |---|---|---|---|
-| **캐릭터 & 모션** | `VRoid Studio` + `Mixamo` | VRM 모델 + 리타게팅 달리기·스퍼트·턴 클립 | MToon·SpringBone 즉시 활용, 추후 커스텀 모션 교체 가능 |
+| **캐릭터 & 모션** | `VRoid Studio`·전용 리그·수작업 클립 | VRM 모델 + 리타게팅 달리기·스퍼트·턴 클립 | 현재 CC0 모션과 VRM 교체 경로 유지, 전용 전신 연기와 IK 결합 목표 |
 | **코스 구조물 & 프롭** | **`Bndrwe/bob`** (헤드리스 3D 엔진) | `.pipe` 스크립트 → Y-up GLB + UV 변환(`glb_uv.py`) + `bbox` JSON | 게이트·난간·교량·계단 등 모듈형 정적 프롭을 AI 에이전트가 대량 생성·검증 (Linux·macOS Apple Silicon 네이티브 구동, 기타 환경은 WSL/Docker) |
 | **테크니컬 코스 레이아웃** | **자체 브라우저 스플라인 에디터** | `CatmullRomCurve3` 기반 트랙 JSON (고저차·뱅크각·노면·지름길·프롭 앵커) | 브라우저에서 코스 수정 즉시 캐릭터를 뛰게 해보며 손맛 검증 |
 
 ---
+
+## 시청각 전달 계약 목표
+
+- sim은 입력·시드·트랙에서 상태와 사건을 만든다. app은 연속 스냅샷을 보간하고 개별 사건은 경기 세션·틱·발행 순서대로 소비자에게 한 번씩 전달한다. 현재 lastEvents 교체 경로의 개선은 [S02](https://github.com/SaehwanPark/project-stride/issues/22)에서 추적한다.
+- view는 실제 접지·표정·카메라를 투영하고 Web Audio 시계로 발음을 예약한다. UI는 접근성 설정과 준비·중계·결과 전환을 app에 요청한다. 오디오 샘플 선택은 경기 난수와 분리한다.
+- 중계는 입력 테이프로 사건을 재생성한다. 구간 이동에서 지난 발소리를 재발행하지 않는다. 고스트와 기록 저장은 경기 판정과 분리한다. [오디오 계약](05-audio-spec.md)과 [화면 계약](04-visual-animation-spec.md)을 따른다.
 
 ## 2. 하이레벨 5계층 모듈 아키텍처
 

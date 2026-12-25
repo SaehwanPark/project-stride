@@ -2,6 +2,8 @@
 
 웹 브라우저 기반 초고속 달리기 아케이드 레이싱 게임(PC 키보드+마우스, 싱글플레이 캠페인 & 고스트 타임어택).
 
+[로드맵](docs/03-roadmap-qa-strategy.md)에서 해당 S 번호와 선행 이슈를 확인한다. 목표는 직접 만든 추월을 다시 보고 싶은 경험이다. 현재 구현과 목표를 구분하고 시청각 변경은 최종 출력으로 평가한다.
+
 ## 검증 명령 (Verification Commands)
 
 - 타입 검사: `pnpm typecheck`
@@ -16,6 +18,8 @@
 - 아키텍처·도메인 ADT·에셋 파이프라인: [02-tech-architecture-domain.md](docs/02-tech-architecture-domain.md)
 - 로드맵·3계층 QA 전략: [03-roadmap-qa-strategy.md](docs/03-roadmap-qa-strategy.md)
 - 비주얼·인체·모션·시각 검수 기준: [04-visual-animation-spec.md](docs/04-visual-animation-spec.md)
+- 소리·보이스·음악·공간 믹스 [05-audio-spec.md](docs/05-audio-spec.md)
+- 감사 기준선·실시간 검수 양식 [06-review-guide.md](docs/06-review-guide.md)
 - 코딩 표준·언어별 가드레일: [coding-standards.md](docs/engineering/coding-standards.md)
 - 테스트 전략·리팩토링 기준: [testing-strategy.md](docs/engineering/testing-strategy.md)
 - 변경 이력·버전 규칙(`a.b.c`): [CHANGELOG.md](CHANGELOG.md)
@@ -37,9 +41,10 @@
 | 수직 슬라이스 구현, PR/이슈 처리, `CHANGELOG` 갱신, `main` 병합 | [vertical-slice-workflow](.agents/skills/vertical-slice-workflow/SKILL.md) |
 | `src/shared/`·`src/sim/` 도메인 모델, ADT, 물리, 튜닝, AI, `DomainEvent` | [stride-domain-modeling](.agents/skills/stride-domain-modeling/SKILL.md) |
 | 테스트 작성·리팩토링, Headless 시뮬레이션, 밸런스·결정론, Playwright QA | [stride-headless-qa](.agents/skills/stride-headless-qa/SKILL.md) |
-| `VRoid`/`Mixamo`, `Bndrwe/bob` 프롭 빌드, 스플라인 코스 JSON | [stride-asset-pipeline](.agents/skills/stride-asset-pipeline/SKILL.md) |
+| 전용 선수·신발·모션·음원 인수, `VRoid`/`Mixamo`, `Bndrwe/bob` 프롭 빌드, 스플라인 코스 JSON | [stride-asset-pipeline](.agents/skills/stride-asset-pipeline/SKILL.md) |
 | `src/ui/` 개러지·HUD·결과창·에디터 UX 및 화면 설계 | [stride-ui-design](.agents/skills/stride-ui-design/SKILL.md) |
-| `src/view/` 카메라·모션·바람·VFX·오디오·중계 하이라이트 리플레이 | [stride-replay-camera](.agents/skills/stride-replay-camera/SKILL.md) |
+| `src/view/` 카메라·모션·바람 물리·VFX·중계 하이라이트 리플레이 | [stride-replay-camera](.agents/skills/stride-replay-camera/SKILL.md) |
+| 오디오 이벤트·발소리·풍압·근접 주자·보이스·음악·중계 믹스 | [stride-audio](.agents/skills/stride-audio/SKILL.md) |
 
 ## 주의 사항
 

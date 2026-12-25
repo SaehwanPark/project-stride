@@ -29,3 +29,6 @@
 | `src/shared/`, `src/sim/` 로직 변경 | Tier 1: Vitest Headless 계약·결정론·밸런스 |
 | `assets-pipeline/` `.pipe`·GLB·`bbox` 변경 | Tier 2: `Bndrwe/bob` MCP 솔리드/규격 점검 |
 | `src/view/`, `src/ui/`, `src/app/` 시각·입력 변경 | Tier 3: Playwright MCP (`?testMode=1`) + 텔레메트리 대조 |
+
+
+코드 변경 시 [공통 검증 명령](../../AGENTS.md)을 먼저 적용한다. 위 표는 추가 검증을 고르는 기준이다. 시청각 변경은 [검수표](../06-review-guide.md)에 고정 틱과 실시간 출력의 차이를 기록한다.

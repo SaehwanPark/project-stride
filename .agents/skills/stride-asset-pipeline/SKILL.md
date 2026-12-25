@@ -1,17 +1,25 @@
 ---
 name: stride-asset-pipeline
-description: Build or validate hybrid 3D assets (VRoid/Mixamo VRM and motion clips, Bndrwe/bob .pipe props with UV and bbox JSON) and technical stage CatmullRomCurve3 spline JSONs.
+description: Build or validate hybrid 3D assets (original VRM runners, shoes, motion clips, licensed sounds, Bndrwe/bob .pipe props with UV and bbox JSON) and technical stage CatmullRomCurve3 spline JSONs.
 ---
 
 # Stride Asset Pipeline
 
 블렌더 의존도를 최소화한 3분할 하이브리드 에셋 파이프라인을 일관되게 운영·검증한다. 도구 역할과 리스크 대응은 [02-tech-architecture-domain.md](../../../docs/02-tech-architecture-domain.md)와 [03-roadmap-qa-strategy.md](../../../docs/03-roadmap-qa-strategy.md)를 따른다.
 
-## 1. 3분할 소유권
+## 1. 제작물 인수
+
+[화면 V2~V5](../../../docs/04-visual-animation-spec.md)와 [소리 A3~A6](../../../docs/05-audio-spec.md)에 맞춰 원본·저작자·허용 범위·변환 설정·출력 경로를 기록한다. 임시 자산을 승인본과 구분한다.
+
+- 선수는 후방 3/4 실루엣부터 본다. 얼굴 채널·머리카락 충돌·장비 슬롯·신발별 밑창 표본을 확인한다. 주법 전환과 중계에서도 같은 선수와 신발을 유지한다.
+- 전신 클립에 좌우 접지·이탈 위상과 루트 처리 방식을 남긴다. 실제 스키닝 후 V3으로 검수한다.
+- 프롭은 배치 후 항공·측면에서 바닥 지지, 석축, 도로 끝, 두 지름길을 확인한다.
+- 음원은 [오디오 스킬](../stride-audio/SKILL.md)과 루프·채널·피크·샘플 변형 및 로딩 실패 처리를 확인한다.
+
 
 | 영역 | 담당 도구 | 산출물 / 위치 |
 | --- | --- | --- |
-| 캐릭터 & 모션 | `VRoid Studio` + `Mixamo` | VRM 모델 + 리타게팅 달리기·전력 질주·턴 클립 (`public/assets/`) |
+| 캐릭터 & 모션 | 전용 제작 및 VRoid·Mixamo 호환 | VRM 모델 + 리타게팅 달리기·전력 질주·턴 클립 (`public/assets/`) |
 | 정적 코스 구조물·프롭 | `Bndrwe/bob` (네이티브 / WSL·Docker) | `.pipe` 스크립트(`assets-pipeline/`) → Y-up GLB + UV 변환 + `bbox` JSON (`public/assets/`) |
 | 테크니컬 코스 레이아웃 | 브라우저 스플라인 에디터 | `CatmullRomCurve3` 트랙 JSON (고저차·뱅크각·5종 노면·지름길·프롭 앵커) |
 

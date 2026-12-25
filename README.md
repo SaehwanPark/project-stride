@@ -1,11 +1,13 @@
 # Project STRIDE
 
-> **"보는 우마무스메에서, 직접 뛰는 우마무스메로."**
+> **내가 만든 역전을 다시 보고 싶은 초고속 달리기 레이싱.**
 
 웹 브라우저에서 즐기는 **초고속 달리기 3D 아케이드 레이싱 게임**(PC 키보드 + 마우스, 싱글플레이 & 고스트 타임어택)입니다.  
 차량 레이싱의 코너링·슬립스트림·튜닝 문법을 인간형 캐릭터의 보폭, 기울기, 체력 배분, 바람 물리로 재해석했습니다.
 
-현재 런타임 버전: **`0.7.0`** (상세 이력은 [CHANGELOG.md](CHANGELOG.md) 참고)
+현재 런타임 버전: **`0.14.3`** (상세 이력은 [CHANGELOG.md](CHANGELOG.md) 참고)
+
+현재는 해안 신사 한 코스를 달릴 수 있는 프로토타입입니다. [다음 개발 단계](docs/03-roadmap-qa-strategy.md)에서는 숲 출구부터 해안 추월까지 약 20초를 완성합니다. 전용 선수·보이스·음악과 캠페인은 계획 단계입니다.
 
 ## 주요 특징
 
@@ -97,8 +99,10 @@ uv run python build_props.py
 
 - [게임 기획 제안서](docs/01-game-design-proposal.md) — 컨셉, 코어 루프, 조작·튜닝 설계
 - [기술 아키텍처 및 도메인 설계서](docs/02-tech-architecture-domain.md) — 5계층 구조, Branded Types, ADT
-- [개발 로드맵 및 QA 전략서](docs/03-roadmap-qa-strategy.md) — Phase 1~5 로드맵과 3계층 자동 검증
-- [비주얼·인체·모션 구현 명세서](docs/04-visual-animation-spec.md) — MToon 1.0, 보행 역학, SpringBone, 6컷 시각 QA 기준
+- [개발 로드맵 및 QA 전략서](docs/03-roadmap-qa-strategy.md) — 5단계 24개 이슈와 승인 기준
+- [비주얼·인체·모션 구현 명세서](docs/04-visual-animation-spec.md) — V1~V6 구도·선수·접지·연기·환경·중계
+- [오디오 명세](docs/05-audio-spec.md) — A1~A6 사건·풍압·발·공간·호흡·음악
+- [감사 기준선과 검수표](docs/06-review-guide.md) — 비교 방법과 증거 양식
 - [코딩 표준](docs/engineering/coding-standards.md) · [테스트 전략](docs/engineering/testing-strategy.md)
 - [AGENTS.md](AGENTS.md) — AI 에이전트 작업 규율 및 스킬 라우팅
 - [CHANGELOG.md](CHANGELOG.md) — 버전 규칙 및 변경 이력
