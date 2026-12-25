@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "characters": [
+    {
+      "id": "shino",
+      "file": "/assets/characters/Sendagaya_Shino.vrm",
+      "displayName": "Sendagaya Shino",
+      "license": "CC0-1.0",
+      "archetypeIndex": 0
+    },
+    {
+      "id": "victoria",
+      "file": "/assets/characters/Victoria_Rubin.vrm",
+      "displayName": "Victoria Rubin",
+      "license": "CC0-1.0",
+      "archetypeIndex": 1
+    },
+    {
+      "id": "vita",
+      "file": "/assets/characters/Vita.vrm",
+      "displayName": "Vita",
+      "license": "CC0-1.0",
+      "archetypeIndex": 2
+    },
+    {
+      "id": "vivi",
+      "file": "/assets/characters/Vivi.vrm",
+      "displayName": "Vivi",
+      "license": "CC0-1.0",
+      "archetypeIndex": 3
+    }
+  ]
+}
