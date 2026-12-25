@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { CameraCutAngle, WorldSnapshot } from '@shared/index';
 import type { CompiledTrack } from '@sim/track-math';
 import { createCameraRig, type DebugCameraMode } from './camera-rig';
 import { createEnvironmentFx, type EnvironmentFxHandle } from './environment-fx';
 import { updateSharedMToonLighting } from './mtoon-materials';
+import { createCinematicPostFx } from './postfx-pass';
 import {
   createRunnerViewPool,
   type DebugPoseOverride,
@@ -116,8 +116,12 @@ export const createBasicScene = (
   scene.add(rimLight.target);
 
   // High-threshold selective HDR bloom (ONLY sun disc, lanterns & Zone energy glow — NO white haze!)
+  const pixelRatio = renderer.getPixelRatio();
+  const postFx = createCinematicPostFx(
+    window.innerWidth * pixelRatio,
+    window.innerHeight * pixelRatio,
+  );
   const composer = new EffectComposer(renderer);
-  const renderPass = new RenderPass(scene, cameraRig.camera);
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
     0.14,
@@ -125,7 +129,6 @@ export const createBasicScene = (
     1.18,
   );
   const outputPass = new OutputPass();
-  composer.addPass(renderPass);
   composer.addPass(bloomPass);
   composer.addPass(outputPass);
 
@@ -148,6 +151,7 @@ export const createBasicScene = (
   const scratchKeyDir = new THREE.Vector3();
   const scratchRimDir = new THREE.Vector3();
   const scratchVfxFoot = new THREE.Vector3();
+  const scratchFocusPos = new THREE.Vector3();
 
   let lastFocusId = 'player';
 
@@ -230,6 +234,53 @@ export const createBasicScene = (
       }
 
       envFx.update(snapshot.elapsedSec, cameraRig.camera.position);
+
+      const activeAngle = cameraRig.currentAngleName;
+      const focusSpeed = focus
+        ? (options?.poseOverride?.speedMps ?? (focus.speed as number))
+        : 0;
+      const focusMode = focus
+        ? (options?.poseOverride?.mode ?? focus.locomotion.tag)
+        : 'cruise';
+      const isZone = focusMode === 'zone';
+      const isSpurt = focusMode === 'last_spurt';
+      const focusDist = focus
+        ? cameraRig.camera.position.distanceTo(
+            scratchFocusPos.set(focus.worldPos.x, focus.worldPos.y + 1.0, focus.worldPos.z),
+          )
+        : 3.6;
+
+      let dofStrength = 0.003;
+      if (
+        activeAngle === 'showcase' ||
+        activeAngle === 'front_closeup' ||
+        activeAngle === 'side_profile' ||
+        activeAngle === 'corner_front45' ||
+        activeAngle === 'side_45' ||
+        activeAngle === 'low_hero' ||
+        activeAngle === 'finish_photo'
+      ) {
+        dofStrength = 0.0082;
+      } else if (isZone || isSpurt) {
+        dofStrength = 0.0048;
+      } else if (activeAngle === 'helicopter' || activeAngle === 'foot_closeup') {
+        dofStrength = 0.0018;
+      }
+
+      const speedNorm = Math.max(0, Math.min(1, (focusSpeed - 13) / 11));
+      const motionBlur =
+        activeAngle === 'showcase' || activeAngle === 'foot_closeup'
+          ? 0
+          : speedNorm * (isZone ? 0.65 : isSpurt ? 0.44 : activeAngle === 'side_profile' ? 0.24 : 0.28);
+      const vignette = isZone ? 0.26 : activeAngle === 'showcase' ? 0.15 : 0.12;
+
+      postFx.renderSceneAndFx(renderer, scene, cameraRig.camera, composer.readBuffer, {
+        focusDist,
+        dofStrength,
+        motionBlur,
+        vignette,
+        elapsedSec: snapshot.elapsedSec,
+      });
       composer.render();
     },
     getVisualTelemetry(runnerId = lastFocusId) {
@@ -281,6 +332,8 @@ export const createBasicScene = (
     resize(width, height) {
       cameraRig.resize(width, height);
       renderer.setSize(width, height, false);
+      const dpr = renderer.getPixelRatio();
+      postFx.resize(width * dpr, height * dpr);
       composer.setSize(width, height);
       bloomPass.resolution.set(width, height);
     },
@@ -290,6 +343,7 @@ export const createBasicScene = (
       runners.dispose();
       vfx.dispose();
       envTex.dispose();
+      postFx.dispose();
       composer.dispose();
       renderer.dispose();
     },

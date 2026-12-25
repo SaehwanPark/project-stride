@@ -39,26 +39,89 @@
       }
     }
   },
+  "distance_pole": {
+    "file": "/assets/props/distance_pole.glb",
+    "bytes": 20740,
+    "uvPrimitivesAdded": 2,
+    "watertight": true,
+    "bboxSizeBobZUp": [
+      1.32,
+      0.56,
+      4.58
+    ],
+    "partCount": 2,
+    "inspect": {
+      "ok": true,
+      "parts": {
+        "pole_body": {
+          "faces": 288,
+          "watertight": true,
+          "components": 1,
+          "genus": 0,
+          "volume": 0.4122129782162292,
+          "bbox_min": [
+            -0.6200000047683716,
+            -0.2800000011920929,
+            0
+          ],
+          "bbox_max": [
+            0.6200000047683716,
+            0.2800000011920929,
+            4.539999961853027
+          ],
+          "verts": 146,
+          "tris": 288,
+          "surface_area": 6.201482190562919,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        },
+        "pole_stripe": {
+          "faces": 172,
+          "watertight": true,
+          "components": 2,
+          "genus": 0,
+          "volume": 0.2344615825105905,
+          "bbox_min": [
+            -0.6600000262260437,
+            -0.12999999523162842,
+            1.2000000476837158
+          ],
+          "bbox_max": [
+            0.6600000262260437,
+            0.12999999523162842,
+            4.579999923706055
+          ],
+          "verts": 90,
+          "tris": 172,
+          "surface_area": 4.52160480256858,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        }
+      }
+    }
+  },
   "grandstand": {
     "file": "/assets/props/grandstand.glb",
-    "bytes": 19888,
+    "bytes": 35436,
     "uvPrimitivesAdded": 3,
     "watertight": true,
     "bboxSizeBobZUp": [
       14.84,
-      6.93,
-      5.84
+      7.25,
+      5.92
     ],
     "partCount": 3,
     "inspect": {
       "ok": true,
       "parts": {
         "stand_tiers": {
-          "faces": 316,
+          "faces": 438,
           "watertight": true,
           "components": 1,
           "genus": 0,
-          "volume": 234.46574535042006,
+          "volume": 238.2277438397994,
           "bbox_min": [
             -7.010000228881836,
             -3.0999999046325684,
@@ -66,35 +129,35 @@
           ],
           "bbox_max": [
             7.010000228881836,
-            3.0999999046325684,
+            3.700000047683716,
             5.599999904632568
           ],
-          "verts": 160,
-          "tris": 316,
-          "surface_area": 412.88240015516266,
+          "verts": 221,
+          "tris": 438,
+          "surface_area": 434.05040432653396,
           "material": "default",
           "boundary_edges": 0,
           "non_manifold_edges": 0
         },
         "stand_canopy": {
-          "faces": 48,
+          "faces": 244,
           "watertight": true,
           "components": 1,
           "genus": 0,
-          "volume": 40.80361423091936,
+          "volume": 42.74905279628749,
           "bbox_min": [
             -7.400000095367432,
-            -3.450000047683716,
+            -3.549999952316284,
             5.119999885559082
           ],
           "bbox_max": [
             7.400000095367432,
-            3.450000047683716,
-            5.800000190734863
+            3.549999952316284,
+            5.920000076293945
           ],
-          "verts": 26,
-          "tris": 48,
-          "surface_area": 229.88201659965534,
+          "verts": 124,
+          "tris": 244,
+          "surface_area": 240.22120725517243,
           "material": "default",
           "boundary_edges": 0,
           "non_manifold_edges": 0
@@ -221,6 +284,155 @@
           "verts": 8,
           "tris": 12,
           "surface_area": 1.3431998126983604,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        }
+      }
+    }
+  },
+  "light_tower": {
+    "file": "/assets/props/light_tower.glb",
+    "bytes": 23464,
+    "uvPrimitivesAdded": 2,
+    "watertight": true,
+    "bboxSizeBobZUp": [
+      6.8,
+      1.9,
+      21.85
+    ],
+    "partCount": 2,
+    "inspect": {
+      "ok": true,
+      "parts": {
+        "tower_frame": {
+          "faces": 468,
+          "watertight": true,
+          "components": 1,
+          "genus": 2,
+          "volume": 31.967106384157262,
+          "bbox_min": [
+            -3.4000000953674316,
+            -0.949999988079071,
+            0
+          ],
+          "bbox_max": [
+            3.4000000953674316,
+            0.949999988079071,
+            21.850000381469727
+          ],
+          "verts": 232,
+          "tris": 468,
+          "surface_area": 131.89544332002907,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        },
+        "tower_lamps": {
+          "faces": 24,
+          "watertight": true,
+          "components": 2,
+          "genus": 0,
+          "volume": 2.5007508449555136,
+          "bbox_min": [
+            -2.8499999046325684,
+            0.32499998807907104,
+            18.719999313354492
+          ],
+          "bbox_max": [
+            2.8499999046325684,
+            0.574999988079071,
+            21.649999618530273
+          ],
+          "verts": 16,
+          "tris": 24,
+          "surface_area": 26.241007131577135,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        }
+      }
+    }
+  },
+  "scoreboard": {
+    "file": "/assets/props/scoreboard.glb",
+    "bytes": 16148,
+    "uvPrimitivesAdded": 3,
+    "watertight": true,
+    "bboxSizeBobZUp": [
+      16.2,
+      2.2,
+      16.2
+    ],
+    "partCount": 3,
+    "inspect": {
+      "ok": true,
+      "parts": {
+        "board_frame": {
+          "faces": 232,
+          "watertight": true,
+          "components": 1,
+          "genus": 2,
+          "volume": 91.23489381402744,
+          "bbox_min": [
+            -8.100000381469727,
+            -1.100000023841858,
+            0
+          ],
+          "bbox_max": [
+            8.100000381469727,
+            1.100000023841858,
+            16.200000762939453
+          ],
+          "verts": 114,
+          "tris": 232,
+          "surface_area": 341.4922297242191,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        },
+        "board_screen": {
+          "faces": 12,
+          "watertight": true,
+          "components": 1,
+          "genus": 0,
+          "volume": 96.84399781894679,
+          "bbox_min": [
+            -7.099999904632568,
+            -0.550000011920929,
+            9.550000190734863
+          ],
+          "bbox_max": [
+            7.099999904632568,
+            0.550000011920929,
+            15.75
+          ],
+          "verts": 8,
+          "tris": 12,
+          "surface_area": 220.95999235153204,
+          "material": "default",
+          "boundary_edges": 0,
+          "non_manifold_edges": 0
+        },
+        "board_accent": {
+          "faces": 24,
+          "watertight": true,
+          "components": 2,
+          "genus": 0,
+          "volume": 15.314891362991252,
+          "bbox_min": [
+            -7.949999809265137,
+            -0.8600000143051147,
+            9.279999732971191
+          ],
+          "bbox_max": [
+            7.949999809265137,
+            0.8600000143051147,
+            15.699999809265137
+          ],
+          "verts": 16,
+          "tris": 24,
+          "surface_area": 129.12641358718838,
           "material": "default",
           "boundary_edges": 0,
           "non_manifold_edges": 0

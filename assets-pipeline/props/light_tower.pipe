@@ -1,0 +1,25 @@
+# Sculpted stadium floodlight pylon with octagonal tapered mast & dual lamp bank housing
+_base = box(1.9, 1.9, 1.2, z0=0)
+_mast_lo = cyl(0.54, 9.5, z0=1.0, segs=12)
+_mast_hi = cyl(0.38, 10.6, z0=10.2, segs=12)
+_collar = cyl(0.68, 0.45, z0=10.1, segs=12)
+_cross_arm = box(6.8, 0.65, 0.65, z0=19.8)
+_strut_l = box(2.4, 0.32, 0.32) | rot(0, -38, 0) | move(-1.4, 0, 19.0)
+_strut_r = box(2.4, 0.32, 0.32) | rot(0, 38, 0) | move(1.4, 0, 19.0)
+_housing_top = box(6.2, 0.85, 1.45, z0=20.4)
+_housing_bot = box(5.4, 0.85, 1.15, z0=18.55)
+
+tower_frame = _base
+  | add(_mast_lo)
+  | add(_mast_hi)
+  | add(_collar)
+  | add(_cross_arm)
+  | add(_strut_l)
+  | add(_strut_r)
+  | add(_housing_top)
+  | add(_housing_bot)
+  | mat(color=(0.88, 0.91, 0.95), metallic=0.24, roughness=0.4)
+
+tower_lamps = box(5.7, 0.25, 1.05, z0=20.6) | move(0, 0.45, 0)
+  | add(box(4.9, 0.25, 0.82, z0=18.72) | move(0, 0.45, 0))
+  | mat(color=(1.0, 0.98, 0.86), metallic=0.05, roughness=0.22)

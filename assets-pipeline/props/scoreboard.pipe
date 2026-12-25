@@ -1,0 +1,28 @@
+# Giant racecourse LED Jumbotron Scoreboard tower (watertight Y-up after export)
+_foot_l = box(2.2, 2.2, 1.0, z0=0) | move(-4.6, 0, 0)
+_foot_r = box(2.2, 2.2, 1.0, z0=0) | move(4.6, 0, 0)
+_leg_l = box(1.15, 1.15, 8.6, z0=0.8) | move(-4.6, 0, 0)
+_leg_r = box(1.15, 1.15, 8.6, z0=0.8) | move(4.6, 0, 0)
+_brace_mid = box(10.2, 0.72, 0.72, z0=4.2)
+_upper_beam = box(15.6, 1.5, 1.1, z0=8.6)
+_top_crown = box(16.2, 1.85, 0.55, z0=15.65)
+_side_l = box(0.75, 1.65, 7.6, z0=8.6) | move(-7.45, 0, 0)
+_side_r = box(0.75, 1.65, 7.6, z0=8.6) | move(7.45, 0, 0)
+
+board_frame = _upper_beam
+  | add(_foot_l)
+  | add(_foot_r)
+  | add(_leg_l)
+  | add(_leg_r)
+  | add(_brace_mid)
+  | add(_top_crown)
+  | add(_side_l)
+  | add(_side_r)
+  | mat(color=(0.91, 0.94, 0.98), metallic=0.18, roughness=0.4)
+
+board_screen = box(14.2, 1.1, 6.2, z0=9.55)
+  | mat(color=(0.06, 0.12, 0.24), metallic=0.15, roughness=0.32)
+
+board_accent = box(15.9, 1.72, 0.28, z0=15.42)
+  | add(box(15.9, 1.72, 0.28, z0=9.28))
+  | mat(color=(0.04, 0.56, 0.92), metallic=0.22, roughness=0.38)

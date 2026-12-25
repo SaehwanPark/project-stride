@@ -8,11 +8,16 @@ _side_l = box(0.42, 6.2, 4.2, z0=0) | move(-6.8, 0, 0)
 _side_r = box(0.42, 6.2, 4.2, z0=0) | move(6.8, 0, 0)
 _roof_post = box(0.32, 0.32, 5.6, z0=0)
 
+_back_fin = box(0.38, 1.0, 5.5, z0=0)
+
 stand_tiers = _tier1
   | add(_tier2)
   | add(_tier3)
   | add(_tier4)
   | add(_back_wall)
+  | add(_back_fin, at=(-5.2, 3.2, 0))
+  | add(_back_fin, at=(0, 3.2, 0))
+  | add(_back_fin, at=(5.2, 3.2, 0))
   | add(_side_l)
   | add(_side_r)
   | add(_roof_post, at=(-6.7, -2.6, 0))
@@ -20,8 +25,13 @@ stand_tiers = _tier1
   | add(_roof_post, at=(6.7, -2.6, 0))
   | mat(color=(0.86, 0.89, 0.93), metallic=0.05, roughness=0.72)
 
+_rib = box(0.42, 7.1, 0.36, z0=5.56)
 stand_canopy = box(14.8, 6.9, 0.38, z0=5.38)
   | add(box(14.8, 0.45, 0.68, z0=5.12) | move(0, -3.22, 0))
+  | add(_rib, at=(-6.6, 0, 0))
+  | add(_rib, at=(-2.2, 0, 0))
+  | add(_rib, at=(2.2, 0, 0))
+  | add(_rib, at=(6.6, 0, 0))
   | mat(color=(0.08, 0.56, 0.86), metallic=0.12, roughness=0.45)
 
 stand_trim = box(14.84, 0.52, 0.16, z0=5.68) | move(0, -3.22, 0)

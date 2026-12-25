@@ -1,0 +1,205 @@
+import * as THREE from 'three';
+
+export interface CinematicPostFxHandle {
+  readonly sceneTarget: THREE.WebGLRenderTarget;
+  readonly material: THREE.ShaderMaterial;
+  readonly quadScene: THREE.Scene;
+  readonly quadCamera: THREE.OrthographicCamera;
+  renderSceneAndFx(
+    renderer: THREE.WebGLRenderer,
+    scene: THREE.Scene,
+    camera: THREE.PerspectiveCamera,
+    outTarget: THREE.WebGLRenderTarget | null,
+    params: {
+      focusDist: number;
+      dofStrength: number;
+      motionBlur: number;
+      vignette: number;
+      elapsedSec: number;
+    },
+  ): void;
+  resize(width: number, height: number): void;
+  dispose(): void;
+}
+
+const POST_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+/**
+ * Combined Broadcast Cinematic Post-FX Shader (Linear HDR Space):
+ * 1. DepthTexture-driven Golden-Angle Bokeh Depth-of-Field (crisp hero, dreamy background!)
+ * 2. Edge-weighted Radial High-Speed Motion Blur (Uma Musume sprint velocity punch!)
+ * 3. Subtle Broadcast Vibrance & Soft Edge Vignette
+ */
+const POST_FRAG = /* glsl */ `
+  #include <packing>
+
+  uniform sampler2D tColor;
+  uniform sampler2D tDepth;
+  uniform vec2 uResolution;
+  uniform float uCameraNear;
+  uniform float uCameraFar;
+  uniform float uFocusDist;
+  uniform float uDofStrength;
+  uniform float uMotionBlur;
+  uniform float uVignette;
+  uniform float uTime;
+
+  varying vec2 vUv;
+
+  float linearViewDepth(vec2 uv) {
+    float raw = texture2D(tDepth, uv).x;
+    float viewZ = perspectiveDepthToViewZ(raw, uCameraNear, uCameraFar);
+    return -viewZ;
+  }
+
+  void main() {
+    vec2 centerVec = vUv - vec2(0.5);
+    float edgeDist = length(centerVec);
+
+    float depth = linearViewDepth(vUv);
+    // Keep foreground hero & immediate running lane razor sharp!
+    float distFromFocus = max(0.0, depth - uFocusDist - 1.8);
+    float backBlur = clamp(distFromFocus / 48.0, 0.0, 1.0);
+    // Gentle near-lens softening only if very close (< 40% focus dist)
+    float nearBlur = clamp((uFocusDist * 0.42 - depth) / max(1.0, uFocusDist * 0.42), 0.0, 1.0) * 0.45;
+    float coc = max(backBlur, nearBlur) * uDofStrength;
+
+    vec3 col = texture2D(tColor, vUv).rgb;
+
+    // 1. Depth-aware Bokeh DOF (8-tap golden-angle disc; suppresses foreground halo bleeding!)
+    if (coc > 0.0002) {
+      vec2 aspect = vec2(uResolution.y / max(1.0, uResolution.x), 1.0);
+      vec3 acc = col;
+      float wSum = 1.0;
+      const float GOLDEN = 2.3999632;
+      for (int i = 1; i <= 8; i++) {
+        float fi = float(i);
+        float r = sqrt(fi / 8.0) * coc;
+        float ang = fi * GOLDEN;
+        vec2 off = vec2(cos(ang), sin(ang)) * r * aspect;
+        vec2 suv = clamp(vUv + off, vec2(0.001), vec2(0.999));
+        float sDepth = linearViewDepth(suv);
+        // Strongly reject sharp foreground silhouettes from smearing outward into blurred sky
+        float w = mix(0.04, 1.0, smoothstep(depth - 1.4, depth + 0.8, sDepth));
+        acc += texture2D(tColor, suv).rgb * w;
+        wSum += w;
+      }
+      col = acc / wSum;
+    }
+
+    // 2. Smooth 12-tap interleaved Radial Speed Motion Blur (silky streak, zero ghost echoes!)
+    float blurMask = smoothstep(0.2, 0.68, edgeDist) * uMotionBlur;
+    if (blurMask > 0.001) {
+      vec2 dir = normalize(centerVec + vec2(1e-5)) * blurMask * 0.011;
+      float jitter = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+      vec3 mAcc = vec3(0.0);
+      float mSum = 0.0;
+      for (int i = 0; i < 12; i++) {
+        float fi = (float(i) + 0.5 + jitter * 0.6) / 12.0;
+        float w = 1.0 - fi * 0.55;
+        vec2 muv = clamp(vUv - dir * fi, vec2(0.001), vec2(0.999));
+        mAcc += texture2D(tColor, muv).rgb * w;
+        mSum += w;
+      }
+      col = mix(col, mAcc / mSum, 0.88);
+    }
+
+    // 3. Subtle Broadcast Color Vibrance (preserves crisp whites!)
+    float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col = mix(vec3(luma), col, 1.09);
+
+    // 4. Gentle warm-sunny anime edge vignette
+    float vig = 1.0 - smoothstep(0.46, 0.94, edgeDist) * uVignette;
+    col *= vig;
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+export const createCinematicPostFx = (
+  width: number,
+  height: number,
+): CinematicPostFxHandle => {
+  const safeW = Math.max(1, Math.floor(width));
+  const safeH = Math.max(1, Math.floor(height));
+
+  const depthTexture = new THREE.DepthTexture(safeW, safeH);
+  depthTexture.type = THREE.UnsignedIntType;
+
+  const sceneTarget = new THREE.WebGLRenderTarget(safeW, safeH, {
+    type: THREE.HalfFloatType,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: true,
+    depthTexture,
+  });
+
+  const material = new THREE.ShaderMaterial({
+    vertexShader: POST_VERT,
+    fragmentShader: POST_FRAG,
+    uniforms: {
+      tColor: { value: sceneTarget.texture },
+      tDepth: { value: depthTexture },
+      uResolution: { value: new THREE.Vector2(safeW, safeH) },
+      uCameraNear: { value: 0.15 },
+      uCameraFar: { value: 2000 },
+      uFocusDist: { value: 3.6 },
+      uDofStrength: { value: 0.002 },
+      uMotionBlur: { value: 0.0 },
+      uVignette: { value: 0.14 },
+      uTime: { value: 0.0 },
+    },
+    depthTest: false,
+    depthWrite: false,
+  });
+
+  const quadGeo = new THREE.PlaneGeometry(2, 2);
+  const quadMesh = new THREE.Mesh(quadGeo, material);
+  quadMesh.frustumCulled = false;
+  const quadScene = new THREE.Scene();
+  quadScene.add(quadMesh);
+  const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  return {
+    sceneTarget,
+    material,
+    quadScene,
+    quadCamera,
+    renderSceneAndFx(renderer, scene, camera, outTarget, params) {
+      renderer.setRenderTarget(sceneTarget);
+      renderer.clear();
+      renderer.render(scene, camera);
+
+      material.uniforms.tColor!.value = sceneTarget.texture;
+      material.uniforms.tDepth!.value = sceneTarget.depthTexture;
+      material.uniforms.uCameraNear!.value = camera.near;
+      material.uniforms.uCameraFar!.value = camera.far;
+      material.uniforms.uFocusDist!.value = params.focusDist;
+      material.uniforms.uDofStrength!.value = params.dofStrength;
+      material.uniforms.uMotionBlur!.value = params.motionBlur;
+      material.uniforms.uVignette!.value = params.vignette;
+      material.uniforms.uTime!.value = params.elapsedSec;
+
+      renderer.setRenderTarget(outTarget);
+      renderer.render(quadScene, quadCamera);
+    },
+    resize(w, h) {
+      const rw = Math.max(1, Math.floor(w));
+      const rh = Math.max(1, Math.floor(h));
+      sceneTarget.setSize(rw, rh);
+      material.uniforms.uResolution!.value.set(rw, rh);
+    },
+    dispose() {
+      sceneTarget.dispose();
+      depthTexture.dispose();
+      quadGeo.dispose();
+      material.dispose();
+    },
+  };
+};

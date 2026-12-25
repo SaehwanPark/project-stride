@@ -8,6 +8,9 @@ import {
   type SplineSample,
 } from '@sim/track-math';
 import { createAnimeToonMaterial, createViewRng } from './toon-utils';
+import { createFoliageCardAssets, type FoliageCardAssets } from './foliage-cards';
+
+type StadiumPropKind = PropKind | 'scoreboard' | 'light_tower' | 'distance_pole';
 
 const configureCanvasTex = (canvas: HTMLCanvasElement, repeatY = true): THREE.CanvasTexture => {
   const tex = new THREE.CanvasTexture(canvas);
@@ -60,12 +63,12 @@ const FOLIAGE_FRAG = /* glsl */ `
     float dapple = sin(vWorldPos.x * 1.45) * cos(vWorldPos.z * 1.35) * 0.06;
     float v = lightBand + dapple;
 
-    vec3 col = mix(toLin(uShadeColor), toLin(uMidColor), smoothstep(0.32, 0.52, v));
-    col = mix(col, toLin(uLitColor), smoothstep(0.58, 0.78, v));
+    vec3 col = mix(uShadeColor, uMidColor, smoothstep(0.32, 0.52, v));
+    col = mix(col, uLitColor, smoothstep(0.58, 0.78, v));
 
     // Soft sunlit backlit edge glow on foliage silhouette
     float rim = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 3.0) * smoothstep(0.2, 0.9, crownTop);
-    col += toLin(uLitColor) * rim * 0.22;
+    col += uLitColor * rim * 0.22;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -336,6 +339,91 @@ const createGrandstandBannerTexture = (label: string, bgHex: string, accentHex: 
   return configureCanvasTex(canvas, false);
 };
 
+const createJumbotronTexture = (totalLenMeters: number): THREE.CanvasTexture => {
+  const w = 1024;
+  const h = 448;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#041226');
+  bg.addColorStop(0.5, '#072247');
+  bg.addColorStop(1, '#041226');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Crisp LED broadcast scanlines
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
+  for (let y = 0; y < h; y += 8) {
+    ctx.fillRect(0, y, w, 3);
+  }
+
+  // Cyan outer frame & racing header strip
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(18, 18, w - 36, h - 36);
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(28, 28, w - 56, 86);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(28, 108, w - 56, 10);
+
+  // Checkered racing badge
+  const sq = 16;
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 4; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#0f172a';
+      ctx.fillRect(42 + c * sq, 32 + r * sq, sq, sq);
+      ctx.fillRect(w - 42 - 4 * sq + c * sq, 32 + r * sq, sq, sq);
+    }
+  }
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'italic 900 46px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('PROJECT STRIDE  ·  GRAND PRIX', w * 0.5, 70);
+
+  ctx.fillStyle = '#e0f2fe';
+  ctx.font = '800 42px system-ui, -apple-system, sans-serif';
+  ctx.fillText('COASTAL SHRINE CUP', w * 0.5, 194);
+
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'italic 900 76px system-ui, -apple-system, sans-serif';
+  ctx.fillText(`LIVE  ·  ${Math.round(totalLenMeters).toLocaleString('en-US')}m`, w * 0.5, 294);
+
+  // Surface indicator bar matching the course rhythm
+  const bands = ['#334155', '#22c55e', '#d97706', '#334155', '#06b6d4', '#cbd5e1', '#334155'];
+  const bw = (w - 140) / bands.length;
+  bands.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(70 + i * bw, 368, bw - 6, 26);
+  });
+
+  return configureCanvasTex(canvas, false);
+};
+
+const createDistanceDiscTexture = (digit: string): THREE.CanvasTexture => {
+  const discCanvas = document.createElement('canvas');
+  discCanvas.width = 128;
+  discCanvas.height = 128;
+  const dCtx = discCanvas.getContext('2d')!;
+  dCtx.fillStyle = '#ffffff';
+  dCtx.beginPath();
+  dCtx.arc(64, 64, 58, 0, Math.PI * 2);
+  dCtx.fill();
+  dCtx.strokeStyle = '#ef4444';
+  dCtx.lineWidth = 10;
+  dCtx.stroke();
+  dCtx.fillStyle = '#0f172a';
+  dCtx.font = '900 44px system-ui, sans-serif';
+  dCtx.textAlign = 'center';
+  dCtx.textBaseline = 'middle';
+  dCtx.fillText(digit, 64, 66);
+  return configureCanvasTex(discCanvas, false);
+};
+
 const createGraphicFlagTexture = (baseHex: string, stripeHex: string, badge: string): THREE.CanvasTexture => {
   const w = 256;
   const h = 128;
@@ -491,16 +579,16 @@ const SUNBEAM_FRAG = /* glsl */ `
   }
 `;
 
-/** Lush organic woodland canopy tunnel with painterly Ghibli/Cygames foliage + golden sunbeams! */
-const buildLushForestTunnel = (track: CompiledTrack, group: THREE.Group): void => {
+/** Lush organic woodland canopy tunnel with painterly alpha-cutout foliage cards + golden sunbeams! */
+const buildLushForestTunnel = (
+  track: CompiledTrack,
+  group: THREE.Group,
+  foliage: FoliageCardAssets,
+): void => {
   const rng = createViewRng(777);
   const bankMat = createAnimeToonMaterial(0x46883e);
   const trunkMat = createAnimeToonMaterial(0x5a3e2e);
-  const leafMatRich = createFoliageMaterial(0x88eb62, 0x329f4e, 0x1d6245);
-  const leafMatDeep = createFoliageMaterial(0x64d262, 0x268649, 0x18523e);
-  const sakuraMat = createFoliageMaterial(0xfff4f9, 0xffbcd8, 0xd47da9);
 
-  const puffGeo = new THREE.SphereGeometry(1, 14, 12);
   const trunkGeo = new THREE.CylinderGeometry(0.42, 0.72, 12, 8);
   const beamGeo = new THREE.ConeGeometry(4.2, 23, 14, 1, true);
   const beamMat = new THREE.ShaderMaterial({
@@ -555,7 +643,7 @@ const buildLushForestTunnel = (track: CompiledTrack, group: THREE.Group): void =
         }
       }
 
-      // Layered painterly woodland canopy puffs
+      // Layered alpha-cutout painted woodland canopy clusters
       const archPuffs = 7;
       for (let k = 0; k < archPuffs; k++) {
         const frac = k / (archPuffs - 1);
@@ -563,15 +651,21 @@ const buildLushForestTunnel = (track: CompiledTrack, group: THREE.Group): void =
         const rX = hw + 6.8 + (rng() - 0.5) * 1.4;
         const rY = 11.2 + Math.sin(ang) * 3.0 + (rng() - 0.5) * 1.2;
         const rPick = rng();
-        const mat = rPick > 0.85 ? sakuraMat : rPick > 0.4 ? leafMatRich : leafMatDeep;
-        const puff = new THREE.Mesh(puffGeo, mat);
+        const mat =
+          rPick > 0.85
+            ? foliage.sakuraMat
+            : rPick > 0.4
+              ? foliage.forestMat
+              : foliage.forestDeepMat;
+        const puff = new THREE.Mesh(foliage.clusterGeo, mat);
         puff.position.set(
           s.position.x + s.right.x * Math.cos(ang) * rX,
           s.position.y + Math.sin(ang) * rY + 2.9,
           s.position.z + s.right.z * Math.cos(ang) * rX,
         );
-        const sc = 3.2 + rng() * 2.1;
-        puff.scale.set(sc * 1.22, sc * 0.84, sc * 1.28);
+        puff.rotation.y = rng() * Math.PI * 2;
+        const sc = 3.1 + rng() * 1.9;
+        puff.scale.set(sc * 1.2, sc * 0.88, sc * 1.22);
         group.add(puff);
       }
 
@@ -603,7 +697,7 @@ const buildLushForestTunnel = (track: CompiledTrack, group: THREE.Group): void =
 };
 
 /** Coastal islands with sandy beach -> cliff rock strata -> vibrant emerald meadow vertex colors! */
-const buildSculptedIslands = (group: THREE.Group): void => {
+const buildSculptedIslands = (group: THREE.Group, foliage: FoliageCardAssets): void => {
   const rng = createViewRng(5512);
   const sandMat = createAnimeToonMaterial(0xf5dfad);
   const foamMat = new THREE.MeshBasicMaterial({
@@ -613,7 +707,6 @@ const buildSculptedIslands = (group: THREE.Group): void => {
     depthWrite: false,
   });
   const cedarMat = createFoliageMaterial(0x88e662, 0x329e4c, 0x1d5f42);
-  const sakuraMat = createFoliageMaterial(0xfff4f9, 0xffbdd9, 0xd47da9);
   const trunkMat = createAnimeToonMaterial(0x593d2e);
   const cliffMat = createAnimeToonMaterial(0x7e8899);
   const grassStrataMat = new THREE.MeshToonMaterial({ vertexColors: true });
@@ -681,9 +774,8 @@ const buildSculptedIslands = (group: THREE.Group): void => {
     foam.position.set(cx, -3.62, cz);
     group.add(foam);
 
-    // Painterly multi-puff clustered trees
+    // Painterly alpha-cutout card cluster trees
     const treeCount = Math.min(28, Math.floor(radius * 0.36));
-    const crownGeo = new THREE.SphereGeometry(1, 12, 10);
     const trunkGeo = new THREE.CylinderGeometry(0.4, 0.65, 5.2, 6);
     for (let t = 0; t < treeCount; t++) {
       const ang = rng() * Math.PI * 2;
@@ -695,18 +787,20 @@ const buildSculptedIslands = (group: THREE.Group): void => {
       if (ly < 0.2) continue;
 
       const isSakura = rng() > 0.72;
-      const mat = isSakura ? sakuraMat : cedarMat;
+      const mat = isSakura ? foliage.sakuraMat : rng() > 0.4 ? foliage.forestMat : foliage.forestDeepMat;
       const trunk = new THREE.Mesh(trunkGeo, trunkMat);
       trunk.position.set(cx + lx, ly + 1.5, cz + lz);
       group.add(trunk);
 
-      const sc = 3.2 + rng() * 2.8;
-      const c1 = new THREE.Mesh(crownGeo, mat);
+      const sc = 3.0 + rng() * 2.5;
+      const c1 = new THREE.Mesh(foliage.clusterGeo, mat);
       c1.position.set(cx + lx, ly + 4.8 + sc * 0.35, cz + lz);
-      c1.scale.set(sc * 1.18, sc * 0.85, sc * 1.12);
-      const c2 = new THREE.Mesh(crownGeo, mat);
+      c1.rotation.y = rng() * Math.PI * 2;
+      c1.scale.set(sc * 1.15, sc * 0.88, sc * 1.12);
+      const c2 = new THREE.Mesh(foliage.clusterGeo, mat);
       c2.position.set(cx + lx + sc * 0.55, ly + 4.4 + sc * 0.2, cz + lz - sc * 0.3);
-      c2.scale.set(sc * 0.78, sc * 0.65, sc * 0.78);
+      c2.rotation.y = rng() * Math.PI * 2;
+      c2.scale.set(sc * 0.78, sc * 0.68, sc * 0.78);
       group.add(c1, c2);
     }
 
@@ -801,6 +895,7 @@ const buildSculptedIslands = (group: THREE.Group): void => {
 const buildFestivalDetails = (
   track: CompiledTrack,
   group: THREE.Group,
+  foliage: FoliageCardAssets,
 ): {
   update: (elapsedSec: number) => void;
   dispose: () => void;
@@ -919,11 +1014,8 @@ const buildFestivalDetails = (
     group.add(tufts);
   }
 
-  // Blooming painterly multi-puff sakura avenues framing shrine torii stairs!
+  // Blooming painterly alpha-cutout sakura avenues framing shrine torii stairs!
   const trunkMat = createAnimeToonMaterial(0x4e3228);
-  const sakuraMat = createFoliageMaterial(0xfff0f6, 0xffa6ce, 0xc15c8f);
-  const sakuraBrightMat = createFoliageMaterial(0xfff8fb, 0xffc6df, 0xd476a4);
-  const crownGeo = new THREE.SphereGeometry(1, 14, 12);
   const tGeo = new THREE.CylinderGeometry(0.28, 0.48, 5.2, 8);
   for (let t = 0.78; t <= 0.92; t += 0.028) {
     const s = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
@@ -937,85 +1029,23 @@ const buildFestivalDetails = (
 
       const cx = s.position.x + s.right.x * side * (hw - 0.5);
       const cz = s.position.z + s.right.z * side * (hw - 0.5);
-      const c1 = new THREE.Mesh(crownGeo, side > 0 ? sakuraMat : sakuraBrightMat);
+      const c1 = new THREE.Mesh(
+        foliage.clusterGeo,
+        side > 0 ? foliage.sakuraMat : foliage.sakuraBrightMat,
+      );
       c1.position.set(cx, s.position.y + 5.7, cz);
-      c1.scale.set(2.55, 1.72, 2.55);
-      const c2 = new THREE.Mesh(crownGeo, sakuraBrightMat);
+      c1.rotation.y = rng() * Math.PI * 2;
+      c1.scale.set(2.35, 1.65, 2.35);
+      const c2 = new THREE.Mesh(foliage.clusterGeo, foliage.sakuraBrightMat);
       c2.position.set(cx - s.right.x * side * 1.2, s.position.y + 6.45, cz - s.right.z * side * 1.2);
-      c2.scale.set(1.85, 1.32, 1.85);
-      const c3 = new THREE.Mesh(crownGeo, sakuraMat);
+      c2.rotation.y = rng() * Math.PI * 2;
+      c2.scale.set(1.78, 1.3, 1.78);
+      const c3 = new THREE.Mesh(foliage.clusterGeo, foliage.sakuraMat);
       c3.position.set(cx + s.right.x * side * 1.05, s.position.y + 5.1, cz + s.right.z * side * 1.05);
-      c3.scale.set(2.0, 1.28, 2.0);
+      c3.rotation.y = rng() * Math.PI * 2;
+      c3.scale.set(1.9, 1.26, 1.9);
       group.add(c1, c2, c3);
     }
-  }
-
-  // Iconic Uma Musume-style striped distance marker poles (200m, 400m, 600m, 800m, 1000m, 1200m)
-  const poleWhiteMat = createAnimeToonMaterial(0xffffff);
-  const poleRedMat = createAnimeToonMaterial(0xef4444);
-  const totalLen = track.totalLength as number;
-  for (let distRem = 200; distRem <= totalLen - 150; distRem += 200) {
-    const tMarker = 1 - distRem / totalLen;
-    if (tMarker <= 0.04 || tMarker >= 0.96) continue;
-    const ms = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tMarker);
-    const hw = (ms.width as number) * 0.5 + 0.95;
-    const mx = ms.position.x - ms.right.x * hw;
-    const mz = ms.position.z - ms.right.z * hw;
-    for (let seg = 0; seg < 4; seg++) {
-      const part = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.11, 0.85, 8),
-        seg % 2 === 0 ? poleRedMat : poleWhiteMat,
-      );
-      part.position.set(mx, ms.position.y + 0.42 + seg * 0.85, mz);
-      group.add(part);
-    }
-    const discCanvas = document.createElement('canvas');
-    discCanvas.width = 128;
-    discCanvas.height = 128;
-    const dCtx = discCanvas.getContext('2d')!;
-    dCtx.fillStyle = '#ffffff';
-    dCtx.beginPath();
-    dCtx.arc(64, 64, 58, 0, Math.PI * 2);
-    dCtx.fill();
-    dCtx.strokeStyle = '#ef4444';
-    dCtx.lineWidth = 10;
-    dCtx.stroke();
-    dCtx.fillStyle = '#0f172a';
-    dCtx.font = '900 44px system-ui, sans-serif';
-    dCtx.textAlign = 'center';
-    dCtx.textBaseline = 'middle';
-    dCtx.fillText(String(Math.round(distRem / 100)), 64, 66);
-    const discTex = configureCanvasTex(discCanvas, false);
-    const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.55, 16),
-      new THREE.MeshBasicMaterial({ map: discTex, side: THREE.DoubleSide }),
-    );
-    disc.position.set(mx, ms.position.y + 3.9, mz);
-    disc.rotation.y = Math.atan2(-ms.forward.x, -ms.forward.z);
-    group.add(disc);
-  }
-
-  // Sleek tall stadium floodlight towers behind start/finish arena (Uma Musume skyline!)
-  const towerMat = createAnimeToonMaterial(0xe2e8f0);
-  const lampHeadMat = new THREE.MeshBasicMaterial({ color: 0xfefce8 });
-  for (const [tPos, lat] of [
-    [0.04, -22],
-    [0.06, 22],
-    [0.95, -22],
-    [0.95, 22],
-  ] as const) {
-    const ts = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tPos);
-    const tx = ts.position.x + ts.right.x * lat;
-    const tz = ts.position.z + ts.right.z * lat;
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.56, 20, 8), towerMat);
-    mast.position.set(tx, ts.position.y + 10, tz);
-    const rack = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.2, 0.65), towerMat);
-    rack.position.set(tx, ts.position.y + 19.6, tz);
-    rack.rotation.y = Math.atan2(ts.right.x * -Math.sign(lat), ts.right.z * -Math.sign(lat));
-    const lamps = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 1.7), lampHeadMat);
-    lamps.position.set(0, 0, 0.36);
-    rack.add(lamps);
-    group.add(mast, rack);
   }
 
   // Shortcut chevron signboards
@@ -1172,10 +1202,11 @@ export const buildTrackWorld = (
     group.add(decal);
   }
 
-  buildLushForestTunnel(track, group);
+  const foliage = createFoliageCardAssets();
+  buildLushForestTunnel(track, group, foliage);
 
   if (track.biome === 'coastal_shrine') {
-    buildSculptedIslands(group);
+    buildSculptedIslands(group, foliage);
   } else {
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(1800, 1800),
@@ -1187,16 +1218,18 @@ export const buildTrackWorld = (
     group.add(ground);
   }
 
-  const festival = buildFestivalDetails(track, group);
+  const festival = buildFestivalDetails(track, group, foliage);
   const propGroup = new THREE.Group();
   group.add(propGroup);
 
   const bannerTex = createStartBannerTexture();
   const standBannerA = createGrandstandBannerTexture('STRIDE GRAND PRIX', '#025ea8', '#facc15');
   const standBannerB = createGrandstandBannerTexture('COASTAL SHRINE CUP', '#b91c1c', '#fde047');
+  const jumbotronTex = createJumbotronTexture(track.totalLength as number);
+  const distanceDiscTextures: THREE.CanvasTexture[] = [];
   let loadedPropKinds = 0;
   const loader = new GLTFLoader();
-  const propKinds: readonly PropKind[] = [
+  const propKinds: readonly StadiumPropKind[] = [
     'start_gate',
     'guardrail',
     'bridge_pillar',
@@ -1204,11 +1237,14 @@ export const buildTrackWorld = (
     'grandstand',
     'lantern',
     'stairs_step',
+    'scoreboard',
+    'light_tower',
+    'distance_pole',
   ];
 
   const loadPropModels = async (): Promise<void> => {
-    const templates = new Map<PropKind, THREE.Group>();
-    const templateMaxY = new Map<PropKind, number>();
+    const templates = new Map<StadiumPropKind, THREE.Group>();
+    const templateMaxY = new Map<StadiumPropKind, number>();
 
     await Promise.all(
       propKinds.map(async (kind) => {
@@ -1226,6 +1262,9 @@ export const buildTrackWorld = (
                   if (kind === 'lantern' && obj.name.includes('glow')) {
                     m.emissive = new THREE.Color(0xffb703);
                     m.emissiveIntensity = 2.6;
+                  } else if (kind === 'light_tower' && obj.name.includes('lamps')) {
+                    m.emissive = new THREE.Color(0xfff8dc);
+                    m.emissiveIntensity = 1.6;
                   }
                 }
               }
@@ -1347,6 +1386,15 @@ export const buildTrackWorld = (
           rowStrip.translateZ((2.5 - r * 1.15) * anchor.scale);
           propGroup.add(rowStrip);
         }
+
+        // Ground coastal bay grandstands firmly with concrete pier foundations
+        const pierDeck = new THREE.Mesh(
+          new THREE.BoxGeometry(14.8 * anchor.scale, 12.1, 7.6 * anchor.scale),
+          createAnimeToonMaterial(0xdbe3ec),
+        );
+        pierDeck.position.set(baseX, baseY - 6.02, baseZ);
+        pierDeck.rotation.y = yaw;
+        propGroup.add(pierDeck);
       }
 
       // Dress torii_gate with sacred braided shimenawa rope & white shide paper zigzags!
@@ -1410,6 +1458,101 @@ export const buildTrackWorld = (
       }
     }
 
+    // Giant Bob LED Jumbotron Scoreboards flanking the start/finish arena (grounded on bay piers!)
+    const boardTpl = templates.get('scoreboard');
+    const pierMat = createAnimeToonMaterial(0xdbe3ec);
+    if (boardTpl) {
+      const screenMat = new THREE.MeshBasicMaterial({ map: jumbotronTex, side: THREE.FrontSide });
+      const legPierGeo = new THREE.BoxGeometry(2.6, 12.1, 2.6);
+      for (const [tPos, lat] of [
+        [0.088, -21.5],
+        [0.935, -21.5],
+      ] as const) {
+        const bs = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tPos);
+        const bx = bs.position.x + bs.right.x * lat;
+        const bz = bs.position.z + bs.right.z * lat;
+        const yaw = Math.atan2(-bs.forward.x, -bs.forward.z) - Math.sign(lat) * 0.34;
+        const holder = new THREE.Group();
+        holder.position.set(bx, bs.position.y, bz);
+        holder.rotation.y = yaw;
+        holder.scale.setScalar(0.92);
+        holder.add(boardTpl.clone(true));
+
+        for (const legX of [-4.6, 4.6]) {
+          const pier = new THREE.Mesh(legPierGeo, pierMat);
+          pier.position.set(legX, -6.02, 0);
+          holder.add(pier);
+        }
+
+        const frontScreen = new THREE.Mesh(new THREE.PlaneGeometry(13.8, 5.9), screenMat);
+        frontScreen.position.set(0, 12.65, 0.58);
+        const backScreen = new THREE.Mesh(new THREE.PlaneGeometry(13.8, 5.9), screenMat);
+        backScreen.position.set(0, 12.65, -0.58);
+        backScreen.rotation.y = Math.PI;
+        holder.add(frontScreen, backScreen);
+        propGroup.add(holder);
+      }
+    }
+
+    // Bob sculpted stadium floodlight pylons framing start/finish straight (grounded on bay piers!)
+    const towerTpl = templates.get('light_tower');
+    if (towerTpl) {
+      const towerPierGeo = new THREE.BoxGeometry(2.3, 12.1, 2.3);
+      for (const [tPos, lat] of [
+        [0.04, -22],
+        [0.06, 22],
+        [0.95, -22],
+        [0.95, 22],
+      ] as const) {
+        const ts = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tPos);
+        const holder = new THREE.Group();
+        holder.position.set(
+          ts.position.x + ts.right.x * lat,
+          ts.position.y,
+          ts.position.z + ts.right.z * lat,
+        );
+        // tower_lamps faces local -Z in glTF Y-up; point local +Z away from track center
+        holder.rotation.y = Math.atan2(ts.right.x * Math.sign(lat), ts.right.z * Math.sign(lat));
+        holder.add(towerTpl.clone(true));
+        const pier = new THREE.Mesh(towerPierGeo, pierMat);
+        pier.position.set(0, -6.02, 0);
+        holder.add(pier);
+        propGroup.add(holder);
+      }
+    }
+
+    // Bob beveled distance marker poles (200m, 400m, 600m, 800m, 1000m, 1200m)
+    const poleTpl = templates.get('distance_pole');
+    if (poleTpl) {
+      const totalLen = track.totalLength as number;
+      for (let distRem = 200; distRem <= totalLen - 150; distRem += 200) {
+        const tMarker = 1 - distRem / totalLen;
+        if (tMarker <= 0.04 || tMarker >= 0.96) continue;
+        const ms = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tMarker);
+        const hw = (ms.width as number) * 0.5 + 0.95;
+        const holder = new THREE.Group();
+        holder.position.set(
+          ms.position.x - ms.right.x * hw,
+          ms.position.y,
+          ms.position.z - ms.right.z * hw,
+        );
+        holder.rotation.y = Math.atan2(-ms.forward.x, -ms.forward.z);
+        holder.add(poleTpl.clone(true));
+
+        const discTex = createDistanceDiscTexture(String(Math.round(distRem / 100)));
+        distanceDiscTextures.push(discTex);
+        const discMat = new THREE.MeshBasicMaterial({ map: discTex, side: THREE.FrontSide });
+        // Bob _disc spans local z ∈ [-0.09, +0.09] after Y-up export; mount faces strictly outside
+        const frontDisc = new THREE.Mesh(new THREE.CircleGeometry(0.54, 20), discMat);
+        frontDisc.position.set(0, 3.92, 0.115);
+        const backDisc = new THREE.Mesh(new THREE.CircleGeometry(0.54, 20), discMat);
+        backDisc.position.set(0, 3.92, -0.115);
+        backDisc.rotation.y = Math.PI;
+        holder.add(frontDisc, backDisc);
+        propGroup.add(holder);
+      }
+    }
+
     onPropsLoaded?.(loadedPropKinds);
   };
 
@@ -1422,6 +1565,7 @@ export const buildTrackWorld = (
     },
     update(elapsedSec) {
       surfaceTextures.shallow_water.offset.y = -elapsedSec * 0.28;
+      foliage.updateTime(elapsedSec);
       festival.update(elapsedSec);
     },
     dispose() {
@@ -1431,6 +1575,9 @@ export const buildTrackWorld = (
       bannerTex.dispose();
       standBannerA.dispose();
       standBannerB.dispose();
+      jumbotronTex.dispose();
+      distanceDiscTextures.forEach((t) => t.dispose());
+      foliage.dispose();
       festival.dispose();
       skirtMat.dispose();
       checkerMat.dispose();

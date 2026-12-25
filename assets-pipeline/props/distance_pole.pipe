@@ -1,0 +1,17 @@
+# Racecourse beveled distance marker post (footing + post + circular disc frame)
+_foot = cyl(0.28, 0.36, z0=0, segs=12)
+_post = cyl(0.11, 3.65, z0=0.3, segs=12)
+_disc = cyl(0.62, 0.18, z0=0, segs=20) | rot(90, 0, 0) | move(0, 0.09, 3.92)
+_collar = cyl(0.16, 0.18, z0=3.26, segs=12)
+
+pole_body = _foot
+  | add(_post)
+  | add(_collar)
+  | add(_disc)
+  | mat(color=(0.95, 0.97, 0.99), metallic=0.08, roughness=0.45)
+
+_ring = cyl(0.66, 0.12, z0=0, segs=20) | rot(90, 0, 0) | move(0, 0.06, 3.92)
+_band = cyl(0.13, 0.72, z0=1.2, segs=12) | add(cyl(0.13, 0.72, z0=2.55, segs=12))
+pole_stripe = _band
+  | add(_ring)
+  | mat(color=(0.92, 0.24, 0.22), metallic=0.05, roughness=0.42)
