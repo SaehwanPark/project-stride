@@ -1,3 +1,5 @@
+import type { CompiledTrack } from '@sim/track-math';
+import { sceneryAt } from './scenery';
 import { createEffortVoice } from './effort-voice';
 import { createFieldAudio } from './field-audio';
 import { RaceMix } from './race-mix';
@@ -12,7 +14,7 @@ export interface AudioEngine {
   setMuted(muted: boolean): void;
   readonly activeRivals: number;
   readonly isMuted: boolean;
-  update(snapshot: WorldSnapshot, events: readonly DomainEvent[]): void;
+  update(snapshot: WorldSnapshot, events: readonly DomainEvent[], track?: CompiledTrack): void;
   dispose(): void;
 }
 
@@ -118,12 +120,13 @@ export const createAudioEngine = (): AudioEngine => {
     get isMuted() {
       return muted;
     },
-    update(snapshot, events) {
+    update(snapshot, events, track) {
       if (!ctx || !mix || muted || ctx.state !== 'running') return;
       const player = snapshot.runners.find((r) => r.isPlayer);
       if (!player) return;
 
-      mix.rush(player.speed, player.aero.tag === 'drafting');
+      const place = track && sceneryAt(track, player);
+      mix.rush(player.speed, player.aero.tag === 'drafting', place?.forest, place?.coast);
 
       voice?.update(player, mix.effects);
 

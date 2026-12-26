@@ -1,3 +1,4 @@
+import { sceneryAt } from './scenery';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -183,8 +184,9 @@ export const createBasicScene = (
 
         const light = options?.poseOverride?.lighting;
         const progress = focus.progress01;
-        const forest = light ? Number(light === 'forest') : lightBand(progress, 0.132, 0.32);
-        const coast = light ? Number(light === 'coast') : lightBand(progress, 0.318, 0.58);
+        const place = sceneryAt(track, focus);
+        const forest = light ? Number(light === 'forest') : place.forest;
+        const coast = light ? Number(light === 'coast') : place.coast;
         const back = light ? Number(light === 'backlight') : lightBand(progress, 0.79, 0.91);
         sun.intensity = 1.98 - 0.86 * forest + 0.11 * coast;
         hemi.intensity = 1.02 + 0.18 * coast + 0.22 * back;
