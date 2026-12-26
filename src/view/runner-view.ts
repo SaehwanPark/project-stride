@@ -109,7 +109,7 @@ interface FlowingHairPivot {
 interface ArticulatedRig {
   readonly root: THREE.Group;
   readonly bodyPivot: THREE.Group;
-  readonly equip?: ReturnType<typeof shoeRack>;
+  readonly equip: ReturnType<typeof shoeRack>;
   readonly hips: THREE.Group;
   readonly chest: THREE.Group;
   readonly head: THREE.Group;
@@ -873,6 +873,7 @@ const buildArticulatedRig = (
   const sockMat = createAnimeMToonMaterial(sockHex, 'cloth', { transparent, opacity });
   const hairMat = createAnimeMToonMaterial(0xffffff, 'hair', {
     map: hairTex,
+    shadeColor: new THREE.Color(hairHex).multiplyScalar(1.65),
     matcap: hairMc,
     angelRingColor: new THREE.Color(hairHex).lerp(new THREE.Color(0xffffff), 0.72),
     transparent,
@@ -1324,7 +1325,7 @@ const buildArticulatedRig = (
   };
   const legLPair = makeLeg(1);
   const legRPair = makeLeg(-1);
-  let equip: ReturnType<typeof shoeRack> | undefined;
+  let equip: ReturnType<typeof shoeRack>;
   {
     // All competitors share the running rig, including the shoe contact points.
     for (const part of [earLeft, earRight, tailRoot, backBow, frontRibbon, skirtMesh, petticoatMesh,
@@ -1337,7 +1338,8 @@ const buildArticulatedRig = (
     }
     const tie = hairPivots[0]?.pivot;
     if (bibNumber === 3) {
-      tie?.scale.set(1.05, 0.39, 0.64);
+      tie?.scale.set(0.85, 0.55, 0.44);
+      if (tie) tie.position.y -= 0.06;
     } else if (bibNumber === 5 || bibNumber === 6) {
       // Single high knot or paired low knots.
       for (const lock of hairPivots) {
@@ -1350,10 +1352,10 @@ const buildArticulatedRig = (
         head.add(knot);
       }
     } else if (bibNumber === 7) {
-      tie?.scale.set(0.88, 0.22, 0.51);
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.172, 0.165, 0.055, 24, 1, true), primaryMat);
-      band.position.y = 0.195;
-      band.scale.z = 1.08;
+      if (tie) tie.visible = false;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.171, 0.175, 0.055, 24, 1, true), primaryMat);
+      band.position.y = 0.192;
+      band.scale.set(1.05, 1, 1.12);
       head.add(band);
     } else if (bibNumber === 8 && hairPivots[1]) {
       const tail = hairPivots[1].pivot;
@@ -1417,7 +1419,7 @@ const buildArticulatedRig = (
   return {
     root,
     bodyPivot,
-    ...(equip ? { equip } : {}),
+    equip,
     ...(bibNumber === 1 && hairPivots[0] ? { flexHair: bindPonytail(hairPivots[0].pivot) } : {}),
     hips,
     chest,
@@ -1516,7 +1518,7 @@ export const createRunnerViewPool = (
 ): RunnerViewPool => {
   const rigs = new Map<string, ArticulatedRig>();
   const ghostRig = buildArticulatedRig(0xe0f2fe, 0x38bdf8, 0, 0, true);
-  ghostRig.equip?.(asShoeId('tempo_hybrid'));
+  ghostRig.equip(asShoeId('tempo_hybrid'));
   // No live team materials, bib numbers, or competing contact shadows on a PB.
   const ghostBody = new THREE.MeshBasicMaterial({
     color: 0x91f3ff, depthWrite: false, transparent: true, opacity: 0.19,
@@ -2031,7 +2033,7 @@ export const createRunnerViewPool = (
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
         const rig = getOrCreate(r, i);
-        rig.equip?.(r.shoeId);
+        rig.equip(r.shoeId);
         let tooCloseToLens = false;
         if (r !== focus && cameraPos && focus) {
           const dx = r.worldPos.x - cameraPos.x;

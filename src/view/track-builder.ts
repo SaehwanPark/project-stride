@@ -1,3 +1,6 @@
+import { createScoreboard } from './scoreboard';
+import { metersLeft } from './race-calls';
+import type { WorldSnapshot } from '@shared/index';
 import { buildRoadEdges } from './road-edges';
 import { deckStrip, surfaceBands } from '@sim/tread';
 import { floodFilm, roadMesh } from './road-materials';
@@ -330,71 +333,6 @@ const createGrandstandBannerTexture = (label: string, bgHex: string, accentHex: 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(label, w * 0.54, h * 0.52);
-
-  return configureCanvasTex(canvas, false);
-};
-
-const createJumbotronTexture = (totalLenMeters: number): THREE.CanvasTexture => {
-  const w = 1024;
-  const h = 448;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-
-  const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, '#041226');
-  bg.addColorStop(0.5, '#072247');
-  bg.addColorStop(1, '#041226');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
-
-  // Crisp LED broadcast scanlines
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
-  for (let y = 0; y < h; y += 8) {
-    ctx.fillRect(0, y, w, 3);
-  }
-
-  // Cyan outer frame & racing header strip
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 14;
-  ctx.strokeRect(18, 18, w - 36, h - 36);
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(28, 28, w - 56, 86);
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(28, 108, w - 56, 10);
-
-  // Checkered racing badge
-  const sq = 16;
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 4; c++) {
-      ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#0f172a';
-      ctx.fillRect(42 + c * sq, 32 + r * sq, sq, sq);
-      ctx.fillRect(w - 42 - 4 * sq + c * sq, 32 + r * sq, sq, sq);
-    }
-  }
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'italic 900 46px system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('PROJECT STRIDE  ·  GRAND PRIX', w * 0.5, 70);
-
-  ctx.fillStyle = '#e0f2fe';
-  ctx.font = '800 42px system-ui, -apple-system, sans-serif';
-  ctx.fillText('COASTAL SHRINE CUP', w * 0.5, 194);
-
-  ctx.fillStyle = '#facc15';
-  ctx.font = 'italic 900 76px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`LIVE  ·  ${Math.round(totalLenMeters).toLocaleString('en-US')}m`, w * 0.5, 294);
-
-  // Surface indicator bar matching the course rhythm
-  const bands = ['#334155', '#22c55e', '#d97706', '#334155', '#06b6d4', '#cbd5e1', '#334155'];
-  const bw = (w - 140) / bands.length;
-  bands.forEach((col, i) => {
-    ctx.fillStyle = col;
-    ctx.fillRect(70 + i * bw, 368, bw - 6, 26);
-  });
 
   return configureCanvasTex(canvas, false);
 };
@@ -896,7 +834,7 @@ const buildFestivalDetails = (
   foliage: FoliageCardAssets,
   supports: ReturnType<typeof addSupports>,
 ): {
-  update: (elapsedSec: number) => void;
+  update: (elapsedSec: number, excitement: number) => void;
   dispose: () => void;
 } => {
   const rng = createViewRng(2026);
@@ -945,9 +883,11 @@ const buildFestivalDetails = (
   const crowdMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const crowdPalette = [0x0ea5e9, 0xfacc15, 0xf43f5e, 0x22c55e, 0xa855f7, 0xfb923c, 0xffffff];
   const standAnchors = track.props.filter((p) => p.kind === 'grandstand');
-  const perStand = 48;
+  const perStand = 68;
   const totalCrowd = standAnchors.length * perStand;
   let crowdMesh: THREE.InstancedMesh | null = null;
+  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.158, 9, 7), crowdMat, totalCrowd);
+  const hands = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.065, 0.39, 3, 6), crowdMat, totalCrowd * 2);
   const crowdBase: { x: number; y: number; z: number; yaw: number; phase: number }[] = [];
 
   if (totalCrowd > 0) {
@@ -968,16 +908,19 @@ const buildFestivalDetails = (
         const lx = along * Math.cos(yaw) + depthLocal * Math.sin(yaw);
         const lz = -along * Math.sin(yaw) + depthLocal * Math.cos(yaw);
         const cx = s.position.x + s.right.x * (anchor.lateralOffset as number) + lx;
-        const cy = s.position.y + (1.18 + tier * 0.88) * anchor.scale;
+        const cy = s.position.y + s.right.y * anchor.lateralOffset + (1.34 + tier * 0.88) * anchor.scale;
         const cz = s.position.z + s.right.z * (anchor.lateralOffset as number) + lz;
         crowdBase.push({ x: cx, y: cy, z: cz, yaw, phase: rng() * Math.PI * 2 });
         tmpCol.setHex(crowdPalette[Math.floor(rng() * crowdPalette.length)]!);
         crowdMesh.setColorAt(idx, tmpCol);
+        heads.setColorAt(idx, tmpCol.setHex([0xf8c697, 0xc38a62, 0xffdbbd, 0x98523a][idx % 4]!));
+        hands.setColorAt(idx*2, tmpCol);
+        hands.setColorAt(idx*2 + 1, tmpCol);
         idx += 1;
       }
     }
     if (crowdMesh.instanceColor) crowdMesh.instanceColor.needsUpdate = true;
-    group.add(crowdMesh);
+    group.add(crowdMesh, heads, hands);
   }
 
   // Instanced lush 3D grass blade tufts lining turf track borders!
@@ -1099,23 +1042,35 @@ const buildFestivalDetails = (
   const scratchQ = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
   const scratchS = new THREE.Vector3(1, 1, 1);
+  const armAngle = new THREE.Euler();
 
   return {
-    update(elapsedSec) {
+    update(elapsedSec, excitement) {
       for (const f of flags) {
         const base = f.userData.baseRotY as number;
         const ph = f.userData.phase as number;
-        f.rotation.y = base + Math.sin(elapsedSec * 5.2 + ph) * 0.22;
+        f.rotation.y = base + Math.sin(elapsedSec * 5.2 + ph) * (0.22 + 0.34 * Math.max(0, excitement));
       }
-      if (crowdMesh) {
+      if (crowdMesh && excitement >= 0) {
         for (let i = 0; i < crowdBase.length; i++) {
           const c = crowdBase[i]!;
-          const hop = Math.abs(Math.sin(elapsedSec * 4.5 + c.phase)) * 0.2;
+          const lift = Math.abs(Math.sin(elapsedSec * 4.5 + c.phase));
+          const hop = lift * (0.06 + 0.23 * excitement);
           scratchP.set(c.x, c.y + hop, c.z);
           scratchQ.setFromAxisAngle(up, c.yaw);
           scratchM.compose(scratchP, scratchQ, scratchS);
           crowdMesh.setMatrixAt(i, scratchM);
+          scratchP.y += 0.425;
+          heads.setMatrixAt(i, scratchM.compose(scratchP, scratchQ, scratchS));
+          for (const side of [-1, 1]) {
+            const angle = side * (2.45 - lift * 0.6 - excitement * 1.35);
+            const span = side * 0.14 + Math.sin(angle) * 0.18;
+            scratchP.set(c.x + Math.cos(c.yaw) * span, c.y + hop + 0.2 + Math.cos(angle) * 0.22, c.z - Math.sin(c.yaw) * span);
+            scratchQ.setFromEuler(armAngle.set(0, c.yaw, -angle, 'YXZ'));
+            hands.setMatrixAt(i * 2 + (side > 0 ? 1 : 0), scratchM.compose(scratchP, scratchQ, scratchS));
+          }
         }
+        heads.instanceMatrix.needsUpdate = hands.instanceMatrix.needsUpdate = true;
         crowdMesh.instanceMatrix.needsUpdate = true;
       }
     },
@@ -1150,7 +1105,7 @@ export interface BuiltTrackHandle {
   readonly group: THREE.Group;
   readonly loadedPropKinds: number;
   readonly reflect: ReturnType<typeof floodFilm>['mirror']['draw'];
-  update(elapsedSec: number): void;
+  update(race: WorldSnapshot): void;
   dispose(): void;
 }
 
@@ -1262,7 +1217,8 @@ export const buildTrackWorld = (
   const bannerTex = createStartBannerTexture();
   const standBannerA = createGrandstandBannerTexture('STRIDE GRAND PRIX', '#025ea8', '#facc15');
   const standBannerB = createGrandstandBannerTexture('COASTAL SHRINE CUP', '#b91c1c', '#fde047');
-  const jumbotronTex = createJumbotronTexture(track.totalLength as number);
+  const board = createScoreboard();
+  const jumbotronTex = board.texture;
   const distanceDiscTextures: THREE.CanvasTexture[] = [];
   let loadedPropKinds = 0;
   const loader = new GLTFLoader();
@@ -1512,6 +1468,7 @@ export const buildTrackWorld = (
       for (const [tPos, lat] of [
         [0.088, -21.5],
         [0.935, -21.5],
+        [0.994, 15.5],
       ] as const) {
         const bs = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tPos);
         const bx = bs.position.x + bs.right.x * lat;
@@ -1617,10 +1574,15 @@ export const buildTrackWorld = (
     get loadedPropKinds() {
       return loadedPropKinds;
     },
-    update(elapsedSec) {
+    update(race) {
+      const { elapsedSec } = race;
+      const player = race.runners.find(r => r.isPlayer);
+      board.update(race);
       water.update(elapsedSec);
       foliage.updateTime(elapsedSec);
-      festival.update(elapsedSec);
+      const left = player ? metersLeft(race, player.progress01) : Infinity;
+      const distant = player && player.progress01 > 0.18 && left > 280;
+      festival.update(elapsedSec, distant ? -1 : Math.max(0, 1 - left / 100));
     },
     dispose() {
       scene.remove(group);
