@@ -5,6 +5,8 @@ description: Write or refactor contract unit tests, run Tier 1 Vitest headless s
 
 # Stride Headless QA
 
+S25부터 각 설계·구현 단계에 [독립 두 안과 시각 판정](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)을 적용한다. AI가 서로 다른 가정으로 독립 제작하고 두 안을 가림 평가한 뒤 우마무스메 일반 경기와 시각 비교한다. 우세한 안이 없으면 두 안을 다시 만든다. 사람 입력·승인을 요구하거나 기다리지 않는다.
+
 `project-stride`의 3계층 검증 중 Tier 1(Vitest Headless)과 Tier 3(Playwright MCP + 디버그 브릿지)을 저비용·고신뢰도로 수행한다. 테스트 원칙은 [testing-strategy.md](../../../docs/engineering/testing-strategy.md), 마일스톤 게이트는 [03-roadmap-qa-strategy.md](../../../docs/03-roadmap-qa-strategy.md)를 따른다.
 
 ## 1. 실행 전 게이트
@@ -29,7 +31,7 @@ description: Write or refactor contract unit tests, run Tier 1 Vitest headless s
    - 발 미끄러짐(관성 조향 vs 모션 페이즈 동기화)
    - 의상·머리카락·벽면 클리핑
    - 개러지 세팅 변경 → 레이스 진입 → 완주 결과창 E2E
-   - 장시간(2분 연속) 주행 시 JS 힙 누수 및 1% Low 프레임 타임 악화 여부
+   - 접촉 전후의 발목·무릎·골반 튐, 장비 변경과 중계 점프 후 잘못된 자세
 
 ## 4. 실시간 시청각 승인
 
@@ -37,7 +39,7 @@ description: Write or refactor contract unit tests, run Tier 1 Vitest headless s
 
 - [V1~V6](../../../docs/04-visual-animation-spec.md)에서 관련 장면을 고르고 정상 속도·무HUD·측면 확대를 비교한다.
 - [A1~A6](../../../docs/05-audio-spec.md)에서 발생·예약·청취를 분리한다. 0·복수 스텝 프레임과 재생 점프를 포함한다.
-- 제작 중에는 AI가 최종 영상·음원을 판독하고 재관람 근거, 프레임 시간과 음원 수를 기록한다. P3·P4에서는 성공·실패와 중계를 함께 확인한다. 사람의 초견·헤드폰·자발적 재관람 검수는 제작 완료 후 비동기로 진행한다.
+- 제작 중에는 AI가 최종 영상·음원을 판독하고 재관람 근거와 동작 오류를 기록한다. S31부터 HUD·VFX·소리 없는 12문항을 별도 판독한다. 장시간 성능 검사는 별도 과제로 둔다. P3·P4에서는 성공·실패와 중계를 함께 확인한다. 사람의 초견·헤드폰·자발적 재관람 검수는 제작 완료 후 비동기로 진행한다.
 
 ## 5. 진단 보고 형식
 

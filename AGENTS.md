@@ -4,6 +4,13 @@
 
 [로드맵](docs/03-roadmap-qa-strategy.md)에서 해당 S 번호와 선행 이슈를 확인한다. 목표는 직접 만든 추월을 다시 보고 싶은 경험이다. 현재 구현과 목표를 구분하고 시청각 변경은 최종 출력으로 평가한다. 제작 중 승인은 [AI 검수](docs/06-review-guide.md#제작-중-ai-검수)로 진행하며, 사람 검수는 제작 완료 후 비동기로 분리한다.
 
+## S25 이후 최우선 지침
+
+- Blender 전용 캐릭터와 수작업 전신 질주가 우마무스메 일반 레이스를 시각적으로 능가할 때까지 개선한다. 고유 컷씬은 제외한다. 01 한 명 → 01·02 추월 → 8인 순서를 지킨다.
+- **제작 중 사람에게 입력·결정·검수·자료를 요청하거나 기다리지 않는다.** AI가 근거와 대안을 검토해 가장 합리적인 결정을 기록하고 진행한다. 자료가 부족하면 직접 제작하거나 적법한 대체 자료로 계속한다. 사람 검수는 제품 완성 후 비동기로만 분리한다.
+- **각 설계·구현 단계마다** [독립 두 안과 시각 판정](docs/06-review-guide.md#독립-두-안과-시각-판정)을 적용한다. 서로 다른 가정에서 독립 생성하고 동일 기준으로 가림 비교한다. 둘 다 미달이면 두 안 모두 다시 만든다. 사람에게 선택을 넘기지 않는다.
+- 시각 품질과 동작 오류를 우선한다. 장시간 성능 시험·최적화는 별도 과제로 분리한다. 아래 코드 변경 검증은 유지한다.
+
 ## 검증 명령 (Verification Commands)
 
 - 타입 검사: `pnpm typecheck`
@@ -41,7 +48,7 @@
 | 수직 슬라이스 구현, PR/이슈 처리, `CHANGELOG` 갱신, `main` 병합 | [vertical-slice-workflow](.agents/skills/vertical-slice-workflow/SKILL.md) |
 | `src/shared/`·`src/sim/` 도메인 모델, ADT, 물리, 튜닝, AI, `DomainEvent` | [stride-domain-modeling](.agents/skills/stride-domain-modeling/SKILL.md) |
 | 테스트 작성·리팩토링, Headless 시뮬레이션, 밸런스·결정론, Playwright QA | [stride-headless-qa](.agents/skills/stride-headless-qa/SKILL.md) |
-| 전용 선수·신발·모션·음원 인수, `VRoid`/`Mixamo`, `Bndrwe/bob` 프롭 빌드, 스플라인 코스 JSON | [stride-asset-pipeline](.agents/skills/stride-asset-pipeline/SKILL.md) |
+| Blender 모델링·리깅·키프레임·전용 선수·신발·모션·음원 인수, `VRoid`/`Mixamo`, `Bndrwe/bob` 프롭 빌드, 스플라인 코스 JSON | [stride-asset-pipeline](.agents/skills/stride-asset-pipeline/SKILL.md) |
 | `src/ui/` 개러지·HUD·결과창·에디터 UX 및 화면 설계 | [stride-ui-design](.agents/skills/stride-ui-design/SKILL.md) |
 | `src/view/` 카메라·모션·바람 물리·VFX·중계 하이라이트 리플레이 | [stride-replay-camera](.agents/skills/stride-replay-camera/SKILL.md) |
 | 오디오 이벤트·발소리·풍압·근접 주자·보이스·음악·중계 믹스 | [stride-audio](.agents/skills/stride-audio/SKILL.md) |
