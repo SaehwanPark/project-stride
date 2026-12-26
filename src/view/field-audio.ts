@@ -1,3 +1,5 @@
+import type { PerspectiveCamera } from 'three';
+import { atMicrophone } from './broadcast-mic';
 import type { RunnerSnapshot, WorldSnapshot } from '@shared/index';
 import type { createFootfalls } from './footfalls';
 
@@ -13,7 +15,7 @@ export const createFieldAudio = (play: Player) => {
 
   return {
     reset() {
-      for (const source of active) source.stop();
+      for (const source of active) source.stop(source.context.currentTime + 0.035);
       active.clear();
       lastGroup = -Infinity;
     },
@@ -31,6 +33,7 @@ export const createFieldAudio = (play: Player) => {
       listener: RunnerSnapshot,
       output: AudioNode,
       when: number,
+      camera?: PerspectiveCamera,
     ) {
       const focus = listener.aero.tag === 'clean_air' ? null : listener.aero.targetId;
       const featured = focus === step.runnerId;
@@ -54,13 +57,22 @@ export const createFieldAudio = (play: Player) => {
       const side = dx * listener.right.x + dz * listener.right.z;
       const ahead = dx * listener.forward.x + dz * listener.forward.z;
       const closing = Math.max(-5, Math.min(5, Math.sign(ahead) * (listener.speed - runner.speed)));
-      const pan = grouped ? 0 : Math.tanh(side * 0.95) * 0.94;
+      const mic = camera && atMicrophone(camera, runner);
+      const pan = grouped ? 0 : (mic?.pan ?? Math.tanh(side * 0.95) * 0.94);
       const depth = ahead < 0 ? Math.max(0.61, 1 + ahead * 0.1) : 1;
       const level = featured ? 0.95 : focus ? 0.26 : closer === 0 ? 0.86 : 0.56;
-      const gain = grouped ? 0.04 : (depth * (level + closing * 0.026)) / (1 + distance * 0.26);
+      const gain = grouped
+        ? 0.04
+        : mic
+          ? level * mic.gain * 0.79
+          : (depth * (level + closing * 0.026)) / (1 + distance * 0.26);
       const rear = output.context.createBiquadFilter();
       rear.type = 'lowpass';
-      rear.frequency.value = ahead < 0 ? Math.max(1500, 7200 + ahead * 910) : 15500;
+      rear.frequency.value = mic
+        ? 6500 + mic.gain * 6800
+        : ahead < 0
+          ? Math.max(1500, 7200 + ahead * 910)
+          : 15500;
       rear.connect(output);
       const source = play(step, rear, when, gain, pan);
       if (!source) return;

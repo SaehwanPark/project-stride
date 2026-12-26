@@ -34,6 +34,7 @@ import { createHud } from '@ui/hud';
 import { createResultsOverlay } from '@ui/results';
 import { createStageEditor } from '@ui/stage-editor';
 import { calls, createCommentary, type RaceCall } from '@view/race-calls';
+import { createReplayCalls } from '@view/replay-calls';
 import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 import { createBasicScene } from '@view/scene';
@@ -112,6 +113,9 @@ const bootstrap = async (): Promise<void> => {
   let replayCuts: CameraCut[] = [];
   let lastCut: CameraCut | null = null;
   let replayHold = 0;
+  let highlightSeconds = 0;
+  let replayLength = 0;
+  let playedFrames = 0;
   let fullBroadcast = false;
   let lastSummary: RaceSummary | null = null;
   let frameCount = 0;
@@ -214,12 +218,14 @@ const bootstrap = async (): Promise<void> => {
   const replayBar = document.createElement('div');
   replayBar.className = 'replay-bar hidden';
   replayBar.innerHTML = `
-    <span class="replay-live-dot"></span>
+    <span class="replay-symbol" aria-hidden="true"></span>
     <span class="replay-title" data-el="replay-label">하이라이트 리플레이</span>
-    <button type="button" class="btn-secondary small" data-act="exit-replay">결과로</button>
+    <button type="button" class="btn-secondary small" data-act="exit-replay" title="결과로 (Esc)">결과로</button>
     <button type="button" class="btn-secondary small" data-act="replay-retry">재도전</button>
+    <span class="replay-progress" aria-hidden="true"><i></i></span>
   `;
   uiRoot.appendChild(replayBar);
+  const progressFill = replayBar.querySelector('.replay-progress i') as HTMLElement;
   const replayLabelEl = replayBar.querySelector('[data-el="replay-label"]') as HTMLElement;
   replayBar.querySelector('[data-act="exit-replay"]')?.addEventListener('click', () => showResults());
   replayBar.querySelector('[data-act="replay-retry"]')?.addEventListener('click', () => startRace());
@@ -237,10 +243,15 @@ const bootstrap = async (): Promise<void> => {
     },
   });
 
+  const durationFrames = (cuts: readonly CameraCut[]) =>
+    cuts.reduce((sum, cut) => sum + cut.endTick - cut.startTick, 0) + Math.round(PHOTO_SECONDS / SIM_DT);
+
   const startBroadcastReplay = (full = false): void => {
     if (!latestTape || latestTape.finalPlayerTimeSec === null || mode !== 'finished') return;
     fullBroadcast = full;
     replayCuts = buildHighlightCuts(latestTape, full);
+    replayLength = durationFrames(replayCuts);
+    playedFrames = 0;
     lastCut = null;
     replayHold = 0;
     simState = createInitialSimState({
@@ -255,6 +266,7 @@ const bootstrap = async (): Promise<void> => {
     mode = 'broadcast_replay';
     sceneHandle.setCameraAngle('rear');
     syncOverlays();
+    commentary = createReplayCalls(latestTape, replayCuts);
     renderOnce(SIM_DT, true);
   };
 
@@ -342,7 +354,7 @@ const bootstrap = async (): Promise<void> => {
     pendingEvents.length = 0;
     sceneHandle.resetEffects();
     syncOverlays();
-    results.show(lastSummary);
+    results.show(lastSummary, highlightSeconds);
   };
   const finish = createFinishBanner(uiRoot, showResults);
   const syncOverlays = (): void => {
@@ -537,6 +549,7 @@ const bootstrap = async (): Promise<void> => {
       showResults();
       return;
     }
+    highlightSeconds = Math.round(durationFrames(buildHighlightCuts(latestTape)) * SIM_DT);
     mode = 'finish_review';
     finishTime = 0;
     syncOverlays();
@@ -608,12 +621,14 @@ const bootstrap = async (): Promise<void> => {
       pendingEvents.length = 0;
       announce(null);
       audio.reset();
+      audio.setScene(document.hidden ? 'silent' : mode);
       sceneHandle.resetEffects();
       simState = replayIndex.before(cut.startTick, latestTape, track);
     }
     prevSimState = simState;
     const out = stepRaceFrame(simState, latestTape.playerFrames[simState.tick]!, track);
     simState = out.nextState;
+    playedFrames++;
     pendingEvents.push(...out.events);
     return true;
   };
@@ -715,8 +730,11 @@ const bootstrap = async (): Promise<void> => {
     const cutChanged = activeCut !== lastCut;
     lastCut = activeCut;
     if (activeCut) {
+      const fraction = Math.min(1, (playedFrames + replayHold) / replayLength);
+      progressFill.style.transform = `scaleX(${fraction})`;
       const rank = snapshot.runners.find(r => r.isPlayer)?.rank;
-      const label = `${fullBroadcast ? '전체 중계' : '하이라이트'} · ${activeCut.reason} · ${rank}위`;
+      const label = `${fullBroadcast ? '전체 중계' : '하이라이트'} · ${activeCut.reason}` +
+        (snapshot.tick > 0 ? ` · ${rank}위` : '');
       if (label !== replayLabelEl.textContent) replayLabelEl.textContent = label;
     }
 
@@ -764,8 +782,8 @@ const bootstrap = async (): Promise<void> => {
     // The finish tick may change the overlay before the next paint.
     if (pendingEvents.length || mode === 'running' || mode === 'broadcast_replay') {
       if (!document.hidden) {
-        if (mode === 'running') announce(commentary(snapshot));
-        audio.update(snapshot, pendingEvents, track);
+        if (mode === 'running' || activeCut) announce(commentary(snapshot));
+        audio.update(snapshot, pendingEvents, track, activeCut ? sceneHandle.camera : undefined);
       }
       if (mode === 'finished') audio.reset();
     }
@@ -834,7 +852,8 @@ const bootstrap = async (): Promise<void> => {
       }
       // Debug seeks must not play the skipped interval as a single burst.
       if (count > 6) {
-        resetCalls();
+        if (mode === 'broadcast_replay') announce(null);
+        else resetCalls();
         audio.reset();
         pendingEvents.length = 0;
         sceneHandle.resetEffects();

@@ -40,6 +40,7 @@ export class RaceMix {
   private readonly wind: GainNode;
   private readonly filter: BiquadFilterNode;
   private bus: GainNode | null = null;
+  private cutUntil = 0;
 
   constructor(readonly ctx: AudioContext) {
     this.master = ctx.createGain();
@@ -124,7 +125,8 @@ export class RaceMix {
   rush(speed: number, drafting: boolean, forest = 0, coast = 0): void {
     const strength = Math.min(1.25, speed / 22);
     const t = this.ctx.currentTime;
-    this.landscape.update(forest, coast);
+    const cut = t < this.cutUntil;
+    this.landscape.update(forest, coast, cut);
     this.filter.frequency.setTargetAtTime(
       420 + 1800 * strength * (1 - 0.46 * forest + 0.28 * coast),
       t,
@@ -133,7 +135,7 @@ export class RaceMix {
     this.wind.gain.setTargetAtTime(
       strength * (drafting ? 0.017 : 0.043) * (1 - 0.26 * forest + 0.13 * coast),
       t,
-      0.09,
+      cut ? 0.012 : 0.09,
     );
   }
 
@@ -150,6 +152,7 @@ export class RaceMix {
   reset(): void {
     const t = this.ctx.currentTime;
     this.narrowBackground(false);
+    this.cutUntil = t + 0.09;
     this.landscape.reset();
     this.environment.gain.cancelScheduledValues(t);
     this.environment.gain.setValueAtTime(1, t);

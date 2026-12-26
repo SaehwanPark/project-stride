@@ -47,9 +47,9 @@ export const createLandscapeAudio = (ctx: AudioContext, destination: AudioNode) 
   const trees = layer('grove');
   const breakers = layer('shore');
   return {
-    update(forest: number, coast: number) {
-      trees.setTargetAtTime(0.29 * forest, ctx.currentTime, 0.16);
-      breakers.setTargetAtTime(0.32 * coast, ctx.currentTime, 0.21);
+    update(forest: number, coast: number, cut: boolean) {
+      trees.setTargetAtTime(0.29 * forest, ctx.currentTime, cut ? 0.012 : 0.16);
+      breakers.setTargetAtTime(0.32 * coast, ctx.currentTime, cut ? 0.012 : 0.21);
     },
     reset() {
       for (const param of [trees, breakers]) {

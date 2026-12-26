@@ -35,6 +35,7 @@ export interface CameraRig {
     roadWidth?: number,
     rival?: RunnerSnapshot,
     reducedMotion?: boolean,
+    field?: readonly RunnerSnapshot[],
   ): void;
   resize(width: number, height: number): void;
 }
@@ -122,6 +123,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
       roadWidth = Infinity,
       rival,
       reducedMotion = false,
+      field,
     ) {
       const safeDt = Math.min(0.1, Math.max(0.001, dt));
       const speed = overrideSpeedMps !== null ? overrideSpeedMps : (focus.speed as number);
@@ -297,14 +299,16 @@ export const createCameraRig = (aspect: number): CameraRig => {
             const gap = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
             if (gap < 13 && focus.branchId === rival.branchId) {
               desiredTarget.set((a.x + b.x) / 2, (a.y + b.y) / 2 + 0.82, (a.z + b.z) / 2);
-              const dist = (5.1 + gap * 0.78) / Math.min(1, camera.aspect);
-              const lateral = Math.min(2.25, roadWidth * 0.2);
+              // Rise above the pair before the trailing body crosses the lens-to-chest line.
+              const open = reducedMotion ? 0 : THREE.MathUtils.smoothstep(gap, 0.85, 3.4);
+              const dist = (4.4 + gap * 0.74) / Math.min(1, camera.aspect);
+              const lateral = Math.min(2.25, roadWidth * 0.2) * open;
               desiredPos
                 .copy(desiredTarget)
-                .addScaledVector(forward, -dist * 0.81)
+                .addScaledVector(forward, -dist * lerp(0.13, 0.81, open))
                 .addScaledVector(right, lateral);
-              desiredPos.y += dist * 0.63;
-              targetFov = 45;
+              desiredPos.y += dist * lerp(0.98, 0.63, open);
+              targetFov = 43;
             } else {
               desiredPos.copy(focus.worldPos).addScaledVector(forward, -5.8);
               desiredPos.y += 2.8;
@@ -331,8 +335,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
           break;
         }
         case 'helicopter': {
-          const inTunnelBand =
-            (focus.progress01 as number) > 0.13 && (focus.progress01 as number) < 0.32;
+          const inTunnelBand = focus.progress01 > 0.13 && focus.progress01 < 0.32;
           if (inTunnelBand) {
             desiredPos.set(
               focus.worldPos.x - forward.x * 6.8 + right.x * 2.2,
@@ -341,11 +344,11 @@ export const createCameraRig = (aspect: number): CameraRig => {
             );
             targetFov = 58;
           } else {
-            const orbit = Math.sin(elapsedSec * 0.45) * 6;
+            const orbit = reducedMotion ? 0 : Math.sin(elapsedSec * 0.45) * 3;
             desiredPos.set(
-              focus.worldPos.x - forward.x * 13 + right.x * (14 + orbit),
-              focus.worldPos.y + 16.5,
-              focus.worldPos.z - forward.z * 13 + right.z * (14 + orbit),
+              focus.worldPos.x - forward.x * 8.5 + right.x * (5 + orbit),
+              focus.worldPos.y + 10.5,
+              focus.worldPos.z - forward.z * 8.5 + right.z * (5 + orbit),
             );
             targetFov = 50;
           }
@@ -388,7 +391,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
             Math.asin(clamp((-edge - focus.d) / dist, -1, 1)),
             Math.asin(clamp((edge - focus.d) / dist, -1, 1)),
           );
-          const lookAhead = 2.1 * Math.max(0, Math.cos(freeLookYaw));
+          const lookAhead = broadcastOverride === 'chase' ? 1.62 : 2.1 * Math.max(0, Math.cos(freeLookYaw));
           const cosY = Math.cos(totalYaw);
           const sinY = Math.sin(totalYaw);
           const backX = -forward.x * cosY + right.x * sinY;
@@ -404,6 +407,23 @@ export const createCameraRig = (aspect: number): CameraRig => {
             focus.worldPos.y + 1.13 + forward.y * lookAhead,
             focus.worldPos.z + forward.z * lookAhead,
           );
+          // In a drafting pack, look across the queue to keep the runner ahead visible.
+          if (field && broadcastOverride === 'chase') {
+            let nearest = 2.8;
+            for (const other of field) {
+              if (other === focus || other.finishTick !== null) continue;
+              const dx = other.worldPos.x - focus.worldPos.x;
+              const dz = other.worldPos.z - focus.worldPos.z;
+              if (dx * forward.x + dz * forward.z < -0.5) continue;
+              nearest = Math.min(nearest, Math.hypot(dx, dz));
+            }
+            const pack = reducedMotion ? 0.5 : 1 - THREE.MathUtils.smoothstep(nearest, 0.7, 2.8);
+            const side = clamp(roadWidth / 2 - 0.95 - focus.d, 0, 2.55);
+            desiredPos.addScaledVector(right, side * pack).addScaledVector(forward, 2.5 * pack);
+            desiredPos.y += pack * 0.55;
+            desiredTarget.addScaledVector(forward, -1.24 * pack);
+            targetFov = lerp(targetFov, 44, pack);
+          }
           break;
         }
       }
@@ -418,7 +438,8 @@ export const createCameraRig = (aspect: number): CameraRig => {
         camera.fov = targetFov;
         initialized = true;
       } else {
-        const followRate = activeAngle === 'rear' || activeAngle === 'chase' ? 9.5 : 6.4;
+        const followRate = activeAngle === 'side_track' && rival ? 18
+          : activeAngle === 'rear' || activeAngle === 'chase' ? 9.5 : 6.4;
         const alpha = -Math.expm1(-safeDt * followRate);
         currentPos.lerp(desiredPos, alpha);
         currentTarget.lerp(desiredTarget, alpha);

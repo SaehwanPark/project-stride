@@ -592,46 +592,54 @@ kbd {
 .replay-bar {
   pointer-events: auto;
   position: fixed;
-  bottom: 22px;
+  bottom: max(10px, 2.5vh);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(239, 68, 68, 0.48);
-  border-radius: 999px;
-  padding: 8px 16px;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  width: min(460px, calc(100vw - 20px));
+  padding: 7px 9px 10px 16px;
+  color: white;
+  background: #041c34ed;
+  border: 1px solid #528bb3;
+  border-radius: 12px;
+  box-shadow: 0 7px 23px #00102852;
+  overflow: hidden;
 }
-
-.replay-live-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #ef4444;
+.replay-symbol {
+  border: 6px solid transparent;
+  border-left: 10px solid #edff62;
+  border-right: none;
 }
-
 .replay-title {
-  font-size: 13px;
+  flex: 1;
+  font-size: 14px;
   font-weight: 800;
-  color: #f8fafc;
-}
-
-.replay-bar {
-  width: max-content;
-  max-width: calc(100vw - 20px);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.replay-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.replay-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #1a425b;
+}
+.replay-progress i {
+  display: block;
+  height: 100%;
+  background: #7dedff;
+  transform-origin: left;
 }
 .replay-bar button { flex: none; }
-@media (max-width: 520px) {
-  .replay-bar { padding: 6px 10px; gap: 6px; }
-  .replay-live-dot { display: none; }
+@media (max-width: 480px), (max-height: 560px) {
+  .replay-bar {
+    padding: 5px 8px 8px;
+    gap: 5px;
+  }
+  .replay-bar button { padding: 7px 8px; font-size: 12px; }
+  .replay-title { font-size: clamp(10px, 3.4vw, 13px); }
+  .replay-symbol { display: none; }
 }
 
 .race-caption {

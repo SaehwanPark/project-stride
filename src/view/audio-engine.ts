@@ -1,3 +1,5 @@
+import type { PerspectiveCamera } from 'three';
+import { atMicrophone } from './broadcast-mic';
 import type { CompiledTrack } from '@sim/track-math';
 import { sceneryAt } from './scenery';
 import { createStadium } from './stadium-audio';
@@ -31,7 +33,12 @@ export interface AudioEngine {
   setLevel(channel: AudioChannel, value: number): void;
   setScene(scene: ScoreScene): void;
   readonly isMuted: boolean;
-  update(snapshot: WorldSnapshot, events: readonly DomainEvent[], track?: CompiledTrack): void;
+  update(
+    snapshot: WorldSnapshot,
+    events: readonly DomainEvent[],
+    track?: CompiledTrack,
+    camera?: PerspectiveCamera,
+  ): void;
   dispose(): void;
 }
 
@@ -189,7 +196,7 @@ export const createAudioEngine = (): AudioEngine => {
     get isMuted() {
       return muted;
     },
-    update(snapshot, events, track) {
+    update(snapshot, events, track, camera) {
       if (!ctx || !mix || muted || ctx.state !== 'running') return;
       const player = snapshot.runners.find((r) => r.isPlayer);
       if (!player) return;
@@ -202,18 +209,21 @@ export const createAudioEngine = (): AudioEngine => {
         }
         return;
       }
+      const mic = camera && atMicrophone(camera, player);
+      const proximity = mic?.gain ?? 1;
       mix.narrowBackground(field?.crowded(snapshot, player) ?? false);
       mix.score.follow(player, snapshot.elapsedSec);
       const place = track && sceneryAt(track, player);
-      mix.rush(player.speed, player.aero.tag === 'drafting', place?.forest, place?.coast);
+      const wind = mic ? player.speed * proximity * 0.45 : player.speed;
+      mix.rush(wind, player.aero.tag === 'drafting', place?.forest, place?.coast);
 
-      voice?.update(player, mix.voice, stadium?.speaking);
-      voice?.nearby(snapshot.runners, player, mix.voice);
+      voice?.update(player, mix.voice, stadium?.speaking, proximity);
+      if (!camera) voice?.nearby(snapshot.runners, player, mix.voice);
       stadium?.update(snapshot, mix.stands);
 
       // Low stamina / bonk heartbeat cue
       const stamRatio = (player.stamina as number) / Math.max(1, player.staminaMax as number);
-      if (stamRatio < 0.24 || player.locomotion.tag === 'bonk') {
+      if (!camera && (stamRatio < 0.24 || player.locomotion.tag === 'bonk')) {
         if (snapshot.elapsedSec - lastHeartAt > (player.locomotion.tag === 'bonk' ? 0.58 : 0.78)) {
           lastHeartAt = snapshot.elapsedSec;
           playHeartbeat();
@@ -232,14 +242,14 @@ export const createAudioEngine = (): AudioEngine => {
         );
         if (ev.tag === 'footstep') {
           if (ev.runnerId === player.id) {
-            playFootstep?.(ev, mix.effects, when, ev.pushOff ? 1.56 : 1);
-            if (ev.pushOff === 'zone') voice?.shout(mix.voice, when);
-          } else field?.strike(ev, snapshot, player, mix.effects, when);
+            playFootstep?.(ev, mix.effects, when, (ev.pushOff ? 1.56 : 1) * proximity, mic?.pan);
+            if (ev.pushOff === 'zone') voice?.shout(mix.voice, when, proximity);
+          } else field?.strike(ev, snapshot, player, mix.effects, when, camera);
         } else if (ev.tag === 'zone_activated' && ev.runnerId === player.id) {
           stadium?.focus(when);
           mix.focus(when);
           voice?.focus(when);
-        } else if (ev.tag === 'shortcut_entered' && ev.runnerId === player.id) {
+        } else if (!camera && ev.tag === 'shortcut_entered' && ev.runnerId === player.id) {
           playChime(330, 620, 0.24, when);
         }
       }
