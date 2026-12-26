@@ -1,6 +1,14 @@
-import type { SurfaceType, Vec3 } from '@shared/index';
+import { asMeters, type SurfaceType, type Vec3 } from '@shared/index';
 import type { CompiledBranch } from './track-math';
-import { interpolateSampleAtS, lerp, trackToWorldPos, type SplineSample } from './track-sampling';
+import {
+  interpolateSampleAtS,
+  lerp,
+  trackToWorldPos,
+  vecCross,
+  vecLen,
+  vecNormalize,
+  type SplineSample,
+} from './track-sampling';
 import { DECK_LIFT, FORK_FRACTION, deckStrip, surfaceBands } from './tread';
 
 type Lane = readonly SplineSample[];
@@ -26,6 +34,52 @@ const along = (a: Vec3, b: Vec3, t: number): Vec3 => ({
   y: lerp(a.y, b.y, t),
   z: lerp(a.z, b.z, t),
 });
+
+// The untimed stadium connector begins on the last timing line. Match both
+// endpoints exactly so the final footfall can hit either adjacent triangle.
+export const serviceRoad = (path: Lane): SplineSample[] => {
+  const last = path.at(-1)!;
+  const first = path[0]!;
+  const a = last.position;
+  const d = first.position;
+  const delta = (p: Vec3, q: Vec3) => ({ x: p.x - q.x, y: p.y - q.y, z: p.z - q.z });
+  const gap = vecLen(delta(d, a));
+  if (gap < 4) return [];
+  const control = (sample: SplineSample, distance: number) => ({
+    x: sample.position.x + distance * sample.forward.x,
+    y: sample.position.y + distance * sample.forward.y,
+    z: sample.position.z + distance * sample.forward.z,
+  });
+  const b = control(last, gap * 0.47);
+  const c = control(first, -gap * 0.47);
+  const samples: SplineSample[] = [{ ...last, t: 0, s: asMeters(0) }];
+  for (let i = 1; i <= 40; i++) {
+    const t = i / 40;
+    const mid = along(b, c, t);
+    const p = along(along(a, b, t), mid, t);
+    const q = along(mid, along(c, d, t), t);
+    const position = i === 40 ? d : along(p, q, t);
+    const prev = samples[i - 1]!;
+    const s = asMeters(prev.s + vecLen(delta(position, prev.position)));
+    const forward = vecNormalize(delta(q, p), prev.forward);
+    const right = vecNormalize(vecCross(forward, { x: 0, y: 1, z: 0 }), prev.right);
+    samples.push(
+      i === 40
+        ? { ...first, t, s }
+        : {
+            ...first,
+            t,
+            s,
+            position,
+            forward,
+            right,
+            up: vecCross(right, forward),
+            width: asMeters(lerp(last.width, first.width, t)),
+          },
+    );
+  }
+  return samples;
+};
 
 // Find the nose of the fork where the two inside shoulders meet in plan.
 // Sample locally so a nearby overpass or a later turn cannot become the join.

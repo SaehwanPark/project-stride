@@ -4,10 +4,10 @@ import { createScoreboard } from './scoreboard';
 import { metersLeft } from './race-calls';
 import type { WorldSnapshot } from '@shared/index';
 import { buildRoadEdges } from './road-edges';
-import { courseDecks, type Deck } from '@sim/junctions';
+import type { Deck } from '@sim/junctions';
 import { floodFilm, roadMesh } from './road-materials';
 import { canopy, coastalMarkers, seaStacks } from './coast-course';
-import { addSupports, serviceRoad } from './course-supports';
+import { addSupports } from './course-supports';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MAIN_BRANCH_ID } from '@shared/branded';
@@ -1128,8 +1128,7 @@ export const buildTrackWorld = (
 
   const skirtMat = createAnimeToonMaterial(0xdbe3ec, { side: THREE.DoubleSide });
 
-  const service = serviceRoad(track);
-  const decks = service.length ? [...track.decks, ...courseDecks(service, [])] : track.decks;
+  const { decks } = track;
   buildTexturedTrackRibbons(decks, surfaceMaterials, group, water.material);
   group.add(buildDeckSkirt(decks, skirtMat));
 
@@ -1184,7 +1183,7 @@ export const buildTrackWorld = (
   }
 
   const supports = addSupports(group, track);
-  supports.piers(service);
+  supports.piers(track.serviceRoad);
   const festival = buildFestivalDetails(track, group, foliage, supports);
   const propGroup = new THREE.Group();
   group.add(propGroup);

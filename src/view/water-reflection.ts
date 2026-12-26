@@ -18,6 +18,7 @@ export const waterReflection = () => {
   };
   const ink = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   const previous = new THREE.Color();
+  let primed = false;
   return {
     uniform,
     draw(
@@ -27,7 +28,10 @@ export const waterReflection = () => {
       focus?: RunnerSnapshot,
     ) {
       uniform.reflection.value = 0;
-      if (focus?.surface !== 'shallow_water') return;
+      // Allocate the target and draw the silhouette once on the first preview.
+      // Its override material isn't compiled by the normal scene warm-up.
+      const wet = focus?.surface === 'shallow_water';
+      if (!focus || (primed && !wet)) return;
       const { x, y, z } = focus.up;
       const p = focus.worldPos;
       const d = 2 * (x * p.x + y * (p.y + 0.071) + z * p.z);
@@ -67,7 +71,8 @@ export const waterReflection = () => {
         renderer.setRenderTarget(target);
         renderer.setClearColor(0, 0);
         renderer.render(scene, mirror);
-        uniform.reflection.value = 1;
+        primed = true;
+        uniform.reflection.value = wet ? 1 : 0;
       } finally {
         renderer.setClearColor(previous, alpha);
         renderer.setRenderTarget(saved);

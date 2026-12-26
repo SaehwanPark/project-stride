@@ -1,4 +1,4 @@
-import { floorPoint } from '../ground';
+import { floorContact, floorSurface } from '../ground';
 import { FORK_FRACTION, stairLanding, treadPoint } from '../tread';
 import { SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared/index';
 import { stepDraft } from './drafting';
@@ -28,6 +28,7 @@ import {
 import type { RunnerState } from '../state';
 import {
   effectiveMainS,
+  interpolateSampleAtS,
   evalBlendedSurfaceFactor,
   headingYawFromForward,
   sampleTrackAt,
@@ -456,13 +457,21 @@ export const stepRunner = (
     const side = foot === 'left' ? -1 : 1;
     const braces = locomotion.tag === 'corner_lean' && locomotion.side !== side;
     const width = braces ? 0.11 + Math.abs(leanAngle) * 0.12 : 0.11;
-    const target = sampleTrackAt(track, nextBranchId, nextS + reach);
-    const lane = track.branches.get(nextBranchId)?.samples ?? track.samples;
+    // The leading foot can cross before the timing point at the runner's hips.
+    const beyond = nextS + reach - track.totalLength;
+    const onRunOut = nextBranchId === MAIN_BRANCH_ID && track.laps === 1 &&
+      track.serviceRoad.length > 0 && beyond > 0;
+    const lane = onRunOut ? track.serviceRoad : track.branches.get(nextBranchId)?.samples ?? track.samples;
+    const target = onRunOut
+      ? interpolateSampleAtS(lane, beyond)
+      : sampleTrackAt(track, nextBranchId, nextS + reach);
     const landing = target.surface === 'stairs' ? stairLanding(lane, target) : target;
     const lateral = nextD + side * width;
     const toe = landing.surface === 'stairs'
       ? treadPoint(lane, landing, lateral)
       : trackToWorldPos(landing, lateral);
+    const ground = floorContact(track.floor, toe);
+    const surface = ground?.surface ?? landing.surface;
     const previous = runner.lastContact?.tick ?? -1;
     const age = locomotion.tag === 'zone' ? ZONE_TICKS - locomotion.remainingTicks : -1;
     const zonePush = age >= ZONE_PUSH_TICK && previous < tick - age + ZONE_PUSH_TICK;
@@ -471,8 +480,8 @@ export const stepRunner = (
     const activeSkill = activeSkillTicks > 0 ? usedSkillIds[usedSkillIds.length - 1] : null;
     lastContact = {
       tag: 'footstep',
-      surfaceBoost: (landing.surface === 'shallow_water' && activeSkill === 'water_cleave')
-        || (landing.surface === 'stairs' && activeSkill === 'shrine_rhythm'),
+      surfaceBoost: (surface === 'shallow_water' && activeSkill === 'water_cleave')
+        || (surface === 'stairs' && activeSkill === 'shrine_rhythm'),
       pushOff: launch ? 'start' : zonePush ? 'zone' : burstPush ? 'slingshot' : null,
       stance,
       shoeId: runner.stats.shoe.id,
@@ -480,9 +489,9 @@ export const stepRunner = (
       foot,
       up: landing.up,
       forward: landing.forward,
-      contact: floorPoint(track.floor, toe),
+      contact: ground ? { ...toe, y: ground.height } : toe,
       runnerId: runner.id,
-      surface: landing.surface,
+      surface,
       intensity: clampRatio01(speed / 24),
       tick,
     };
@@ -526,7 +535,7 @@ export const stepRunner = (
       right: nextSample.right,
       bankAngle: nextSample.bank,
       slope: nextSample.slope,
-      surface: nextSample.surface,
+      surface: floorSurface(track.floor, worldPos, nextSample.surface),
       stamina: asStamina(stamina),
       spurtHeld: rawInput.spurt,
       zoneCharge: clampRatio01(zoneCharge),

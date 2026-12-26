@@ -1,37 +1,6 @@
 import * as THREE from 'three';
-import { asMeters } from '@shared/branded';
 import type { CompiledTrack, SplineSample } from '@sim/track-math';
 import { createAnimeToonMaterial } from './toon-utils';
-
-// A service road outside the timed course, tangent to both stadium straights.
-export const serviceRoad = (track: CompiledTrack): SplineSample[] => {
-  const end = track.samples.at(-1)!;
-  const start = track.samples[0]!;
-  const a = new THREE.Vector3().copy(end.position);
-  const b = new THREE.Vector3().copy(start.position);
-  if (a.distanceTo(b) < 4 || track.biome === 'test_oval') return [];
-  const reach = a.distanceTo(b) * 0.47;
-  const curve = new THREE.CubicBezierCurve3(
-    a,
-    a.clone().addScaledVector(new THREE.Vector3().copy(end.forward), reach),
-    b.clone().addScaledVector(new THREE.Vector3().copy(start.forward), -reach),
-    b,
-  );
-  const length = curve.getLength();
-  const up = new THREE.Vector3(0, 1, 0);
-  return Array.from({ length: 41 }, (_, i) => {
-    const t = i / 40;
-    const forward = curve.getTangentAt(t);
-    return {
-      ...start,
-      s: asMeters(t * length),
-      width: asMeters(THREE.MathUtils.lerp(end.width, start.width, t)),
-      position: curve.getPointAt(t),
-      forward,
-      right: forward.clone().cross(up).normalize(),
-    };
-  });
-};
 
 export const addSupports = (group: THREE.Group, track: CompiledTrack) => {
   const stone = createAnimeToonMaterial(0x78838d);

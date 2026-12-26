@@ -73,8 +73,13 @@ describe.each(['coastal-shrine', 'sunset-harbor'])('Tier 1 — %s routes', (id) 
 
         const step = player.lastContact;
         if (step?.tick === state.tick) {
-          const ground = world.queryGroundHeight(step.contact, -999);
-          maxSurfaceError = Math.max(maxSurfaceError, Math.abs(ground - step.contact.y - 0.02));
+          const ground = world.queryGround(step.contact);
+          if (!ground) throw new Error('No road beneath the landing foot');
+          expect(ground.surface).toBe(step.surface);
+          maxSurfaceError = Math.max(
+            maxSurfaceError,
+            Math.abs(ground.height - step.contact.y - 0.02),
+          );
         }
         if (
           forceBranch &&
