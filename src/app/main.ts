@@ -614,7 +614,7 @@ const bootstrap = async (): Promise<void> => {
 
     // The finish tick may change the overlay before the next paint.
     if (pendingEvents.length || mode === 'running' || mode === 'broadcast_replay') {
-      if (!document.hidden) audio.update(snapshot, pendingEvents);
+      if (!document.hidden) audio.update(snapshot, pendingEvents, track);
       if (mode === 'finished') audio.reset();
     }
     pendingEvents.length = 0;
