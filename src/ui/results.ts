@@ -1,3 +1,5 @@
+import './results.css';
+import { raceClock, verdict } from './verdict';
 import type { RaceSummary, RivalStrategy } from '@shared/index';
 
 const STRATEGY_KO: Record<RivalStrategy, string> = {
@@ -32,25 +34,21 @@ export const createResultsOverlay = (
   return {
     element: root,
     show(summary) {
-      const timeStr =
-        summary.playerTimeSec !== null ? `${summary.playerTimeSec.toFixed(2)}s` : '완주';
-      const pbBadge = summary.isNewBest
-        ? '<span class="pb-badge new">NEW RECORD</span>'
-        : summary.previousBestSec !== null && summary.playerTimeSec !== null
-          ? `<span class="pb-badge">PB ${summary.previousBestSec.toFixed(2)}s</span>`
-          : '';
-
+      const { kind, place, record, detail, margin } = verdict(summary);
+      const dnf = kind === 'dnf';
       const rows = summary.standings
         .slice(0, 8)
         .map((entry) => {
           const t =
             entry.finishTimeSec !== null
-              ? `${entry.finishTimeSec.toFixed(2)}s`
-              : `${Math.round((entry.progress01 as number) * 100)}%`;
+              ? raceClock(entry.finishTimeSec)
+              : entry.isPlayer
+                ? '미완주'
+                : `주행 중 · ${Math.min(99, Math.floor(entry.progress01 * 100))}%`;
           return `
             <tr class="${entry.isPlayer ? 'is-player' : ''}">
-              <td>${entry.rank}</td>
-              <td><span class="dot" style="background:#${entry.colorHex.toString(16).padStart(6, '0')}"></span>${entry.name}</td>
+              <td>${dnf && entry.isPlayer ? '—' : entry.rank}</td>
+              <td><span class="bib" style="background:#${entry.colorHex.toString(16).padStart(6, '0')}">${String(entry.bibNumber).padStart(2, '0')}</span>${entry.name}</td>
               <td><span class="strat-pill">${STRATEGY_KO[entry.strategy]}</span></td>
               <td class="num">${t}</td>
             </tr>
@@ -62,10 +60,10 @@ export const createResultsOverlay = (
         <div class="results-card">
           <div class="results-header">
             <div>
-              <div class="brand-kicker">RACE FINISH</div>
-              <h2>${summary.playerRank}위 완주! ${pbBadge}</h2>
+              <div class="brand-kicker">${dnf ? 'DNF' : 'FINISH'} · ${margin}</div>
+              <h2>${place}</h2>
             </div>
-            <div class="results-time">${timeStr}</div>
+            <div class="results-time" data-record="${kind}">${record}<small>${detail}</small></div>
           </div>
 
           <div class="summary-stats">
@@ -77,13 +75,13 @@ export const createResultsOverlay = (
 
           <table class="standings-table">
             <thead>
-              <tr><th>순위</th><th>러너</th><th>각질</th><th class="num">기록</th></tr>
+              <tr><th>${dnf ? '중단 시' : '통과 시'}</th><th>러너</th><th>각질</th><th class="num">기록</th></tr>
             </thead>
             <tbody>${rows}</tbody>
           </table>
 
           <div class="results-actions">
-            <button type="button" class="btn-launch" data-act="replay">하이라이트 리플레이 감상</button>
+            <button type="button" class="btn-primary" data-act="replay" ${dnf ? 'hidden' : ''}>하이라이트 보기</button>
             <button type="button" class="btn-secondary" data-act="retry">즉시 재도전</button>
             <button type="button" class="btn-secondary" data-act="garage">개러지로</button>
           </div>
@@ -92,8 +90,11 @@ export const createResultsOverlay = (
 
       root.querySelector('[data-act="replay"]')?.addEventListener('click', callbacks.onWatchReplay);
       root.querySelector('[data-act="retry"]')?.addEventListener('click', callbacks.onRetry);
-      root.querySelector('[data-act="garage"]')?.addEventListener('click', callbacks.onBackToGarage);
+      root
+        .querySelector('[data-act="garage"]')
+        ?.addEventListener('click', callbacks.onBackToGarage);
       root.classList.remove('hidden');
+      root.scrollTop = 0;
     },
     hide() {
       root.classList.add('hidden');

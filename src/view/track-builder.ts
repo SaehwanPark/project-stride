@@ -1159,7 +1159,7 @@ export const buildTrackWorld = (
   // Crisp checkered Start / Finish line decals
   const checkerTex = createCheckeredLineTexture();
   const checkerMat = new THREE.MeshBasicMaterial({ map: checkerTex, side: THREE.DoubleSide });
-  for (const tLine of [0.0085, 0.992]) {
+  for (const tLine of [0.0085, 1]) {
     const ls = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tLine);
     const decal = new THREE.Mesh(
       new THREE.PlaneGeometry((ls.width as number) - 1.2, 3.0),

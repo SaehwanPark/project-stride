@@ -63,6 +63,18 @@ export const createStadium = (ctx: AudioContext) => {
       const level = 0.17 + 0.74 * (1 - left / 100);
       crowd.gain.setTargetAtTime(level, ctx.currentTime, 0.12);
     },
+    finish(output: AudioNode) {
+      if (!cheers) return;
+      const t = ctx.currentTime;
+      const source = ctx.createBufferSource();
+      source.buffer = cheers;
+      crowd = ctx.createGain();
+      crowd.gain.setValueAtTime(0, t);
+      crowd.gain.linearRampToValueAtTime(0.87, t + 0.08);
+      crowd.gain.exponentialRampToValueAtTime(0.001, t + 2.85);
+      source.connect(crowd).connect(output);
+      source.start(t, 4.4, 2.95);
+    },
     focus(at: number) {
       fade(call, at);
       call = null;

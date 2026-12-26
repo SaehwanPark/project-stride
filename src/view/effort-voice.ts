@@ -69,6 +69,9 @@ export const createEffortVoice = (ctx: AudioContext) => {
   };
 
   return {
+    settle(bus: AudioNode, won: boolean) {
+      play(won ? effort[0] : gasp[1], won ? 0.19 : 0.16, bus, ctx.currentTime, won ? 1.04 : 0.88);
+    },
     prepare(bus: AudioNode) {
       play([0.04, 1.62], 0.21, bus, ctx.currentTime);
     },

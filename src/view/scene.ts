@@ -1,3 +1,4 @@
+import { createRunOut } from './run-out';
 import { sceneryAt } from './scenery';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -46,6 +47,7 @@ export interface BasicSceneHandle {
       rivalId?: string | null;
       reducedMotion?: boolean;
       preparing?: boolean;
+      coastSeconds?: number;
       snapCamera?: boolean;
       ghostPos?: { x: number; y: number; z: number } | null;
       ghostYaw?: number;
@@ -147,6 +149,7 @@ export const createBasicScene = (
   );
   scene.add(envFx.group);
 
+  let runOut = createRunOut(track);
   let trackHandle: BuiltTrackHandle = buildTrackWorld(scene, track, onPropsLoaded);
   const vfx = createVfxPool(scene);
   // Compile the hidden PB, first ripple and distant surfaces against the
@@ -184,6 +187,7 @@ export const createBasicScene = (
       return cameraRig.currentAngleName;
     },
     render(snapshot, dt, options) {
+      snapshot = runOut(snapshot, options?.coastSeconds ?? 0);
       trackHandle.update(snapshot);
       const focus =
         (options?.focusRunnerId
@@ -357,6 +361,7 @@ export const createBasicScene = (
     resetEffects: vfx.reset,
     rebuildTrack(nextTrack) {
       track = nextTrack;
+      runOut = createRunOut(nextTrack);
       trackHandle.dispose();
       scene.remove(envFx.group);
       envFx.dispose();

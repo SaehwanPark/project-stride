@@ -1,3 +1,5 @@
+import type { PresentedRunner } from './run-out';
+import { SIM_DT } from '@sim/constants';
 import { applyEffort, zoneMotion } from './effort-motion';
 import { WATER_LAYER } from './water-reflection';
 import { createGhostLabel } from './ghost-label';
@@ -1606,7 +1608,7 @@ export const createRunnerViewPool = (
     elapsedSec: number,
     runnerOffset: number,
     snapPhysics: boolean,
-    runner?: RunnerSnapshot,
+    runner?: PresentedRunner,
     reducedMotion = false,
     preparing = false,
   ): void => {
@@ -1716,6 +1718,28 @@ export const createRunnerViewPool = (
       pose.chestPitch += 0.055 * push;
       pose.armLPitch *= 1 + 0.29 * exit;
       pose.armRPitch *= 1 + 0.29 * exit;
+    }
+    const after = runner?.afterLineSec ?? (runner?.finishTick != null ? Math.max(0, elapsedSec - runner.finishTick * SIM_DT) : 0);
+    const reaction = THREE.MathUtils.smoothstep(after, 0.25, 1.35);
+    const winner = runner?.rank === 1;
+    const dip = runner ? THREE.MathUtils.smoothstep(runner.progress01, 0.9965, 1)
+      * (1 - THREE.MathUtils.smoothstep(after, 0.04, 0.5)) : 0;
+    pose.bodyForwardPitch += 0.21 * dip;
+    pose.chestPitch += 0.16 * dip;
+    pose.headPitch -= 0.23 * dip;
+    pose.armLPitch = THREE.MathUtils.lerp(pose.armLPitch, 0.77, dip);
+    pose.armRPitch = THREE.MathUtils.lerp(pose.armRPitch, 0.77, dip);
+    if (reaction > 0) {
+      const blend = (a: number, b: number) => THREE.MathUtils.lerp(a, b, reaction);
+      pose.bodyForwardPitch = blend(pose.bodyForwardPitch, winner ? 0.035 : 0.28);
+      pose.headPitch = blend(pose.headPitch, winner ? -0.15 : 0.21 + exhale * 0.1);
+      pose.chestPitch = blend(pose.chestPitch, winner ? -0.09 : 0.15);
+      pose.shoulderHeave += (winner ? 0.025 : -0.037 + exhale * 0.046) * reaction;
+      pose.armLPitch = blend(pose.armLPitch, winner ? -2.73 : 0.24);
+      pose.armLRoll = blend(pose.armLRoll, winner ? 0.38 : 0.1);
+      pose.foreArmLPitch = blend(pose.foreArmLPitch, winner ? -0.32 : -0.65);
+      pose.armRPitch *= 1 - reaction * 0.56;
+      pose.foreArmRPitch = blend(pose.foreArmRPitch, winner ? -1.31 : -0.56);
     }
     rig.bodyPivot.position.set(-bank * 0.19, pose.hipHeight - bank * bank * 0.12, 0);
     rig.bodyPivot.rotation.set(pose.bodyForwardPitch, 0, pose.bodyRoll);
@@ -1898,6 +1922,11 @@ export const createRunnerViewPool = (
       expr.mouthSmile -= 0.44 * strain;
       expr.blink = Math.max(expr.blink, strain * 0.29);
       expr.browAngle -= recovery * 0.23;
+    }
+    if (reaction > 0) {
+      expr.mouthSmile = (winner ? 0.94 : -0.54) * reaction;
+      expr.browAngle = winner ? 0.18 : -0.55;
+      expr.mouthOpen = winner ? 0.42 : 0.22 + exhale * 0.48;
     }
     rig.faceExpr.set(expr.blink, expr.browAngle, expr.mouthOpen, expr.mouthSmile);
 

@@ -20,6 +20,7 @@ import { createFootfalls } from './footfalls';
 export interface AudioEngine {
   unlock(): void;
   announce(cue: RaceCall | null): void;
+  finish(won: boolean): void;
   signal(cue: 'inhale' | 'ready' | 'go'): void;
   reset(): void;
   setMuted(muted: boolean): void;
@@ -121,6 +122,14 @@ export const createAudioEngine = (): AudioEngine => {
     announce(cue) {
       if (mix && !muted && ctx?.state === 'running') stadium?.announce(cue, mix.voice);
     },
+    finish(won) {
+      if (!ctx || !mix || muted || ctx.state !== 'running') return;
+      const t = ctx.currentTime;
+      playChime(won ? 740 : 460, won ? 1180 : 290, 0.27, t);
+      if (won) playChime(1130, 1450, 0.21, t + 0.14);
+      voice?.settle(mix.voice, won);
+      stadium?.finish(mix.stands);
+    },
     signal(cue) {
       if (!ctx || !mix || muted || ctx.state !== 'running') return;
       if (cue === 'inhale') voice?.prepare(mix.voice);
@@ -185,6 +194,14 @@ export const createAudioEngine = (): AudioEngine => {
       const player = snapshot.runners.find((r) => r.isPlayer);
       if (!player) return;
 
+      if (scene === 'finish_review') {
+        // The final fixed step still owns its contact, but cannot reopen race loops.
+        for (const e of events) {
+          if (e.tag === 'footstep' && e.runnerId === player.id)
+            playFootstep?.(e, mix.effects, ctx.currentTime);
+        }
+        return;
+      }
       mix.narrowBackground(field?.crowded(snapshot, player) ?? false);
       mix.score.follow(player, snapshot.elapsedSec);
       const place = track && sceneryAt(track, player);
