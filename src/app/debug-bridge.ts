@@ -9,7 +9,7 @@ export interface GameDebugBridge {
   spawnFootstepVfx(foot: 'left' | 'right'): void;
   startRace(loadout?: Partial<TuningLoadout>): void;
   openGarage(): void;
-  startReplay(): void;
+  startReplay(full?: boolean): void;
   setForcedInput(input: {
     steer?: number;
     throttle?: number;

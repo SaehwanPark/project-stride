@@ -40,7 +40,11 @@ describe('Tier 1 — Broadcast Highlight Director', () => {
     const cuts = buildHighlightCuts(tape);
     expect(cuts.length).toBeGreaterThanOrEqual(4);
 
-    // Non-overlapping & full timeline coverage
+    // A highlight cuts away the uneventful stretches. Full coverage is opt-in.
+    expect(findActiveCut(cuts, 210)).toBeNull();
+    const full = buildHighlightCuts(tape, true);
+    expect(full.slice(1).every((cut, i) => cut.startTick === full[i]!.endTick)).toBe(true);
+    expect(findActiveCut(full, 1800)?.angle).toBe('finish_photo');
     expect(cuts[0]!.startTick as number).toBe(0);
     expect(cuts[cuts.length - 1]!.endTick as number).toBe(1800);
     for (let i = 1; i < cuts.length; i++) {
