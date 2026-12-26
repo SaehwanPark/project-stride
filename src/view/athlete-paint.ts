@@ -54,6 +54,7 @@ const fragmentShader = /* glsl */ `
   uniform vec3 rim;
   uniform vec3 pigment;
   uniform vec4 sky;
+  uniform float lid;
   uniform sampler2D atlas;
   void main() {
     vec3 base = pigment;
@@ -62,6 +63,9 @@ const fragmentShader = /* glsl */ `
     #endif
     #ifdef PRINT
       base *= texture2D(atlas, vUv).rgb;
+    #endif
+    #ifdef IRIS
+      base = mix(base, vec3(.011,.005,.018), smoothstep(.934,.992,lid));
     #endif
     vec3 n = normalize(vNormalWorld);
     vec3 view = normalize(cameraPosition - vWorld);
@@ -100,6 +104,7 @@ export const paintAthlete = (source: THREE.MeshStandardMaterial): THREE.ShaderMa
     uniforms: {
       sun: sunDir,
       gaze: { value: new THREE.Vector2() },
+      lid: { value: 0 },
       rim: rimDir,
       sky: { value: athleteSky },
       pigment: { value: source.color.clone() },

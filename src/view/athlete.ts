@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { ShoeId } from '@shared/index';
+import { type AthleteFrame, firstStep, launchSeconds } from './athlete-cue';
+import { createMuscleKeys } from './athlete-muscle';
+import { createExpression } from './athlete-expression';
 import { shoeModels } from './shoes';
 import { paintAthlete } from './athlete-paint';
 import { WATER_LAYER } from './water-reflection';
 
 export interface Athlete {
   readonly root: THREE.Group;
-  pose(speed: number, phase: number, shoe: ShoeId): void;
+  pose(frame: AthleteFrame): void;
   dispose(): void;
 }
 
@@ -78,13 +80,16 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
     const shoes = mountShoes(root, library.value.scene);
     const clip = glb.animations.find((item) => item.name === 'Rake');
     const firstKey = clip?.tracks[0]?.times[0];
+    const prepare = glb.animations.find((item) => item.name === 'Start');
     if (!shoes || !clip || firstKey === undefined || !root.getObjectByName('Head')) {
       release(root);
       return null;
     }
     const scene = root;
     const mixer = new THREE.AnimationMixer(scene);
-    const cycle = mixer.clipAction(clip);
+    const cycle = mixer.clipAction(clip).play();
+    const intro = prepare ? mixer.clipAction(prepare).play() : null;
+    const initial = prepare?.tracks[0]?.times[0] ?? 0;
     scene.traverse((part) => {
       part.layers.enable(WATER_LAYER);
       if (!(part instanceof THREE.SkinnedMesh)) return;
@@ -97,21 +102,42 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
       }
     });
 
+    const expression = createExpression(root);
+    const correct = createMuscleKeys(root);
     let current: THREE.SkinnedMesh | undefined;
     return {
       root: scene,
-      pose(speed, phase, shoe) {
+      pose(frame) {
+        const {
+          cue,
+          phase,
+          time,
+          runner: { shoeId: shoe },
+        } = frame;
         if (current?.name !== shoe) {
           if (current) current.visible = false;
           current = shoes.get(shoe);
           if (current) current.visible = true;
         }
-        if (speed <= 0) {
-          if (cycle.isRunning()) cycle.stop();
-          return;
+        const launch = firstStep(phase);
+        const fade =
+          cue === 'launch'
+            ? THREE.MathUtils.smoothstep(launch, 1.168, 1.294)
+            : Number(cue === 'run');
+        if (intro) {
+          intro.time =
+            initial +
+            (cue === 'grid'
+              ? Math.min(launchSeconds, time)
+              : cue === 'launch'
+                ? launchSeconds + launch
+                : 0);
+          intro.weight = 1 - fade;
         }
-        cycle.play();
-        mixer.setTime(firstKey + (phase % 1) * (clip.duration - firstKey));
+        cycle.time = firstKey + (phase % 1) * (clip.duration - firstKey);
+        cycle.weight = intro ? fade : Number(frame.speed > 0);
+        mixer.update(0);
+        correct(expression(frame));
       },
       dispose() {
         mixer.stopAllAction();

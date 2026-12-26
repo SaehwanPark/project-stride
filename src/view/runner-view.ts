@@ -1,4 +1,5 @@
 import type { PresentedRunner } from './run-out';
+import type { AthleteCue } from './athlete-cue';
 import { loadAthlete, type Athlete } from './athlete';
 import { SIM_DT } from '@sim/constants';
 import { applyEffort, zoneMotion } from './effort-motion';
@@ -72,6 +73,7 @@ export interface DebugPoseOverride {
   readonly elapsedSec?: number;
   readonly lighting?: 'sun' | 'forest' | 'coast' | 'backlight';
   readonly soloShot?: boolean;
+  readonly cue?: AthleteCue;
 }
 
 export interface RunnerVisualMetrics {
@@ -2187,7 +2189,13 @@ export const createRunnerViewPool = (
           reducedMotion,
           preparing,
         );
-        if (r.isPlayer && trial) trial.pose(speed, phase01, r.shoeId);
+        if (r.isPlayer && trial) {
+          const launching = !isOverridden && r.stridePhase < .84 * Math.PI * 2 && effElapsed < 2;
+          const cue = poseOverride?.cue ?? (preparing ? 'grid' :
+            launching ? 'launch' : speed < .25 ? 'idle' : 'run');
+          trial.pose({ runner:r,cue, phase:phase01,speed,time:effElapsed,dt,lean:leanAngle,
+            mode:modeTag,reduced:reducedMotion });
+        }
       }
     },
 
