@@ -33,7 +33,7 @@ interface ParticleSlot {
 }
 
 export interface VfxPool {
-  consume(snapshot: WorldSnapshot, events: readonly DomainEvent[], dt: number): void;
+  consume(snapshot: WorldSnapshot, events: readonly DomainEvent[], dt: number, reducedMotion?: boolean): void;
   reset(): void;
   spawnContactBurstAt(worldPos: THREE.Vector3, surface: SurfaceType, count?: number): void;
   dispose(): void;
@@ -207,7 +207,7 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       }
       mesh.instanceMatrix.needsUpdate = true;
     },
-    consume(snapshot, events, dt) {
+    consume(_snapshot, events, dt, reducedMotion = false) {
       const safeDt = Math.min(0.05, Math.max(0.001, dt));
       let colorDirty = false;
       for (const ripple of ripples) {
@@ -240,24 +240,17 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
             ev.surface,
             ev.pushOff ? count * 3 : count,
           );
-          colorDirty = true;
-        } else if (ev.tag === 'zone_activated') {
-          const r = snapshot.runners.find((item) => item.id === ev.runnerId);
-          if (!r) continue;
-          const colorHex = 0x38bdf8;
-          for (let i = 0; i < 14; i++) {
-            const ang = (i / 14) * Math.PI * 2;
-            spawn(
-              r.worldPos.x,
-              r.worldPos.y + 0.85,
-              r.worldPos.z,
-              Math.cos(ang) * 3.8,
-              1.4 + pseudoRand() * 2.2,
-              Math.sin(ang) * 3.8,
-              0.48 + pseudoRand() * 0.22,
-              1.05,
-              colorHex,
-            );
+          if (ev.pushOff === 'zone' && !reducedMotion) {
+            for (let i = 0; i < 12; i++) {
+              const ang = (i / 12) * Math.PI * 2;
+              spawn(
+                contact.x, contact.y + 0.04, contact.z,
+                Math.cos(ang) * 2.2 - forward.x * 1.6,
+                0.9 + pseudoRand() * 1.9,
+                Math.sin(ang) * 2.2 - forward.z * 1.6,
+                0.26 + pseudoRand() * 0.08, 0.22, 0x38bdf8,
+              );
+            }
           }
           colorDirty = true;
         }
