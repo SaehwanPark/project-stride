@@ -1,0 +1,872 @@
+{
+  "stage": "S34 / 12 / Y",
+  "units": "60 Hz. Minimum [hypot(ahead/1.64, across/.87), tick, runner numbers, ahead (m), across (m)]; screening only. High acceleration [m/s²,tick,zero-based index].",
+  "baseline": "Previous S33 play / commanded s,d,speed,lateral velocity,lean,player occupied d,finish tick,branch,lap. First [tick, runner index, column, previous, next], null if no change.",
+  "test": "Real skinned indexed triangles on the final bone poses for pairs within sqrt(5.12) m, across <= 1.37 m. Count per pair and tick. Contact included before the separate finish pass.",
+  "metrics": {
+    "win": {
+      "tick": 4035,
+      "rank": 1,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.0356,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        1529,
+        3
+      ]
+    },
+    "turn": {
+      "tick": 4566,
+      "rank": 8,
+      "firstControlDifference": null,
+      "largestOffsetM": 1.0423,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.947,
+        656,
+        "78",
+        -1.4288,
+        -0.3228
+      ],
+      "highLateralAccel": [
+        123,
+        4097,
+        2
+      ]
+    },
+    "mirror": {
+      "tick": 4002,
+      "rank": 1,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.0356,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        1529,
+        3
+      ]
+    },
+    "sky24": {
+      "tick": 3877,
+      "rank": 1,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.0089,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        3139,
+        5
+      ]
+    },
+    "burn": {
+      "tick": 4494,
+      "rank": 7,
+      "firstControlDifference": null,
+      "largestOffsetM": 1.5139,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.929,
+        742,
+        "12",
+        1.3348,
+        0.3897
+      ],
+      "highLateralAccel": [
+        123,
+        3876,
+        6
+      ]
+    },
+    "cruise": {
+      "tick": 4440,
+      "rank": 8,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.0356,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        1275,
+        7
+      ]
+    },
+    "loss": {
+      "tick": 4061,
+      "rank": 1,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.0356,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        1529,
+        3
+      ]
+    },
+    "surge": {
+      "tick": 4484,
+      "rank": 8,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.0356,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        4374,
+        5
+      ]
+    },
+    "coast": {
+      "tick": 4833,
+      "rank": 8,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.0443,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        4374,
+        7
+      ]
+    },
+    "alt0": {
+      "tick": 4293,
+      "rank": 8,
+      "firstControlDifference": null,
+      "largestOffsetM": 0,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        1649,
+        7
+      ]
+    },
+    "alt1": {
+      "tick": 4584,
+      "rank": 8,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.9298,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        3197,
+        7
+      ]
+    },
+    "alt2": {
+      "tick": 4004,
+      "rank": 2,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.1867,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        2953,
+        5
+      ]
+    },
+    "alt3": {
+      "tick": 3947,
+      "rank": 1,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.32,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        3090,
+        7
+      ]
+    },
+    "alt4": {
+      "tick": 4869,
+      "rank": 8,
+      "firstControlDifference": [
+        409,
+        0,
+        1,
+        -0.7610403735529524,
+        -0.8438088288996798
+      ],
+      "largestOffsetM": 1.2197,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        693,
+        6
+      ]
+    },
+    "alt5": {
+      "tick": 4648,
+      "rank": 8,
+      "firstControlDifference": [
+        704,
+        0,
+        1,
+        -0.6422530554082,
+        -0.7681330247566021
+      ],
+      "largestOffsetM": 0,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.7747,
+        719,
+        "15",
+        1.081,
+        -0.3541
+      ],
+      "highLateralAccel": [
+        123,
+        719,
+        4
+      ]
+    },
+    "alt6": {
+      "tick": 3989,
+      "rank": 1,
+      "firstControlDifference": null,
+      "largestOffsetM": 0,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        1208,
+        4
+      ]
+    },
+    "alt7": {
+      "tick": 4283,
+      "rank": 6,
+      "firstControlDifference": null,
+      "largestOffsetM": 0,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        3808,
+        5
+      ]
+    },
+    "alt8": {
+      "tick": 4465,
+      "rank": 6,
+      "firstControlDifference": [
+        38,
+        0,
+        1,
+        2.3646809205857604,
+        2.259779785296533
+      ],
+      "largestOffsetM": 0.4356,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        1922,
+        7
+      ]
+    },
+    "alt9": {
+      "tick": 4227,
+      "rank": 1,
+      "firstControlDifference": [
+        245,
+        0,
+        1,
+        -3.5009514540984927,
+        -3.4978483390834163
+      ],
+      "largestOffsetM": 0.3882,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        3091,
+        7
+      ]
+    },
+    "alt10": {
+      "tick": 4684,
+      "rank": 8,
+      "firstControlDifference": [
+        35,
+        0,
+        1,
+        -2.088577678266027,
+        -2.052352093471638
+      ],
+      "largestOffsetM": 1.7853,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        1920,
+        1
+      ]
+    },
+    "alt11": {
+      "tick": 4515,
+      "rank": 7,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.4089,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.9389,
+        40,
+        "15",
+        -1.5282,
+        -0.1003
+      ],
+      "highLateralAccel": [
+        123,
+        3951,
+        3
+      ]
+    },
+    "alt12": {
+      "tick": 4448,
+      "rank": 6,
+      "firstControlDifference": null,
+      "largestOffsetM": 0,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        117.4613,
+        512,
+        2
+      ]
+    },
+    "alt13": {
+      "tick": 4744,
+      "rank": 8,
+      "firstControlDifference": null,
+      "largestOffsetM": 0.1634,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.977,
+        0,
+        "67",
+        0,
+        -0.85
+      ],
+      "highLateralAccel": [
+        123,
+        1922,
+        3
+      ]
+    },
+    "alt14": {
+      "tick": 4069,
+      "rank": 2,
+      "firstControlDifference": [
+        34,
+        0,
+        1,
+        -1.9314206873404511,
+        -1.910267677494556
+      ],
+      "largestOffsetM": 0,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.9614,
+        1213,
+        "17",
+        -1.5654,
+        -0.0999
+      ],
+      "highLateralAccel": [
+        123,
+        3908,
+        4
+      ]
+    },
+    "alt15": {
+      "tick": 3992,
+      "rank": 1,
+      "firstControlDifference": [
+        37,
+        0,
+        1,
+        -2.1814698684495375,
+        -2.0744472747677083
+      ],
+      "largestOffsetM": 0.4125,
+      "overtakesOutOfOrder": 0,
+      "reversed": 0,
+      "jumpsOver80cm": 0,
+      "minimumScaledDistance": [
+        0.8813,
+        534,
+        "16",
+        -1.4166,
+        -0.1523
+      ],
+      "highLateralAccel": [
+        123,
+        3481,
+        5
+      ]
+    }
+  },
+  "beforeCoast": {
+    "win": {
+      "near": 8136,
+      "contacts": [],
+      "soles": [
+        {
+          "runner": 1,
+          "ticks": 4034,
+          "support": 964,
+          "maxDriftCm": 0.4274,
+          "tick": 1364,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 2,
+          "ticks": 4035,
+          "support": 1162,
+          "maxDriftCm": 0.3017,
+          "tick": 1648,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 3,
+          "ticks": 4035,
+          "support": 1013,
+          "maxDriftCm": 0.4654,
+          "tick": 1525,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 4,
+          "ticks": 4035,
+          "support": 902,
+          "maxDriftCm": 0.3243,
+          "tick": 1297,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 5,
+          "ticks": 4035,
+          "support": 884,
+          "maxDriftCm": 0.536,
+          "tick": 1601,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 6,
+          "ticks": 4035,
+          "support": 1128,
+          "maxDriftCm": 0.4424,
+          "tick": 1546,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 7,
+          "ticks": 4035,
+          "support": 979,
+          "maxDriftCm": 0.501,
+          "tick": 1318,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 8,
+          "ticks": 4035,
+          "support": 1125,
+          "maxDriftCm": 0.9548,
+          "tick": 3714,
+          "below": 0,
+          "missed": 0
+        }
+      ]
+    },
+    "sky24": {
+      "near": 6690,
+      "contacts": [],
+      "soles": [
+        {
+          "runner": 1,
+          "ticks": 3876,
+          "support": 822,
+          "maxDriftCm": 1.4742,
+          "tick": 2707,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 2,
+          "ticks": 3877,
+          "support": 1060,
+          "maxDriftCm": 1.4476,
+          "tick": 1041,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 3,
+          "ticks": 3877,
+          "support": 964,
+          "maxDriftCm": 1.2667,
+          "tick": 1044,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 4,
+          "ticks": 3877,
+          "support": 900,
+          "maxDriftCm": 1.4882,
+          "tick": 827,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 5,
+          "ticks": 3877,
+          "support": 888,
+          "maxDriftCm": 1.3084,
+          "tick": 1213,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 6,
+          "ticks": 3877,
+          "support": 1073,
+          "maxDriftCm": 1.4915,
+          "tick": 1201,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 7,
+          "ticks": 3877,
+          "support": 966,
+          "maxDriftCm": 1.1615,
+          "tick": 982,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 8,
+          "ticks": 3877,
+          "support": 1096,
+          "maxDriftCm": 1.4299,
+          "tick": 928,
+          "below": 0,
+          "missed": 0
+        }
+      ]
+    },
+    "turn": {
+      "near": 8739,
+      "contacts": [
+        {
+          "tick": 4417,
+          "pair": [
+            3,
+            4
+          ],
+          "afterLine": true,
+          "bones": [
+            "Pelvis",
+            "HandL"
+          ]
+        },
+        {
+          "tick": 4418,
+          "pair": [
+            3,
+            4
+          ],
+          "afterLine": true,
+          "bones": [
+            "Spine",
+            "Forearm4L"
+          ]
+        },
+        {
+          "tick": 4419,
+          "pair": [
+            3,
+            4
+          ],
+          "afterLine": true,
+          "bones": [
+            "HandR",
+            "ForearmL"
+          ]
+        },
+        {
+          "tick": 4420,
+          "pair": [
+            3,
+            4
+          ],
+          "afterLine": true,
+          "bones": [
+            "HandR",
+            "ArmL"
+          ]
+        },
+        {
+          "tick": 4421,
+          "pair": [
+            3,
+            4
+          ],
+          "afterLine": true,
+          "bones": [
+            "ShinR",
+            "ToeL"
+          ]
+        }
+      ],
+      "soles": [
+        {
+          "runner": 1,
+          "ticks": 4565,
+          "support": 1122,
+          "maxDriftCm": 0.423,
+          "tick": 1517,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 2,
+          "ticks": 4537,
+          "support": 1292,
+          "maxDriftCm": 0.3933,
+          "tick": 2126,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 3,
+          "ticks": 4375,
+          "support": 1082,
+          "maxDriftCm": 0.468,
+          "tick": 1446,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 4,
+          "ticks": 4403,
+          "support": 1000,
+          "maxDriftCm": 0.3831,
+          "tick": 1518,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 5,
+          "ticks": 4189,
+          "support": 922,
+          "maxDriftCm": 0.5463,
+          "tick": 1571,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 6,
+          "ticks": 4375,
+          "support": 1215,
+          "maxDriftCm": 0.4618,
+          "tick": 1509,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 7,
+          "ticks": 4285,
+          "support": 1048,
+          "maxDriftCm": 0.5024,
+          "tick": 1449,
+          "below": 0,
+          "missed": 0
+        },
+        {
+          "runner": 8,
+          "ticks": 4356,
+          "support": 1199,
+          "maxDriftCm": 0.449,
+          "tick": 1492,
+          "below": 0,
+          "missed": 0
+        }
+      ]
+    }
+  }
+}

@@ -20,6 +20,7 @@ import type {
   WorldSnapshot,
 } from '@shared/index';
 import { SIM_DT } from './constants';
+import { formation } from './physics/passing-line';
 import { stepRunner } from './physics/step-runner';
 import { createPrng, nextRange } from './prng';
 import type { RunnerState, SimState } from './state';
@@ -273,6 +274,7 @@ export const stepWorld: StepWorld = (state, inputs, track) => {
   const events: DomainEvent[] = [];
   const nextRunners: RunnerState[] = [];
 
+  const lanes = formation(state.runners, track);
   for (const runner of state.runners) {
     const input = inputs.get(runner.id) ?? {
       steer: 0,
@@ -286,6 +288,7 @@ export const stepWorld: StepWorld = (state, inputs, track) => {
       tick: nextTick,
       track,
       allRunners: state.runners,
+      lane: lanes.get(runner.id),
     });
     nextRunners.push(outcome.runner);
     events.push(...outcome.events);

@@ -20,6 +20,14 @@ import type {
 } from '@shared/index';
 import type { PrngState } from './prng';
 
+export interface OccupiedLine {
+  readonly d: Meters;
+  readonly velocity: MetersPerSec;
+  /** A local stagger between diverging paths. Never used for ranking. */
+  readonly offset: Meters;
+  readonly drift: MetersPerSec;
+}
+
 export interface RunnerState {
   readonly id: RunnerId;
   readonly name: string;
@@ -32,7 +40,7 @@ export interface RunnerState {
   /** Steering line used for route decisions, slipstream and AI intent. */
   readonly d: Meters;
   /** Actual path while making room for a nearby runner. */
-  readonly avoidance?: { readonly d: Meters; readonly velocity: MetersPerSec };
+  readonly avoidance?: OccupiedLine;
   readonly branchId: BranchId;
   readonly lap: number;
   readonly speed: MetersPerSec;

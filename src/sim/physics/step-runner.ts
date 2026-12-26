@@ -1,7 +1,8 @@
 import { floorContact, floorSurface } from '../ground';
 import { FORK_FRACTION, stairLanding, treadPoint } from '../tread';
 import { BONK_TICKS, SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared/index';
-import { passingLine } from './passing-line';
+import type { PassingLine } from './passing-line';
+import { pathSample } from './passing-path';
 import { stepDraft } from './drafting';
 import {
   asBranchId,
@@ -75,6 +76,7 @@ export interface StepRunnerContext {
   readonly tick: Tick;
   readonly track: CompiledTrack;
   readonly allRunners: readonly RunnerState[];
+  readonly lane?: PassingLine;
   readonly groundHeightOverride?: number;
 }
 
@@ -366,6 +368,14 @@ export const stepRunner = (
     clampedLatVel = Math.max(0, lateralVel);
   }
 
+  if (ctx.lane?.tag === 'blocked') {
+    const { side, end } = ctx.lane;
+    if (side * (nextD - end) > 0) {
+      nextD = end;
+      clampedLatVel = clamp((nextD - runner.d) / SIM_DT, -9.5, 9.5);
+    }
+  }
+
   // Advance track coordinate (s, branchId, lap)
   let nextBranchId = runner.branchId;
   let nextS = (runner.s as number) + speed * SIM_DT;
@@ -431,8 +441,9 @@ export const stepRunner = (
     }
   }
 
-  const nextSample = sampleTrackAt(track, nextBranchId, nextS);
-  const avoidance = passingLine(runner, ctx.allRunners, asMeters(nextD), nextSample.width);
+  const avoidance = ctx.lane?.tag === 'yield' ? ctx.lane.line : undefined;
+  const placed = nextS + (avoidance?.offset ?? 0);
+  const nextSample = pathSample(track, nextBranchId, placed);
   const occupied = avoidance?.d ?? nextD;
   const worldPos = trackToWorldPos(nextSample, occupied);
 
@@ -461,13 +472,13 @@ export const stepRunner = (
     const braces = locomotion.tag === 'corner_lean' && locomotion.side !== side;
     const width = braces ? 0.11 + Math.abs(leanAngle) * 0.12 : 0.11;
     // The leading foot can cross before the timing point at the runner's hips.
-    const beyond = nextS + reach - track.totalLength;
+    const beyond = placed + reach - track.totalLength;
     const onRunOut = nextBranchId === MAIN_BRANCH_ID && track.laps === 1 &&
       track.serviceRoad.length > 0 && beyond > 0;
     const lane = onRunOut ? track.serviceRoad : track.branches.get(nextBranchId)?.samples ?? track.samples;
     const target = onRunOut
       ? interpolateSampleAtS(lane, beyond)
-      : sampleTrackAt(track, nextBranchId, nextS + reach);
+      : pathSample(track, nextBranchId, placed + reach);
     const landing = target.surface === 'stairs' ? stairLanding(lane, target) : target;
     const lateral = occupied + side * width;
     const toe = landing.surface === 'stairs'
