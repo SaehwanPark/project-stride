@@ -24,7 +24,8 @@ blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/chara
 - 기본 화면에서 01에 이 리그를 사용한다. 개발 서버의 `?testMode=1`은 수동 자세 검사, `?cast=vrm`은 기존 경로 비교에 쓴다. 로드 시 선수와 신발 중 실패한 파일을 한 번 다시 읽고 여전히 실패하면 기존 선수와 신발을 함께 쓴다. 사용자 VRM을 올리면 전용 선수를 내린다.
 - [expression.py](01/expression.py)의 Blink·Inhale·Set·Ease·Drain·Win은 원래 얼굴에서 독립 변형한다. [tissue.py](01/tissue.py)에 Breath와 좌우의 Knee·Curl·Sleeve·Crease 보정 키가 있다. 게임의 [표정](../../src/view/athlete-expression.ts)과 [관절](../../src/view/athlete-muscle.ts)에서 실제 굴곡과 호흡으로 가중치를 준다.
 - 준비 Action `Start`는 60fps다. [inhale.py](01/inhale.py)에 준비 1~313과 첫 발 밀기, [launch.py](01/launch.py)에 오른발 지지와 연결 키를 둔다. [press.py](press.py)가 손으로 잡은 흉곽·팔·고무 위치에서 뼈 키를 굽는다. 맨 앞 5.2초 뒤 게임의 첫 주기 위상 p에 대해 1.30초 안에서 √(2p)를 쓴다. 프레임 313에 왼발, 373에 오른발 하중이 시작된다. 1.168~1.294초에 달리기로 넘긴다. 전진은 게임이 담당한다.
-- 실루엣의 Rake는 게임용 파일에서도 1~73이다. 여러 Action을 내보낼 때 공통 장면은 60fps로 두고 게임에서 첫 키와 마지막 키 사이를 보폭 위상으로 정규화한다. [모발](../../src/view/athlete-hair.ts)은 Head 아래 Tail0~3과 BowL·BowR를 마지막에 덮어쓴다. 프레임 탐색이나 긴 정지 뒤에는 과거 속도를 버린다.
+- [Piston](01/pressing.py) 가속, [Drive](01/coast.py) 순항, [Sprint](01/power.py) 전력질주가 게임용 세 주기다. 각 시트는 72칸, 반대 발은 36칸 뒤에 닿는다. [drive.py](drive.py)가 반 칸마다 하중·흉곽·팔과 발을 관절 공간으로 옮긴다. Blender Action Editor에서 주기 이름을 고르고 1~145를 스크럽한다. 1과 145는 같은 자세다. 공통 장면 60fps는 저속 검사용이다. [게임의 시간축](../../src/view/athlete-stride.ts)이 시뮬레이션의 속도와 주법에 맞게 양발 지지와 체공 시간을 각각 바꾼 뒤 혼합한다. 실루엣의 Rake는 시안에만 남는다.
+- [모발](../../src/view/athlete-hair.ts)은 Head 아래 Tail0~3과 BowL·BowR를 마지막에 덮어쓴다. 프레임 탐색이나 긴 정지 뒤에는 과거 속도를 버린다.
 
 ## 머리와 장비
 

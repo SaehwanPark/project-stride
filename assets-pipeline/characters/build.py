@@ -10,27 +10,16 @@ SOURCE = HERE / "01"
 OUTPUT = HERE.parents[1] / "public/assets/characters"
 sys.path[:0] = [str(SOURCE), str(HERE)]
 
+import coast  # noqa: E402
+import power  # noqa: E402
+import pressing  # noqa: E402
 from body import tailor  # noqa: E402
+from drive import race  # noqa: E402
 from face import sculpt  # noqa: E402
-from flex import key  # noqa: E402
 from fringe import groom  # noqa: E402
 from launch import pose  # noqa: E402
 from press import start  # noqa: E402
 from rig import make_rig, save  # noqa: E402
-
-
-def trial_action(arm):
-  scene = bpy.context.scene
-  with bpy.data.libraries.load(str(SOURCE / "silhouette.blend")) as (_, assets):
-    assets.actions = ["Rake"]
-  action = assets.actions[0]
-  player = arm.animation_data_create()
-  player.action = action
-  player.action_slot = action.slots[0]
-  scene.frame_start = 1
-  scene.frame_end = 73
-  scene.render.fps = 198
-  key(arm)
 
 
 def build():
@@ -39,7 +28,9 @@ def build():
   sculpt(arm)
   tailor(arm)
   groom(arm)
-  trial_action(arm)
+  race(arm, "Piston", pressing)
+  race(arm, "Drive", coast)
+  race(arm, "Sprint", power)
   start(arm, pose)
   OUTPUT.mkdir(exist_ok=True, parents=True)
   save(SOURCE / "runner.blend", OUTPUT / "01.glb", True)
