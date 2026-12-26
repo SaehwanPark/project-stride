@@ -446,7 +446,9 @@ export const stepRunner = (
     (runner.stridePhase as number) + strideMeta.cyclesPerSec * Math.PI * 2 * SIM_DT;
   const footstepHalfCycle = Math.floor(stridePhase / Math.PI);
   let lastContact = runner.lastContact;
-  if (speed > 2.5 && footstepHalfCycle > runner.lastFootstepHalfCycle) {
+  // Phase zero is the leading foot pushing against the starting line.
+  const launch = tick === 1 && speed > 0;
+  if (launch || (speed > 2.5 && footstepHalfCycle > runner.lastFootstepHalfCycle)) {
     // Distance already covered since the half-cycle boundary within this tick.
     const foot = footstepHalfCycle % 2 === 0 ? 'left' : 'right';
     const phase = (stridePhase % Math.PI) / (2 * Math.PI);
@@ -464,7 +466,7 @@ export const stepRunner = (
       previous < tick - (SLINGSHOT_TICKS - aero.remainingTicks);
     lastContact = {
       tag: 'footstep',
-      pushOff: zonePush ? 'zone' : burstPush ? 'slingshot' : null,
+      pushOff: launch ? 'start' : zonePush ? 'zone' : burstPush ? 'slingshot' : null,
       stance,
       shoeId: runner.stats.shoe.id,
       cycle: Math.floor(footstepHalfCycle / 2),

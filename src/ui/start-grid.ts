@@ -40,6 +40,7 @@ export const createStartGrid = (host: HTMLElement, onSkip: () => void) => {
       const stage = Math.max(0, 4 - Math.ceil(GRID_SECONDS - elapsed));
       if (stage === previous) return false;
       previous = stage;
+      grid.classList.toggle('counting', stage > 0);
       count.textContent = stage > 0 ? String(4 - stage) : '출발 준비';
       lamps.forEach((lamp, i) => lamp.classList.toggle('lit', i < stage));
       return stage > 0;

@@ -169,7 +169,7 @@ export type DomainEvent =
       readonly tag: 'footstep';
       readonly shoeId: ShoeId;
       readonly cycle: number;
-      readonly pushOff: 'slingshot' | 'zone' | null;
+      readonly pushOff: 'start' | 'slingshot' | 'zone' | null;
       readonly stance: number;
       readonly foot: 'left' | 'right';
       readonly contact: Vec3;

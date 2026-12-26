@@ -148,7 +148,6 @@ export const createBasicScene = (
   scene.add(envFx.group);
 
   let trackHandle: BuiltTrackHandle = buildTrackWorld(scene, track, onPropsLoaded);
-  const runners = createRunnerViewPool(scene, onPropsLoaded);
   const vfx = createVfxPool(scene);
   // Compile the hidden PB, first ripple and distant surfaces against the
   // race HDR target now, before they can stall one frame of a crossing.
@@ -157,6 +156,7 @@ export const createBasicScene = (
     renderer.compile(group, cameraRig.camera, scene);
     renderer.setRenderTarget(null);
   };
+  const runners = createRunnerViewPool(scene, onPropsLoaded, warmTrack);
   warmTrack(scene);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 

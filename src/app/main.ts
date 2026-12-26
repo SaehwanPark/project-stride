@@ -139,8 +139,23 @@ const bootstrap = async (): Promise<void> => {
     }
   });
 
+  let prepareFrame = 0;
   const sceneHandle = createBasicScene(canvas, track, () => {
-    renderOnce(SIM_DT, true);
+    if (mode !== 'garage') {
+      renderOnce(SIM_DT, true);
+      return;
+    }
+    // Upload the full field, including its shadow pass, before a fast skip.
+    // Coalesce model callbacks and restore the garage in the same paint.
+    cancelAnimationFrame(prepareFrame);
+    prepareFrame = requestAnimationFrame(() => {
+      if (mode !== 'garage') return;
+      sceneHandle.render(buildWorldSnapshot(simState, track, []), SIM_DT, {
+        overrideCameraMode: 'rear',
+        snapCamera: true,
+      });
+      renderOnce(SIM_DT, true);
+    });
   });
   const audio = createAudioEngine();
 
@@ -283,7 +298,10 @@ const bootstrap = async (): Promise<void> => {
     editor.setOpen(true);
   }
 
-  const grid = createStartGrid(uiRoot, () => launch());
+  const skipGrid = () => {
+    if (mode === 'countdown') gridTime = GRID_SECONDS;
+  };
+  const grid = createStartGrid(uiRoot, skipGrid);
   const syncOverlays = (): void => {
     if (mode !== 'countdown') grid.hide();
     audio.reset();
@@ -309,19 +327,17 @@ const bootstrap = async (): Promise<void> => {
     renderOnce(SIM_DT, true);
   };
 
-  // Both paths start with the untouched seed and grid. Only the next fixed
-  // step may sample controls or advance the race clock.
+  // The next animation frame starts both paths with the same fixed input step.
   const launch = (): void => {
     if (mode !== 'countdown') return;
     mode = 'running';
     sceneHandle.setCameraAngle('rear');
     syncOverlays();
     grid.signal();
-    audio.signal('go');
-    renderOnce(SIM_DT, true);
+    stepOnce();
   };
   window.addEventListener('keydown', (event) => {
-    if (event.code === 'Escape' && !event.repeat) launch();
+    if (event.code === 'Escape' && !event.repeat) skipGrid();
   });
 
   const startRace = (
@@ -809,13 +825,16 @@ const bootstrap = async (): Promise<void> => {
     const loop = (now: number): void => {
       const dt = Math.min(0.1, (now - lastTime) / 1000);
       lastTime = now;
+      let launched = false;
       if (mode === 'countdown') {
         accum = 0;
         const previous = gridTime;
         if (!document.hidden) gridTime += dt;
         if (previous < 0.87 && gridTime >= 0.87) audio.signal('inhale');
-        if (gridTime >= GRID_SECONDS) launch();
-        else if (grid.update(gridTime)) audio.signal('ready');
+        if (gridTime >= GRID_SECONDS) {
+          launch();
+          launched = true;
+        } else if (grid.update(gridTime)) audio.signal('ready');
       } else if (mode === 'running') {
         accum += dt;
         while (accum >= SIM_DT) {
@@ -840,7 +859,8 @@ const bootstrap = async (): Promise<void> => {
         accum = 0;
       }
       const alpha = mode === 'running' || mode === 'broadcast_replay' ? accum / SIM_DT : 1;
-      renderOnce(dt || SIM_DT, false, alpha);
+      renderOnce(dt || SIM_DT, launched, launched ? 1 : alpha);
+      if (launched) audio.signal('go');
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);

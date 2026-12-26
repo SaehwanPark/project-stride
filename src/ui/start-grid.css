@@ -90,3 +90,10 @@
     right: 9px;
   }
 }
+
+.start-grid:not(.counting):not(.go) .grid-light {
+  visibility: hidden;
+}
+.start-grid.go .grid-light {
+  top: max(11%, 65px);
+}

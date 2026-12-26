@@ -35,7 +35,7 @@ const orient = (bone: THREE.Group, start: THREE.Vector3, end: THREE.Vector3) => 
 // Solve in world space after all hip twist, bank and slope rotations. Preserve segment lengths.
 export const plantShoe = (rig: LegRig, runner: RunnerSnapshot, phase: number) => {
   const step = runner.lastContact;
-  if (!step || runner.finishTick !== null || runner.speed < 2.5) return false;
+  if (!step || runner.finishTick !== null || (runner.speed < 2.5 && step.pushOff !== 'start')) return false;
   const left = step.foot === 'left';
   const progress = phase - (left ? 0 : 0.5);
   if (progress < 0 || progress >= step.stance) return false;
