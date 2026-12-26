@@ -254,3 +254,7 @@ export interface StageMeta {
   readonly laps: number;
   readonly rivalMix: readonly StageRivalPreview[];
 }
+
+export const AUDIO_CHANNELS = ['master', 'effects', 'music', 'voice'] as const;
+export type AudioChannel = typeof AUDIO_CHANNELS[number];
+export type AudioLevels = Readonly<Record<AudioChannel, number>>;
