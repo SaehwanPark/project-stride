@@ -18,9 +18,11 @@ const vertexShader = /* glsl */ `
   varying vec3 vKey;
   uniform vec3 sun;
   uniform vec2 gaze;
+  uniform float crownOffset;
   void main() {
     vUv = uv;
     vLocal = position;
+    vLocal.y -= crownOffset;
     #include <color_vertex>
     #include <skinbase_vertex>
     #include <beginnormal_vertex>
@@ -76,7 +78,10 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-export const paintAthlete = (source: THREE.MeshStandardMaterial): THREE.ShaderMaterial => {
+export const paintAthlete = (
+  source: THREE.MeshStandardMaterial,
+  crownOffset: number,
+): THREE.ShaderMaterial => {
   const { sunDir, rimDir } = getSharedMToonLighting();
   const name = source.name;
   const channel =
@@ -103,6 +108,7 @@ export const paintAthlete = (source: THREE.MeshStandardMaterial): THREE.ShaderMa
     },
     uniforms: {
       sun: sunDir,
+      crownOffset: { value: crownOffset },
       gaze: { value: new THREE.Vector2() },
       lid: { value: 0 },
       rim: rimDir,

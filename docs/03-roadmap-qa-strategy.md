@@ -1,8 +1,8 @@
 # 구현 순서와 품질 승인
 
-v0.14.3에서 출발해 v0.38.0까지 31개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
+v0.14.3에서 출발해 v0.39.0까지 32개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
-**다음 작업은 [S32 · #77](https://github.com/SaehwanPark/project-stride/issues/77)** 이다.
+**다음 작업은 [S33 · #78](https://github.com/SaehwanPark/project-stride/issues/78)** 이다.
 
 제작 중 P1~P5 승인은 [AI 검수 기준](06-review-guide.md#제작-중-ai-검수)을 적용한다. 사람 검수는 전체 제작이 끝난 뒤 비동기로 진행한다.
 
@@ -98,7 +98,7 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 
 | 슬라이스 | 직접 선행 | 명세 | 완료 증거 |
 |---|---|---|---|
-| [S32 · #77 02번 라이벌의 체형과 주법을 한이솔과 구별](https://github.com/SaehwanPark/project-stride/issues/77) | S31 | V2 V4 | 등번호와 색을 가린 01·02 병주에서 선수를 추적할 수 있는 전후측 영상과 교차 반례 |
+| [S32 · #77 02번 라이벌의 체형과 주법을 한이솔과 구별](https://github.com/SaehwanPark/project-stride/issues/77) | S31 | V2 V4 | [등번호·색을 가린 6개 구도와 양 코스의 교차·가림·발 고정 검사](review/S32.md) |
 | [S33 · #78 해안 추월과 ZONE을 직접 조작하고 다시 보고 싶은 장면으로 완성](https://github.com/SaehwanPark/project-stride/issues/78) | S32 | V1 V4 V6 | 두 선수의 접근·교차·선후·반응이 보이는 무편집 10초 이상 성공·실패·중계와 결과 복귀 증거 |
 
 ### P9 · 8인과 두 대회

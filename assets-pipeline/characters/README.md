@@ -27,6 +27,18 @@ blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/chara
 - [Piston](01/pressing.py) 가속, [Drive](01/coast.py) 순항, [Sprint](01/power.py) 전력질주가 게임용 세 주기다. 각 시트는 72칸, 반대 발은 36칸 뒤에 닿는다. [drive.py](drive.py)가 반 칸마다 하중·흉곽·팔과 발을 관절 공간으로 옮긴다. Blender Action Editor에서 주기 이름을 고르고 1~145를 스크럽한다. 1과 145는 같은 자세다. 공통 장면 60fps는 저속 검사용이다. [게임의 시간축](../../src/view/athlete-stride.ts)이 시뮬레이션의 속도와 주법에 맞게 양발 지지와 체공 시간을 각각 바꾼 뒤 혼합한다. 실루엣의 Rake는 시안에만 남는다.
 - [모발](../../src/view/athlete-hair.ts)은 Head 아래 Tail0~3과 BowL·BowR를 마지막에 덮어쓴다. 프레임 탐색이나 긴 정지 뒤에는 과거 속도를 버린다.
 
+## 02 아오이 스칼렛
+
+[원화](02/turnaround.png)와 [지시문](../../docs/review/s32/prompts.md)은 OpenAI 이미지 생성으로 작업했다. Blender 5.3.1에서 Codex가 직접 만든 [모델과 키](02/runner.blend)·[경기용 GLB](../../public/assets/characters/02.glb)를 다음 명령으로 함께 다시 만든다. 다른 선수의 모듈과 섞이지 않도록 번호마다 Blender를 새로 시작한다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/build_cast.py -- 02
+```
+
+- [골격과 근육](02/plan.py)에 무릎 45.65, 골반 86.55, 어깨 124.65, 목 위 135.8cm를 둔다. [체형 변환](fit.py)은 뼈와 연속 표면에 같이 적용한다. 몸통의 원래 좌표에서 [절개선](02/kit.py)을 먼저 자르고 경계 양쪽에 같은 보간 가중치와 변형 키를 쓴다.
+- [얼굴](02/portrait.py), [양옆으로 뻗은 단발](02/crown.py)과 [머리 끝](02/garnet.py), [앞뒤 경기복](02/jersey.svg), [홍채](02/iris.svg)는 이 선수 전용이다. 두 SVG는 같은 이름의 PNG로 렌더한 뒤 내보낸다. 단발도 Tail0~3와 BowL·R로 풍압을 받는다.
+- [준비와 첫 두 걸음](02/ready.py) 및 [세 동작](02/strides.py)은 네 Action 이름과 프레임·접촉 위상을 공유한다. 몸통·팔·발목·뒤꿈치 곡선은 02가 따로 갖는다. [동작표](blocks.py)는 관절 회전으로 변환하기 전의 cm·도 단위 키다.
+
 ## 머리와 장비
 
 [fringe.py](01/fringe.py)의 앞머리·옆머리·긴 묶음, [hair_bind.py](01/hair_bind.py)의 네 구간과 두 리본은 같은 Head 아래 변형된다. [kit.svg](01/kit.svg)에서 앞뒤 패널, 번호, 소매와 종아리 압박 밴드를 수정한다.
@@ -37,6 +49,6 @@ blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/chara
 blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_trainers.py
 ```
 
-- 좌우의 Shin, Foot, Toe 여섯 뼈가 01의 같은 이름과 같은 바인드 위치를 사용한다. 뒤꿈치 지지대는 양말을 따라 휘고 앞코는 발끝을 따라 움직인다.
+- 좌우의 Shin, Foot, Toe 여섯 뼈의 순서를 보존한다. 로드 후 선수의 실제 무릎 높이에 맞춰 바인드 역행렬을 다시 만들며 각 스킨과 신발을 독립적으로 해제한다. 뒤꿈치 지지대는 양말을 따라 휘고 앞코는 발끝을 따라 움직인다.
 - 각 신발 메시의 glTF extras에 Heel, Ball, Tip과 Medial, Lateral 및 L, R을 조합한 열두 좌표를 넣었다. 예를 들어 `BallMedialL`은 왼쪽 앞꿈치 안쪽 고무 정점의 바인드 위치다. 단위는 m이다. 경사와 코너에서 스키닝된 실제 바닥을 검사할 때 출발점으로 쓴다.
 - 신발의 인쇄가 없는 면은 내보낸 UV의 V가 0.96이다. U에 8을 곱하면 0 니트, 1 필름, 2 끈, 3 중창, 4 트레드, 5 판이다. 인쇄 영역은 V 0~0.823을 쓴다. UV가 같은 면 안에서 다른 재질로 넘어가지 않게 한다.

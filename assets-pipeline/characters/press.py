@@ -5,7 +5,7 @@ from math import acos, atan2, cos, degrees, hypot, radians, sin, sqrt
 import bpy
 from flex import DIVISIONS
 from mathutils import Quaternion
-from model import blender, mix
+from model import blender, mix, smooth
 from rig import SIDES, delta, key_pose, new_action
 
 
@@ -50,22 +50,29 @@ def support(mark, pitch):
   return y, mark - z, pitch, fold
 
 
-def leg(hip, h, z, d, target):
+def lengths(rig):
+  # Read actual rest joints, not a scale applied over a finished stride.
+  bones = rig.data.bones
+  return tuple(round(bones[name].length * 100, 4) for name in ("ThighL", "ShinL"))
+
+
+def leg(hip, h, z, d, target, thigh, shin):
   y, reach, pitch, fold = target
   offset = hip @ blender((8.3 * d, 0, 0))
   length = h + 100 * offset.z - y
   span = reach - z + 100 * offset.y
   distance = hypot(span, length)
-  if distance > 81.99:
-    if distance > 82.2:
+  reach = thigh + shin - 0.01
+  if distance > reach:
+    if distance > reach + 0.21:
       raise ValueError(f"Unreachable blocking key {target} at {distance:.2f}cm")
-    span = (1 if span > 0 else -1) * sqrt(max(0.01, 81.99**2 - length**2))
+    span = (1 if span > 0 else -1) * sqrt(max(0.01, reach**2 - length**2))
     distance = hypot(span, length)
   a = -degrees(
     atan2(span, length)
-    + acos(min(1.0, (distance * distance + 41.5**2 - 40.5**2) / (2 * distance * 41.5)))
+    + acos(min(1.0, (distance * distance + thigh**2 - shin**2) / (2 * distance * thigh)))
   )
-  b = degrees(acos(max(-1.0, (distance * distance - 41.5**2 - 40.5**2) / (2 * 41.5 * 40.5))))
+  b = degrees(acos(max(-1.0, (distance * distance - thigh**2 - shin**2) / (2 * thigh * shin))))
   return (
     hip.inverted() @ delta((a, 0, 0)),
     delta((b, 0, 0)),
@@ -74,11 +81,13 @@ def leg(hip, h, z, d, target):
   )
 
 
-def arm(rib, d, pose, shrug):
+def arm(rib, d, pose, shrug, brace):
   a, b, clear, bend = pose
   shoulder = delta((0, (a - 13) * 0.072 * d, (shrug - 0.05 * a) * d))
   upper = delta((0, -clear * 0.68 * d, clear * d)) @ delta((a, 0, 0))
-  lower = delta((0, -14 * d, -4 * d)) @ delta((b, 0, 0))
+  # Open the forearm path as the hand passes the high knee on the grid.
+  turn = brace * smooth(107, 78, abs(b)) * smooth(61, 28, abs(a))
+  lower = delta((0, (-14 + 13.2 * turn) * d, (-4 + 9.1 * turn) * d)) @ delta((b, 0, 0))
   return (
     shoulder,
     shoulder.inverted() @ rib.inverted() @ upper,
@@ -87,7 +96,7 @@ def arm(rib, d, pose, shrug):
   )
 
 
-def row(rig, frame, core, limbs, plume):
+def row(rig, frame, core, limbs, plume, brace=0):
   h, z, tilt, twist, pitch, roll, yaw, look, glance, shrug = core
   hip = delta((tilt, twist, -roll * 0.29))
   spine = delta((mix(tilt, pitch, 0.57), mix(twist, yaw, 0.53), roll * 0.45))
@@ -101,10 +110,12 @@ def row(rig, frame, core, limbs, plume):
     "Neck": rib.inverted() @ neck,
     "Head": neck.inverted() @ head,
   }
+  if rig.get("bob"):
+    plume = {k: tuple(0.19 * a for a in angles) for k, angles in plume.items()}
   rot.update(plume)
   for (s, d), (foot, hand) in zip(SIDES, limbs):
-    leg_rot = leg(hip, h, z, d, foot)
-    arm_rot = arm(rib, d, hand, shrug)
+    leg_rot = leg(hip, h, z, d, foot, *lengths(rig))
+    arm_rot = arm(rib, d, hand, shrug, brace)
     for name, q in zip(
       ["Thigh", "Shin", "Foot", "Toe", "Clavicle", "Arm", "Forearm", "Hand"], leg_rot + arm_rot
     ):
@@ -112,7 +123,8 @@ def row(rig, frame, core, limbs, plume):
       if name in DIVISIONS:
         for i in range(1, DIVISIONS[name]):
           rot[name + str(i) + s] = Quaternion().slerp(q, i / DIVISIONS[name])
-  key_pose(rig, frame, (0, h - 90, z), rot)
+  rest = round(rig.data.bones["Pelvis"].head_local.z * 100, 4)
+  key_pose(rig, frame, (0, h - rest, z), rot)
 
 
 def start(rig, pose):
@@ -131,5 +143,5 @@ def start(rig, pose):
       "BowL": (-14, -14, 0),
       "BowR": (-11, 14, 0),
     }
-    row(rig, i + 1, core, limbs, tail)
+    row(rig, i + 1, core, limbs, tail, smooth(1.3, 1.19, release))
   return action

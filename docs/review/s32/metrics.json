@@ -1,0 +1,117 @@
+{
+  "contact": {
+    "win": {
+      "near": 760,
+      "intersections": 0
+    },
+    "loss": {
+      "near": 767,
+      "intersections": 0
+    },
+    "mirror": {
+      "near": 770,
+      "intersections": 0
+    },
+    "turn": {
+      "near": 310,
+      "intersections": 0
+    },
+    "burn": {
+      "near": 91,
+      "intersections": 0
+    },
+    "cruise": {
+      "near": 0,
+      "intersections": 0
+    },
+    "sky24": {
+      "near": 0,
+      "intersections": 0
+    }
+  },
+  "feet": [
+    {
+      "course": "win18",
+      "bib": "01",
+      "sampled": 4034,
+      "support": 964,
+      "drift": {
+        "tick": 1364,
+        "cm": 0.4274
+      },
+      "target": {
+        "tick": 1364,
+        "cm": 0.7938
+      },
+      "bottom": {
+        "tick": 1622,
+        "cm": 0.1798
+      },
+      "missed": 0
+    },
+    {
+      "course": "win18",
+      "bib": "02",
+      "sampled": 4034,
+      "support": 1162,
+      "drift": {
+        "tick": 1648,
+        "cm": 0.3017
+      },
+      "target": {
+        "tick": 1489,
+        "cm": 0.6839
+      },
+      "bottom": {
+        "tick": 1611,
+        "cm": 0.1798
+      },
+      "missed": 0
+    },
+    {
+      "course": "sky24",
+      "bib": "01",
+      "sampled": 3876,
+      "support": 822,
+      "drift": {
+        "tick": 2707,
+        "cm": 1.4742
+      },
+      "target": {
+        "tick": 1991,
+        "cm": 0.7326
+      },
+      "bottom": {
+        "tick": 2248,
+        "cm": 0.1799
+      },
+      "missed": 0
+    },
+    {
+      "course": "sky24",
+      "bib": "02",
+      "sampled": 3876,
+      "support": 1060,
+      "drift": {
+        "tick": 1041,
+        "cm": 1.4476
+      },
+      "target": {
+        "tick": 1999,
+        "cm": 0.6352
+      },
+      "bottom": {
+        "tick": 3132,
+        "cm": 0.177
+      },
+      "missed": 0
+    }
+  ],
+  "live": {
+    "seed": 20261362,
+    "startTick": 185,
+    "endTick": 765,
+    "seconds": 9.633,
+    "samples": 579
+  }
+}

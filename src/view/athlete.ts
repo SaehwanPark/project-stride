@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AthleteFrame } from './athlete-cue';
 import { createBody } from './athlete-body';
 import { createFinishMotion } from './athlete-finish';
@@ -18,7 +18,7 @@ import { shoeModels } from './shoes';
 import { paintAthlete } from './athlete-paint';
 import { WATER_LAYER } from './water-reflection';
 
-export interface Athlete {
+interface Athlete {
   readonly root: THREE.Group;
   readonly probe: ReturnType<typeof createProbe>;
   pose(frame: AthleteFrame): void;
@@ -51,61 +51,53 @@ const release = (root: THREE.Group): void => {
   for (const rig of rigs) rig.dispose();
 };
 
-// The shoes use the same rest feet but a separate six-bone skin. Relink the
-// palette in exported order to keep the JOINTS indices and the bind matrices.
+// The new skin keeps the exported JOINTS order, using the athlete's
+// actual rest knee. The shoe palette itself belongs to this athlete.
 const mountShoes = (root: THREE.Group, library: THREE.Group) => {
-  const pairs = shoeModels.map((name) => library.getObjectByName(name));
-  const first = pairs[0];
-  if (!(first instanceof THREE.SkinnedMesh)) return null;
-  const bones: THREE.Bone[] = [];
-  for (const link of first.skeleton.bones) {
-    const bone = root.getObjectByName(link.name);
-    if (!(bone instanceof THREE.Bone)) return null;
-    bones.push(bone);
-  }
-  const skin = new THREE.Skeleton(bones, first.skeleton.boneInverses);
+  root.updateMatrixWorld(true);
   const rack = new Map<string, THREE.SkinnedMesh>();
-  for (const part of pairs) {
-    if (!(part instanceof THREE.SkinnedMesh)) return null;
-    part.bind(skin, part.bindMatrix);
-    root.add(part);
+  let skin: THREE.Skeleton | undefined;
+  for (const name of shoeModels) {
+    const source = library.getObjectByName(name);
+    if (
+      !(source instanceof THREE.SkinnedMesh) ||
+      !(source.material instanceof THREE.MeshStandardMaterial)
+    )
+      return null;
+    if (!skin) {
+      const bones: THREE.Bone[] = [];
+      for (const link of source.skeleton.bones) {
+        const bone = root.getObjectByName(link.name);
+        if (!(bone instanceof THREE.Bone)) return null;
+        bones.push(bone);
+      }
+      skin = new THREE.Skeleton(bones);
+    }
+    const part = source.clone(false);
+    part.geometry = source.geometry.clone();
+    const material = source.material.clone();
+    if (material.map) material.map = material.map.clone();
+    part.material = material;
+    part.bind(skin, source.bindMatrix);
     part.visible = false;
-    rack.set(part.name, part);
+    root.add(part);
+    rack.set(name, part);
   }
   return rack;
 };
 
-export const loadAthlete = async (): Promise<Athlete | null> => {
-  const loader = new GLTFLoader();
-  const load = async (path: string) => {
-    const get = async (cache: RequestCache) => {
-      const response = await fetch(path, { cache, signal: AbortSignal.timeout(3000) });
-      if (!response.ok) throw new Error('Runner asset unavailable');
-      return loader.parseAsync(await response.arrayBuffer(), '/assets/characters/');
-    };
-    // Keep the good half. A bad response should never reveal the bind pose or
-    // replace the runner once the player has started to drive.
-    return get('default').catch(() => get('reload'));
-  };
-  const [runner, library] = await Promise.allSettled([
-    load('/assets/characters/01.glb'),
-    load('/assets/characters/shoes.glb'),
-  ]);
-  if (runner.status !== 'fulfilled' || library.status !== 'fulfilled') {
-    if (runner.status === 'fulfilled') release(runner.value.scene);
-    if (library.status === 'fulfilled') release(library.value.scene);
-    return null;
-  }
-  const glb = runner.value;
+const dress = (glb: GLTF, library: THREE.Group): Athlete | null => {
   const root = glb.scene;
   try {
-    const shoes = mountShoes(root, library.value.scene);
+    const shoes = mountShoes(root, library);
     const mixer = new THREE.AnimationMixer(root);
     const sample = createStride(root, mixer, glb.animations);
-    if (!shoes || !sample || !root.getObjectByName('Head')) {
+    const head = root.getObjectByName('Head');
+    if (!shoes || !sample || !head) {
       release(root);
       return null;
     }
+    const crownOffset = head.getWorldPosition(new THREE.Vector3()).y - 1.42;
     root.traverse((part) => {
       part.layers.enable(WATER_LAYER);
       if (!(part instanceof THREE.SkinnedMesh)) return;
@@ -113,7 +105,7 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
       part.frustumCulled = false;
       const material = part.material;
       if (material instanceof THREE.MeshStandardMaterial) {
-        part.material = paintAthlete(material);
+        part.material = paintAthlete(material, crownOffset);
         material.dispose();
       }
     });
@@ -162,7 +154,54 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
   } catch {
     release(root);
     return null;
-  } finally {
-    release(library.value.scene);
   }
+};
+
+const numbers = ['01', '02'];
+
+export interface Cast {
+  get(id: string): Athlete | undefined;
+  remove(id: string): void;
+  dispose(): void;
+}
+
+export const loadCast = async (): Promise<Cast | null> => {
+  const loader = new GLTFLoader();
+  const load = async (key: string) => {
+    const get = async (cache: RequestCache) => {
+      const response = await fetch('/assets/characters/' + key + '.glb', {
+        cache,
+        signal: AbortSignal.timeout(3000),
+      });
+      if (!response.ok) throw new Error('Runner asset unavailable');
+      return loader.parseAsync(await response.arrayBuffer(), '/assets/characters/');
+    };
+    // Retry only the damaged part. No late replacements during a race.
+    return get('default').catch(() => get('reload'));
+  };
+  const [library, ...runners] = await Promise.allSettled([load('shoes'), ...numbers.map(load)]);
+  if (library?.status !== 'fulfilled') {
+    for (const runner of runners) if (runner.status === 'fulfilled') release(runner.value.scene);
+    return null;
+  }
+  const cast = new Map<string, Athlete>();
+  runners.forEach((result, index) => {
+    if (result.status !== 'fulfilled') return;
+    const athlete = dress(result.value, library.value.scene);
+    if (athlete) cast.set(index ? 'rival_' + index : 'player', athlete);
+  });
+  release(library.value.scene);
+  return {
+    get(id) {
+      return cast.get(id);
+    },
+    remove(id) {
+      cast.get(id)?.dispose();
+      cast.delete(id);
+    },
+    dispose() {
+      for (const athlete of cast.values()) athlete.dispose();
+      cast.clear();
+    },
+  };
 };

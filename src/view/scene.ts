@@ -1,4 +1,4 @@
-import type { Athlete } from './athlete';
+import type { Cast } from './athlete';
 import { createRunOut } from './run-out';
 import { sceneryAt } from './scenery';
 import * as THREE from 'three';
@@ -75,7 +75,7 @@ export const createBasicScene = (
   track: CompiledTrack,
   onPropsLoaded: (count: number) => void,
   cast: string,
-  athlete: Athlete | null,
+  performers: Cast | null,
 ): BasicSceneHandle => {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -175,7 +175,7 @@ export const createBasicScene = (
     renderer.compile(group, cameraRig.camera, scene);
     renderer.setRenderTarget(null);
   };
-  const runners = createRunnerViewPool(scene, () => track, onPropsLoaded, warmTrack, cast, athlete);
+  const runners = createRunnerViewPool(scene, () => track, onPropsLoaded, warmTrack, cast, performers);
   warmTrack(scene);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 

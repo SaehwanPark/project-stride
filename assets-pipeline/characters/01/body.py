@@ -218,7 +218,7 @@ def shoulder(panel, d, s, side, torso, sleeve):
     prev = row
 
 
-def tailor(rig):
+def figure(rig):
   panels = Panels()
   for side, d in SIDES:
     for s in (1, -1):
@@ -232,4 +232,8 @@ def tailor(rig):
   support(rig)
   dress(panels.skin)
   correct(panels.skin)
-  panels.skin.finish(rig)
+  return panels.skin
+
+
+def tailor(rig):
+  figure(rig).finish(rig)

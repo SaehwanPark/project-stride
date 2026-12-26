@@ -1,6 +1,6 @@
 import type { PresentedRunner } from './run-out';
 import type { AthleteCue } from './athlete-cue';
-import type { Athlete } from './athlete';
+import type { Cast } from './athlete';
 import { SIM_DT } from '@sim/constants';
 import type { CompiledTrack } from '@sim/track-math';
 import { applyEffort, zoneMotion } from './effort-motion';
@@ -1524,7 +1524,7 @@ export const createRunnerViewPool = (
   onVrmLoaded?: (loadedCount: number) => void,
   prepare?: (rig: THREE.Object3D) => void,
   cast: string | null = null,
-  playerView: Athlete | null = null,
+  performers: Cast | null = null,
 ): RunnerViewPool => {
   const rigs = new Map<string, ArticulatedRig>();
   const ghostRig = buildArticulatedRig(0xe0f2fe, 0x38bdf8, 0, 0, true);
@@ -1592,10 +1592,11 @@ export const createRunnerViewPool = (
     scene.add(rig.root);
     rig.bodyPivot.traverse((part) => part.layers.enable(WATER_LAYER));
     rigs.set(r.id, rig);
-    if (r.isPlayer && playerView) {
-      rig.root.add(playerView.root);
+    const athlete = performers?.get(r.id);
+    if (athlete) {
+      rig.root.add(athlete.root);
       rig.bodyPivot.visible = false;
-      prepare?.(playerView.root);
+      prepare?.(athlete.root);
     }
     if (previewVrm && bib > 2) attachBundledVrm(rig);
     return rig;
@@ -2182,12 +2183,13 @@ export const createRunnerViewPool = (
           reducedMotion,
           preparing,
         );
-        if (r.isPlayer && playerView) {
+        const athlete = performers?.get(r.id);
+        if (athlete) {
           const launching = !isOverridden && r.stridePhase < 0.84 * Math.PI * 2 && effElapsed < 2;
-          const cue = poseOverride?.cue ?? (preparing ? 'grid' :
+          const cue = (isOverridden ? poseOverride.cue : undefined) ?? (preparing ? 'grid' :
             launching ? 'launch' : speed < 0.25 ? 'idle' : 'run');
-          playerView.pose({
-            runner: poseOverride?.phase01 !== undefined ? { ...r, lastContact: undefined } : r,
+          athlete.pose({
+            runner: isOverridden && poseOverride.phase01 !== undefined ? { ...r, lastContact: undefined } : r,
             track: course(), field: runners, cue, phase: phase01, speed, time: effElapsed, dt,
             lean: leanAngle, mode: modeTag, reduced: reducedMotion,
           });
@@ -2230,8 +2232,9 @@ export const createRunnerViewPool = (
     getFootWorldPos(runnerId, foot, out) {
       const rig = rigs.get(runnerId);
       if (!rig) return false;
-      if (runnerId === 'player' && playerView) {
-        playerView.probe.foot(foot, out);
+      const athlete = performers?.get(runnerId);
+      if (athlete && rig.root.visible) {
+        athlete.probe.foot(foot, out);
         return true;
       }
       if (rig.vrmHandle) {
@@ -2249,8 +2252,9 @@ export const createRunnerViewPool = (
     getRunnerBounds(runnerId, footOut, headOut) {
       const rig = rigs.get(runnerId);
       if (!rig) return false;
-      if (runnerId === 'player' && playerView) {
-        playerView.probe.bounds(footOut, headOut);
+      const athlete = performers?.get(runnerId);
+      if (athlete && rig.root.visible) {
+        athlete.probe.bounds(footOut, headOut);
         return true;
       }
       footOut.copy(rig.root.position);
@@ -2266,9 +2270,10 @@ export const createRunnerViewPool = (
     getPlayerVisualMetrics(runnerId) {
       const rig = rigs.get(runnerId);
       if (!rig) return null;
-      if (runnerId === 'player' && playerView) {
+      const athlete = performers?.get(runnerId);
+      if (athlete && rig.root.visible) {
         return {
-          ...playerView.probe.read(),
+          ...athlete.probe.read(),
           contactShadowScale: rig.metrics.contactShadowScale,
           contactShadowOpacity: rig.metrics.contactShadowOpacity,
           expressionState: rig.expr.name,
@@ -2324,8 +2329,7 @@ export const createRunnerViewPool = (
           } else {
             loadedVrmCount += 1;
           }
-          playerView?.dispose();
-          playerView = null;
+          performers?.remove('player');
           playerRig.vrmLoadStarted = true;
           playerRig.vrmHandle = handle;
           playerRig.vrm = handle.vrm;
@@ -2351,8 +2355,7 @@ export const createRunnerViewPool = (
     },
 
     dispose() {
-      playerView?.dispose();
-      playerView = null;
+      performers?.dispose();
       for (const rig of rigs.values()) {
         for (const tex of rig.ownedTextures) tex.dispose();
         rig.skirtData.geometry.dispose();

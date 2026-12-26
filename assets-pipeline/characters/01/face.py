@@ -165,7 +165,7 @@ def form(mesh):
   return polygons, palette
 
 
-def material(obj, polygons, palette):
+def material(obj, polygons, palette, iris=None):
   slots = {}
   for part in ["iris", *palette]:
     mat = bpy.data.materials.new("Eyes" if part == "iris" else "Ink" + part)
@@ -174,7 +174,7 @@ def material(obj, polygons, palette):
     base = tree.nodes.get("Principled BSDF").inputs["Base Color"]
     if part == "iris":
       tex = tree.nodes.new("ShaderNodeTexImage")
-      tex.image = bpy.data.images.load(str(Path(__file__).with_name("iris.png")))
+      tex.image = bpy.data.images.load(str(iris or Path(__file__).with_name("iris.png")))
       tex.image.pack()
       tree.links.new(tex.outputs[0], base)
     else:
