@@ -1,19 +1,11 @@
-"""Common S25 transfer swatch and transient shoes for the two topology tests."""
+"""Uniform panels share the deforming surface and one printed atlas."""
 
+from math import atan2, pi, sin
 from pathlib import Path
 
 import bpy
 from model import Surface, linear, mix, smooth, tint
 from rig import SIDES
-
-COLORS = {
-  "Suit": "ffffff",
-  "Lycra": "1a2143",
-  "Grip": "212748",
-  "Tape": "ffffff",
-  "Sleeve": "03afbd",
-  "Trim": "163253",
-}
 
 
 class Body(Surface):
@@ -28,33 +20,86 @@ class Body(Surface):
       self.zones[i] = zone
 
   def finish(self, arm):
+    relief(self)
     obj = self.build(arm)
-    mat = obj.data.materials[0]
-    mat.name = "Skin"
-    uv = obj.data.uv_layers[0].data
-    slots = {"Skin": 0}
-    for zone, color in COLORS.items():
-      material = bpy.data.materials.new(zone)
-      material.use_nodes = True
-      tree = material.node_tree
-      base = tree.nodes.get("Principled BSDF").inputs["Base Color"]
-      base.default_value = (*linear(color), 1.0)
-      if zone == "Suit":
-        img = tree.nodes.new("ShaderNodeTexImage")
-        img.image = bpy.data.images.load(str(Path(__file__).with_name("print.png")))
-        img.image.pack()
-        tree.links.new(img.outputs[0], base)
-      slots[zone] = len(obj.data.materials)
-      obj.data.materials.append(material)
-    for poly in obj.data.polygons:
+    data = obj.data
+    data.materials[0].name = "Skin"
+    material = bpy.data.materials.new("Suit")
+    material.use_nodes = True
+    tree = material.node_tree
+    base = tree.nodes.get("Principled BSDF").inputs["Base Color"]
+    img = tree.nodes.new("ShaderNodeTexImage")
+    img.image = bpy.data.images.load(str(Path(__file__).with_name("kit.png")))
+    img.image.pack()
+    tree.links.new(img.outputs[0], base)
+    data.materials.append(material)
+    uv = data.uv_layers[0].data
+    for poly in data.polygons:
       zone = self.zones.get(poly.index, "Skin")
-      poly.material_index = slots[zone]
-      if zone == "Suit":
-        positive = 1 if sum(self.points[i].z for i in poly.vertices) > 0 else -1
-        for k in poly.loop_indices:
-          x, y, z = self.points[obj.data.loops[k].vertex_index]
-          uv[k].uv = (0.5 + positive * x / 40, (y - 94) / 45)
+      if zone == "Skin":
+        continue
+      poly.material_index = 1
+      offset = 0.62 if zone == "Lycra" else 1.3 if zone in ["Grip", "Tape"] else 0
+      front = 1 if sum(self.points[i].z + offset for i in poly.vertices) > 0 else -1
+      for k in poly.loop_indices:
+        point = self.points[data.loops[k].vertex_index]
+        u, v = cut(zone, point, front)
+        uv[k].uv = (u / 1440, 1 - v / 480)
     return obj
+
+
+def branch(v, u, front):
+  # Split UV loops at the inner seam. Never interpolate the outer graphic across a wrap.
+  a = atan2(v, u)
+  if u < 0 and abs(a) > pi * 0.68:
+    return front * abs(a)
+  return a
+
+
+def cut(zone, p, front):
+  x, y, z = p
+  if zone == "Suit":
+    return (240 if front > 0 else 720) + 11 * x * front, 10 * (140 - y)
+  if zone == "Lycra":
+    a = branch(z + 0.62, abs(x) - 8.35, front)
+    return 1320 + 35 * a, 10 + 10.3 * (94.6 - y)
+  if zone in ["Sleeve", "Trim"]:
+    a = branch(z, abs(x) - 17.44, front)
+    return 1080 + 35 * a, 8 + (136 - y) * 12
+  a = branch(z + 1.3 * smooth(10, 29, y), abs(x) - 8.45, front)
+  return 1200 + 71 * a, 248 + (35 - y) * 7.83
+
+
+def relief(body):
+  # Raised coverstitch along the original panels and a compressed fold at
+  # the waist. Keep the ridges on the same vertices as the underlying fabric.
+  zones = [set() for p in body.points]
+  for i, face in enumerate(body.faces):
+    for v in face:
+      zones[v].add(body.zones.get(i, "Skin"))
+  for p, fabric in zip(body.points, zones):
+    x, y, z = abs(p.x), p.y, p.z
+    side = 1 if p.x > 0 else -1
+    if {"Sleeve", "Suit"} <= fabric:
+      p.z += (0.094 if z > 0 else -0.094) * smooth(1, 3, abs(z))
+    if "Trim" in fabric:
+      p.x += 0.14 * side * smooth(14, 21, x)
+      p.z += 0.024 * z
+    if "Suit" not in fabric:
+      continue
+    # Section of the raised front panel between the two side darts.
+    if 114.1 < y < 130.8 and z > 0:
+      depth = 11.47 - 0.015 * (y - 118.5) ** 2 - 0.023 * x * x
+      f = smooth(114, 119, y) * smooth(131, 127, y) * smooth(13.0, 7.6, x) * smooth(2.0, 6.0, z)
+      p.z = mix(z, depth, f)
+    if 96 < y < 116:
+      h = smooth(115, 104, y) * smooth(95, 101, y)
+      tension = sin((y + abs(x - 1) * 0.24) * 1.72) + 0.53 * sin((y - p.x * 0.31) * 2.74)
+      p.z += z * h * tension * 0.016
+      p.x += p.x * h * 0.007 * tension
+    if 94 < y < 95:
+      p.x *= 1.012
+      p.z *= 1.012
 
 
 def skin(p):
