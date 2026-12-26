@@ -1,11 +1,37 @@
 import type { AudioLevels } from '@shared/index';
 import { createScore } from './score';
 import { createLandscapeAudio } from './scenery';
+// Briefly narrow only the background when a spatial cue is close to the listener.
+// Center uses Web Audio's explicit stereo-to-mono downmix, leaving footfalls untouched.
+const createBackdrop = (ctx: AudioContext, destination: AudioNode) => {
+  const input = ctx.createGain();
+  const wide = ctx.createGain();
+  const center = ctx.createGain();
+  center.channelCount = 1;
+  center.channelCountMode = 'explicit';
+  center.gain.value = 0;
+  input.connect(wide).connect(destination);
+  input.connect(center).connect(destination);
+  let packed = false;
+  return {
+    input,
+    narrow(next: boolean) {
+      if (next === packed) return;
+      packed = next;
+      const timeConstant = packed ? 0.05 : 0.28;
+      wide.gain.setTargetAtTime(packed ? 0.07 : 1, ctx.currentTime, timeConstant);
+      center.gain.setTargetAtTime(packed ? 0.72 : 0, ctx.currentTime, timeConstant);
+    },
+  };
+};
+
 /** One wind source per context. Only the transient bus is replaced on a seek. */
 export class RaceMix {
   readonly landscape: ReturnType<typeof createLandscapeAudio>;
   readonly master: GainNode;
   readonly score: ReturnType<typeof createScore>;
+  private readonly orchestra: ReturnType<typeof createBackdrop>;
+  private readonly ambience: ReturnType<typeof createBackdrop>;
   private readonly fxLevel: GainNode;
   private readonly musicLevel: GainNode;
   private readonly voiceLevel: GainNode;
@@ -24,9 +50,11 @@ export class RaceMix {
     this.fxLevel.connect(this.master);
     this.musicLevel.connect(this.master);
     this.voiceLevel.connect(this.master);
-    this.score = createScore(ctx, this.musicLevel);
+    this.orchestra = createBackdrop(ctx, this.musicLevel);
+    this.ambience = createBackdrop(ctx, this.fxLevel);
+    this.score = createScore(ctx, this.orchestra.input);
     this.environment = ctx.createGain();
-    this.environment.connect(this.fxLevel);
+    this.environment.connect(this.ambience.input);
     this.landscape = createLandscapeAudio(ctx, this.environment);
     this.wind = ctx.createGain();
     this.wind.gain.value = 0;
@@ -54,6 +82,15 @@ export class RaceMix {
     rumbleCut.frequency.value = 85;
     source.connect(rumbleCut).connect(this.filter).connect(this.wind);
     source.start();
+  }
+
+  narrowBackground(crowded: boolean) {
+    this.orchestra.narrow(crowded);
+    this.ambience.narrow(crowded);
+  }
+
+  get stands(): AudioNode {
+    return this.ambience.input;
   }
 
   get effects(): GainNode {
@@ -112,6 +149,7 @@ export class RaceMix {
 
   reset(): void {
     const t = this.ctx.currentTime;
+    this.narrowBackground(false);
     this.landscape.reset();
     this.environment.gain.cancelScheduledValues(t);
     this.environment.gain.setValueAtTime(1, t);

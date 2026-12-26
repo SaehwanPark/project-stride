@@ -70,7 +70,7 @@ const RIVAL_PRESETS: readonly RivalPreset[] = [
     style: 'balanced',
     shoeId: 'tempo_hybrid',
     skillIds: ['water_cleave', 'draft_master'],
-    colorHex: 0x38bdf8,
+    colorHex: 0x3162e7,
     accentHex: 0xe0f2fe,
   },
   {
@@ -97,7 +97,7 @@ const RIVAL_PRESETS: readonly RivalPreset[] = [
     style: 'pitch',
     shoeId: 'hydro_runner',
     skillIds: ['water_cleave', 'apex_snap'],
-    colorHex: 0x2dd4bf,
+    colorHex: 0x71c624,
     accentHex: 0xccfbf1,
   },
   {

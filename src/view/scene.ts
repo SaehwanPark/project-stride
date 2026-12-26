@@ -184,7 +184,7 @@ export const createBasicScene = (
       return cameraRig.currentAngleName;
     },
     render(snapshot, dt, options) {
-      trackHandle.update(snapshot.elapsedSec);
+      trackHandle.update(snapshot);
       const focus =
         (options?.focusRunnerId
           ? snapshot.runners.find((r) => r.id === options.focusRunnerId)

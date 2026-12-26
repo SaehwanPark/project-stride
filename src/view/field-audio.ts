@@ -17,6 +17,11 @@ export const createFieldAudio = (play: Player) => {
       active.clear();
       lastGroup = -Infinity;
     },
+    crowded(race: WorldSnapshot, listener: RunnerSnapshot) {
+      return race.runners.some(
+        (r) => !r.isPlayer && r.finishTick === null && separation(r, listener) < 4.8,
+      );
+    },
     get size() {
       return active.size;
     },
@@ -50,12 +55,12 @@ export const createFieldAudio = (play: Player) => {
       const ahead = dx * listener.forward.x + dz * listener.forward.z;
       const closing = Math.max(-5, Math.min(5, Math.sign(ahead) * (listener.speed - runner.speed)));
       const pan = grouped ? 0 : Math.tanh(side * 0.95) * 0.94;
-      const depth = ahead < 0 ? 0.68 : 1;
-      const level = featured ? 0.95 : focus ? 0.26 : 0.52;
+      const depth = ahead < 0 ? Math.max(0.61, 1 + ahead * 0.1) : 1;
+      const level = featured ? 0.95 : focus ? 0.26 : closer === 0 ? 0.86 : 0.56;
       const gain = grouped ? 0.04 : (depth * (level + closing * 0.026)) / (1 + distance * 0.26);
       const rear = output.context.createBiquadFilter();
       rear.type = 'lowpass';
-      rear.frequency.value = ahead < 0 ? Math.max(1300, 4900 + ahead * 740) : 15500;
+      rear.frequency.value = ahead < 0 ? Math.max(1500, 7200 + ahead * 910) : 15500;
       rear.connect(output);
       const source = play(step, rear, when, gain, pan);
       if (!source) return;

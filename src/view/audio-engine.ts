@@ -1,5 +1,7 @@
 import type { CompiledTrack } from '@sim/track-math';
 import { sceneryAt } from './scenery';
+import { createStadium } from './stadium-audio';
+import type { RaceCall } from './race-calls';
 import { createEffortVoice } from './effort-voice';
 import { createFieldAudio } from './field-audio';
 import { RaceMix } from './race-mix';
@@ -17,6 +19,7 @@ import { createFootfalls } from './footfalls';
 
 export interface AudioEngine {
   unlock(): void;
+  announce(cue: RaceCall | null): void;
   signal(cue: 'inhale' | 'ready' | 'go'): void;
   reset(): void;
   setMuted(muted: boolean): void;
@@ -40,6 +43,7 @@ export const createAudioEngine = (): AudioEngine => {
   let mix: RaceMix | null = null;
   let playFootstep: ReturnType<typeof createFootfalls> | null = null;
   let field: ReturnType<typeof createFieldAudio> | null = null;
+  let stadium: ReturnType<typeof createStadium> | null = null;
   let voice: ReturnType<typeof createEffortVoice> | null = null;
   let muted = false;
   let scene: ScoreScene = 'garage';
@@ -65,6 +69,7 @@ export const createAudioEngine = (): AudioEngine => {
       playFootstep = createFootfalls(ctx);
       field = createFieldAudio(playFootstep);
       voice = createEffortVoice(ctx);
+      stadium = createStadium(ctx);
       mix.setLevels(levels, muted, true);
       mix.score.setScene(scene);
     } catch {
@@ -113,6 +118,9 @@ export const createAudioEngine = (): AudioEngine => {
         void ctx.resume();
       }
     },
+    announce(cue) {
+      if (mix && !muted && ctx?.state === 'running') stadium?.announce(cue, mix.voice);
+    },
     signal(cue) {
       if (!ctx || !mix || muted || ctx.state !== 'running') return;
       if (cue === 'inhale') voice?.prepare(mix.voice);
@@ -122,6 +130,7 @@ export const createAudioEngine = (): AudioEngine => {
     reset() {
       clockOrigin = null;
       lastHeartAt = 0;
+      stadium?.reset();
       voice?.reset();
       field?.reset();
       mix?.reset();
@@ -153,6 +162,7 @@ export const createAudioEngine = (): AudioEngine => {
       if (muted === nextMuted) return;
       muted = nextMuted;
       if (muted) {
+        stadium?.reset();
         voice?.reset();
         field?.reset();
         mix?.reset();
@@ -175,11 +185,14 @@ export const createAudioEngine = (): AudioEngine => {
       const player = snapshot.runners.find((r) => r.isPlayer);
       if (!player) return;
 
+      mix.narrowBackground(field?.crowded(snapshot, player) ?? false);
       mix.score.follow(player, snapshot.elapsedSec);
       const place = track && sceneryAt(track, player);
       mix.rush(player.speed, player.aero.tag === 'drafting', place?.forest, place?.coast);
 
-      voice?.update(player, mix.voice);
+      voice?.update(player, mix.voice, stadium?.speaking);
+      voice?.nearby(snapshot.runners, player, mix.voice);
+      stadium?.update(snapshot, mix.stands);
 
       // Low stamina / bonk heartbeat cue
       const stamRatio = (player.stamina as number) / Math.max(1, player.staminaMax as number);
@@ -206,6 +219,7 @@ export const createAudioEngine = (): AudioEngine => {
             if (ev.pushOff === 'zone') voice?.shout(mix.voice, when);
           } else field?.strike(ev, snapshot, player, mix.effects, when);
         } else if (ev.tag === 'zone_activated' && ev.runnerId === player.id) {
+          stadium?.focus(when);
           mix.focus(when);
           voice?.focus(when);
         } else if (ev.tag === 'shortcut_entered' && ev.runnerId === player.id) {

@@ -19,6 +19,13 @@ const soft = [
 export const createEffortVoice = (ctx: AudioContext) => {
   let phrases: AudioBuffer | null = null;
   let previous = -1;
+  let nearby: GainNode | null = null;
+  let nextBreath = 0;
+  const quietField = (t: number) => {
+    nearby?.gain.cancelScheduledValues(t);
+    nearby?.gain.setTargetAtTime(0, t, 0.012);
+    nearby = null;
+  };
   let available = 0;
   let current: GainNode | null = null;
   const fade = (at: number) => {
@@ -67,13 +74,15 @@ export const createEffortVoice = (ctx: AudioContext) => {
     },
     focus(at: number) {
       fade(at);
+      quietField(at);
+      nextBreath = at + 0.96;
       available = at + 0.6;
     },
     shout(bus: AudioNode, at: number) {
       fade(at);
       play([15.135, 0.61], 0.25, bus, at);
     },
-    update(runner: RunnerSnapshot, bus: AudioNode) {
+    update(runner: RunnerSnapshot, bus: AudioNode, speaking = false) {
       const cycle = Math.floor(runner.breathCount);
       if (cycle === previous) return;
       previous = cycle;
@@ -81,22 +90,61 @@ export const createEffortVoice = (ctx: AudioContext) => {
       const mode = runner.locomotion.tag;
       const fatigue = 1 - runner.stamina / Math.max(1, runner.staminaMax);
       const at = ctx.currentTime + 0.009;
+      const level = speaking ? 0.52 : 1;
       const rate = 0.965 + (cycle % 4) * 0.022;
       if (mode === 'bonk') {
-        play(gasp[cycle % gasp.length]!, 0.145, bus, at, rate);
+        play(gasp[cycle % gasp.length]!, 0.145 * level, bus, at, rate);
       } else if (mode === 'last_spurt' || mode === 'zone' || runner.recovery > 0) {
-        play(effort[cycle % effort.length]!, 0.12 - runner.recovery * 0.025, bus, at, rate);
+        play(effort[cycle % effort.length]!, (0.12 - runner.recovery * 0.025) * level, bus, at, rate);
       } else {
         play(
           soft[cycle % 2]!,
-          0.12 + fatigue * 0.095 + Math.max(0, runner.slope) * 0.28,
+          (0.12 + fatigue * 0.095 + Math.max(0, runner.slope) * 0.28) * level,
           bus,
           at,
           rate,
         );
       }
     },
+    nearby(runners: readonly RunnerSnapshot[], listener: RunnerSnapshot, bus: AudioNode) {
+      const t = ctx.currentTime;
+      if (!phrases || t < nextBreath) return;
+      let nearest = 3.2;
+      let bib = -1;
+      let pan = 0;
+      runners.forEach((r, index) => {
+        if (r.isPlayer || r.finishTick !== null || r.breathCount < 1 || r.breathCount % 1 > 0.12)
+          return;
+        const dx = r.worldPos.x - listener.worldPos.x;
+        const dz = r.worldPos.z - listener.worldPos.z;
+        const distance = Math.hypot(dx, dz, r.worldPos.y - listener.worldPos.y);
+        if (distance >= nearest) return;
+        nearest = distance;
+        bib = index;
+        pan = Math.tanh(dx * listener.right.x + dz * listener.right.z) * 0.94;
+      });
+      if (bib < 0) return;
+      const source = ctx.createBufferSource();
+      source.buffer = phrases;
+      const rate = 0.81 + ((bib * 5) % 8) * 0.051;
+      const [offset, duration] =
+        effort[(bib + Math.floor(runners[bib]!.breathCount)) % effort.length]!;
+      source.playbackRate.value = rate;
+      const stereo = ctx.createStereoPanner();
+      stereo.pan.value = pan;
+      nearby = ctx.createGain();
+      const strength = 0.083 * (1 - nearest / 4);
+      nearby.gain.setValueAtTime(0, t);
+      nearby.gain.linearRampToValueAtTime(strength, t + 0.025);
+      nearby.gain.setValueAtTime(strength, t + duration / rate - 0.13);
+      nearby.gain.linearRampToValueAtTime(0, t + duration / rate);
+      source.connect(nearby).connect(stereo).connect(bus);
+      source.start(t, offset, duration);
+      nextBreath = t + 0.78;
+    },
     reset() {
+      nextBreath = 0;
+      quietField(ctx.currentTime);
       previous = -1;
       fade(ctx.currentTime);
     },

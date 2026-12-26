@@ -31,6 +31,7 @@ import { createStartGrid, GRID_SECONDS } from '@ui/start-grid';
 import { createHud } from '@ui/hud';
 import { createResultsOverlay } from '@ui/results';
 import { createStageEditor } from '@ui/stage-editor';
+import { calls, createCommentary, type RaceCall } from '@view/race-calls';
 import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 import { createBasicScene } from '@view/scene';
@@ -158,6 +159,22 @@ const bootstrap = async (): Promise<void> => {
     });
   });
   const audio = createAudioEngine();
+  const caption = document.createElement('div');
+  caption.className = 'race-caption';
+  caption.setAttribute('role', 'status');
+  uiRoot.appendChild(caption);
+  let commentary = createCommentary();
+  let speaking: RaceCall | null = null;
+  const announce = (cue: RaceCall | null) => {
+    if (speaking === cue) return;
+    speaking = cue;
+    caption.textContent = cue ? calls[cue][0] : '';
+    audio.announce(cue);
+  };
+  const resetCalls = () => {
+    commentary = createCommentary();
+    announce(null);
+  };
 
   window.addEventListener('keydown', (event) => {
     if (event.code === 'KeyM' && !event.repeat && !event.metaKey && !event.ctrlKey &&
@@ -167,6 +184,7 @@ const bootstrap = async (): Promise<void> => {
     }
   });
   document.addEventListener('visibilitychange', () => {
+    // Retain the cue identity. Resuming the tab must not repeat its opening.
     audio.reset();
     audio.setScene(document.hidden ? 'silent' : mode);
     keys.clear();
@@ -303,6 +321,7 @@ const bootstrap = async (): Promise<void> => {
   };
   const grid = createStartGrid(uiRoot, skipGrid);
   const syncOverlays = (): void => {
+    resetCalls();
     if (mode !== 'countdown') grid.hide();
     audio.reset();
     audio.setScene(document.hidden ? 'silent' : mode);
@@ -685,7 +704,10 @@ const bootstrap = async (): Promise<void> => {
 
     // The finish tick may change the overlay before the next paint.
     if (pendingEvents.length || mode === 'running' || mode === 'broadcast_replay') {
-      if (!document.hidden) audio.update(snapshot, pendingEvents, track);
+      if (!document.hidden) {
+        if (mode === 'running') announce(commentary(snapshot));
+        audio.update(snapshot, pendingEvents, track);
+      }
       if (mode === 'finished') audio.reset();
     }
     pendingEvents.length = 0;
@@ -752,6 +774,7 @@ const bootstrap = async (): Promise<void> => {
       }
       // Debug seeks must not play the skipped interval as a single burst.
       if (count > 6) {
+        resetCalls();
         audio.reset();
         pendingEvents.length = 0;
         sceneHandle.resetEffects();
