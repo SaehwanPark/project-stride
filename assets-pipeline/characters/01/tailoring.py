@@ -5,7 +5,6 @@ from pathlib import Path
 
 import bpy
 from model import Surface, linear, mix, smooth, tint
-from rig import SIDES
 
 
 class Body(Surface):
@@ -152,79 +151,3 @@ def fingers(body, d, side):
     steps=3,
     n=12,
   )
-
-
-def shoes(arm):
-  soles = Surface("Tempo")
-  dark, white, lemon = "172241", "fffaf6", "ffdd12"
-  for side, d in SIDES:
-    x = 8.3 * d
-    foot = "Foot" + side
-    soles.loft([(0, x, 5.7, 4.7, 12.2), (0.87, x, 5.5, 5.25, 13.3), (2, x, 5.5, 5.4, 13.4)], dark, foot)
-    soles.loft([(1, x, 5.5, 5.4, 13.32), (3.8, x, 5.5, 5.4, 13.69)], white, foot)
-    soles.loft(
-      [
-        (3.55, x, 5.5, 5.3, 13.47),
-        (5, x, 5.1, 5.12, 13.6),
-        (7, x, 3.4, 4.9, 12.5),
-        (10, x, 0.5, 4.44, 7.35),
-        (12, x, 0.18, 4.1, 5.25),
-      ],
-      lemon,
-      foot,
-      22,
-      2,
-    )
-    for s in [-1, 1]:
-      soles.sweep(
-        [
-          (x + s * 3.2, 0.12, -4, 0.65, 0.12),
-          (x + s * 2.3, 0.12, 2, 0.91, 0.12),
-          (x + s * 2.6, 0.12, 13, 1.2, 0.12),
-        ],
-        lemon,
-        foot,
-      )
-      soles.sweep(
-        [
-          (x + s * 4.15, 9, -3, 0.45, 0.35),
-          (x + s * 5.22, 6, 4, 0.88, 0.32),
-          (x + s * 4.8, 5.2, 10, 0.09, 0.15),
-        ],
-        dark,
-        foot,
-        (0, 1, 0),
-      )
-      soles.sweep(
-        [
-          (x + s * 3.2, 6, -4, 0.52, 0.59),
-          (x + s * 1.7, 5.8, -7.3, 0.7, 0.52),
-          (x, 7, -7.9, 0.94, 0.39),
-        ],
-        dark,
-        foot,
-        (0, 1, 0),
-      )
-    for i in range(4):
-      soles.sweep(
-        [
-          (x - 2.2, 10.9 - i * 0.72, 5.2 + 1.52 * i, 0.35, 0.31),
-          (x, 11.45 - i * 0.68, 5.4 + i * 1.57, 0.35, 0.26),
-          (x + 2.2, 10.9 - i * 0.72, 5.7 + 1.52 * i, 0.35, 0.31),
-        ],
-        white,
-        foot,
-        (0, 0, 1),
-      )
-      soles.sweep(
-        [
-          (x - 3.8, 0.2, 4 * i, 0.11, 0.35),
-          (x, 0.22, 4 * i + 0.75, 0.1, 0.39),
-          (x + 3.8, 0.2, 4 * i, 0.11, 0.35),
-        ],
-        white,
-        foot,
-        (0, 1, 0),
-      )
-
-  soles.build(arm)

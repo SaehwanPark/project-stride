@@ -114,7 +114,7 @@ def save(path, glb, animate=False):
   if glb:
     bpy.ops.export_scene.gltf(
       filepath=str(glb), export_format="GLB", export_yup=True,
-      export_skins=True, export_rest_position_armature=True,
+      export_extras=True, export_skins=True, export_rest_position_armature=True,
       export_animations=animate, export_animation_mode="ACTIONS",
       export_frame_range=False, export_force_sampling=True,
       export_vertex_color="ACTIVE", export_morph=True, export_morph_normal=False,

@@ -9,6 +9,7 @@ import type { CameraCutAngle, WorldSnapshot } from '@shared/index';
 import { sampleTrackAt, type CompiledTrack } from '@sim/track-math';
 import { createCameraRig, type DebugCameraMode } from './camera-rig';
 import { createEnvironmentFx, type EnvironmentFxHandle } from './environment-fx';
+import { athleteSky } from './athlete-paint';
 import { updateSharedMToonLighting } from './mtoon-materials';
 import { createCinematicPostFx } from './postfx-pass';
 import {
@@ -218,6 +219,7 @@ export const createBasicScene = (
         const forest = light ? Number(light === 'forest') : place.forest;
         const coast = light ? Number(light === 'coast') : place.coast;
         const back = light ? Number(light === 'backlight') : lightBand(progress, 0.79, 0.91);
+        athleteSky.set(forest, coast, back, Number(track.biome === 'sunset_harbor'));
         sun.intensity = 1.98 - 0.86 * forest + 0.11 * coast;
         hemi.intensity = 1.02 + 0.18 * coast + 0.22 * back;
         rimLight.intensity = 0.94 + 0.15 * forest + 0.23 * back;

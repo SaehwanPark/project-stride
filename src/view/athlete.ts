@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { ShoeId } from '@shared/index';
+import { shoeModels } from './shoes';
 import { paintAthlete } from './athlete-paint';
 import { WATER_LAYER } from './water-reflection';
 
 export interface Athlete {
   readonly root: THREE.Group;
-  pose(speed: number, phase: number): void;
+  pose(speed: number, phase: number, shoe: ShoeId): void;
   dispose(): void;
 }
 
@@ -35,14 +37,48 @@ const release = (root: THREE.Group): void => {
   for (const rig of rigs) rig.dispose();
 };
 
+// The shoes use the same rest feet but a separate six-bone skin. Relink the
+// palette in exported order to keep the JOINTS indices and the bind matrices.
+const mountShoes = (root: THREE.Group, library: THREE.Group) => {
+  const pairs = shoeModels.map((name) => library.getObjectByName(name));
+  const first = pairs[0];
+  if (!(first instanceof THREE.SkinnedMesh)) return null;
+  const bones: THREE.Bone[] = [];
+  for (const link of first.skeleton.bones) {
+    const bone = root.getObjectByName(link.name);
+    if (!(bone instanceof THREE.Bone)) return null;
+    bones.push(bone);
+  }
+  const skin = new THREE.Skeleton(bones, first.skeleton.boneInverses);
+  const rack = new Map<string, THREE.SkinnedMesh>();
+  for (const part of pairs) {
+    if (!(part instanceof THREE.SkinnedMesh)) return null;
+    part.bind(skin, part.bindMatrix);
+    root.add(part);
+    part.visible = false;
+    rack.set(part.name, part);
+  }
+  return rack;
+};
+
 export const loadAthlete = async (): Promise<Athlete | null> => {
-  let root: THREE.Group | undefined;
+  const loader = new GLTFLoader();
+  const [runner, library] = await Promise.allSettled([
+    loader.loadAsync('/assets/characters/01.glb'),
+    loader.loadAsync('/assets/characters/shoes.glb'),
+  ]);
+  if (runner.status !== 'fulfilled' || library.status !== 'fulfilled') {
+    if (runner.status === 'fulfilled') release(runner.value.scene);
+    if (library.status === 'fulfilled') release(library.value.scene);
+    return null;
+  }
+  const glb = runner.value;
+  const root = glb.scene;
   try {
-    const glb = await new GLTFLoader().loadAsync('/assets/characters/01.glb');
-    root = glb.scene;
+    const shoes = mountShoes(root, library.value.scene);
     const clip = glb.animations.find((item) => item.name === 'Rake');
     const firstKey = clip?.tracks[0]?.times[0];
-    if (!clip || firstKey === undefined || !root.getObjectByName('Head')) {
+    if (!shoes || !clip || firstKey === undefined || !root.getObjectByName('Head')) {
       release(root);
       return null;
     }
@@ -61,9 +97,15 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
       }
     });
 
+    let current: THREE.SkinnedMesh | undefined;
     return {
       root: scene,
-      pose(speed, phase) {
+      pose(speed, phase, shoe) {
+        if (current?.name !== shoe) {
+          if (current) current.visible = false;
+          current = shoes.get(shoe);
+          if (current) current.visible = true;
+        }
         if (speed <= 0) {
           if (cycle.isRunning()) cycle.stop();
           return;
@@ -78,7 +120,9 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
       },
     };
   } catch {
-    if (root) release(root);
+    release(root);
     return null;
+  } finally {
+    release(library.value.scene);
   }
 };

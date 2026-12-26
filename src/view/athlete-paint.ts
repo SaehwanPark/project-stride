@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { getSharedMToonLighting } from './mtoon-materials';
+import { isRaceShoe } from './shoes';
 import { palette } from './athlete-light';
+
+// Shadow density, open coast, low sun and harbor tint for this frame.
+export const athleteSky = new THREE.Vector4();
 
 const vertexShader = /* glsl */ `
   #include <common>
@@ -43,6 +47,7 @@ const fragmentShader = /* glsl */ `
   uniform vec3 sun;
   uniform vec3 rim;
   uniform vec3 pigment;
+  uniform vec4 sky;
   uniform sampler2D atlas;
   void main() {
     vec3 base = pigment;
@@ -73,16 +78,19 @@ export const paintAthlete = (source: THREE.MeshStandardMaterial): THREE.ShaderMa
           ? 'SKIN'
           : name === 'Fringe'
             ? 'HAIR'
-            : 'GEAR';
+            : isRaceShoe(name)
+              ? 'SHOE'
+              : 'GEAR';
   return new THREE.ShaderMaterial({
     name,
-    vertexColors: ['Complexion', 'Skin', 'Auricle', 'Fringe', 'Ink', 'Tempo', 'Sunray'].includes(
-      name,
-    ),
+    vertexColors:
+      ['Complexion', 'Skin', 'Auricle', 'Fringe', 'Ink', 'Sunray'].includes(name) ||
+      channel === 'SHOE',
     defines: { [channel]: 1, ...(source.map ? { PRINT: 1 } : {}) },
     uniforms: {
       sun: sunDir,
       rim: rimDir,
+      sky: { value: athleteSky },
       pigment: { value: source.color.clone() },
       atlas: { value: source.map },
     },
