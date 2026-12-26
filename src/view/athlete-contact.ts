@@ -6,9 +6,10 @@ import { DECK_LIFT, treadPoint } from '@sim/tread';
 import type { AthleteFrame } from './athlete-cue';
 import { createLeg } from './athlete-leg';
 import { rubberRack, type Sole } from './athlete-sole';
+import { coastStep, type Support } from './run-out';
 
 type Gait = ReturnType<typeof computeBlendedStrideMeta>;
-type Step = AthleteFrame['runner']['lastContact'];
+type Step = Support | undefined;
 type Rack = ReadonlyMap<string, THREE.SkinnedMesh>;
 const { smoothstep } = THREE.MathUtils;
 
@@ -118,15 +119,12 @@ const makeFoot = (root: THREE.Group, pelvis: THREE.Bone, shoes: Rack, sign: 'L' 
     }
   };
 
-  return (frame: AthleteFrame, meta: Gait, shift: number) => {
+  return (frame: AthleteFrame, meta: Gait, shift: number, step: Step) => {
     const { runner: r, cue, phase, track } = frame;
     const sole = rack(r.shoeId);
     const t = ((phase + (left ? 0.25 : 0.75)) % 1) - 0.25;
-    const step = r.lastContact;
-    const event =
-      step && step.foot === (left ? 'left' : 'right') && t >= 0 && r.finishTick === null
-        ? step
-        : undefined;
+
+    const event = step && step.foot === (left ? 'left' : 'right') && t >= 0 ? step : undefined;
     const end = event?.stance ?? Math.min(0.16, 0.84 / meta.strideLen);
     const ready = cue === 'grid' || cue === 'idle' || (cue === 'launch' && !step);
     const plant = (left && ready) || (event !== undefined && t < end);
@@ -162,7 +160,14 @@ const makeFoot = (root: THREE.Group, pelvis: THREE.Bone, shoes: Rack, sign: 'L' 
             t < 0
               ? toe + Math.min(meta.strideLen, 5.5) * gap
               : toe - end * meta.strideLen - 3.7 * gap;
-          aim.addScaledVector(front, (toeZ - offset.dot(front)) * smooth);
+          if (r.runOut && event && t >= end) {
+            const fresh = 1 - smoothstep(gap, 0, 0.047);
+            const bridge = point.copy(event.contact).sub(r.worldPos).dot(front) - 4 * gap;
+            aim.addScaledVector(
+              front,
+              (THREE.MathUtils.lerp(toeZ, bridge, fresh) - offset.dot(front)) * smooth,
+            );
+          } else aim.addScaledVector(front, (toeZ - offset.dot(front)) * smooth);
           aim.addScaledVector(up, (gap * (t < 0 ? 3.1 : 3.47) + 0.002 - offset.dot(up)) * smooth);
         }
         if (r.surface === 'stairs' && r.slope > 0.01) {
@@ -208,12 +213,14 @@ export const soleController = (root: THREE.Group, shoes: Rack) => {
       pelvis.position.z += 0.058 * k;
       pelvis.position.y -= 0.026 * k;
     }
-    if (frame.runner.lastContact?.foot === 'right') {
-      right(frame, gait, shift);
-      left(frame, gait, shift);
+    const step =
+      coastStep(frame.track, frame.runner, frame.phase, gait.strideLen) ?? frame.runner.lastContact;
+    if (step?.foot === 'right') {
+      right(frame, gait, shift, step);
+      left(frame, gait, shift, step);
     } else {
-      left(frame, gait, shift);
-      right(frame, gait, shift);
+      left(frame, gait, shift, step);
+      right(frame, gait, shift, step);
     }
   };
 };
