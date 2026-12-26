@@ -125,7 +125,15 @@ export const createBasicScene = (
   scene.add(rimLight.target);
 
   // High-threshold selective HDR bloom (ONLY sun disc, lanterns & Zone energy glow — NO white haze!)
-  const pixelRatio = renderer.getPixelRatio();
+  const cast = new URLSearchParams(window.location.search).get('cast');
+  // Resolve thin lashes and facial line work before the depth-of-field pass.
+  // Native high-DPI views already have enough coverage.
+  const sceneRatio = (width: number, height: number): number => {
+    const native = renderer.getPixelRatio();
+    if (cast !== 'atelier') return native;
+    return Math.max(native, Math.min(2, 2560 / width, 1440 / height));
+  };
+  const pixelRatio = sceneRatio(window.innerWidth, window.innerHeight);
   const postFx = createCinematicPostFx(
     window.innerWidth * pixelRatio,
     window.innerHeight * pixelRatio,
@@ -164,7 +172,7 @@ export const createBasicScene = (
     renderer.compile(group, cameraRig.camera, scene);
     renderer.setRenderTarget(null);
   };
-  const runners = createRunnerViewPool(scene, onPropsLoaded, warmTrack);
+  const runners = createRunnerViewPool(scene, onPropsLoaded, warmTrack, cast);
   warmTrack(scene);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
@@ -395,7 +403,7 @@ export const createBasicScene = (
     resize(width, height) {
       cameraRig.resize(width, height);
       renderer.setSize(width, height, false);
-      const dpr = renderer.getPixelRatio();
+      const dpr = sceneRatio(width, height);
       postFx.resize(width * dpr, height * dpr);
       composer.setSize(width, height);
       bloomPass.resolution.set(width, height);

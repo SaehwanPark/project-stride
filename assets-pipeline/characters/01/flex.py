@@ -83,8 +83,9 @@ def ease(body):
         0.78 * smooth(7, 2, abs(y - 123.4)) * smooth(8, 1, abs(x - 13.6)),
         0.75 * smooth(10, 3, abs(y - 82.87)) * smooth(8, 2, x),
         0.68 * smooth(128, 136, y) * smooth(2, 8, x),
+        0.46 * smooth(118, 125, y) * smooth(17, 21, x),
       )
-      if strength and len(neighbors[i]) >= 3:
+      if strength and len(neighbors[i]) >= 2:
         center = sum((body.points[k] for k in neighbors[i]), Vector()) / len(neighbors[i])
         p = p.lerp(center, strength)
       updated.append(p)
@@ -134,7 +135,7 @@ def dress(body):
       armhole = smooth(118, 124, y)
       sleeve = any(n.startswith(("Arm", "Forearm")) for n in q)
       if arm and sleeve and y < 122.13:
-        p.x += sign * 0.64 * smooth(114, 119, y)
+        p.x += sign * 0.64 * smooth(114, 119, y) * smooth(22, 16, x)
         x = abs(p.x)
       if not arm:
         p.x -= sign * smooth(114, 121, y) * smooth(127, 123, y) * smooth(8, 13, x) * 0.82
@@ -147,6 +148,8 @@ def dress(body):
       w = arc("Arm", side, flexion)
       body.weights[i] = {k: v * mix_rib for k, v in w.items()}
       body.weights[i]["Rib"] = 1 - mix_rib
+    if y > 112 and x > 15.31:
+      p.x -= sign * 1.41 * smooth(15.31, 23.75, x) * smooth(112, 122, y)
     if 81 < y < 95 and z < 0 and not arm:
       p.z -= 0.6 * smooth(80, 85, y) * smooth(95, 91, y) * smooth(0.3, 5, x)
 
@@ -189,7 +192,6 @@ def diffuse(body):
       s = sum(v for n, v in top)
       update.append({n: v / s for n, v in top})
     body.weights = update
-
 
 
 def crease(body):

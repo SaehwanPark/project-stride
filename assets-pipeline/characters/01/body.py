@@ -185,7 +185,8 @@ def shoulder(panel, d, s, side, torso, sleeve):
       x = mix(x, (w - 5) * (i - 6) / 26 + 5 if i >= 6 else 5 * sin(i * pi / 12), end)
       if y == 136.09 and i >= 6:
         depth = 0
-      lift = y - 1.64 * end * sin(min(1, x / w) * pi) ** 2 + 0.60 * end * cos(0.125 * (i - 16))
+      rise = smooth(126, 135, y)
+      lift = y - rise * (0.142 * max(0, x - 4) + 0.043 * max(0, x - 13) ** 2)
       q = weights("Rib", "Clavicle" + side, smooth(4, 15, x))
       if x >= 13:
         alpha = smooth(12.97, 17.43, x) * smooth(135.7, 125, y)
