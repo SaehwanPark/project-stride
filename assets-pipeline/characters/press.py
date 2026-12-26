@@ -5,7 +5,7 @@ from math import acos, atan2, cos, degrees, hypot, radians, sin, sqrt
 import bpy
 from flex import DIVISIONS
 from mathutils import Quaternion
-from model import blender, mix
+from model import blender, mix, smooth
 from rig import SIDES, delta, key_pose, new_action
 
 
@@ -81,11 +81,13 @@ def leg(hip, h, z, d, target, thigh, shin):
   )
 
 
-def arm(rib, d, pose, shrug):
+def arm(rib, d, pose, shrug, brace):
   a, b, clear, bend = pose
   shoulder = delta((0, (a - 13) * 0.072 * d, (shrug - 0.05 * a) * d))
   upper = delta((0, -clear * 0.68 * d, clear * d)) @ delta((a, 0, 0))
-  lower = delta((0, -14 * d, -4 * d)) @ delta((b, 0, 0))
+  # Open the forearm path as the hand passes the high knee on the grid.
+  turn = brace * smooth(107, 78, abs(b)) * smooth(61, 28, abs(a))
+  lower = delta((0, (-14 + 13.2 * turn) * d, (-4 + 9.1 * turn) * d)) @ delta((b, 0, 0))
   return (
     shoulder,
     shoulder.inverted() @ rib.inverted() @ upper,
@@ -94,7 +96,7 @@ def arm(rib, d, pose, shrug):
   )
 
 
-def row(rig, frame, core, limbs, plume):
+def row(rig, frame, core, limbs, plume, brace=0):
   h, z, tilt, twist, pitch, roll, yaw, look, glance, shrug = core
   hip = delta((tilt, twist, -roll * 0.29))
   spine = delta((mix(tilt, pitch, 0.57), mix(twist, yaw, 0.53), roll * 0.45))
@@ -113,7 +115,7 @@ def row(rig, frame, core, limbs, plume):
   rot.update(plume)
   for (s, d), (foot, hand) in zip(SIDES, limbs):
     leg_rot = leg(hip, h, z, d, foot, *lengths(rig))
-    arm_rot = arm(rib, d, hand, shrug)
+    arm_rot = arm(rib, d, hand, shrug, brace)
     for name, q in zip(
       ["Thigh", "Shin", "Foot", "Toe", "Clavicle", "Arm", "Forearm", "Hand"], leg_rot + arm_rot
     ):
@@ -141,5 +143,5 @@ def start(rig, pose):
       "BowL": (-14, -14, 0),
       "BowR": (-11, 14, 0),
     }
-    row(rig, i + 1, core, limbs, tail)
+    row(rig, i + 1, core, limbs, tail, smooth(1.3, 1.19, release))
   return action
