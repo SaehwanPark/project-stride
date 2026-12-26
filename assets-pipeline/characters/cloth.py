@@ -2,6 +2,7 @@
 
 import bpy
 from model import linear
+from seams import split
 
 
 def hue(rgb, tint):
@@ -16,6 +17,7 @@ def tan(mesh, colour):
 
 def finish(body, arm, frame, kit, tailor):
   # Locate print and skin in pattern space, before adjusting stature.
+  split(body, "Suit", kit.outline)
   marks = []
   for i, face in enumerate(body.faces):
     points = [body.points[index] for index in face]

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="768" viewBox="0 0 1600 768">
+<defs>
+ <linearGradient id="red" x2="0" y2="1">
+ <stop stop-color="#bd0a28"/><stop offset=".38" stop-color="#f82132"/><stop offset=".67" stop-color="#c9082c"/><stop offset=".74" stop-color="#e70d2c"/><stop offset="1" stop-color="#b50833"/>
+ </linearGradient>
+ <linearGradient id="spandex" x2=".22" y2="1"><stop stop-color="#471022"/><stop offset=".27" stop-color="#641331"/><stop offset="1" stop-color="#2e0e24"/></linearGradient>
+ <pattern id="knit" width="6" height="9" patternUnits="userSpaceOnUse">
+ <path d="M0 4L3 6L6 4M3 2L3 6" fill="none" stroke="#f9cbb0" stroke-opacity=".24" stroke-width=".74"/>
+ </pattern>
+ <g id="edge">
+ <path d="M0 0H148C123 138 114 246 164 342Q193 388 177 422L118 559H0Z" fill="#610c29"/>
+ <path d="M0 384L174 349L157 368L0 397M0 402L179 366L0 447" fill="#410d2f"/>
+ <path d="M23 536L165 406L143 449L171 422L123 552Z" fill="#ffba25"/>
+ <path d="M148 0C123 138 114 246 164 342Q193 388 177 422L118 559" fill="none" stroke="#fff9ef" stroke-width="19"/>
+ <path d="M162 0C137 138 128 246 178 342Q207 388 191 422L132 559" fill="none" stroke="#800c29" stroke-width="3"/>
+ </g>
+ <g id="jacket">
+ <rect width="540" height="569" fill="url(#red)"/>
+ <path d="M174 342Q243 359 368 337L353 360L201 365ZM324 496L182 473L258 472Z" fill="#9e0b27" opacity=".65"/>
+ <use href="#edge"/><use href="#edge" transform="translate(540 0) scale(-1 1)"/>
+ <rect width="540" height="562" fill="url(#knit)"/>
+ <path d="M0 529H540M0 536H540" stroke="#77132f" stroke-width="3.8"/>
+ </g>
+ <path id="no" fill-rule="evenodd" d="M0 17Q0 0 17 0H61Q78 0 78 17V85Q78 103 61 103H17Q0 103 0 85ZM25 21V82H53V21ZM92 20Q92 0 114 0H151Q171 0 171 17V36Q171 49 152 58L117 76V82H171V103H92V80Q92 66 109 56L145 35V21H118V34H92Z"/>
+ <g id="type" transform="skewX(-11)">
+ <use href="#no" x="1" y="4" fill="#84062a"/>
+ <use href="#no" fill="#fffdf5"/>
+ </g>
+</defs>
+<rect width="1600" height="768" fill="#4c1229"/>
+<use href="#jacket"/>
+<use href="#jacket" transform="translate(540 0)"/>
+<path d="M177 0Q201 142 270 140Q339 142 363 0" fill="none" stroke="#9d102b" stroke-width="10"/>
+<path d="M705 0L810 154L915 0M810 154V173" fill="none" stroke="#fff8e8" stroke-width="24"/>
+<use href="#type" transform="translate(200 167) scale(.94 1.01)"/>
+<use href="#type" transform="translate(735 208) scale(.97 1)"/>
+<path d="M1080 0H1600V401H1080Z" fill="url(#spandex)"/>
+<path d="M1216 41L1267 350L1244 366ZM1464 34L1542 381L1508 367Z" fill="#41112a"/>
+<path d="M1468 56Q1392 119 1298 368L1358 274L1373 282L1415 127Z" fill="#fcb223"/>
+<path d="M1296 26L1433 212Q1341 162 1296 26Z" fill="#fff8e7"/>
+<rect x="1080" width="520" height="397" fill="url(#knit)"/>
+<path d="M1080 30H1600M1080 48H1600M1080 351H1600M1080 360H1600" stroke="#38091c" stroke-width="4"/>
+<rect x="1080" y="397" width="520" height="208" fill="#fff7ef"/>
+<path d="M1080 430H1600M1080 445H1600" stroke="#c81836" stroke-width="6"/>
+<rect x="1080" y="593" width="520" height="175" fill="#c91333"/>
+<path d="M1080 619H1600M1080 707H1600" stroke="#7d0c25" stroke-width="5"/>
+<path fill="#ffcb37" d="M1339 620L1304 664L1330 661L1316 699L1370 646H1343L1361 620Z"/>
+</svg>

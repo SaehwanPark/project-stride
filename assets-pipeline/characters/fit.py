@@ -59,6 +59,13 @@ class Frame:
         fold = smooth(0, -3, z) * smooth(27, 14, abs(y - 48.5))
         ratio = mix(calf, thigh, smooth(44, 53, y))
         result.z *= mix(1, ratio, fold)
+      if y > 139.13:
+        # Carry the terminal ring inside the moving head, under the jaw.
+        blend = smooth(139.13, 144.46, y)
+        result.y += 1.36 * blend
+        result.z += 1.02 * blend
+        result.x *= 1 - 0.07 * blend
+        body.weights[i] = {"Neck": 1 - blend, "Head": blend}
       body.points[i] = result + Vector(tailor(x, y, z, a))
 
   def raise_head(self, mesh):

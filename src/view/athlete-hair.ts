@@ -107,13 +107,17 @@ export const createHair = (root: THREE.Group) => {
       right(flick + v + 4 * wind(1.2), flow * 5 + 0.46 * drift, -flow * 3);
       return;
     }
+    // The arm rises behind the head on a deep drive. Hold the arch above
+    // that corridor. On an upright, spent torso the ends should drop again.
+    const wake = flow * (1 - 0.86 * sag) * (0.74 + 0.26 * lift);
+    const arch = wake * (17.6 + 8.9 * cover);
     tail[0]!(
-      -23 + 17 * lift + flow * 2 - 11 * cover + pressure + sag * 19 + q * 0.34,
-      -18 + drift * 0.63 - 4 * roll * Math.sin(p),
+      arch - 23 + 17 * lift + flow * 2 - 11 * cover + pressure + sag * 19 + q * 0.34,
+      -18 + 6 * wake + drift * 0.63 - 4 * roll * Math.sin(p),
       7,
     );
     tail[1]!(
-      -21 + 15 * lift + v * 0.48 + q * 0.87 + 4.6 * wind(0.77),
+      -21 + 15 * lift + wake * 3.2 + v * 0.48 + q * 0.87 + 4.6 * wind(0.77),
       -12 + drift * 0.23 - 4 * roll * Math.sin(p - 1.13),
       3,
     );
