@@ -45,6 +45,7 @@ export interface BasicSceneHandle {
       focusRunnerId?: string | null;
       rivalId?: string | null;
       reducedMotion?: boolean;
+      preparing?: boolean;
       snapCamera?: boolean;
       ghostPos?: { x: number; y: number; z: number } | null;
       ghostYaw?: number;
@@ -263,6 +264,7 @@ export const createBasicScene = (
         options?.reducedMotion,
         focus,
         frustum,
+        options?.preparing,
       );
       vfx.consume(snapshot, snapshot.events, dt, options?.reducedMotion);
       if (options?.ghostPos) {

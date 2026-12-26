@@ -62,6 +62,9 @@ export const createEffortVoice = (ctx: AudioContext) => {
   };
 
   return {
+    prepare(bus: AudioNode) {
+      play([0.04, 1.62], 0.21, bus, ctx.currentTime);
+    },
     focus(at: number) {
       fade(at);
       available = at + 0.6;

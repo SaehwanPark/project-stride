@@ -1547,6 +1547,7 @@ export interface RunnerViewPool {
     reducedMotion?: boolean,
     focus?: RunnerSnapshot,
     frustum?: THREE.Frustum,
+    preparing?: boolean,
   ): void;
   updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number): void;
   getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
@@ -1654,6 +1655,7 @@ export const createRunnerViewPool = (
     snapPhysics: boolean,
     runner?: RunnerSnapshot,
     reducedMotion = false,
+    preparing = false,
   ): void => {
     const safeDt = Math.min(0.05, Math.max(0.001, dt));
     const pose = rig.pose;
@@ -1675,6 +1677,20 @@ export const createRunnerViewPool = (
       runner?.lastContact?.stance,
     );
 
+    if (preparing) {
+      const t = elapsedSec + 0.1 * Math.sin(runnerOffset);
+      const glance = THREE.MathUtils.smoothstep(t, 0.9, 1.34) *
+        (1 - THREE.MathUtils.smoothstep(t, 1.65, 2.23));
+      const inhale = Math.sin(Math.PI * clamp((t - 0.87) / 1.62, 0, 1));
+      const brace = THREE.MathUtils.smoothstep(t, 3.32, 4.87);
+      pose.headYaw = glance * 0.34;
+      pose.shoulderHeave += inhale * 0.035;
+      pose.chestPitch += 0.07 * brace - 0.084 * inhale;
+      pose.bodyForwardPitch += 0.19 * brace;
+      pose.headPitch += 0.07 * inhale - 0.22 * brace;
+      pose.armLPitch += 0.42 * brace;
+      pose.armRPitch -= 0.38 * brace;
+    }
     const isIdle = speed < 0.45;
     const isBonk = modeTag === 'bonk';
     const isZone = modeTag === 'zone';
@@ -2056,7 +2072,7 @@ export const createRunnerViewPool = (
   };
 
   return {
-    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum) {
+    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum, preparing) {
       const soloShot = poseOverride?.soloShot === true;
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
@@ -2166,6 +2182,7 @@ export const createRunnerViewPool = (
           isOverridden,
           isOverridden && poseOverride.phase01 !== undefined ? undefined : r,
           reducedMotion,
+          preparing,
         );
       }
     },

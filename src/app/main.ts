@@ -21,11 +21,13 @@ import {
   ensureRapierInit,
   generateAiInput,
   SIM_DT,
+  SHOE_CATALOG,
   stepWorld,
   TEST_OVAL_STAGE,
   TrackPhysicsWorld,
 } from '@sim/index';
 import { createGarageOverlay } from '@ui/garage';
+import { createStartGrid, GRID_SECONDS } from '@ui/start-grid';
 import { createHud } from '@ui/hud';
 import { createResultsOverlay } from '@ui/results';
 import { createStageEditor } from '@ui/stage-editor';
@@ -57,7 +59,7 @@ const loadDefaultStage = async (): Promise<StageDefinition> => {
   }
 };
 
-type AppMode = 'garage' | 'running' | 'finished' | 'broadcast_replay';
+type AppMode = 'garage' | 'countdown' | 'running' | 'finished' | 'broadcast_replay';
 
 const bootstrap = async (): Promise<void> => {
   await ensureRapierInit();
@@ -69,6 +71,7 @@ const bootstrap = async (): Promise<void> => {
   let track = compileTrack(stageDef);
   let activeLoadout: TuningLoadout = { ...DEFAULT_LOADOUT };
   let activeSeed = 20261225;
+  let gridTime = 0;
   let previewTime = 0;
   let previewPhase = 0;
   let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -280,7 +283,9 @@ const bootstrap = async (): Promise<void> => {
     editor.setOpen(true);
   }
 
+  const grid = createStartGrid(uiRoot, () => launch());
   const syncOverlays = (): void => {
+    if (mode !== 'countdown') grid.hide();
     audio.reset();
     audio.setScene(document.hidden ? 'silent' : mode);
     garage.setOpen(mode === 'garage');
@@ -304,7 +309,26 @@ const bootstrap = async (): Promise<void> => {
     renderOnce(SIM_DT, true);
   };
 
-  const startRace = (loadout: TuningLoadout = activeLoadout, seed?: number): void => {
+  // Both paths start with the untouched seed and grid. Only the next fixed
+  // step may sample controls or advance the race clock.
+  const launch = (): void => {
+    if (mode !== 'countdown') return;
+    mode = 'running';
+    sceneHandle.setCameraAngle('rear');
+    syncOverlays();
+    grid.signal();
+    audio.signal('go');
+    renderOnce(SIM_DT, true);
+  };
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'Escape' && !event.repeat) launch();
+  });
+
+  const startRace = (
+    loadout: TuningLoadout = activeLoadout,
+    seed?: number,
+    skipIntro = isTestMode(),
+  ): void => {
     activeLoadout = {
       style: loadout.style,
       shoeId: loadout.shoeId,
@@ -328,9 +352,14 @@ const bootstrap = async (): Promise<void> => {
     recordedEvents = [];
     recordedGhostSamples = [startSample()];
     latestTape = null;
-    mode = 'running';
-    sceneHandle.setCameraAngle('rear');
+    gridTime = 0;
+    mode = skipIntro ? 'running' : 'countdown';
+    sceneHandle.setCameraAngle(skipIntro ? 'rear' : 'grid');
     syncOverlays();
+    if (!skipIntro) {
+      grid.begin(SHOE_CATALOG.find((shoe) => shoe.id === loadout.shoeId)?.nameKo ?? '');
+      grid.update(0);
+    }
     renderOnce(SIM_DT, true);
   };
 
@@ -536,7 +565,7 @@ const bootstrap = async (): Promise<void> => {
         speed: asMps(previewSpeed), stridePhase: asRadians(previewPhase),
         breathCount: previewTime * 0.54,
       } : r),
-    } : base;
+    } : mode === 'countdown' ? { ...base, elapsedSec: gridTime } : base;
     const snapshot =
       interpAlpha >= 0.999 || prevSimState === simState
         ? currSnap
@@ -608,7 +637,8 @@ const bootstrap = async (): Promise<void> => {
       mode === 'running' ? sampleGhostPoseAtTime(ghostRecord, snapshot.elapsedSec) : null;
     sceneHandle.render(snapshot, dt, {
       reducedMotion,
-      snapCamera: snapCamera || cutChanged,
+      preparing: mode === 'countdown',
+      snapCamera: snapCamera || cutChanged || mode === 'countdown',
       rivalId: activeCut?.rivalId ?? null,
       overrideCameraMode: mode === 'garage' ? 'showcase' : null,
       broadcastAngle: activeCut?.angle ?? null,
@@ -621,6 +651,7 @@ const bootstrap = async (): Promise<void> => {
 
     const player = snapshot.runners.find((r) => r.isPlayer);
     if (mode === 'running') {
+      if (snapshot.tick >= 38) grid.hide();
       hud.update(snapshot, pendingEvents, isTestMode());
       if (player) {
         const sp = poseOverride?.speedMps ?? (player.speed as number);
@@ -749,7 +780,7 @@ const bootstrap = async (): Promise<void> => {
       }
     },
     startRace(loadout) {
-      startRace({ ...activeLoadout, ...loadout });
+      startRace({ ...activeLoadout, ...loadout }, undefined, true);
     },
     openGarage() {
       openGarage();
@@ -778,7 +809,14 @@ const bootstrap = async (): Promise<void> => {
     const loop = (now: number): void => {
       const dt = Math.min(0.1, (now - lastTime) / 1000);
       lastTime = now;
-      if (mode === 'running') {
+      if (mode === 'countdown') {
+        accum = 0;
+        const previous = gridTime;
+        if (!document.hidden) gridTime += dt;
+        if (previous < 0.87 && gridTime >= 0.87) audio.signal('inhale');
+        if (gridTime >= GRID_SECONDS) launch();
+        else if (grid.update(gridTime)) audio.signal('ready');
+      } else if (mode === 'running') {
         accum += dt;
         while (accum >= SIM_DT) {
           stepOnce();
