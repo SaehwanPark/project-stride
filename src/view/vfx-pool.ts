@@ -197,8 +197,39 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
     }
   };
 
+  // A rendered stride can still be approaching an event from the latest
+  // physics tick. Keep just those bursts until their foot takes the load.
+  type Strike = Extract<DomainEvent, { tag: 'footstep' }>;
+  let scheduled: Strike[] = [];
+  let held: Strike[] = [];
+  const due: Strike[] = [];
+  const strikes = (snapshot: WorldSnapshot, events: readonly DomainEvent[]) => {
+    due.length = 0;
+    const accept = (step: Strike) => {
+      const age = snapshot.tick - step.tick;
+      if (age < 0) return;
+      const runner = snapshot.runners.find((r) => r.id === step.runnerId);
+      const threshold = step.cycle * 2 + Number(step.foot === 'right');
+      if (runner && runner.finishTick === null && age <= 1 && runner.stridePhase / Math.PI < threshold) {
+        scheduled.push(step);
+      } else {
+        due.push(step);
+      }
+    };
+    const spare = held;
+    held = scheduled;
+    scheduled = spare;
+    scheduled.length = 0;
+    for (const step of held) accept(step);
+    for (const ev of events) if (ev.tag === 'footstep') accept(ev);
+    return due;
+  };
+
   return {
     reset() {
+      held.length = 0;
+      scheduled.length = 0;
+      due.length = 0;
       for (const ripple of ripples) ripple.visible = false;
       writeCursor = 0;
       spawnSeq = 1;
@@ -209,7 +240,7 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       }
       mesh.instanceMatrix.needsUpdate = true;
     },
-    consume(_snapshot, events, dt, reducedMotion = false) {
+    consume(snapshot, events, dt, reducedMotion = false) {
       const safeDt = Math.min(0.05, Math.max(0.001, dt));
       let colorDirty = false;
       for (const ripple of ripples) {
@@ -219,45 +250,43 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
         ripple.visible = ripple.material.opacity > 0;
       }
 
-      for (const ev of events) {
-        if (ev.tag === 'footstep') {
-          const wet = ev.surface === 'shallow_water';
-          const count = wet ? (ev.surfaceBoost ? 16 : 10) : ev.surface === 'dirt' ? 5 : 4;
-          const { contact, forward } = ev;
-          if (ev.surface === 'shallow_water') {
-            const ripple = ripples[nextRipple]!;
-            nextRipple = (nextRipple + 1) % ripples.length;
-            ripple.position.copy(contact);
-            ripple.position.y += 0.079;
-            ripple.renderOrder = 2;
-            ripple.quaternion.setFromUnitVectors(normal, scratchPos.copy(ev.up));
-            ripple.scale.setScalar(ev.surfaceBoost ? 0.18 : 0.095);
-            ripple.material.opacity = 0.85;
-            ripple.visible = true;
-          }
-          spawnBurstInternal(
-            contact.x,
-            contact.y + (wet ? 0.075 : 0.02),
-            contact.z,
-            forward.x,
-            forward.z,
-            ev.surface,
-            ev.pushOff ? count * 3 : count,
-          );
-          if (ev.pushOff === 'zone' && !reducedMotion) {
-            for (let i = 0; i < 12; i++) {
-              const ang = (i / 12) * Math.PI * 2;
-              spawn(
-                contact.x, contact.y + 0.04, contact.z,
-                Math.cos(ang) * 2.2 - forward.x * 1.6,
-                0.9 + pseudoRand() * 1.9,
-                Math.sin(ang) * 2.2 - forward.z * 1.6,
-                0.26 + pseudoRand() * 0.08, 0.22, 0x38bdf8,
-              );
-            }
-          }
-          colorDirty = true;
+      for (const ev of strikes(snapshot, events)) {
+        const wet = ev.surface === 'shallow_water';
+        const count = wet ? (ev.surfaceBoost ? 16 : 10) : ev.surface === 'dirt' ? 5 : 4;
+        const { contact, forward } = ev;
+        if (ev.surface === 'shallow_water') {
+          const ripple = ripples[nextRipple]!;
+          nextRipple = (nextRipple + 1) % ripples.length;
+          ripple.position.copy(contact);
+          ripple.position.y += 0.079;
+          ripple.renderOrder = 2;
+          ripple.quaternion.setFromUnitVectors(normal, scratchPos.copy(ev.up));
+          ripple.scale.setScalar(ev.surfaceBoost ? 0.18 : 0.095);
+          ripple.material.opacity = 0.85;
+          ripple.visible = true;
         }
+        spawnBurstInternal(
+          contact.x,
+          contact.y + (wet ? 0.075 : 0.02),
+          contact.z,
+          forward.x,
+          forward.z,
+          ev.surface,
+          ev.pushOff ? count * 3 : count,
+        );
+        if (ev.pushOff === 'zone' && !reducedMotion) {
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2;
+            spawn(
+              contact.x, contact.y + 0.04, contact.z,
+              Math.cos(ang) * 2.2 - forward.x * 1.6,
+              0.9 + pseudoRand() * 1.9,
+              Math.sin(ang) * 2.2 - forward.z * 1.6,
+              0.26 + pseudoRand() * 0.08, 0.22, 0x38bdf8,
+            );
+          }
+        }
+        colorDirty = true;
       }
 
       for (let i = 0; i < MAX_PARTICLES; i++) {
