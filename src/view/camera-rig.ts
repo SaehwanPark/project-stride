@@ -45,6 +45,9 @@ const DEG2RAD = Math.PI / 180;
 export const createCameraRig = (aspect: number): CameraRig => {
   const camera = new THREE.PerspectiveCamera(52, aspect, 0.15, 2000);
 
+  let screenWidth = 1280;
+  let screenHeight = 1280 / aspect;
+
   // Pre-allocated scratch vectors to keep per-frame allocations at zero
   const desiredPos = new THREE.Vector3();
   const desiredTarget = new THREE.Vector3();
@@ -99,6 +102,8 @@ export const createCameraRig = (aspect: number): CameraRig => {
       freeLookIdleSec = freeLookYaw = 0;
     },
     resize(width: number, height: number) {
+      screenWidth = width;
+      screenHeight = height;
       camera.aspect = width / Math.max(1, height);
       camera.updateProjectionMatrix();
     },
@@ -155,21 +160,25 @@ export const createCameraRig = (aspect: number): CameraRig => {
         focus.worldPos.z + forward.z * 0.65,
       );
 
+      if (activeAngle !== 'showcase' && camera.view?.enabled) camera.clearViewOffset();
       switch (activeAngle) {
         // From +forward looking toward runner, screen-LEFT is +right and screen-RIGHT is -right!
         case 'showcase': {
-          const drift = Math.sin(elapsedSec * 0.35) * 0.06;
-          desiredPos.set(
-            focus.worldPos.x + forward.x * 3.45 - right.x * (0.48 + drift),
-            focus.worldPos.y + 1.08,
-            focus.worldPos.z + forward.z * 3.45 - right.z * (0.48 + drift),
-          );
-          desiredTarget.set(
-            focus.worldPos.x - right.x * 0.96,
-            focus.worldPos.y + 0.98,
-            focus.worldPos.z - right.z * 0.96,
-          );
-          targetFov = 45;
+          // Frame the runner inside the unobstructed region beside or above the kit panel.
+          const stacked = screenWidth < 680;
+          const panel = Math.min(screenWidth * 0.58, clamp(screenWidth * 0.46, 420, 660));
+          const offsetX = stacked ? 0 : panel / 2;
+          const offsetY = stacked ? screenHeight * 0.29 : 0;
+          camera.setViewOffset(screenWidth, screenHeight, offsetX, offsetY, screenWidth, screenHeight);
+          const angle = speed > 0 ? 0.91 + Math.sin(elapsedSec * 0.65) * 0.28 : 0.22;
+          const distance = stacked ? 8.7 : 3.88;
+          desiredPos.copy(focus.worldPos)
+            .addScaledVector(forward, Math.cos(angle) * distance)
+            .addScaledVector(right, Math.sin(angle) * distance);
+          desiredPos.y += 1.06;
+          desiredTarget.copy(focus.worldPos).addScaledVector(forward, 0.09);
+          desiredTarget.y += 0.96;
+          targetFov = 40;
           break;
         }
         case 'portrait': {

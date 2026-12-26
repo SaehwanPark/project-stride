@@ -1,5 +1,5 @@
 import '../ui/styles.css';
-import { asRadians, asTick, clampRatio01 } from '@shared/branded';
+import { asMps, asRadians, asTick, clampRatio01 } from '@shared/branded';
 import {
   parseStageDefinition,
   type DebugTelemetry,
@@ -15,6 +15,7 @@ import {
   buildReplayTape,
   buildWorldSnapshot,
   compileTrack,
+  computeBlendedStrideMeta,
   createInitialSimState,
   DEFAULT_LOADOUT,
   ensureRapierInit,
@@ -67,6 +68,9 @@ const bootstrap = async (): Promise<void> => {
   let track = compileTrack(stageDef);
   let activeLoadout: TuningLoadout = { ...DEFAULT_LOADOUT };
   let activeSeed = 20261225;
+  let previewTime = 0;
+  let previewPhase = 0;
+  let previewRunning = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ghostRecord: GhostRecord | null = loadGhostRecord(track.id);
 
   // In ?testMode=1 start straight in running mode for deterministic QA stepping
@@ -224,6 +228,8 @@ const bootstrap = async (): Promise<void> => {
     activeLoadout,
     ghostRecord?.bestTimeSec ?? null,
     {
+      previewRunning,
+      onPreview: (running) => { previewRunning = running; },
       onStartRace: (nextLoadout) => startRace(nextLoadout),
       onLoadoutChange: (nextLoadout) => {
         activeLoadout = {
@@ -268,6 +274,8 @@ const bootstrap = async (): Promise<void> => {
     pendingEvents.length = 0;
     sceneHandle.resetEffects();
     mode = 'garage';
+    simState = createInitialSimState({ track, seed: activeSeed, playerLoadout: activeLoadout, rivalCount: 7 });
+    prevSimState = simState;
     sceneHandle.setCameraAngle('showcase');
     garage.updateTrack(track, ghostRecord?.bestTimeSec ?? null);
     syncOverlays();
@@ -280,6 +288,9 @@ const bootstrap = async (): Promise<void> => {
       shoeId: loadout.shoeId,
       skillIds: [...loadout.skillIds],
     };
+    keys.clear();
+    mouseButtons.left = mouseButtons.right = false;
+    editor.setOpen(false);
     activeSeed = seed ?? ((activeSeed + 137) >>> 0);
     simState = createInitialSimState({
       track,
@@ -488,10 +499,20 @@ const bootstrap = async (): Promise<void> => {
   const renderOnce = (dt = SIM_DT, snapCamera = false, interpAlpha = 1): void => {
     const t0 = performance.now();
     const base = buildWorldSnapshot(simState, track, pendingEvents);
+    const previewSpeed = previewRunning ? 18 : 0;
+    if (mode === 'garage') {
+      previewTime += dt;
+      const stride = computeBlendedStrideMeta(previewSpeed, activeLoadout.style);
+      previewPhase += stride.cyclesPerSec * Math.PI * 2 * dt * 0.55;
+    }
     const currSnap = mode === 'garage' ? {
       ...base,
-      runners: base.runners.map(r => r.isPlayer
-        ? {...r, shoeId: activeLoadout.shoeId, style: activeLoadout.style} : r),
+      elapsedSec: previewTime + 3,
+      runners: base.runners.map(r => r.isPlayer ? {
+        ...r, shoeId: activeLoadout.shoeId, style: activeLoadout.style,
+        speed: asMps(previewSpeed), stridePhase: asRadians(previewPhase),
+        breathCount: previewTime * 0.54,
+      } : r),
     } : base;
     const snapshot =
       interpAlpha >= 0.999 || prevSimState === simState
