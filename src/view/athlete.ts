@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AthleteFrame } from './athlete-cue';
+import { soleController } from './athlete-contact';
 import { createStride } from './athlete-stride';
 import { createMuscleKeys } from './athlete-muscle';
 import { createProbe } from './athlete-probe';
@@ -93,7 +94,7 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
   try {
     const shoes = mountShoes(root, library.value.scene);
     const mixer = new THREE.AnimationMixer(root);
-    const sample = createStride(mixer, glb.animations);
+    const sample = createStride(root, mixer, glb.animations);
     if (!shoes || !sample || !root.getObjectByName('Head')) {
       release(root);
       return null;
@@ -113,6 +114,7 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
     const expression = createExpression(root);
     const correct = createMuscleKeys(root);
     const hair = createHair(root);
+    const contact = soleController(root, shoes);
     const probe = createProbe(root, shoes);
     let current: THREE.SkinnedMesh | undefined;
     return {
@@ -126,6 +128,7 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
           if (current) current.visible = true;
         }
         const fade = sample(frame);
+        contact(frame);
         correct(expression(frame));
         hair(frame);
         probe.update(frame, fade);

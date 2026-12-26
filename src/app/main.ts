@@ -1,5 +1,5 @@
 import '../ui/styles.css';
-import { asMps, asRadians, asTick } from '@shared/branded';
+import { asMeters, asMps, asRadians, asTick } from '@shared/branded';
 import {
   type DebugTelemetry,
   type DomainEvent,
@@ -685,6 +685,11 @@ const bootstrap = async (): Promise<void> => {
                 if (jumpDist > 6.0) return cr;
                 return {
                   ...cr,
+                  // Keep the stance prediction on the same time sample as the visible ankle.
+                  // A new lap or a branch transition resets the spline coordinate.
+                  s: cr.branchId === pr.branchId && Math.abs(cr.s - pr.s) < 6
+                    ? asMeters(lerpNum(pr.s, cr.s, alpha)) : cr.s,
+                  d: cr.branchId === pr.branchId ? asMeters(lerpNum(pr.d, cr.d, alpha)) : cr.d,
                   worldPos: {
                     x: lerpNum(pr.worldPos.x, cr.worldPos.x, alpha),
                     y: lerpNum(pr.worldPos.y, cr.worldPos.y, alpha),

@@ -2,6 +2,7 @@ import type { PresentedRunner } from './run-out';
 import type { AthleteCue } from './athlete-cue';
 import type { Athlete } from './athlete';
 import { SIM_DT } from '@sim/constants';
+import type { CompiledTrack } from '@sim/track-math';
 import { applyEffort, zoneMotion } from './effort-motion';
 import { WATER_LAYER } from './water-reflection';
 import { createGhostLabel } from './ghost-label';
@@ -1519,6 +1520,7 @@ export interface RunnerViewPool {
 
 export const createRunnerViewPool = (
   scene: THREE.Scene,
+  course: () => CompiledTrack,
   onVrmLoaded?: (loadedCount: number) => void,
   prepare?: (rig: THREE.Object3D) => void,
   cast: string | null = null,
@@ -2185,7 +2187,8 @@ export const createRunnerViewPool = (
           const cue = poseOverride?.cue ?? (preparing ? 'grid' :
             launching ? 'launch' : speed < 0.25 ? 'idle' : 'run');
           playerView.pose({
-            runner: r, cue, phase: phase01, speed, time: effElapsed, dt,
+            runner: poseOverride?.phase01 !== undefined ? { ...r, lastContact: undefined } : r,
+            track: course(), cue, phase: phase01, speed, time: effElapsed, dt,
             lean: leanAngle, mode: modeTag, reduced: reducedMotion,
           });
         }

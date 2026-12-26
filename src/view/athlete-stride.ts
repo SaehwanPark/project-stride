@@ -24,7 +24,32 @@ const cycle = (mixer: THREE.AnimationMixer, clips: Actions, name: string, length
   };
 };
 
-export const createStride = (mixer: THREE.AnimationMixer, clips: Actions) => {
+// AnimationMixer skips a binding when its sampled value is unchanged.
+// Restore the unmodified local pose before layering another frame or seek.
+const rememberPose = (root: THREE.Group) => {
+  const joints: { bone: THREE.Bone; rotation: THREE.Quaternion; position: THREE.Vector3 }[] = [];
+  root.traverse((bone) => {
+    if (bone instanceof THREE.Bone)
+      joints.push({ bone, rotation: bone.quaternion.clone(), position: bone.position.clone() });
+  });
+  return {
+    reset() {
+      for (const { bone, rotation, position } of joints) {
+        bone.position.copy(position);
+        bone.quaternion.copy(rotation);
+      }
+    },
+    record() {
+      for (const { bone, rotation, position } of joints) {
+        position.copy(bone.position);
+        rotation.copy(bone.quaternion);
+      }
+    },
+  };
+};
+
+export const createStride = (root: THREE.Group, mixer: THREE.AnimationMixer, clips: Actions) => {
+  const pose = rememberPose(root);
   const { jogStrideLen, driveStrideLen, sprintStrideLen } = GAIT_STRIDE_TABLE;
   const push = cycle(mixer, clips, 'Piston', jogStrideLen);
   const drive = cycle(mixer, clips, 'Drive', driveStrideLen);
@@ -50,7 +75,9 @@ export const createStride = (mixer: THREE.AnimationMixer, clips: Actions) => {
     push(fade * gait.jog, phase % 1, support);
     drive(fade * gait.runDrive, phase % 1, support);
     sprint(fade * gait.fullSprint, phase % 1, support);
+    pose.reset();
     mixer.update(0);
+    pose.record();
     return fade;
   };
 };
