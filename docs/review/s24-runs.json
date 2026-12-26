@@ -1,0 +1,3712 @@
+[
+  {
+    "stage": "coastal-shrine",
+    "name": "main",
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "seed": 777,
+    "tape": null,
+    "n": 423,
+    "skips": 0,
+    "err": 0.004987716674804271,
+    "tick": 4509,
+    "rank": 8,
+    "pos": {
+      "x": -7.998346221536586,
+      "y": 4,
+      "z": 87.90184009157396
+    },
+    "events": [
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 93
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 269
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "hill_grit",
+        "tick": 291
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 399
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 466
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 607
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 811
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 904
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4,
+        "tick": 904
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "apex_snap",
+        "tick": 904
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 924
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 948
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.25555555555555554,
+        "tick": 948
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 972
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1172
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 1187
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 1250
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 7,
+        "tick": 1309
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 1411
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 1438
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 1533
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 7,
+        "tick": 1577
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 6,
+        "tick": 1611
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 5,
+        "tick": 1666
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1727
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 1773
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 4,
+        "tick": 1773
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 1814
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 3,
+        "tick": 1816
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 1873
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 2,
+        "tick": 1874
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 1,
+        "tick": 1911
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 1956
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 1965
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5222222222222223,
+        "tick": 1965
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 1,
+        "tick": 2008
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 2040
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 2049
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.6222222222222222,
+        "tick": 2049
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 1,
+        "tick": 2119
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 2339
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 2346
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 2410
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "side": 1,
+        "tick": 2429
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 2,
+        "tick": 2491
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 2556
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 2589
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 2660
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 2701
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "side": -1,
+        "tick": 2752
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 4,
+        "tick": 2767
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "water_cleave",
+        "tick": 2844
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 2915
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 3,
+        "tick": 2922
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 3126
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 3135
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 3168
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 3191
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 3480
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 3585
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4111111111111111,
+        "tick": 3585
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 3605
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 3629
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 3941
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 3946
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 3946
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 3971
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 6,
+        "tick": 4000
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 4073
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 4169
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 4170
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 4224
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 4227
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 4251
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 4256
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "player",
+        "rank": 8,
+        "finishTick": 4509
+      }
+    ]
+  },
+  {
+    "stage": "coastal-shrine",
+    "name": "cliff_ledge_cut",
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "seed": 777,
+    "tape": null,
+    "n": 447,
+    "skips": 0,
+    "err": 0.004272460937499584,
+    "tick": 4832,
+    "rank": 8,
+    "pos": {
+      "x": -7.998301093433981,
+      "y": 4,
+      "z": 87.89916151610745
+    },
+    "events": [
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 93
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 269
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "hill_grit",
+        "tick": 291
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 399
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 466
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 607
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 811
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 904
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4,
+        "tick": 904
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "apex_snap",
+        "tick": 904
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 924
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 948
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.25555555555555554,
+        "tick": 948
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 972
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1172
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 1187
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 1250
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 7,
+        "tick": 1309
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "side": 1,
+        "tick": 1369
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 6,
+        "tick": 1430
+      },
+      {
+        "tag": "shortcut_entered",
+        "runnerId": "player",
+        "branchId": "cliff_ledge_cut",
+        "tick": 1486
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 1517
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 1552
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 1564
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 1564
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 1578
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5777777777777777,
+        "tick": 1641
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 1721
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4111111111111111,
+        "tick": 1721
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 1738
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 7,
+        "tick": 1739
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 1741
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 6,
+        "tick": 1796
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 1819
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 1835
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.28888888888888886,
+        "tick": 1835
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 1883
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 6,
+        "tick": 1889
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 5,
+        "tick": 2048
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 2069
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5222222222222223,
+        "tick": 2093
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 2155
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.45555555555555555,
+        "tick": 2155
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 2159
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 2174
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 2198
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.25555555555555554,
+        "tick": 2198
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 2219
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 2674
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 2688
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 2831
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 2849
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 2873
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "water_cleave",
+        "tick": 3146
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 4285
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 4351
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 4788
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "player",
+        "rank": 8,
+        "finishTick": 4832
+      }
+    ]
+  },
+  {
+    "stage": "coastal-shrine",
+    "name": "shrine_back_alley",
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "seed": 777,
+    "tape": null,
+    "n": 420,
+    "skips": 0,
+    "err": 0.004987716674804271,
+    "tick": 4429,
+    "rank": 6,
+    "pos": {
+      "x": -7.998896887244858,
+      "y": 4,
+      "z": 87.93452481730547
+    },
+    "events": [
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 93
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 269
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "hill_grit",
+        "tick": 291
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 399
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 466
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 607
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 811
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 904
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4,
+        "tick": 904
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "apex_snap",
+        "tick": 904
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 924
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 948
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.25555555555555554,
+        "tick": 948
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 972
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1172
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 1187
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 1250
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 7,
+        "tick": 1309
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 1411
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 1438
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 1533
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 7,
+        "tick": 1577
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 6,
+        "tick": 1611
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 5,
+        "tick": 1666
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1727
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 1773
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 4,
+        "tick": 1773
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 1814
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 3,
+        "tick": 1816
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 1873
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 2,
+        "tick": 1874
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 1,
+        "tick": 1911
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 1956
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 1965
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5222222222222223,
+        "tick": 1965
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 1,
+        "tick": 2008
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 2040
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 2049
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.6222222222222222,
+        "tick": 2049
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 1,
+        "tick": 2119
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 2339
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 2346
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 2410
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "side": 1,
+        "tick": 2429
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 2,
+        "tick": 2491
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 2556
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 2589
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 2660
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 2701
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "side": -1,
+        "tick": 2752
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 4,
+        "tick": 2767
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "water_cleave",
+        "tick": 2844
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 3,
+        "tick": 2921
+      },
+      {
+        "tag": "shortcut_entered",
+        "runnerId": "player",
+        "branchId": "shrine_back_alley",
+        "tick": 2953
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.6444444444444445,
+        "tick": 3059
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5444444444444444,
+        "tick": 3117
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5444444444444444,
+        "tick": 3263
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 3488
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.36666666666666664,
+        "tick": 3588
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 3669
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 3687
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.9888888888888889,
+        "tick": 3687
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 3703
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 3711
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "side": 1,
+        "tick": 3913
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 4042
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "player",
+        "rank": 6,
+        "finishTick": 4429
+      }
+    ]
+  },
+  {
+    "stage": "coastal-shrine",
+    "name": "win18",
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "seed": 20261362,
+    "tape": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1488,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1502,
+        "throttle": 1,
+        "steer": -1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ],
+    "n": 387,
+    "skips": 0,
+    "err": 0.006179809570312084,
+    "tick": 4035,
+    "rank": 1,
+    "pos": {
+      "x": -8.003365772636387,
+      "y": 4,
+      "z": 88.19977520634083
+    },
+    "events": [
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 22
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 52
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 57
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 61
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 66
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 88
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 91
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 5,
+        "tick": 96
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 97
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 3,
+        "tick": 100
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 110
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 2,
+        "tick": 113
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 251
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 256
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "hill_grit",
+        "tick": 267
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 311
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 314
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 4,
+        "tick": 325
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 3,
+        "tick": 346
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 361
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 2,
+        "tick": 366
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 1,
+        "tick": 375
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 393
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 429
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 443
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 461
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 476
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 489
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 501
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 510
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 519
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 529
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 538
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 546
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 551
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 556
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 560
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 568
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 578
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 587
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 596
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 607
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 620
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 1,
+        "tick": 675
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 695
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 700
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 732
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 761
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 826
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 830
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 863
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 894
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 938
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.6777777777777778,
+        "tick": 939
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "apex_snap",
+        "tick": 939
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 943
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 6,
+        "tick": 1002
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "side": -1,
+        "tick": 1054
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 1081
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 1254
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 1360
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 1360
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 7,
+        "tick": 1381
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 1401
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 1419
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "side": -1,
+        "tick": 1492
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 7,
+        "tick": 1532
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 6,
+        "tick": 1555
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1567
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 5,
+        "tick": 1589
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 4,
+        "tick": 1598
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 3,
+        "tick": 1619
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 2,
+        "tick": 1620
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 1,
+        "tick": 1634
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 1783
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 1787
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.32222222222222224,
+        "tick": 1787
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 1859
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5777777777777777,
+        "tick": 1859
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 1,
+        "tick": 2280
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2342
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2617
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "water_cleave",
+        "tick": 2705
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2975
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 3628
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5333333333333333,
+        "tick": 3809
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "player",
+        "rank": 1,
+        "finishTick": 4035
+      }
+    ]
+  },
+  {
+    "stage": "sunset-harbor",
+    "name": "main",
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "seed": 777,
+    "tape": null,
+    "n": 421,
+    "skips": 0,
+    "err": 0.004987716673027914,
+    "tick": 4416,
+    "rank": 7,
+    "pos": {
+      "x": 8.000004292980915,
+      "y": 6,
+      "z": 119.00173614168422
+    },
+    "events": [
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 93
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 265
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 350
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4777777777777778,
+        "tick": 350
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "apex_snap",
+        "tick": 350
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 368
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 392
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.25555555555555554,
+        "tick": 392
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 423
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 431
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "hill_grit",
+        "tick": 530
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4888888888888889,
+        "tick": 574
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 608
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 658
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 698
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5111111111111111,
+        "tick": 698
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 716
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 740
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.25555555555555554,
+        "tick": 740
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 749
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 807
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 811
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 813
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 6,
+        "tick": 815
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 5,
+        "tick": 908
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 4,
+        "tick": 911
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 919
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 3,
+        "tick": 923
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 926
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 2,
+        "tick": 929
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 1017
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 1085
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 1212
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 1347
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1351
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 5,
+        "tick": 1367
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 4,
+        "tick": 1373
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "side": -1,
+        "tick": 1420
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 3,
+        "tick": 1439
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 2,
+        "tick": 1483
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 1,
+        "tick": 1523
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1975
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "water_cleave",
+        "tick": 2378
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2423
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 2743
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 2748
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.8222222222222222,
+        "tick": 2748
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 2943
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 3029
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 3041
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 3130
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 3145
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 3156
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 4,
+        "tick": 3178
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 3180
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 3353
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 3356
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 3462
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 3465
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.45555555555555555,
+        "tick": 3465
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 3573
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "side": -1,
+        "tick": 3652
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 3653
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 3806
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 4144
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "player",
+        "rank": 7,
+        "finishTick": 4416
+      }
+    ]
+  },
+  {
+    "stage": "sunset-harbor",
+    "name": "quay_cut",
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "seed": 777,
+    "tape": null,
+    "n": 414,
+    "skips": 0,
+    "err": 0.005226135253905834,
+    "tick": 4347,
+    "rank": 6,
+    "pos": {
+      "x": 8.00000409397919,
+      "y": 6,
+      "z": 119.00165566259575
+    },
+    "events": [
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 93
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 265
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 350
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4777777777777778,
+        "tick": 350
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "apex_snap",
+        "tick": 350
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 368
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 392
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.25555555555555554,
+        "tick": 392
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 423
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 431
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "hill_grit",
+        "tick": 530
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4888888888888889,
+        "tick": 574
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 608
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 658
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 698
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5111111111111111,
+        "tick": 698
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 716
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 740
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.25555555555555554,
+        "tick": 740
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 749
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 807
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 811
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 813
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 6,
+        "tick": 815
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 5,
+        "tick": 908
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 4,
+        "tick": 911
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 919
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 3,
+        "tick": 923
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 926
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 2,
+        "tick": 929
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 1017
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 1085
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 1212
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 1347
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1351
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 5,
+        "tick": 1367
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 4,
+        "tick": 1373
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "side": -1,
+        "tick": 1420
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 3,
+        "tick": 1439
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 2,
+        "tick": 1483
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 1,
+        "tick": 1523
+      },
+      {
+        "tag": "shortcut_entered",
+        "runnerId": "player",
+        "branchId": "quay_cut",
+        "tick": 1690
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.9444444444444444,
+        "tick": 1776
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.43333333333333335,
+        "tick": 1821
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 2045
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "water_cleave",
+        "tick": 2326
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2371
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 2517
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 2542
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2542
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 1,
+        "tick": 2566
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 2887
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 2895
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.7111111111111111,
+        "tick": 2895
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 2931
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 2953
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 3014
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 3044
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 3104
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 3135
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 3212
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 4,
+        "tick": 3213
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 3,
+        "tick": 3284
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 3374
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 3395
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 3421
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 3712
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 3722
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 3752
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 4077
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "player",
+        "rank": 6,
+        "finishTick": 4347
+      }
+    ]
+  },
+  {
+    "stage": "sunset-harbor",
+    "name": "freight_line",
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "seed": 777,
+    "tape": null,
+    "n": 410,
+    "skips": 0,
+    "err": 0.004987716673027914,
+    "tick": 4266,
+    "rank": 4,
+    "pos": {
+      "x": 8.000004369463332,
+      "y": 6,
+      "z": 119.00176707224637
+    },
+    "events": [
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 93
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 265
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 350
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4777777777777778,
+        "tick": 350
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "apex_snap",
+        "tick": 350
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 368
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 392
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.25555555555555554,
+        "tick": 392
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 423
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 431
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "hill_grit",
+        "tick": 530
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4888888888888889,
+        "tick": 574
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 608
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 658
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 698
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5111111111111111,
+        "tick": 698
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 716
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 740
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.25555555555555554,
+        "tick": 740
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 749
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 807
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 811
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 813
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 6,
+        "tick": 815
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 5,
+        "tick": 908
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 4,
+        "tick": 911
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 919
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 3,
+        "tick": 923
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 926
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 2,
+        "tick": 929
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 1017
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 1085
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 1212
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 1347
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1351
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 5,
+        "tick": 1367
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 4,
+        "tick": 1373
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "side": -1,
+        "tick": 1420
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 3,
+        "tick": 1439
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 2,
+        "tick": 1483
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 1,
+        "tick": 1523
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1975
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "water_cleave",
+        "tick": 2378
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2423
+      },
+      {
+        "tag": "shortcut_entered",
+        "runnerId": "player",
+        "branchId": "freight_line",
+        "tick": 2532
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 2617
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 2739
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 2856
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 2881
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 2903
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 2917
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 2,
+        "tick": 2921
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 1,
+        "tick": 2980
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.5222222222222223,
+        "tick": 3022
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.8,
+        "tick": 3101
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 3394
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 3397
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "side": -1,
+        "tick": 3501
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 3656
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 3736
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 3757
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 3993
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "player",
+        "rank": 4,
+        "finishTick": 4266
+      }
+    ]
+  },
+  {
+    "stage": "sunset-harbor",
+    "name": "sky24",
+    "load": {
+      "style": "stride",
+      "shoeId": "hydro_runner",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "seed": 20261499,
+    "tape": [
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": true,
+        "until": 110
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 1649
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "steer": -1,
+        "until": 1668
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 2149
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": true,
+        "until": 2158
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 2397
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "steer": 1,
+        "until": 2450
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "steer": -1,
+        "until": 2479
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 3749
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": true,
+        "until": 6100
+      }
+    ],
+    "n": 343,
+    "skips": 0,
+    "err": 0.004034042358398021,
+    "tick": 3877,
+    "rank": 1,
+    "pos": {
+      "x": 7.998674454801708,
+      "y": 6,
+      "z": 118.46393093314978
+    },
+    "events": [
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 26
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 66
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 72
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 86
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 94
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 5,
+        "tick": 141
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 196
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.7777777777777778,
+        "tick": 425
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "apex_snap",
+        "tick": 425
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 433
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 539
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "hill_grit",
+        "tick": 545
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 552
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 575
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 658
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 714
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 804
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.7888888888888889,
+        "tick": 804
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 946
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 948
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 7,
+        "tick": 983
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 1435
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 1492
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 1515
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 1533
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 6,
+        "tick": 1592
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "side": -1,
+        "tick": 1654
+      },
+      {
+        "tag": "shortcut_entered",
+        "runnerId": "player",
+        "branchId": "quay_cut",
+        "tick": 1740
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 5,
+        "tick": 1810
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.6777777777777778,
+        "tick": 1820
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 4,
+        "tick": 1827
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4222222222222222,
+        "tick": 1864
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 1986
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 3,
+        "tick": 2086
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 2150
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 2194
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 2,
+        "tick": 2209
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "water_cleave",
+        "tick": 2342
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 1,
+        "tick": 2346
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.43333333333333335,
+        "tick": 2380
+      },
+      {
+        "tag": "shortcut_entered",
+        "runnerId": "player",
+        "branchId": "freight_line",
+        "tick": 2467
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2554
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.6888888888888889,
+        "tick": 2626
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2853
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.7888888888888889,
+        "tick": 2931
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 3293
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.9666666666666667,
+        "tick": 3441
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "player",
+        "rank": 1,
+        "finishTick": 3877
+      }
+    ]
+  }
+]

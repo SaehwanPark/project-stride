@@ -53,3 +53,4 @@
 
 - P3는 [v0.29.0](https://github.com/SaehwanPark/project-stride/tree/de7d252)의 [역전 20초](review/S18.md)와 [AI 판독](review/AI-review.md)을 기준으로 삼는다.
 - P4는 [S23의 두 경기와 전체 중계](review/S23.md)에 출발·분기·결승 비교, 37문항 재판독, 2분 성능 자료를 연결했다.
+- P5는 [S24의 두 대회](review/S24.md)에 연속 플레이와 PB 고스트, 기존 저장 복귀, 노을항의 영상·판독·성능과 균형 비교를 연결했다.

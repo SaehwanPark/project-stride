@@ -1,0 +1,4834 @@
+[
+  {
+    "name": "open24",
+    "stage": "sunset-harbor",
+    "load": {
+      "style": "pitch",
+      "shoeId": "hydro_runner",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "seed": 20261499,
+    "tape": [
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": true,
+        "until": 110
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 1649
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 1668
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 2149
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": true,
+        "until": 2158
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 2397
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 2450
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 2479
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 3749
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": true,
+        "until": 6100
+      }
+    ],
+    "tick": 4110,
+    "rank": 2,
+    "pos": {
+      "x": 7.994637136293794,
+      "y": 6,
+      "z": 116.83118271158533
+    },
+    "events": [
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 20
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 45
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 49
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 50
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 54
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 62
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 63
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 5,
+        "tick": 67
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 4,
+        "tick": 69
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 81
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 3,
+        "tick": 83
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 88
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 2,
+        "tick": 90
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 1,
+        "tick": 119
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 126
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 139
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 244
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 267
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 274
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 288
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 308
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.7666666666666667,
+        "tick": 424
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "apex_snap",
+        "tick": 424
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 433
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 539
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "hill_grit",
+        "tick": 544
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 553
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 575
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 629
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 802
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 807
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 807
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 813
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 820
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 876
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 1472
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 1625
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 2150
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "water_cleave",
+        "tick": 2525
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2566
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 2646
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 2683
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.3111111111111111,
+        "tick": 2683
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 7,
+        "tick": 2742
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 6,
+        "tick": 2948
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 5,
+        "tick": 2963
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 4,
+        "tick": 3006
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 3037
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 3,
+        "tick": 3064
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 2,
+        "tick": 3076
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 3144
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 3154
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 3155
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 3158
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 3158
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 4,
+        "tick": 3186
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 3215
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 3223
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 4,
+        "tick": 3240
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 3333
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 3368
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 5,
+        "tick": 3391
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 3493
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 3543
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 3591
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 3594
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.6666666666666666,
+        "tick": 3700
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 3716
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 3750
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 6,
+        "tick": 3771
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 5,
+        "tick": 3797
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 3827
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 4,
+        "tick": 3828
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 3885
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 3,
+        "tick": 3888
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 2,
+        "tick": 3900
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 1,
+        "tick": 4020
+      },
+      {
+        "tag": "bonk_triggered",
+        "runnerId": "player",
+        "tick": 4073
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 4099
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "rival_4",
+        "rank": 1,
+        "finishTick": 4107
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "player",
+        "rank": 2,
+        "finishTick": 4110
+      }
+    ],
+    "log": [
+      [
+        1,
+        8,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        0.217,
+        102.13,
+        0
+      ],
+      [
+        49,
+        7,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        10.634,
+        94.04,
+        0
+      ],
+      [
+        54,
+        6,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        11.719,
+        93.25,
+        0
+      ],
+      [
+        67,
+        5,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        14.54,
+        91.13,
+        -0.001
+      ],
+      [
+        69,
+        4,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        14.974,
+        90.8,
+        -0.001
+      ],
+      [
+        83,
+        3,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        18.012,
+        88.45,
+        -0.001
+      ],
+      [
+        90,
+        2,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        19.531,
+        87.25,
+        -0.002
+      ],
+      [
+        111,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        23.68,
+        83.74,
+        -0.002
+      ],
+      [
+        119,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_1",
+        22.146,
+        83.46,
+        -0.002
+      ],
+      [
+        120,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_1",
+        21.955,
+        83.42,
+        -0.002
+      ],
+      [
+        126,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        20.805,
+        83.22,
+        -0.002
+      ],
+      [
+        240,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        21.35,
+        84.26,
+        -0.002
+      ],
+      [
+        244,
+        3,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.35,
+        84.32,
+        -0.002
+      ],
+      [
+        267,
+        4,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.35,
+        84.63,
+        0
+      ],
+      [
+        268,
+        4,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        21.35,
+        84.65,
+        0
+      ],
+      [
+        274,
+        5,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        21.35,
+        84.73,
+        0
+      ],
+      [
+        288,
+        6,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        21.35,
+        84.92,
+        0.002
+      ],
+      [
+        355,
+        6,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        20.993,
+        85.69,
+        0.023
+      ],
+      [
+        360,
+        6,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        20.996,
+        85.57,
+        0.025
+      ],
+      [
+        368,
+        6,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.002,
+        85.39,
+        0.029
+      ],
+      [
+        424,
+        6,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.192,
+        84.02,
+        0.058
+      ],
+      [
+        461,
+        6,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_3",
+        24.414,
+        83.88,
+        0.082
+      ],
+      [
+        480,
+        6,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_3",
+        23.539,
+        83.94,
+        0.096
+      ],
+      [
+        483,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_3",
+        22.964,
+        83.94,
+        0.099
+      ],
+      [
+        513,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_5",
+        20.993,
+        84.04,
+        0.12
+      ],
+      [
+        528,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_1",
+        20.812,
+        84.06,
+        0.13
+      ],
+      [
+        600,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_1",
+        19.881,
+        83.92,
+        0.184
+      ],
+      [
+        613,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_7",
+        19.755,
+        83.87,
+        0.196
+      ],
+      [
+        694,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_3",
+        19.071,
+        82.99,
+        0.22
+      ],
+      [
+        703,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_3",
+        18.901,
+        82.82,
+        0.216
+      ],
+      [
+        720,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_3",
+        18.902,
+        81.99,
+        0.205
+      ],
+      [
+        764,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_3",
+        "rival_5",
+        17.765,
+        79.24,
+        0.168
+      ],
+      [
+        780,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_3",
+        "rival_2",
+        17.861,
+        78.26,
+        0.154
+      ],
+      [
+        786,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_2",
+        "rival_3",
+        17.889,
+        77.9,
+        0.148
+      ],
+      [
+        802,
+        7,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_2",
+        "rival_3",
+        17.91,
+        76.94,
+        0.135
+      ],
+      [
+        805,
+        7,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_2",
+        "rival_5",
+        17.898,
+        76.76,
+        0.132
+      ],
+      [
+        807,
+        7,
+        "cruising",
+        "turf",
+        "main",
+        "rival_2",
+        "rival_5",
+        18.062,
+        76.67,
+        0.131
+      ],
+      [
+        813,
+        8,
+        "cruising",
+        "turf",
+        "main",
+        "rival_2",
+        "rival_5",
+        19.063,
+        76.5,
+        0.126
+      ],
+      [
+        840,
+        8,
+        "cruising",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_5",
+        19.151,
+        75.69,
+        0.102
+      ],
+      [
+        922,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_5",
+        16.649,
+        73.33,
+        0.03
+      ],
+      [
+        924,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_1",
+        16.755,
+        73.21,
+        0.028
+      ],
+      [
+        960,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_1",
+        16.802,
+        71.04,
+        -0.007
+      ],
+      [
+        1003,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_5",
+        16.843,
+        68.46,
+        -0.052
+      ],
+      [
+        1039,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_5",
+        "rival_2",
+        16.862,
+        66.29,
+        -0.093
+      ],
+      [
+        1080,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_5",
+        "rival_2",
+        16.867,
+        63.81,
+        -0.143
+      ],
+      [
+        1097,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_5",
+        16.851,
+        62.78,
+        -0.165
+      ],
+      [
+        1132,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_5",
+        "rival_2",
+        16.736,
+        60.61,
+        -0.209
+      ],
+      [
+        1200,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_5",
+        "rival_2",
+        16.616,
+        56.25,
+        -0.29
+      ],
+      [
+        1320,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_5",
+        "rival_2",
+        17.256,
+        49,
+        -0.408
+      ],
+      [
+        1348,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_5",
+        "rival_2",
+        18.519,
+        47.53,
+        -0.431
+      ],
+      [
+        1440,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_5",
+        "rival_2",
+        20.709,
+        43.81,
+        -0.501
+      ],
+      [
+        1472,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_5",
+        "rival_2",
+        21.021,
+        42.83,
+        -0.523
+      ],
+      [
+        1512,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_5",
+        21.925,
+        41.13,
+        -0.546
+      ],
+      [
+        1517,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        21.946,
+        40.93,
+        -0.549
+      ],
+      [
+        1560,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        20.3,
+        39.42,
+        -0.568
+      ],
+      [
+        1655,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_4",
+        21.35,
+        37.85,
+        -0.601
+      ],
+      [
+        1665,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_4",
+        "rival_2",
+        21.624,
+        37.98,
+        -0.604
+      ],
+      [
+        1680,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_4",
+        "rival_2",
+        21.7,
+        38.18,
+        -0.608
+      ],
+      [
+        1702,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_4",
+        "rival_3",
+        20.767,
+        38.05,
+        -0.615
+      ],
+      [
+        1728,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_3",
+        "rival_4",
+        20.923,
+        37.65,
+        -0.623
+      ],
+      [
+        1745,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_3",
+        "rival_2",
+        21.041,
+        37.45,
+        -0.628
+      ],
+      [
+        1800,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_3",
+        "rival_2",
+        21.558,
+        37.32,
+        -0.646
+      ],
+      [
+        1830,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_3",
+        21.86,
+        37.61,
+        -0.657
+      ],
+      [
+        1839,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        21.948,
+        37.75,
+        -0.661
+      ],
+      [
+        1841,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.968,
+        37.78,
+        -0.662
+      ],
+      [
+        1849,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_3",
+        22.045,
+        37.93,
+        -0.665
+      ],
+      [
+        1899,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_3",
+        22.665,
+        39.26,
+        -0.696
+      ],
+      [
+        1920,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_3",
+        23.852,
+        40.27,
+        -0.713
+      ],
+      [
+        2040,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_3",
+        24.729,
+        47.69,
+        -0.883
+      ],
+      [
+        2051,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_6",
+        24.859,
+        48.49,
+        -0.904
+      ],
+      [
+        2070,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_6",
+        "rival_1",
+        25.044,
+        49.94,
+        -0.94
+      ],
+      [
+        2080,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_6",
+        "rival_7",
+        25.12,
+        50.74,
+        -0.959
+      ],
+      [
+        2121,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_7",
+        "rival_6",
+        25.311,
+        54.16,
+        -1.037
+      ],
+      [
+        2150,
+        8,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_7",
+        "rival_6",
+        25.598,
+        56.52,
+        -1.093
+      ],
+      [
+        2160,
+        8,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_7",
+        "rival_6",
+        28.186,
+        56.21,
+        -1.114
+      ],
+      [
+        2197,
+        8,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_6",
+        "rival_7",
+        29.036,
+        54.79,
+        -1.202
+      ],
+      [
+        2203,
+        8,
+        "zone",
+        "dirt",
+        "main",
+        "rival_6",
+        "rival_7",
+        28.632,
+        54.53,
+        -1.217
+      ],
+      [
+        2257,
+        8,
+        "zone",
+        "dirt",
+        "main",
+        "rival_7",
+        "rival_6",
+        26.599,
+        51.55,
+        -1.353
+      ],
+      [
+        2280,
+        8,
+        "zone",
+        "dirt",
+        "main",
+        "rival_7",
+        "rival_6",
+        26.278,
+        49.88,
+        -1.408
+      ],
+      [
+        2340,
+        8,
+        "cruising",
+        "dirt",
+        "main",
+        "rival_7",
+        "rival_6",
+        25.475,
+        44.79,
+        -1.531
+      ],
+      [
+        2341,
+        8,
+        "corner_lean",
+        "dirt",
+        "main",
+        "rival_7",
+        "rival_6",
+        25.283,
+        44.81,
+        -1.533
+      ],
+      [
+        2400,
+        8,
+        "corner_lean",
+        "dirt",
+        "main",
+        "rival_7",
+        "rival_6",
+        20.32,
+        45.98,
+        -1.615
+      ],
+      [
+        2447,
+        8,
+        "corner_lean",
+        "dirt",
+        "main",
+        "rival_6",
+        "rival_7",
+        20.027,
+        46.58,
+        -1.665
+      ],
+      [
+        2458,
+        8,
+        "corner_lean",
+        "dirt",
+        "main",
+        "rival_6",
+        "rival_1",
+        19.958,
+        46.68,
+        -1.677
+      ],
+      [
+        2464,
+        8,
+        "corner_lean",
+        "dirt",
+        "main",
+        "rival_1",
+        "rival_6",
+        19.906,
+        46.72,
+        -1.684
+      ],
+      [
+        2495,
+        8,
+        "corner_lean",
+        "dirt",
+        "main",
+        "rival_1",
+        "rival_2",
+        19.687,
+        46.78,
+        -1.724
+      ],
+      [
+        2520,
+        8,
+        "corner_lean",
+        "dirt",
+        "main",
+        "rival_1",
+        "rival_2",
+        19.822,
+        46.59,
+        -1.755
+      ],
+      [
+        2524,
+        8,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_2",
+        19.849,
+        46.5,
+        -1.76
+      ],
+      [
+        2566,
+        8,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_2",
+        22.13,
+        45.56,
+        -1.804
+      ],
+      [
+        2588,
+        8,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_5",
+        22.726,
+        44.7,
+        -1.825
+      ],
+      [
+        2622,
+        8,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        22.343,
+        43.36,
+        -1.854
+      ],
+      [
+        2630,
+        8,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        21.168,
+        43.04,
+        -1.86
+      ],
+      [
+        2640,
+        8,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        21.75,
+        42.76,
+        -1.867
+      ],
+      [
+        2646,
+        8,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        21.541,
+        42.62,
+        -1.87
+      ],
+      [
+        2655,
+        8,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        21.66,
+        42.62,
+        -1.875
+      ],
+      [
+        2683,
+        8,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        21.756,
+        41.8,
+        -1.886
+      ],
+      [
+        2741,
+        8,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        20.126,
+        41.24,
+        -1.901
+      ],
+      [
+        2742,
+        7,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        19.934,
+        41.19,
+        -1.901
+      ],
+      [
+        2760,
+        7,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        18.861,
+        40.41,
+        -1.907
+      ],
+      [
+        2859,
+        7,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_6",
+        18.597,
+        35.7,
+        -1.899
+      ],
+      [
+        2880,
+        7,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_6",
+        18.661,
+        34.7,
+        -1.885
+      ],
+      [
+        2948,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_6",
+        18.85,
+        31.6,
+        -1.803
+      ],
+      [
+        2963,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_6",
+        18.874,
+        30.93,
+        -1.775
+      ],
+      [
+        2972,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_1",
+        18.894,
+        30.53,
+        -1.757
+      ],
+      [
+        2982,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_5",
+        18.923,
+        30.08,
+        -1.737
+      ],
+      [
+        3000,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_5",
+        18.977,
+        29.3,
+        -1.703
+      ],
+      [
+        3006,
+        4,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_5",
+        18.993,
+        29.04,
+        -1.693
+      ],
+      [
+        3037,
+        4,
+        "cruising",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_5",
+        19.215,
+        27.7,
+        -1.649
+      ],
+      [
+        3064,
+        3,
+        "cruising",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_5",
+        19.675,
+        26.16,
+        -1.619
+      ],
+      [
+        3068,
+        3,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_5",
+        19.843,
+        25.94,
+        -1.615
+      ],
+      [
+        3076,
+        2,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "player",
+        21.002,
+        25.59,
+        -1.608
+      ],
+      [
+        3120,
+        2,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "player",
+        18.975,
+        23.68,
+        -1.588
+      ],
+      [
+        3144,
+        3,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_7",
+        18.941,
+        22.66,
+        -1.593
+      ],
+      [
+        3154,
+        4,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_7",
+        18.931,
+        22.24,
+        -1.597
+      ],
+      [
+        3155,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_7",
+        18.928,
+        22.2,
+        -1.597
+      ],
+      [
+        3158,
+        5,
+        "cruising",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_7",
+        19.088,
+        22.1,
+        -1.599
+      ],
+      [
+        3186,
+        4,
+        "cruising",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_7",
+        20.638,
+        21.75,
+        -1.607
+      ],
+      [
+        3214,
+        4,
+        "cruising",
+        "turf",
+        "main",
+        "rival_7",
+        "rival_1",
+        20.255,
+        21.36,
+        -1.612
+      ],
+      [
+        3215,
+        5,
+        "cruising",
+        "turf",
+        "main",
+        "rival_7",
+        "rival_1",
+        20.063,
+        21.35,
+        -1.612
+      ],
+      [
+        3224,
+        5,
+        "cruising",
+        "turf",
+        "main",
+        "rival_7",
+        "rival_4",
+        18.712,
+        21.25,
+        -1.614
+      ],
+      [
+        3240,
+        4,
+        "cruising",
+        "turf",
+        "main",
+        "rival_7",
+        "rival_4",
+        18.76,
+        21.09,
+        -1.618
+      ],
+      [
+        3268,
+        4,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_7",
+        "rival_4",
+        18.871,
+        20.84,
+        -1.631
+      ],
+      [
+        3272,
+        4,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_4",
+        "rival_7",
+        18.911,
+        20.68,
+        -1.633
+      ],
+      [
+        3287,
+        4,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_4",
+        "rival_6",
+        19.073,
+        20.12,
+        -1.643
+      ],
+      [
+        3321,
+        4,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_4",
+        "rival_7",
+        19.507,
+        18.96,
+        -1.676
+      ],
+      [
+        3327,
+        4,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_7",
+        "rival_4",
+        19.593,
+        18.78,
+        -1.683
+      ],
+      [
+        3328,
+        4,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_7",
+        "rival_6",
+        19.608,
+        18.75,
+        -1.684
+      ],
+      [
+        3333,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_7",
+        "rival_6",
+        19.683,
+        18.61,
+        -1.69
+      ],
+      [
+        3346,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_6",
+        "rival_7",
+        19.888,
+        18.26,
+        -1.707
+      ],
+      [
+        3360,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_6",
+        "rival_7",
+        20.249,
+        17.95,
+        -1.728
+      ],
+      [
+        3368,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_6",
+        "rival_7",
+        20.265,
+        17.8,
+        -1.741
+      ],
+      [
+        3391,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_6",
+        "rival_7",
+        20.79,
+        17.45,
+        -1.781
+      ],
+      [
+        3402,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_7",
+        "rival_6",
+        21.019,
+        17.44,
+        -1.801
+      ],
+      [
+        3404,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_7",
+        "rival_1",
+        21.058,
+        17.44,
+        -1.805
+      ],
+      [
+        3405,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_7",
+        21.078,
+        17.45,
+        -1.807
+      ],
+      [
+        3433,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_6",
+        21.469,
+        17.73,
+        -1.857
+      ],
+      [
+        3469,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_7",
+        21.932,
+        18.46,
+        -1.916
+      ],
+      [
+        3480,
+        5,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_7",
+        22.221,
+        18.73,
+        -1.933
+      ],
+      [
+        3489,
+        5,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        22.476,
+        18.96,
+        -1.946
+      ],
+      [
+        3493,
+        6,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        22.588,
+        19.07,
+        -1.952
+      ],
+      [
+        3543,
+        6,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        23.266,
+        20.43,
+        -2.016
+      ],
+      [
+        3594,
+        7,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        24.287,
+        21.07,
+        -2.066
+      ],
+      [
+        3600,
+        7,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        24.04,
+        21.36,
+        -2.071
+      ],
+      [
+        3640,
+        7,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        22.366,
+        23.18,
+        -2.101
+      ],
+      [
+        3700,
+        7,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        22.352,
+        23.72,
+        -2.139
+      ],
+      [
+        3720,
+        7,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        23.94,
+        23.77,
+        -2.149
+      ],
+      [
+        3750,
+        7,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        24.323,
+        24.69,
+        -2.16
+      ],
+      [
+        3771,
+        6,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        28.196,
+        23.18,
+        -2.167
+      ],
+      [
+        3797,
+        5,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        28.105,
+        21.2,
+        -2.172
+      ],
+      [
+        3828,
+        4,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        27.987,
+        18.74,
+        -2.173
+      ],
+      [
+        3840,
+        4,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_7",
+        27.937,
+        17.76,
+        -2.173
+      ],
+      [
+        3873,
+        4,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_7",
+        "rival_1",
+        27.551,
+        14.79,
+        -2.17
+      ],
+      [
+        3888,
+        3,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_7",
+        "rival_1",
+        27.5,
+        13.37,
+        -2.17
+      ],
+      [
+        3900,
+        2,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_7",
+        "player",
+        27.117,
+        12.13,
+        -2.171
+      ],
+      [
+        3940,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_7",
+        "player",
+        26.258,
+        6.63,
+        -2.171
+      ],
+      [
+        3941,
+        2,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_7",
+        "player",
+        26.067,
+        6.4,
+        -2.171
+      ],
+      [
+        3953,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_7",
+        "player",
+        24.458,
+        3.86,
+        -2.171
+      ],
+      [
+        3960,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_7",
+        "player",
+        23.117,
+        3.6,
+        -2.171
+      ],
+      [
+        4020,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_7",
+        20.3,
+        1.7,
+        -2.17
+      ],
+      [
+        4049,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_4",
+        20.3,
+        0.79,
+        -2.17
+      ],
+      [
+        4073,
+        1,
+        "bonk",
+        "asphalt",
+        "main",
+        "player",
+        "rival_4",
+        20.3,
+        0.04,
+        -2.169
+      ],
+      [
+        4080,
+        1,
+        "bonk",
+        "asphalt",
+        "main",
+        "player",
+        "rival_4",
+        18.958,
+        1.67,
+        -2.169
+      ],
+      [
+        4099,
+        2,
+        "bonk",
+        "asphalt",
+        "main",
+        "rival_4",
+        "player",
+        15.317,
+        6.11,
+        -2.169
+      ]
+    ]
+  },
+  {
+    "name": "pass24",
+    "stage": "sunset-harbor",
+    "load": {
+      "style": "pitch",
+      "shoeId": "hydro_runner",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "seed": 20261499,
+    "tape": [
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": true,
+        "until": 110
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 1649
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 1668,
+        "steer": -1
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 2149
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": true,
+        "until": 2158
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 2397
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 2450
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 2479
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": false,
+        "until": 3749
+      },
+      {
+        "throttle": 1,
+        "leanOrDraft": true,
+        "spurt": true,
+        "until": 6100
+      }
+    ],
+    "tick": 4040,
+    "rank": 1,
+    "pos": {
+      "x": 7.991738417171855,
+      "y": 6,
+      "z": 115.65890004875278
+    },
+    "events": [
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 20
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 45
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 7,
+        "tick": 49
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 50
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 6,
+        "tick": 54
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 62
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 63
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 5,
+        "tick": 67
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 4,
+        "tick": 69
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 81
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 3,
+        "tick": 83
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 88
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 2,
+        "tick": 90
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 1,
+        "tick": 119
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 126
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 139
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_2",
+        "passedId": "player",
+        "newRank": 2,
+        "tick": 244
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_3",
+        "passedId": "player",
+        "newRank": 3,
+        "tick": 267
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_7",
+        "passedId": "player",
+        "newRank": 4,
+        "tick": 274
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_5",
+        "passedId": "player",
+        "newRank": 5,
+        "tick": 288
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 308
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.7666666666666667,
+        "tick": 424
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "apex_snap",
+        "tick": 424
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 433
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 539
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "hill_grit",
+        "tick": 544
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 553
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 575
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_3",
+        "tick": 629
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_4",
+        "passedId": "player",
+        "newRank": 6,
+        "tick": 802
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 807
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 807
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_6",
+        "passedId": "player",
+        "newRank": 7,
+        "tick": 813
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_6",
+        "tick": 820
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_4",
+        "tick": 876
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 1472
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 1625
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 1650
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 1674
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.24444444444444444,
+        "tick": 1674
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 1750
+      },
+      {
+        "tag": "shortcut_entered",
+        "runnerId": "player",
+        "branchId": "quay_cut",
+        "tick": 1805
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 1806
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.7,
+        "tick": 1894
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4444444444444444,
+        "tick": 1941
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 1953
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 2055
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 2150
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_5",
+        "tick": 2284
+      },
+      {
+        "tag": "skill_activated",
+        "runnerId": "player",
+        "skillId": "water_cleave",
+        "tick": 2451
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2492
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_3",
+        "newRank": 7,
+        "tick": 2557
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_2",
+        "tick": 2593
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 0.4111111111111111,
+        "tick": 2593
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_4",
+        "newRank": 6,
+        "tick": 2609
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_2",
+        "newRank": 5,
+        "tick": 2719
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_7",
+        "newRank": 4,
+        "tick": 2754
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_6",
+        "newRank": 3,
+        "tick": 2791
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 2,
+        "tick": 2814
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_5",
+        "newRank": 1,
+        "tick": 2874
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 2962
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 3474
+      },
+      {
+        "tag": "corner_exit_boost",
+        "runnerId": "player",
+        "intensity": 1,
+        "tick": 3633
+      },
+      {
+        "tag": "overtake",
+        "passerId": "rival_1",
+        "passedId": "player",
+        "newRank": 1,
+        "tick": 3645
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 3705
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 3750
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 1,
+        "tick": 3780
+      },
+      {
+        "tag": "runner_finished",
+        "runnerId": "player",
+        "rank": 1,
+        "finishTick": 4040
+      }
+    ],
+    "log": [
+      [
+        1,
+        8,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        0.217,
+        102.13,
+        0
+      ],
+      [
+        49,
+        7,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        10.634,
+        94.04,
+        0
+      ],
+      [
+        54,
+        6,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        11.719,
+        93.25,
+        0
+      ],
+      [
+        67,
+        5,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        14.54,
+        91.13,
+        -0.001
+      ],
+      [
+        69,
+        4,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        14.974,
+        90.8,
+        -0.001
+      ],
+      [
+        83,
+        3,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        18.012,
+        88.45,
+        -0.001
+      ],
+      [
+        90,
+        2,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        19.531,
+        87.25,
+        -0.002
+      ],
+      [
+        111,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        23.68,
+        83.74,
+        -0.002
+      ],
+      [
+        119,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_1",
+        22.146,
+        83.46,
+        -0.002
+      ],
+      [
+        120,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_1",
+        21.955,
+        83.42,
+        -0.002
+      ],
+      [
+        126,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        20.805,
+        83.22,
+        -0.002
+      ],
+      [
+        240,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        21.35,
+        84.26,
+        -0.002
+      ],
+      [
+        244,
+        3,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.35,
+        84.32,
+        -0.002
+      ],
+      [
+        267,
+        4,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.35,
+        84.63,
+        0
+      ],
+      [
+        268,
+        4,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        21.35,
+        84.65,
+        0
+      ],
+      [
+        274,
+        5,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        21.35,
+        84.73,
+        0
+      ],
+      [
+        288,
+        6,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        21.35,
+        84.92,
+        0.002
+      ],
+      [
+        355,
+        6,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        20.993,
+        85.69,
+        0.023
+      ],
+      [
+        360,
+        6,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        20.996,
+        85.57,
+        0.025
+      ],
+      [
+        368,
+        6,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.002,
+        85.39,
+        0.029
+      ],
+      [
+        424,
+        6,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.192,
+        84.02,
+        0.058
+      ],
+      [
+        461,
+        6,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_3",
+        24.414,
+        83.88,
+        0.082
+      ],
+      [
+        480,
+        6,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "rival_3",
+        23.539,
+        83.94,
+        0.096
+      ],
+      [
+        483,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_3",
+        22.964,
+        83.94,
+        0.099
+      ],
+      [
+        513,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_1",
+        "rival_5",
+        20.993,
+        84.04,
+        0.12
+      ],
+      [
+        528,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_1",
+        20.812,
+        84.06,
+        0.13
+      ],
+      [
+        600,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_1",
+        19.881,
+        83.92,
+        0.184
+      ],
+      [
+        613,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_7",
+        19.755,
+        83.87,
+        0.196
+      ],
+      [
+        694,
+        6,
+        "cruising",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_3",
+        19.071,
+        82.99,
+        0.22
+      ],
+      [
+        703,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_3",
+        18.901,
+        82.82,
+        0.216
+      ],
+      [
+        720,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_3",
+        18.902,
+        81.99,
+        0.205
+      ],
+      [
+        764,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_3",
+        "rival_5",
+        17.765,
+        79.24,
+        0.168
+      ],
+      [
+        780,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_3",
+        "rival_2",
+        17.861,
+        78.26,
+        0.154
+      ],
+      [
+        786,
+        6,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_2",
+        "rival_3",
+        17.889,
+        77.9,
+        0.148
+      ],
+      [
+        802,
+        7,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_2",
+        "rival_3",
+        17.91,
+        76.94,
+        0.135
+      ],
+      [
+        805,
+        7,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_2",
+        "rival_5",
+        17.898,
+        76.76,
+        0.132
+      ],
+      [
+        807,
+        7,
+        "cruising",
+        "turf",
+        "main",
+        "rival_2",
+        "rival_5",
+        18.062,
+        76.67,
+        0.131
+      ],
+      [
+        813,
+        8,
+        "cruising",
+        "turf",
+        "main",
+        "rival_2",
+        "rival_5",
+        19.063,
+        76.5,
+        0.126
+      ],
+      [
+        840,
+        8,
+        "cruising",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_5",
+        19.151,
+        75.69,
+        0.102
+      ],
+      [
+        922,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_5",
+        16.649,
+        73.33,
+        0.03
+      ],
+      [
+        924,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_1",
+        16.755,
+        73.21,
+        0.028
+      ],
+      [
+        960,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_1",
+        16.802,
+        71.04,
+        -0.007
+      ],
+      [
+        1003,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_5",
+        16.843,
+        68.46,
+        -0.052
+      ],
+      [
+        1039,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_5",
+        "rival_2",
+        16.862,
+        66.29,
+        -0.093
+      ],
+      [
+        1080,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_5",
+        "rival_2",
+        16.867,
+        63.81,
+        -0.143
+      ],
+      [
+        1097,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_2",
+        "rival_5",
+        16.851,
+        62.78,
+        -0.165
+      ],
+      [
+        1132,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_5",
+        "rival_2",
+        16.736,
+        60.61,
+        -0.209
+      ],
+      [
+        1200,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_5",
+        "rival_2",
+        16.616,
+        56.25,
+        -0.29
+      ],
+      [
+        1320,
+        8,
+        "corner_lean",
+        "stairs",
+        "main",
+        "rival_5",
+        "rival_2",
+        17.256,
+        49,
+        -0.408
+      ],
+      [
+        1348,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_5",
+        "rival_2",
+        18.519,
+        47.53,
+        -0.431
+      ],
+      [
+        1440,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_5",
+        "rival_2",
+        20.709,
+        43.81,
+        -0.501
+      ],
+      [
+        1472,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_5",
+        "rival_2",
+        21.021,
+        42.83,
+        -0.523
+      ],
+      [
+        1512,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_5",
+        21.925,
+        41.13,
+        -0.546
+      ],
+      [
+        1517,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        21.946,
+        40.93,
+        -0.549
+      ],
+      [
+        1560,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        20.3,
+        39.42,
+        -0.568
+      ],
+      [
+        1652,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_1",
+        21.134,
+        37.68,
+        -0.609
+      ],
+      [
+        1655,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_2",
+        "rival_4",
+        21.29,
+        37.63,
+        -0.644
+      ],
+      [
+        1665,
+        8,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "rival_4",
+        "rival_2",
+        21.563,
+        37.44,
+        -1.029
+      ],
+      [
+        1674,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_4",
+        "rival_2",
+        21.768,
+        37.3,
+        -1.659
+      ],
+      [
+        1680,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_4",
+        "rival_2",
+        22.77,
+        37.37,
+        -2.054
+      ],
+      [
+        1702,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_4",
+        "rival_3",
+        23.782,
+        37.87,
+        -2.843
+      ],
+      [
+        1728,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_3",
+        "rival_4",
+        22.911,
+        37.9,
+        -3.059
+      ],
+      [
+        1745,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_3",
+        "rival_2",
+        21.09,
+        37.72,
+        -3.091
+      ],
+      [
+        1800,
+        8,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_3",
+        "rival_2",
+        21.638,
+        39.22,
+        -3.119
+      ],
+      [
+        1805,
+        8,
+        "cruising",
+        "dirt",
+        "quay_cut",
+        "rival_3",
+        "rival_2",
+        21.689,
+        39.26,
+        -3.118
+      ],
+      [
+        1830,
+        8,
+        "cruising",
+        "dirt",
+        "quay_cut",
+        "rival_2",
+        "rival_3",
+        20.393,
+        40.81,
+        -3.142
+      ],
+      [
+        1831,
+        8,
+        "corner_lean",
+        "dirt",
+        "quay_cut",
+        "rival_2",
+        "rival_3",
+        20.56,
+        40.85,
+        -3.143
+      ],
+      [
+        1839,
+        8,
+        "corner_lean",
+        "dirt",
+        "quay_cut",
+        "rival_2",
+        "rival_1",
+        20.816,
+        41.26,
+        -3.161
+      ],
+      [
+        1841,
+        8,
+        "corner_lean",
+        "dirt",
+        "quay_cut",
+        "rival_1",
+        "rival_2",
+        20.898,
+        41.38,
+        -3.166
+      ],
+      [
+        1849,
+        8,
+        "corner_lean",
+        "dirt",
+        "quay_cut",
+        "rival_1",
+        "rival_3",
+        21.272,
+        41.9,
+        -3.189
+      ],
+      [
+        1894,
+        8,
+        "cruising",
+        "dirt",
+        "quay_cut",
+        "rival_1",
+        "rival_3",
+        22.705,
+        45.52,
+        -3.301
+      ],
+      [
+        1901,
+        8,
+        "corner_lean",
+        "dirt",
+        "quay_cut",
+        "rival_1",
+        "rival_3",
+        23.577,
+        46.01,
+        -3.309
+      ],
+      [
+        1920,
+        8,
+        "corner_lean",
+        "dirt",
+        "quay_cut",
+        "rival_1",
+        "rival_3",
+        24.199,
+        47.54,
+        -3.311
+      ],
+      [
+        1941,
+        8,
+        "cruising",
+        "dirt",
+        "quay_cut",
+        "rival_1",
+        "rival_3",
+        24.101,
+        49.11,
+        -3.289
+      ],
+      [
+        2014,
+        8,
+        "cruising",
+        "turf",
+        "quay_cut",
+        "rival_1",
+        "rival_3",
+        21.916,
+        56.05,
+        -3.321
+      ],
+      [
+        2040,
+        8,
+        "cruising",
+        "turf",
+        "quay_cut",
+        "rival_1",
+        "rival_3",
+        22.619,
+        57.98,
+        -3.136
+      ],
+      [
+        2051,
+        8,
+        "cruising",
+        "turf",
+        "quay_cut",
+        "rival_1",
+        "rival_6",
+        22.682,
+        58.85,
+        -3.062
+      ],
+      [
+        2070,
+        8,
+        "cruising",
+        "turf",
+        "quay_cut",
+        "rival_6",
+        "rival_1",
+        23.81,
+        61.1,
+        -2.948
+      ],
+      [
+        2080,
+        8,
+        "cruising",
+        "turf",
+        "quay_cut",
+        "rival_6",
+        "rival_7",
+        23.836,
+        62.37,
+        -2.896
+      ],
+      [
+        2121,
+        8,
+        "cruising",
+        "turf",
+        "quay_cut",
+        "rival_7",
+        "rival_6",
+        23.839,
+        67.6,
+        -2.749
+      ],
+      [
+        2150,
+        8,
+        "zone",
+        "turf",
+        "quay_cut",
+        "rival_7",
+        "rival_6",
+        24.007,
+        71.15,
+        -2.708
+      ],
+      [
+        2160,
+        8,
+        "zone",
+        "turf",
+        "quay_cut",
+        "rival_7",
+        "rival_6",
+        26.594,
+        71.37,
+        -2.707
+      ],
+      [
+        2197,
+        8,
+        "zone",
+        "turf",
+        "quay_cut",
+        "rival_6",
+        "rival_7",
+        28.305,
+        70.6,
+        -2.707
+      ],
+      [
+        2211,
+        8,
+        "zone",
+        "dirt",
+        "quay_cut",
+        "rival_6",
+        "rival_7",
+        27.593,
+        69.91,
+        -2.707
+      ],
+      [
+        2257,
+        8,
+        "zone",
+        "dirt",
+        "quay_cut",
+        "rival_7",
+        "rival_6",
+        25.907,
+        66.6,
+        -2.714
+      ],
+      [
+        2280,
+        8,
+        "zone",
+        "dirt",
+        "quay_cut",
+        "rival_7",
+        "rival_6",
+        25.06,
+        64.43,
+        -2.694
+      ],
+      [
+        2340,
+        8,
+        "cruising",
+        "dirt",
+        "quay_cut",
+        "rival_7",
+        "rival_6",
+        23.565,
+        59.24,
+        -2.72
+      ],
+      [
+        2341,
+        8,
+        "corner_lean",
+        "dirt",
+        "quay_cut",
+        "rival_7",
+        "rival_6",
+        23.374,
+        59.25,
+        -2.723
+      ],
+      [
+        2384,
+        8,
+        "corner_lean",
+        "dirt",
+        "main",
+        "rival_7",
+        "rival_6",
+        19.953,
+        59.65,
+        -2.847
+      ],
+      [
+        2400,
+        8,
+        "corner_lean",
+        "dirt",
+        "main",
+        "rival_7",
+        "rival_6",
+        19.813,
+        59.74,
+        -2.872
+      ],
+      [
+        2447,
+        8,
+        "corner_lean",
+        "dirt",
+        "main",
+        "rival_6",
+        "rival_7",
+        19.829,
+        59.54,
+        -2.934
+      ],
+      [
+        2450,
+        8,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_6",
+        "rival_7",
+        19.849,
+        59.47,
+        -2.937
+      ],
+      [
+        2458,
+        8,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_6",
+        "rival_1",
+        21.185,
+        59.32,
+        -2.946
+      ],
+      [
+        2464,
+        8,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_6",
+        21.799,
+        59.19,
+        -2.952
+      ],
+      [
+        2492,
+        8,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_6",
+        22.13,
+        58.53,
+        -2.982
+      ],
+      [
+        2495,
+        8,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_2",
+        22.631,
+        58.41,
+        -2.985
+      ],
+      [
+        2520,
+        8,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_2",
+        22.726,
+        57.43,
+        -3.008
+      ],
+      [
+        2556,
+        8,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.168,
+        56.01,
+        -3.037
+      ],
+      [
+        2557,
+        7,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_2",
+        21.335,
+        55.98,
+        -3.038
+      ],
+      [
+        2588,
+        7,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_5",
+        21.671,
+        55.09,
+        -3.056
+      ],
+      [
+        2593,
+        7,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_5",
+        21.822,
+        54.97,
+        -3.058
+      ],
+      [
+        2609,
+        6,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_1",
+        "rival_5",
+        23.326,
+        54.96,
+        -3.063
+      ],
+      [
+        2622,
+        6,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        21.169,
+        54.85,
+        -3.066
+      ],
+      [
+        2640,
+        6,
+        "cruising",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        21.058,
+        54.7,
+        -3.069
+      ],
+      [
+        2716,
+        6,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        18.616,
+        53.83,
+        -3.089
+      ],
+      [
+        2719,
+        5,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        18.593,
+        53.69,
+        -3.09
+      ],
+      [
+        2754,
+        4,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        18.413,
+        52,
+        -3.087
+      ],
+      [
+        2760,
+        4,
+        "corner_lean",
+        "shallow_water",
+        "main",
+        "rival_5",
+        "rival_1",
+        18.448,
+        51.7,
+        -3.085
+      ],
+      [
+        2785,
+        4,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_1",
+        18.597,
+        50.48,
+        -3.075
+      ],
+      [
+        2791,
+        3,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "rival_1",
+        18.622,
+        50.19,
+        -3.072
+      ],
+      [
+        2814,
+        2,
+        "corner_lean",
+        "turf",
+        "main",
+        "rival_5",
+        "player",
+        18.673,
+        49.11,
+        -3.055
+      ],
+      [
+        2874,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_5",
+        18.85,
+        46.39,
+        -2.98
+      ],
+      [
+        2880,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_5",
+        18.858,
+        46.12,
+        -2.969
+      ],
+      [
+        2962,
+        1,
+        "cruising",
+        "turf",
+        "main",
+        "player",
+        "rival_5",
+        19.214,
+        42.52,
+        -2.826
+      ],
+      [
+        2982,
+        1,
+        "cruising",
+        "turf",
+        "main",
+        "player",
+        "rival_1",
+        19.673,
+        41.38,
+        -2.803
+      ],
+      [
+        2994,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_1",
+        19.843,
+        40.71,
+        -2.792
+      ],
+      [
+        3000,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_1",
+        20.844,
+        40.45,
+        -2.786
+      ],
+      [
+        3120,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_1",
+        18.734,
+        35.3,
+        -2.783
+      ],
+      [
+        3211,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_7",
+        18.989,
+        31.53,
+        -2.811
+      ],
+      [
+        3240,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_7",
+        19.335,
+        30.5,
+        -2.835
+      ],
+      [
+        3277,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_4",
+        19.876,
+        29.4,
+        -2.879
+      ],
+      [
+        3301,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_6",
+        20.268,
+        28.91,
+        -2.916
+      ],
+      [
+        3319,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_7",
+        20.705,
+        28.6,
+        -2.947
+      ],
+      [
+        3359,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_6",
+        21.407,
+        28.77,
+        -3.02
+      ],
+      [
+        3360,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_6",
+        21.42,
+        28.79,
+        -3.022
+      ],
+      [
+        3406,
+        1,
+        "corner_lean",
+        "turf",
+        "main",
+        "player",
+        "rival_7",
+        22.056,
+        29.71,
+        -3.097
+      ],
+      [
+        3420,
+        1,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "player",
+        "rival_7",
+        22.456,
+        30.07,
+        -3.118
+      ],
+      [
+        3448,
+        1,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "player",
+        "rival_6",
+        23.095,
+        30.83,
+        -3.157
+      ],
+      [
+        3474,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_6",
+        23.269,
+        31.54,
+        -3.188
+      ],
+      [
+        3480,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_6",
+        23.827,
+        31.61,
+        -3.195
+      ],
+      [
+        3481,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_1",
+        23.823,
+        31.62,
+        -3.196
+      ],
+      [
+        3540,
+        1,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "player",
+        "rival_1",
+        21.696,
+        32.07,
+        -3.25
+      ],
+      [
+        3600,
+        1,
+        "corner_lean",
+        "asphalt",
+        "main",
+        "player",
+        "rival_1",
+        22.283,
+        32.78,
+        -3.293
+      ],
+      [
+        3633,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_1",
+        22.351,
+        33.04,
+        -3.312
+      ],
+      [
+        3645,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        23.111,
+        32.94,
+        -3.318
+      ],
+      [
+        3720,
+        2,
+        "cruising",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        22.018,
+        32.84,
+        -3.341
+      ],
+      [
+        3750,
+        2,
+        "zone",
+        "asphalt",
+        "main",
+        "rival_1",
+        "player",
+        22.197,
+        33.7,
+        -3.345
+      ],
+      [
+        3780,
+        1,
+        "zone",
+        "asphalt",
+        "main",
+        "player",
+        "rival_1",
+        26.93,
+        31.09,
+        -3.345
+      ],
+      [
+        3840,
+        1,
+        "zone",
+        "asphalt",
+        "main",
+        "player",
+        "rival_1",
+        26.45,
+        23,
+        -3.343
+      ],
+      [
+        3920,
+        1,
+        "zone",
+        "asphalt",
+        "main",
+        "player",
+        "rival_7",
+        26.45,
+        11.79,
+        -3.343
+      ],
+      [
+        3924,
+        1,
+        "zone",
+        "asphalt",
+        "main",
+        "player",
+        "rival_4",
+        26.45,
+        11.23,
+        -3.343
+      ],
+      [
+        3940,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_4",
+        26.258,
+        9.09,
+        -3.342
+      ],
+      [
+        3941,
+        1,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "player",
+        "rival_4",
+        26.067,
+        8.86,
+        -3.342
+      ],
+      [
+        3960,
+        1,
+        "last_spurt",
+        "asphalt",
+        "main",
+        "player",
+        "rival_4",
+        24.65,
+        4.54,
+        -3.342
+      ],
+      [
+        3964,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_4",
+        24.458,
+        3.82,
+        -3.342
+      ],
+      [
+        4022,
+        1,
+        "cruising",
+        "asphalt",
+        "main",
+        "player",
+        "rival_7",
+        20.3,
+        1.94,
+        -3.341
+      ]
+    ]
+  }
+]

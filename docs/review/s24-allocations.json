@@ -1,0 +1,269 @@
+{
+  "fromTick": 1100,
+  "frames": 680,
+  "samplingInterval": 16384,
+  "values": "estimated bytes by allocation site across all 680 frames",
+  "variants": [
+    {
+      "variant": "batch",
+      "bytesPerFrame": 667614.0352941176,
+      "programSelectionsPerFrameAt1200": 45.6,
+      "top20": [
+        [
+          "chunk-CQCZH6JC.js:23977 setValueM4 <- chunk-CQCZH6JC.js:30634 setProgram",
+          118696404
+        ],
+        [
+          "chunk-CQCZH6JC.js:25228 getParameters <- chunk-CQCZH6JC.js:30545 getProgram",
+          111091476
+        ],
+        [
+          "chunk-CQCZH6JC.js:23963 setValueM3 <- chunk-CQCZH6JC.js:30634 setProgram",
+          32173572
+        ],
+        [
+          "chunk-CQCZH6JC.js:23911 setValueV3f <- chunk-CQCZH6JC.js:30634 setProgram",
+          26994336
+        ],
+        [
+          "chunk-CQCZH6JC.js:25692 painterSortStable <- :0 sort",
+          13292292
+        ],
+        [
+          ":0 join <- chunk-CQCZH6JC.js:30545 getProgram",
+          13014528
+        ],
+        [
+          ":0 join <- chunk-CQCZH6JC.js:25443 getProgramCacheKey",
+          11901816
+        ],
+        [
+          "step-runner.ts:50 stepRunner <- world.ts:208 stepWorld",
+          9510968
+        ],
+        [
+          "chunk-CQCZH6JC.js:25465 getProgramCacheKeyParameters <- chunk-CQCZH6JC.js:25443 getProgramCacheKey",
+          9288492
+        ],
+        [
+          "chunk-CQCZH6JC.js:30377 projectObject <- chunk-CQCZH6JC.js:30377 projectObject",
+          8902092
+        ],
+        [
+          "chunk-CQCZH6JC.js:25465 getProgramCacheKeyParameters <- chunk-CQCZH6JC.js:30545 getProgram",
+          8890788
+        ],
+        [
+          "runner-view.ts:1240 applyRigPoseAndPhysics <- runner-view.ts:1626 updateAll",
+          8147288
+        ],
+        [
+          "chunk-CQCZH6JC.js:3836 determinant <- chunk-CQCZH6JC.js:30098 WebGLRenderer.renderBufferDirect",
+          7916376
+        ],
+        [
+          ":0 sort <- chunk-CQCZH6JC.js:25775 sort",
+          5184716
+        ],
+        [
+          "track-sampling.ts:14 interpolateSampleAtS <- track-math.ts:441 sampleTrackAt",
+          5159268
+        ],
+        [
+          "world.ts:277  <- :0 map",
+          4595804
+        ],
+        [
+          "chunk-CQCZH6JC.js:23911 setValueV3f <- chunk-CQCZH6JC.js:24430 setValue",
+          3687756
+        ],
+        [
+          "chunk-CQCZH6JC.js:30634 setProgram <- chunk-CQCZH6JC.js:30098 WebGLRenderer.renderBufferDirect",
+          3610624
+        ],
+        [
+          "gait-solver.ts:124 solveGaitPose <- runner-view.ts:1240 applyRigPoseAndPhysics",
+          2540448
+        ],
+        [
+          "track-sampling.ts:14 interpolateSampleAtS <- step-runner.ts:50 stepRunner",
+          2185904
+        ]
+      ]
+    },
+    {
+      "variant": "flat transparent passes",
+      "bytesPerFrame": 468783.52352941176,
+      "programSelectionsPerFrameAt1200": 9.6,
+      "top20": [
+        [
+          "chunk-CQCZH6JC.js:23977 setValueM4 <- chunk-CQCZH6JC.js:30634 setProgram",
+          115320060
+        ],
+        [
+          "chunk-CQCZH6JC.js:23963 setValueM3 <- chunk-CQCZH6JC.js:30634 setProgram",
+          32927520
+        ],
+        [
+          "chunk-CQCZH6JC.js:23911 setValueV3f <- chunk-CQCZH6JC.js:30634 setProgram",
+          24371928
+        ],
+        [
+          "chunk-CQCZH6JC.js:25228 getParameters <- chunk-CQCZH6JC.js:30545 getProgram",
+          21588252
+        ],
+        [
+          "chunk-CQCZH6JC.js:25692 painterSortStable <- :0 sort",
+          14079012
+        ],
+        [
+          "chunk-CQCZH6JC.js:30377 projectObject <- chunk-CQCZH6JC.js:30377 projectObject",
+          9284372
+        ],
+        [
+          "step-runner.ts:50 stepRunner <- world.ts:208 stepWorld",
+          9234884
+        ],
+        [
+          "chunk-CQCZH6JC.js:3836 determinant <- chunk-CQCZH6JC.js:30098 WebGLRenderer.renderBufferDirect",
+          8129448
+        ],
+        [
+          "runner-view.ts:1241 applyRigPoseAndPhysics <- runner-view.ts:1627 updateAll",
+          8049084
+        ],
+        [
+          ":0 sort <- chunk-CQCZH6JC.js:25775 sort",
+          5042192
+        ],
+        [
+          "track-sampling.ts:14 interpolateSampleAtS <- track-math.ts:441 sampleTrackAt",
+          4995076
+        ],
+        [
+          ":0 join <- chunk-CQCZH6JC.js:25443 getProgramCacheKey",
+          4980024
+        ],
+        [
+          "world.ts:277  <- :0 map",
+          3867924
+        ],
+        [
+          "chunk-CQCZH6JC.js:23911 setValueV3f <- chunk-CQCZH6JC.js:24430 setValue",
+          3835272
+        ],
+        [
+          "chunk-CQCZH6JC.js:25465 getProgramCacheKeyParameters <- chunk-CQCZH6JC.js:25443 getProgramCacheKey",
+          3470256
+        ],
+        [
+          "gait-solver.ts:124 solveGaitPose <- runner-view.ts:1241 applyRigPoseAndPhysics",
+          2835468
+        ],
+        [
+          "strategy-ai.ts:41 generateAiInput <- replay.ts:18 stepRaceFrame",
+          2377048
+        ],
+        [
+          "track-sampling.ts:14 interpolateSampleAtS <- step-runner.ts:50 stepRunner",
+          2300048
+        ],
+        [
+          "track-sampling.ts:14 interpolateSampleAtS <- strategy-ai.ts:41 generateAiInput",
+          1610892
+        ],
+        [
+          "chunk-CQCZH6JC.js:30634 setProgram <- chunk-CQCZH6JC.js:30098 WebGLRenderer.renderBufferDirect",
+          1590884
+        ]
+      ]
+    },
+    {
+      "variant": "split materials",
+      "bytesPerFrame": 425071.88823529414,
+      "programSelectionsPerFrameAt1200": 2,
+      "top20": [
+        [
+          "chunk-CQCZH6JC.js:23977 setValueM4 <- chunk-CQCZH6JC.js:30634 setProgram",
+          113992548
+        ],
+        [
+          "chunk-CQCZH6JC.js:23963 setValueM3 <- chunk-CQCZH6JC.js:30634 setProgram",
+          32026056
+        ],
+        [
+          "chunk-CQCZH6JC.js:23911 setValueV3f <- chunk-CQCZH6JC.js:30634 setProgram",
+          24470280
+        ],
+        [
+          "chunk-CQCZH6JC.js:25692 painterSortStable <- :0 sort",
+          13685652
+        ],
+        [
+          "step-runner.ts:50 stepRunner <- world.ts:208 stepWorld",
+          8807600
+        ],
+        [
+          "chunk-CQCZH6JC.js:3836 determinant <- chunk-CQCZH6JC.js:30098 WebGLRenderer.renderBufferDirect",
+          7916376
+        ],
+        [
+          "chunk-CQCZH6JC.js:30377 projectObject <- chunk-CQCZH6JC.js:30377 projectObject",
+          7648616
+        ],
+        [
+          "runner-view.ts:1241 applyRigPoseAndPhysics <- runner-view.ts:1627 updateAll",
+          7475268
+        ],
+        [
+          ":0 sort <- chunk-CQCZH6JC.js:25775 sort",
+          5000996
+        ],
+        [
+          "track-sampling.ts:14 interpolateSampleAtS <- track-math.ts:441 sampleTrackAt",
+          4568192
+        ],
+        [
+          "chunk-CQCZH6JC.js:25228 getParameters <- chunk-CQCZH6JC.js:30545 getProgram",
+          4504836
+        ],
+        [
+          "world.ts:277  <- :0 map",
+          4148864
+        ],
+        [
+          "chunk-CQCZH6JC.js:23911 setValueV3f <- chunk-CQCZH6JC.js:24430 setValue",
+          3261612
+        ],
+        [
+          "gait-solver.ts:124 solveGaitPose <- runner-view.ts:1241 applyRigPoseAndPhysics",
+          3015756
+        ],
+        [
+          "track-sampling.ts:14 interpolateSampleAtS <- step-runner.ts:50 stepRunner",
+          2794212
+        ],
+        [
+          "strategy-ai.ts:41 generateAiInput <- replay.ts:18 stepRaceFrame",
+          2164048
+        ],
+        [
+          "runner-view.ts:1627 updateAll <- scene.ts:118 render",
+          1606224
+        ],
+        [
+          "track-sampling.ts:14 interpolateSampleAtS <- strategy-ai.ts:41 generateAiInput",
+          1494932
+        ],
+        [
+          "vfx-pool.ts:155 consume <- scene.ts:118 render",
+          1475160
+        ],
+        [
+          "chunk-CQCZH6JC.js:30098 WebGLRenderer.renderBufferDirect <- chunk-CQCZH6JC.js:30514 renderObjects",
+          1393848
+        ]
+      ]
+    }
+  ]
+}
