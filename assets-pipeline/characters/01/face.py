@@ -80,7 +80,7 @@ def panel():
       grid.append((lambda u, h=row[0]: h, "skin"))
 
   def lip(u):
-    return max(0.002, 1 - (u * 6.1) ** 2)
+    return max(0.002, 1 - (u * 3.509) ** 2)
 
   grid += [
     (lambda u: 142.27 + 0.16 * lip(u), "skin"),
@@ -156,7 +156,7 @@ def form(mesh):
       mesh.link(prev, loop)
       for j in range(96):
         x = abs(j + 0.5 - 48)
-        if part in ["lip", "inside", "tooth"] and x < 8:
+        if part in ["lip", "inside", "tooth"] and x < 14:
           polygons[start + j] = part
         if part in ["rim", "line", "iris"] and 6 < x < 35:
           polygons[start + j] = part
@@ -239,7 +239,10 @@ def ear(mesh, d):
 
 
 def details(pen, d):
+  from expression import trace
+
   def stroke(path, c):
+    first = len(pen.points)
     last = None
     for x, y, w in spline(path, 6):
       strip = []
@@ -248,6 +251,7 @@ def details(pen, d):
         strip.append(pen.vertex((d * x, h, ridge(x, h) + 0.063), c, "Head"))
       pen.link(last, strip, False, d > 0)
       last = strip
+    trace(pen, first, c, ridge)
 
   dark = "1a1024"
   stroke(
@@ -276,6 +280,9 @@ def details(pen, d):
 def sculpt(arm):
   face, ear_mesh, pen = map(Surface, ["Complexion", "Auricle", "Ink"])
   polygons, palette = form(face)
+  from expression import act
+
+  act(face, panel(), lid, ridge)
   material(face.build(arm), polygons, palette)
   for d in [1, -1]:
     ear(ear_mesh, d)
