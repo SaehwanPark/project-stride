@@ -10,6 +10,7 @@ const SURFACE_LABELS: SurfaceTable<{ icon: string; label: string }> = {
 
 export interface HudCallbacks {
   readonly onOpenGarage: () => void;
+  readonly onRetire: () => void;
 }
 
 export interface HudHandle {
@@ -60,6 +61,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
         <div><kbd>좌클릭</kbd>/<kbd>Space</kbd> 스퍼트 · 충전 후 다시 눌러 ZONE</div>
         <div><kbd>우클릭</kbd>/<kbd>Shift</kbd> 코너 린 · 추종</div>
         <div>추종 100%에서 <kbd>A</kbd> 또는 <kbd>D</kbd>로 추월</div>
+        <button type="button" class="hud-btn" data-act="retire">기권하고 결과 보기</button>
       </div>
     </div>
 
@@ -130,6 +132,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
   const elPipAvatar = q<HTMLElement>('[data-el="pip-avatar"]');
   const elPipKicker = q<HTMLElement>('[data-el="pip-kicker"]');
   const elPipLabel = q<HTMLElement>('[data-el="pip-label"]');
+  q<HTMLButtonElement>('[data-act="retire"]').addEventListener('click', callbacks.onRetire);
   const elHelpBox = q<HTMLElement>('[data-el="help-box"]');
   const btnHelp = q<HTMLButtonElement>('[data-act="help"]');
 
@@ -158,7 +161,12 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
     element: root,
     setVisible(visible) {
       root.classList.toggle('hidden', !visible);
-      if (!visible) elPip.classList.add('hidden');
+      if (!visible) {
+        elPip.classList.add('hidden');
+        elHelpBox.classList.add('hidden');
+        btnHelp.setAttribute('aria-expanded', 'false');
+        pipHideAt = lastRenderAt = 0;
+      }
     },
     update(snapshot, events, forceUpdate = false) {
       const player = snapshot.runners.find((r) => r.isPlayer) ?? snapshot.runners[0];

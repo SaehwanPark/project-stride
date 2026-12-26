@@ -6,7 +6,8 @@ export const raceClock = (seconds: number) => {
   return `${pair(Math.floor(cs / 6000))}:${pair(Math.floor(cs / 100) % 60)}.${pair(cs % 100)}`;
 };
 
-export const verdict = ({ playerRank, playerTimeSec, previousBestSec, standings }: RaceSummary) => {
+type Decision = Pick<RaceSummary, 'playerRank' | 'playerTimeSec' | 'previousBestSec' | 'standings'>;
+export const verdict = ({ playerRank, playerTimeSec, previousBestSec, standings }: Decision) => {
   const won = playerRank === 1;
   const best = previousBestSec === null ? '' : '개인 최고 ' + raceClock(previousBestSec);
   if (playerTimeSec === null) {
@@ -22,9 +23,14 @@ export const verdict = ({ playerRank, playerTimeSec, previousBestSec, standings 
   const margin = () => {
     const other = standings[won ? 1 : 0];
     if (!other) return '완주';
-    if (other.finishTimeSec === null) return '가장 먼저 통과';
+    if (other.finishTimeSec === null) {
+      const lead = other.remainingMeters;
+      if (lead < 0.01) return '2위와 1cm 미만 차';
+      if (lead < 1) return `2위와 ${Math.round(lead * 100)}cm 차`;
+      return `2위와 ${lead.toFixed(1)}m 차`;
+    }
     const gap = Math.abs(other.finishTimeSec - playerTimeSec);
-    if (gap === 0) return '동일 틱 · 직전 순위 적용';
+    if (gap === 0) return '동시 도착 · 직전 순위 적용';
     return '선두와 ' + gap.toFixed(2) + '초 차';
   };
   return {

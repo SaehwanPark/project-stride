@@ -1,3 +1,4 @@
+import './results.css';
 import { raceClock, verdict } from './verdict';
 import type { RaceSummary, RivalStrategy } from '@shared/index';
 
@@ -47,7 +48,7 @@ export const createResultsOverlay = (
           return `
             <tr class="${entry.isPlayer ? 'is-player' : ''}">
               <td>${dnf && entry.isPlayer ? '—' : entry.rank}</td>
-              <td><span class="dot" style="background:#${entry.colorHex.toString(16).padStart(6, '0')}"></span>${entry.name}</td>
+              <td><span class="bib" style="background:#${entry.colorHex.toString(16).padStart(6, '0')}">${String(entry.bibNumber).padStart(2, '0')}</span>${entry.name}</td>
               <td><span class="strat-pill">${STRATEGY_KO[entry.strategy]}</span></td>
               <td class="num">${t}</td>
             </tr>

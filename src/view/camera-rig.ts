@@ -5,6 +5,7 @@ import type { CameraCutAngle, RunnerSnapshot } from '@shared/index';
 export type DebugCameraMode =
   | 'auto'
   | 'grid'
+  | 'reaction'
   | 'rear'
   | 'side'
   | 'front'
@@ -351,12 +352,24 @@ export const createCameraRig = (aspect: number): CameraRig => {
           break;
         }
         case 'finish_photo': {
-          desiredPos.set(
-            focus.worldPos.x + right.x * 9.5,
-            focus.worldPos.y + 1.6,
-            focus.worldPos.z + right.z * 9.5,
-          );
-          targetFov = 36;
+          const close = rival && Math.hypot(rival.worldPos.x-focus.worldPos.x, rival.worldPos.z-focus.worldPos.z) < 3;
+          const side = close ? (rival.d < focus.d ? 1 : -1) : focus.d > 0 ? -1 : 1;
+          // The elevated side view keeps both lanes visible even on a same-tick finish.
+          desiredTarget.copy(focus.worldPos).addScaledVector(forward, 0.19);
+          desiredTarget.y += 0.93;
+          if (close) desiredTarget.addScaledVector(right, (rival.d-focus.d) / 2);
+          desiredPos.copy(desiredTarget).addScaledVector(right, side * (close ? 2.41 : 3.25))
+            .addScaledVector(forward, close ? -1.28 : 1.3);
+          desiredPos.y += close ? 3.63 : 1.24;
+          targetFov = close ? 33 : 42;
+          break;
+        }
+        case 'reaction': {
+          desiredPos.copy(focus.worldPos).addScaledVector(forward, 2.44).addScaledVector(right, 0.89);
+          desiredPos.y += 1.49;
+          desiredTarget.copy(focus.worldPos);
+          desiredTarget.y += 1.27;
+          targetFov = camera.aspect < 1 ? 47 : 35;
           break;
         }
         case 'chase':

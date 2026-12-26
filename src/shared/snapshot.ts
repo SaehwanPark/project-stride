@@ -75,6 +75,8 @@ export interface WorldSnapshot {
 }
 
 export interface RunnerResultEntry {
+  readonly bibNumber: number;
+  readonly remainingMeters: number;
   readonly runnerId: RunnerId;
   readonly name: string;
   readonly isPlayer: boolean;
@@ -148,6 +150,13 @@ export interface RacePhaseRunning {
   readonly snapshot: WorldSnapshot;
 }
 
+export interface RacePhaseFinishReview {
+  readonly tag: 'finish_review';
+  readonly snapshot: WorldSnapshot;
+  readonly summary: RaceSummary;
+  readonly tape: ReplayTape;
+}
+
 export interface RacePhaseFinished {
   readonly tag: 'finished';
   readonly snapshot: WorldSnapshot;
@@ -167,6 +176,7 @@ export type RacePhase =
   | RacePhaseGarage
   | RacePhaseCountdown
   | RacePhaseRunning
+  | RacePhaseFinishReview
   | RacePhaseFinished
   | RacePhaseBroadcastReplay;
 

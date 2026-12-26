@@ -1,6 +1,6 @@
 import type { RunnerSnapshot } from '@shared/index';
 
-export type ScoreScene = 'garage' | 'countdown' | 'running' | 'broadcast_replay' | 'finished' | 'silent';
+export type ScoreScene = 'garage' | 'countdown' | 'running' | 'broadcast_replay' | 'finish_review' | 'finished' | 'silent';
 type Arrangement = ScoreScene | 'launch' | 'final' | 'zone' | 'pass' | 'recovery';
 const parts = ['rhythm', 'bass', 'theme'] as const;
 const levels: Record<Arrangement, readonly [number, number, number]> = {
@@ -14,6 +14,7 @@ const levels: Record<Arrangement, readonly [number, number, number]> = {
   zone: [0.212, 0.109, 0.55],
   pass: [0.089, 0.061, 0.21],
   recovery: [0.041, 0.056, 0.16],
+  finish_review: [0.07, 0.055, 0.25],
   finished: [0.06, 0.047, 0.44],
 };
 
@@ -80,7 +81,7 @@ export const createScore = (ctx: AudioContext, output: AudioNode) => {
       arrange(next === 'running' ? 'launch' : next);
     },
     focus(at: number) {
-      if (scene === 'finished') return;
+      if (scene === 'finished' || scene === 'finish_review') return;
       duck.gain.cancelScheduledValues(at);
       duck.gain.setValueAtTime(1, at);
       duck.gain.linearRampToValueAtTime(0.14, at + 0.085);
