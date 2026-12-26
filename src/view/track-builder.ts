@@ -1,4 +1,6 @@
-import { floodFilm, graniteFlight, surfaceBands } from './road-materials';
+import { buildRoadEdges } from './road-edges';
+import { deckStrip, surfaceBands } from '@sim/tread';
+import { floodFilm, roadMesh } from './road-materials';
 import { canopy, coastalMarkers, seaStacks } from './coast-course';
 import { addSupports, serviceRoad } from './course-supports';
 import * as THREE from 'three';
@@ -500,21 +502,15 @@ const buildTexturedTrackRibbons = (
   materials: Record<SurfaceType, THREE.Material>,
   group: THREE.Group,
   water: THREE.Material,
-  taperEndsMeters = 0,
-  totalLength = 0,
+  branch = false,
 ): void => {
   for (const lane of surfaceBands(samples)) {
     const surface = lane[0]!.surface;
-    if (surface === 'stairs') {
-      group.add(graniteFlight(samples, lane, materials.stairs, taperEndsMeters > 0));
-      continue;
-    }
-    group.add(buildSurfaceSubRibbon(
-      lane, materials[surface], surface === 'turf' ? 0.065 : 0.085,
-      0.02, taperEndsMeters, totalLength,
-    ));
+    const strip = deckStrip(samples, lane, branch);
+    group.add(roadMesh(strip,materials[surface]));
     if (surface === 'shallow_water') {
-      const film = buildSurfaceSubRibbon(lane, water, 1, 0.071, taperEndsMeters, totalLength);
+      const film = roadMesh(strip, water);
+      film.position.y = 0.051;
       film.renderOrder = 1;
       group.add(film);
     }
@@ -527,33 +523,25 @@ const buildDeckSkirt = (
 ): THREE.Mesh => {
   const positions: number[] = [];
   const indices: number[] = [];
-  const depth = 1.85;
-
-  for (let i = 0; i < samples.length; i++) {
-    const s = samples[i]!;
-    const hw = (s.width as number) * 0.5 + 0.42;
-    const topY = -0.02;
-    positions.push(
-      s.position.x - s.right.x * hw,
-      s.position.y - s.right.y * hw + topY,
-      s.position.z - s.right.z * hw,
-      s.position.x - s.right.x * hw,
-      s.position.y - s.right.y * hw - depth,
-      s.position.z - s.right.z * hw,
-      s.position.x + s.right.x * hw,
-      s.position.y + s.right.y * hw + topY,
-      s.position.z + s.right.z * hw,
-      s.position.x + s.right.x * hw,
-      s.position.y + s.right.y * hw - depth,
-      s.position.z + s.right.z * hw,
-    );
-    if (i < samples.length - 1) {
-      const b = i * 4;
-      const n = (i + 1) * 4;
-      indices.push(b, b + 1, n, b + 1, n + 1, n);
-      indices.push(b + 2, n + 2, b + 3, b + 3, n + 2, n + 3);
-      indices.push(b + 1, b + 3, n + 1, b + 3, n + 3, n + 1);
-      indices.push(b, n, b + 2, b + 2, n, n + 2);
+  // Build only the shoulders, sides and underside. A second full-width
+  // cap can poke through twisted, banked strips and descending steps.
+  for (const lane of surfaceBands(samples)) {
+    const { vertices } = deckStrip(samples, lane, false);
+    for (let k = 0; k < vertices.length; k += 6) {
+      const x = vertices[k]!, y = vertices[k+1]!, z = vertices[k+2]!;
+      const rx = vertices[k+3]!, ry = vertices[k+4]!, rz = vertices[k+5]!;
+      const scale = 0.42 / Math.max(0.01, Math.hypot(rx-x, rz-z));
+      const dx = (rx-x)*scale, dy = (ry-y)*scale, dz = (rz-z)*scale;
+      const n = positions.length / 3;
+      positions.push(
+        x, y-0.006, z, x-dx, y-dy-0.032, z-dz, x-dx, y-dy-1.85, z-dz,
+        rx+dx, ry+dy-1.85, rz+dz, rx+dx, ry+dy-0.032, rz+dz, rx, ry-0.006, rz,
+      );
+      if (k === 0) continue;
+      for (let i=0;i<5;i++) {
+        const a=n+i-6;
+        indices.push(a,a+1,a+6,a+1,a+7,a+6);
+      }
     }
   }
 
@@ -1161,6 +1149,7 @@ const createPropPlacementMatrix = (
 export interface BuiltTrackHandle {
   readonly group: THREE.Group;
   readonly loadedPropKinds: number;
+  readonly reflect: ReturnType<typeof floodFilm>['mirror']['draw'];
   update(elapsedSec: number): void;
   dispose(): void;
 }
@@ -1175,6 +1164,7 @@ export const buildTrackWorld = (
 
   const surfaceTextures = createSurfaceTextures();
   const water = floodFilm();
+  const disposeEdges = buildRoadEdges(track, group);
   const surfaceMaterials: Record<SurfaceType, THREE.Material> = {
     asphalt: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.asphalt, side: THREE.DoubleSide }),
     turf: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.turf, side: THREE.DoubleSide }),
@@ -1200,8 +1190,7 @@ export const buildTrackWorld = (
         surfaceMaterials,
         group,
         water.material,
-        28.0,
-        branch.length as number,
+        true,
       );
       group.add(
         buildDeckSkirt(
@@ -1624,6 +1613,7 @@ export const buildTrackWorld = (
 
   return {
     group,
+    reflect: water.mirror.draw,
     get loadedPropKinds() {
       return loadedPropKinds;
     },
@@ -1641,6 +1631,8 @@ export const buildTrackWorld = (
       standBannerB.dispose();
       jumbotronTex.dispose();
       distanceDiscTextures.forEach((t) => t.dispose());
+      disposeEdges();
+      water.mirror.dispose();
       water.material.dispose();
       for (const shadow of shadows) shadow.geometry.dispose();
       shade.dispose();

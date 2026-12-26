@@ -125,6 +125,22 @@ export const createFootfalls = (ctx: BaseAudioContext) => {
       filter.frequency.value = hydro ? 650 : spike ? 2100 : 950;
       source.connect(filter).connect(echo).connect(rebound).connect(gain);
     }
+    if (step.surface === 'shallow_water' || step.surface === 'stairs') {
+      const wet = step.surface === 'shallow_water';
+      const reflected = ctx.createDelay(0.135);
+      const wall = ctx.createBiquadFilter();
+      const tail = ctx.createGain();
+      reflected.delayTime.value = wet ? 0.082 : 0.036;
+      wall.type = wet ? 'lowpass' : 'highpass';
+      wall.frequency.value = wet ? 2300 : 1800;
+      tail.gain.value = step.surfaceBoost ? 0.26 : 0.14;
+      if (wet) {
+        sole.type = 'lowpass';
+        sole.frequency.value = hydro ? 4300 : 5300;
+        sole.Q.value = 0.35;
+      }
+      source.connect(reflected).connect(wall).connect(tail).connect(gain);
+    }
     source.connect(sole).connect(gain).connect(stereo).connect(output);
     source.start(when);
     return source;

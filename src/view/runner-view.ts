@@ -1,4 +1,5 @@
 import { applyEffort, zoneMotion } from './effort-motion';
+import { WATER_LAYER } from './water-reflection';
 import { createGhostLabel } from './ghost-label';
 import { bindPonytail } from './ponytail';
 import { clearSwing, plantShoe } from './plant';
@@ -1599,6 +1600,7 @@ export const createRunnerViewPool = (
         rig.bodyPivot.visible = false;
         rig.bodyPivot.removeFromParent();
         rig.root.add(handle.host);
+        handle.host.traverse((part) => part.layers.enable(WATER_LAYER));
         prepare?.(handle.host);
         loadedVrmCount += 1;
         onVrmLoaded?.(loadedVrmCount);
@@ -1630,6 +1632,7 @@ export const createRunnerViewPool = (
     const archetypeIdx = r.isPlayer ? 0 : index;
     const rig = buildArticulatedRig(r.colorHex, r.accentHex, bib, archetypeIdx, false);
     scene.add(rig.root);
+    rig.bodyPivot.traverse((part) => part.layers.enable(WATER_LAYER));
     rigs.set(r.id, rig);
     if (bib > 2) attachBundledVrm(rig);
     return rig;
@@ -1962,7 +1965,8 @@ export const createRunnerViewPool = (
     scratchGroundUp.set(upX, upY, upZ).normalize();
     scratchShadowQuat.setFromUnitVectors(scratchWorldUp, scratchGroundUp);
     rig.contactShadow.quaternion.copy(rig.root.quaternion).invert().multiply(scratchShadowQuat).multiply(scratchFlatRot);
-    rig.contactShadow.position.y = 0.038;
+    rig.contactShadow.position.y = runner?.surface === 'stairs'
+      ? runner.groundHeight - runner.worldPos.y + 0.042 : 0.038;
 
     // A pair of short, alternating ribbons follows the arm drive. ZONE is a steady wake.
     const sprint = modeTag === 'last_spurt';
@@ -2310,6 +2314,7 @@ export const createRunnerViewPool = (
           playerRig.bodyPivot.visible = false;
           playerRig.bodyPivot.removeFromParent();
           playerRig.root.add(handle.host);
+          handle.host.traverse((part) => part.layers.enable(WATER_LAYER));
           prepare?.(handle.host);
           onVrmLoaded?.(loadedVrmCount);
         }

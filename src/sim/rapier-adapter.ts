@@ -1,3 +1,4 @@
+import { deckStrip, surfaceBands } from './tread';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { asMeters, type Meters } from '@shared/branded';
 import type { Vec3 } from '@shared/types';
@@ -32,29 +33,16 @@ export class TrackPhysicsWorld {
     this.world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
     this.world.integrationParameters.dt = SIM_DT;
 
-    // Build ground box colliders along the sampled main track for raycast/ground verification.
-    const stride = 6;
-    for (let i = 0; i < track.samples.length - stride; i += stride) {
-      const a = track.samples[i]!;
-      const b = track.samples[i + stride]!;
-      const midX = (a.position.x + b.position.x) * 0.5;
-      const midY = (a.position.y + b.position.y) * 0.5 - 0.5;
-      const midZ = (a.position.z + b.position.z) * 0.5;
-      const halfLen = Math.max(1, ((b.s as number) - (a.s as number)) * 0.55);
-      const halfW = Math.max(2, ((a.width as number) + (b.width as number)) * 0.25);
-      const yaw = Math.atan2(b.position.x - a.position.x, b.position.z - a.position.z);
-      const q = {
-        x: 0,
-        y: Math.sin(yaw * 0.5),
-        z: 0,
-        w: Math.cos(yaw * 0.5),
-      };
-      const bodyDesc = RAPIER.RigidBodyDesc.fixed()
-        .setTranslation(midX, midY, midZ)
-        .setRotation(q);
-      const body = this.world.createRigidBody(bodyDesc);
-      const colliderDesc = RAPIER.ColliderDesc.cuboid(halfW, 0.5, halfLen);
-      this.world.createCollider(colliderDesc, body);
+    for (const samples of [track.samples, ...track.branchList.map((b) => b.samples)]) {
+      for (const lane of surfaceBands(samples)) {
+        const strip = deckStrip(samples, lane, samples !== track.samples);
+        this.world.createCollider(
+          RAPIER.ColliderDesc.trimesh(
+            new Float32Array(strip.vertices),
+            new Uint32Array(strip.indices),
+          ),
+        );
+      }
     }
     // Populate Rapier's query pipeline so raycasts work before the first simulation step.
     this.world.step();
@@ -81,11 +69,8 @@ export class TrackPhysicsWorld {
   }
 
   public queryGroundHeight(pos: Vec3, fallbackY: number): Meters {
-    const ray = new RAPIER.Ray(
-      { x: pos.x, y: pos.y + 4.0, z: pos.z },
-      { x: 0, y: -1, z: 0 },
-    );
-    const hit = this.world.castRay(ray, 12.0, true);
+    const ray = new RAPIER.Ray({ x: pos.x, y: pos.y + 4.0, z: pos.z }, { x: 0, y: -1, z: 0 });
+    const hit = this.world.castRay(ray, 12.0, true, RAPIER.QueryFilterFlags.EXCLUDE_KINEMATIC);
     if (hit !== null) {
       return asMeters(pos.y + 4.0 - hit.timeOfImpact);
     }

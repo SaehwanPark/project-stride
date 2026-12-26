@@ -321,6 +321,7 @@ export const createBasicScene = (
           : speedNorm * (isZone ? 0.65 : isSpurt ? 0.44 : activeAngle === 'side_profile' ? 0.24 : 0.28);
       const vignette = isZone ? 0.26 : activeAngle === 'showcase' ? 0.15 : 0.12;
 
+      trackHandle.reflect(renderer, scene, cameraRig.camera, focus);
       postFx.renderSceneAndFx(renderer, scene, cameraRig.camera, composer.readBuffer, {
         focusDist,
         dofStrength,
