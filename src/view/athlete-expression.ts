@@ -1,0 +1,65 @@
+import * as THREE from 'three';
+import type { AthleteFrame } from './athlete-cue';
+
+const smooth = THREE.MathUtils.smoothstep;
+const pulse = (t: number, a: number, peak: number, end: number) =>
+  smooth(t, a, peak) * (1 - smooth(t, peak, end));
+
+const keys = ['Ease', 'Blink', 'Set', 'Inhale', 'Win', 'Drain'] as const;
+type Key = (typeof keys)[number];
+
+export const createExpression = (root: THREE.Group) => {
+  const channels: { key: Key; weights: number[]; index: number }[] = [];
+  const gaze = new THREE.Vector2();
+  const lid = { value: 0 };
+  root.traverse((part) => {
+    if (!(part instanceof THREE.SkinnedMesh)) return;
+    const weights = part.morphTargetInfluences;
+    if (!weights) return;
+    for (const key of keys) {
+      const index = part.morphTargetDictionary?.[key];
+      if (index !== undefined) channels.push({ key, weights, index });
+    }
+    if (part.material instanceof THREE.ShaderMaterial && part.material.name === 'Eyes') {
+      part.material.uniforms.gaze = { value: gaze };
+      part.material.uniforms.lid = lid;
+    }
+  });
+  const value: Record<Key, number> = { Ease: 0, Blink: 0, Set: 0, Inhale: 0, Win: 0, Drain: 0 };
+  return ({ runner, time, cue, mode, lean }: AthleteFrame) => {
+    const grid = cue === 'grid';
+    const idle = cue === 'idle';
+    const effort = mode === 'last_spurt' || mode === 'zone';
+    const tired = mode === 'bonk';
+    const breathe = 0.5 - 0.5 * Math.cos(2 * Math.PI * (idle ? time * 0.33 : runner.breathCount));
+    const sideLook = grid ? pulse(time, 0.84, 1.284, 2.09) : 0;
+    const lower = grid ? smooth(time, 1.8, 3.38) : 0;
+    // No lash pop at the gun, or expression tied to frame rate.
+    const shut = grid
+      ? pulse(time, 0.79, 0.875, 0.993) + pulse(time, 2.079, 2.157, 2.267)
+      : pulse((time + 1.37) % 3.823, 2.56, 2.633, 2.758);
+    const open = 1 - shut;
+    value.Blink = lid.value = shut;
+    value.Set =
+      open * (grid ? lower : idle || tired ? 0 : cue === 'launch' || effort ? 0.97 : 0.49);
+    value.Ease = open * (idle ? 0.91 : grid ? 0.84 * (1 - lower) : 0);
+    value.Inhale = grid
+      ? 0.084 + 0.837 * pulse(time, 0.825, 1.674, 2.65) + 0.17 * lower
+      : idle
+        ? 0.083 + 0.22 * breathe
+        : cue === 'launch'
+          ? 0.247 + 0.57 * smooth(time, 0, 0.3)
+          : tired
+            ? 0.63 + 0.34 * breathe
+            : effort
+              ? 0.78 + 0.2 * breathe
+              : 0.276 + 0.338 * breathe;
+    value.Drain = open * Number(tired);
+    gaze.set(
+      grid ? -0.079 * sideLook : idle ? 0.022 : lean * 0.133,
+      grid ? -0.023 + 0.059 * lower : 0.031,
+    );
+    for (const binding of channels) binding.weights[binding.index] = value[binding.key];
+    return value.Inhale;
+  };
+};

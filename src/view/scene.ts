@@ -1,3 +1,4 @@
+import type { Athlete } from './athlete';
 import { createRunOut } from './run-out';
 import { sceneryAt } from './scenery';
 import * as THREE from 'three';
@@ -72,7 +73,9 @@ export interface BasicSceneHandle {
 export const createBasicScene = (
   canvas: HTMLCanvasElement,
   track: CompiledTrack,
-  onPropsLoaded?: (count: number) => void,
+  onPropsLoaded: (count: number) => void,
+  cast: string,
+  athlete: Athlete | null,
 ): BasicSceneHandle => {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -94,7 +97,7 @@ export const createBasicScene = (
   scene.environment = envTex;
   pmrem.dispose();
 
-  const cameraRig = createCameraRig(window.innerWidth / Math.max(1, window.innerHeight));
+  const cameraRig = createCameraRig(window.innerWidth, window.innerHeight);
 
   // Clear sunlit front-diagonal key (~40° elevation) + cool backlight rim light (spec §2.2!)
   const sunDirection = new THREE.Vector3(0.48, 0.68, -0.55).normalize();
@@ -126,7 +129,6 @@ export const createBasicScene = (
   scene.add(rimLight.target);
 
   // High-threshold selective HDR bloom (ONLY sun disc, lanterns & Zone energy glow — NO white haze!)
-  const cast = new URLSearchParams(window.location.search).get('cast');
   // Resolve thin lashes and facial line work before the depth-of-field pass.
   // Native high-DPI views already have enough coverage.
   const sceneRatio = (width: number, height: number): number => {
@@ -173,7 +175,7 @@ export const createBasicScene = (
     renderer.compile(group, cameraRig.camera, scene);
     renderer.setRenderTarget(null);
   };
-  const runners = createRunnerViewPool(scene, onPropsLoaded, warmTrack, cast);
+  const runners = createRunnerViewPool(scene, onPropsLoaded, warmTrack, cast, athlete);
   warmTrack(scene);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 

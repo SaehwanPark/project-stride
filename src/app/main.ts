@@ -33,6 +33,7 @@ import { calls, createCommentary, type RaceCall } from '@view/race-calls';
 import { createReplayCalls } from '@view/replay-calls';
 import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
+import { loadAthlete } from '@view/athlete';
 import { createBasicScene } from '@view/scene';
 import type { DebugPoseOverride } from '@view/runner-view';
 import {
@@ -49,11 +50,15 @@ const isTestMode = (): boolean =>
 type AppMode = 'garage' | 'countdown' | 'running' | 'finish_review' | 'finished' | 'broadcast_replay';
 
 const bootstrap = async (): Promise<void> => {
-  await ensureRapierInit();
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
   const uiRoot = document.getElementById('ui-root');
   if (!canvas || !uiRoot) return;
 
+  const cast = new URLSearchParams(window.location.search).get('cast') ?? 'atelier';
+  const [playerView] = await Promise.all([
+    cast === 'atelier' ? loadAthlete() : null,
+    ensureRapierInit(),
+  ]);
   const campaign = await loadCampaign();
   let track = compileTrack(campaign.current.stage);
   let activeLoadout = campaign.current.loadout;
@@ -157,7 +162,7 @@ const bootstrap = async (): Promise<void> => {
       });
       renderOnce(SIM_DT, true);
     });
-  });
+  }, cast, playerView);
   const audio = createAudioEngine();
   const caption = document.createElement('div');
   caption.className = 'race-caption';
@@ -215,6 +220,7 @@ const bootstrap = async (): Promise<void> => {
   window.addEventListener('keydown', () => audio.unlock(), { once: true });
   window.addEventListener('resize', () => {
     sceneHandle.resize(window.innerWidth, window.innerHeight);
+    if (isTestMode()) renderOnce(0, true);
   });
 
   const hud = createHud(uiRoot, {
@@ -920,6 +926,7 @@ const bootstrap = async (): Promise<void> => {
   };
 
   renderOnce(SIM_DT, true);
+  document.getElementById('loader')?.remove();
 
   if (!isTestMode()) {
     let lastTime = performance.now();

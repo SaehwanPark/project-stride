@@ -17,6 +17,7 @@ const vertexShader = /* glsl */ `
   varying vec3 vWorld;
   varying vec3 vKey;
   uniform vec3 sun;
+  uniform vec2 gaze;
   void main() {
     vUv = uv;
     vLocal = position;
@@ -27,6 +28,11 @@ const vertexShader = /* glsl */ `
     #include <skinnormal_vertex>
     #include <begin_vertex>
     #include <morphtarget_vertex>
+    #ifdef IRIS
+      // Eyelids change the aperture, never the size of the iris. The printed
+      // sclera covers 10 by 4.83 cm in head space, in flipped glTF UVs.
+      vUv += (transformed.xy - position.xy) / vec2(.10, -.0483) + gaze;
+    #endif
     #include <skinning_vertex>
     vec4 world = modelMatrix * vec4(transformed, 1.);
     vWorld = world.xyz;
@@ -48,6 +54,7 @@ const fragmentShader = /* glsl */ `
   uniform vec3 rim;
   uniform vec3 pigment;
   uniform vec4 sky;
+  uniform float lid;
   uniform sampler2D atlas;
   void main() {
     vec3 base = pigment;
@@ -56,6 +63,9 @@ const fragmentShader = /* glsl */ `
     #endif
     #ifdef PRINT
       base *= texture2D(atlas, vUv).rgb;
+    #endif
+    #ifdef IRIS
+      base = mix(base, vec3(.011,.005,.018), smoothstep(.934,.992,lid));
     #endif
     vec3 n = normalize(vNormalWorld);
     vec3 view = normalize(cameraPosition - vWorld);
@@ -86,9 +96,15 @@ export const paintAthlete = (source: THREE.MeshStandardMaterial): THREE.ShaderMa
     vertexColors:
       ['Complexion', 'Skin', 'Auricle', 'Fringe', 'Ink', 'Sunray'].includes(name) ||
       channel === 'SHOE',
-    defines: { [channel]: 1, ...(source.map ? { PRINT: 1 } : {}) },
+    defines: {
+      [channel]: 1,
+      ...(name === 'Eyes' ? { IRIS: 1 } : {}),
+      ...(source.map ? { PRINT: 1 } : {}),
+    },
     uniforms: {
       sun: sunDir,
+      gaze: { value: new THREE.Vector2() },
+      lid: { value: 0 },
       rim: rimDir,
       sky: { value: athleteSky },
       pigment: { value: source.color.clone() },

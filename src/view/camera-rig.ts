@@ -1,3 +1,4 @@
+import { assembly, frameStart, fromBlocks, handoffTime } from './start-shot';
 import { zoneMotion } from './effort-motion';
 import * as THREE from 'three';
 import type { CameraCutAngle, RunnerSnapshot } from '@shared/index';
@@ -48,11 +49,8 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const RAD2DEG = 180 / Math.PI;
 const DEG2RAD = Math.PI / 180;
 
-export const createCameraRig = (aspect: number): CameraRig => {
-  const camera = new THREE.PerspectiveCamera(52, aspect, 0.15, 2000);
-
-  let screenWidth = 1280;
-  let screenHeight = 1280 / aspect;
+export const createCameraRig = (screenWidth: number, screenHeight: number): CameraRig => {
+  const camera = new THREE.PerspectiveCamera(52, screenWidth / Math.max(1, screenHeight), 0.15, 2000);
 
   // Pre-allocated scratch vectors to keep per-frame allocations at zero
   const desiredPos = new THREE.Vector3();
@@ -69,6 +67,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
   let swingYawRad = 0;
   let currentAngleName = 'rear';
   let initialized = false;
+  let opening = false;
 
   const computeTargetFov = (
     speed: number,
@@ -174,40 +173,42 @@ export const createCameraRig = (aspect: number): CameraRig => {
       );
 
       if (activeAngle !== 'showcase' && camera.view?.enabled) camera.clearViewOffset();
-      switch (activeAngle) {
-        case 'grid': {
-          const t = elapsedSec;
-          const rise = THREE.MathUtils.smoothstep(t, 0.65, 1.85);
-          const arc = THREE.MathUtils.smoothstep(t, 1.92, 4.83);
-          const angle = reducedMotion ? Math.PI : lerp(0.54, Math.PI, arc);
-          const distance = reducedMotion ? 4.24 : 1.93 + rise * 0.24 + arc * 2.07;
-          desiredPos.copy(focus.worldPos)
-            .addScaledVector(forward, Math.cos(angle) * distance)
-            .addScaledVector(right, Math.sin(angle) * distance);
-          desiredPos.y += reducedMotion ? 1.78 : 0.24 + rise * 1.09 + arc * 0.45;
-          desiredTarget.copy(focus.worldPos).addScaledVector(forward, reducedMotion ? 2.1 : 0.06 + 2.04 * arc);
-          desiredTarget.y += reducedMotion ? 1.13
-            : 0.29 + rise * 0.94 - 0.10 * arc;
-          targetFov = reducedMotion ? 52 : 34 + rise * 7 + arc * 11;
-          break;
-        }
-        // From +forward looking toward runner, screen-LEFT is +right and screen-RIGHT is -right!
+      if (activeAngle === 'grid') opening = !reducedMotion && elapsedSec > 5.068;
+      else if (activeAngle !== 'rear' || elapsedSec >= handoffTime || reducedMotion ||
+          Math.abs(freeLookYaw) > 0.0002 || broadcastOverride) opening = false;
+      const starting = activeAngle === 'grid' || opening;
+      if (starting) {
+        const range = lerp(4.24, 3.98, clamp(speed / 21, 0, 1));
+        const [angle, distance, eye, height, lead, fov, side = 0] = activeAngle === 'grid'
+          ? assembly(elapsedSec, reducedMotion)
+          : fromBlocks(elapsedSec, range, targetFov);
+        const fit = frameStart(angle, camera.aspect);
+        const fade = activeAngle === 'grid' ? Number(reducedMotion)
+          : THREE.MathUtils.smoothstep(elapsedSec, 0.368, handoffTime);
+        desiredPos.copy(focus.worldPos)
+          .addScaledVector(forward, Math.cos(angle) * distance)
+          .addScaledVector(right, Math.sin(angle) * distance);
+        desiredPos.y += eye + forward.y * Math.cos(angle) * distance * (1 - fade);
+        desiredTarget.copy(focus.worldPos).addScaledVector(forward, lead).addScaledVector(right, side);
+        desiredTarget.y += height;
+        targetFov = 2 * RAD2DEG * Math.atan(Math.tan(fov * DEG2RAD / 2) * lerp(fit, 1, fade));
+      } else switch (activeAngle) {
         case 'showcase': {
           // Frame the runner inside the unobstructed region beside or above the kit panel.
           const stacked = screenWidth < 680;
           const panel = Math.min(screenWidth * 0.58, clamp(screenWidth * 0.46, 420, 660));
-          const offsetX = stacked ? 0 : panel / 2;
-          const offsetY = stacked ? screenHeight * 0.29 : 0;
+          const offsetX = stacked ? -screenWidth * 0.087 : panel * 0.5;
+          const offsetY = stacked ? screenHeight * 0.282 : 0;
           camera.setViewOffset(screenWidth, screenHeight, offsetX, offsetY, screenWidth, screenHeight);
-          const angle = speed > 0 ? 0.91 + Math.sin(elapsedSec * 0.65) * 0.28 : 0.22;
-          const distance = stacked ? 8.7 : 3.88;
+          const angle = speed > 0 ? 0.641 + (reducedMotion ? 0 : 0.118 * Math.sin(elapsedSec * 0.85)) : 0.421;
+          const distance = stacked ? 6.97 : Math.max(3.65, 2.21 * screenHeight / (screenWidth - panel));
           desiredPos.copy(focus.worldPos)
             .addScaledVector(forward, Math.cos(angle) * distance)
             .addScaledVector(right, Math.sin(angle) * distance);
-          desiredPos.y += 1.06;
-          desiredTarget.copy(focus.worldPos).addScaledVector(forward, 0.09);
-          desiredTarget.y += 0.96;
-          targetFov = 40;
+          desiredPos.y += 0.819;
+          desiredTarget.copy(focus.worldPos).addScaledVector(forward, speed > 0 ? 0.234 : 0.081);
+          desiredTarget.y += speed > 0 ? 0.824 : 0.882;
+          targetFov = stacked ? 43.3 : 35.2;
           break;
         }
         case 'portrait': {
@@ -433,7 +434,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
       anchor.copy(focus.worldPos);
       desiredPos.sub(anchor);
       desiredTarget.sub(anchor);
-      if (!initialized || snapImmediate) {
+      if (!initialized || snapImmediate || starting) {
         currentPos.copy(desiredPos);
         currentTarget.copy(desiredTarget);
         camera.fov = targetFov;

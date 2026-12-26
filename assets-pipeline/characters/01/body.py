@@ -6,6 +6,7 @@ from mathutils import Vector
 from model import mix, smooth, weights
 from rig import SIDES
 from tailoring import Body, fingers, skin
+from tissue import correct
 
 
 class Panels:
@@ -230,4 +231,5 @@ def tailor(rig):
 
   support(rig)
   dress(panels.skin)
+  correct(panels.skin)
   panels.skin.finish(rig)

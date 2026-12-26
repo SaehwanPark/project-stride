@@ -6,8 +6,8 @@
 }
 .grid-light {
   position: absolute;
-  top: 7%;
-  left: 50%;
+  top: 9%;
+  left: clamp(85px, 16%, 218px);
   transform: translateX(-50%);
   text-align: center;
   text-shadow: 0 2px 5px #041527;
@@ -95,5 +95,6 @@
   visibility: hidden;
 }
 .start-grid.go .grid-light {
-  top: max(11%, 65px);
+  top: max(19%, 65px);
+  left: clamp(76px, 16%, 218px);
 }
