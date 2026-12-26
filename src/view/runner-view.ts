@@ -2037,7 +2037,7 @@ export const createRunnerViewPool = (
         const r = runners[i]!;
         const rig = getOrCreate(r, i);
         rig.equip?.(r.shoeId);
-        rig.draftRing.visible = !broadcast && r.isPlayer;
+        rig.draftRing.visible = !broadcast && !soloShot && r.isPlayer;
         let tooCloseToLens = false;
         if (!r.isPlayer && cameraPos) {
           const dx = r.worldPos.x - cameraPos.x;
@@ -2119,7 +2119,7 @@ export const createRunnerViewPool = (
           effElapsed,
           i * 1.13,
           isOverridden,
-          isOverridden ? undefined : r,
+          isOverridden && poseOverride.phase01 !== undefined ? undefined : r,
         );
       }
     },
