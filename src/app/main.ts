@@ -848,7 +848,11 @@ const bootstrap = async (): Promise<void> => {
       for (let i = 0; i < count; i++) {
         if (mode === 'running') stepOnce();
         else if (mode === 'finish_review') advanceFinish(SIM_DT);
-        else if (mode === 'broadcast_replay') stepReplayOnce();
+        else if (mode === 'broadcast_replay' && !stepReplayOnce(count <= 6)) {
+          // A manual multi-step frame can straddle the exact edit point too.
+          renderOnce(SIM_DT);
+          stepReplayOnce();
+        }
       }
       // Debug seeks must not play the skipped interval as a single burst.
       if (count > 6) {

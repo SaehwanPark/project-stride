@@ -1,0 +1,358 @@
+{
+  "org": {
+    "phase": "finished",
+    "rank": 1,
+    "tick": 4035,
+    "pos": {
+      "x": -8.003365772636387,
+      "y": 4,
+      "z": 88.19977520634083
+    },
+    "elapsedSec": 67.25,
+    "record": 67.25,
+    "samples": 673,
+    "head": "FINISH · 2위와 45.4m 차\n1위 우승\n01:07.25\n첫 완주 기록",
+    "stats": "20\n추월\n1\nZONE 발동\n0\n지름길 돌파\n0\n탈진"
+  },
+  "result": {
+    "rank": 1,
+    "tick": 4035,
+    "pos": {
+      "x": -8.003365772636387,
+      "y": 4,
+      "z": 88.19977520634083
+    },
+    "freeze": {
+      "x": -8.003365772636387,
+      "y": 4,
+      "z": 88.19977520634083
+    },
+    "elapsedSec": 67.25,
+    "same": true,
+    "head": "FINISH · 2위와 45.4m 차\n1위 우승\n01:07.25\n첫 완주 기록",
+    "audio": 0
+  },
+  "jumps": [
+    [
+      3130.9,
+      145,
+      1354,
+      18.8,
+      1
+    ],
+    [
+      8928.6,
+      1701,
+      2178,
+      15.9,
+      0
+    ],
+    [
+      12711.1,
+      2404,
+      3534,
+      16.6,
+      1
+    ],
+    [
+      15694,
+      3712,
+      3781,
+      17.1,
+      0
+    ]
+  ],
+  "changes": [
+    [
+      746.6,
+      3,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 출발 · 8위",
+      ""
+    ],
+    [
+      997.7,
+      19,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 출발 · 8위",
+      "출발합니다!"
+    ],
+    [
+      1630,
+      57,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 출발 · 7위",
+      "출발합니다!"
+    ],
+    [
+      1796.1,
+      66,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 출발 · 6위",
+      "출발합니다!"
+    ],
+    [
+      2295.9,
+      96,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 출발 · 5위",
+      "출발합니다!"
+    ],
+    [
+      2362.2,
+      100,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 출발 · 3위",
+      "출발합니다!"
+    ],
+    [
+      2461.5,
+      106,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 출발 · 3위",
+      ""
+    ],
+    [
+      2579,
+      113,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 출발 · 2위",
+      ""
+    ],
+    [
+      3130.9,
+      1354,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 바람막이 추종 · 8위",
+      ""
+    ],
+    [
+      3579.3,
+      1381,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 바람막이 추종 · 7위",
+      ""
+    ],
+    [
+      4211.6,
+      1419,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 바람막이 추종 · 8위",
+      ""
+    ],
+    [
+      4677.3,
+      1447,
+      "broadcast_replay",
+      "side_track",
+      "하이라이트 · 슬링샷 · 8위",
+      ""
+    ],
+    [
+      6094.5,
+      1532,
+      "broadcast_replay",
+      "side_track",
+      "하이라이트 · 슬링샷 · 7위",
+      ""
+    ],
+    [
+      6477.3,
+      1555,
+      "broadcast_replay",
+      "side_track",
+      "하이라이트 · 슬링샷 · 6위",
+      ""
+    ],
+    [
+      6828.6,
+      1576,
+      "broadcast_replay",
+      "low_hero",
+      "하이라이트 · ZONE · 6위",
+      ""
+    ],
+    [
+      7045.3,
+      1589,
+      "broadcast_replay",
+      "low_hero",
+      "하이라이트 · ZONE · 5위",
+      ""
+    ],
+    [
+      7197.3,
+      1598,
+      "broadcast_replay",
+      "low_hero",
+      "하이라이트 · ZONE · 4위",
+      ""
+    ],
+    [
+      7546.3,
+      1619,
+      "broadcast_replay",
+      "low_hero",
+      "하이라이트 · ZONE · 3위",
+      ""
+    ],
+    [
+      7569.7,
+      1620,
+      "broadcast_replay",
+      "low_hero",
+      "하이라이트 · ZONE · 2위",
+      ""
+    ],
+    [
+      7796,
+      1634,
+      "broadcast_replay",
+      "low_hero",
+      "하이라이트 · ZONE · 1위",
+      ""
+    ],
+    [
+      8928.6,
+      2178,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 거리 좁히기 · 2위",
+      ""
+    ],
+    [
+      9977.3,
+      2241,
+      "broadcast_replay",
+      "side_track",
+      "하이라이트 · 선두 경합 · 2위",
+      ""
+    ],
+    [
+      10626.9,
+      2280,
+      "broadcast_replay",
+      "side_track",
+      "하이라이트 · 선두 경합 · 1위",
+      ""
+    ],
+    [
+      10710.3,
+      2285,
+      "broadcast_replay",
+      "side_track",
+      "하이라이트 · 선두 경합 · 1위",
+      "선두가 바뀝니다!"
+    ],
+    [
+      11394.6,
+      2326,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 추월 성공 · 1위",
+      "선두가 바뀝니다!"
+    ],
+    [
+      12161.3,
+      2372,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 추월 성공 · 1위",
+      ""
+    ],
+    [
+      12711.1,
+      3534,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 코너 탈출 · 1위",
+      ""
+    ],
+    [
+      15694,
+      3781,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 결승 직선 · 1위",
+      "마지막 100m!"
+    ],
+    [
+      17193.9,
+      3871,
+      "broadcast_replay",
+      "chase",
+      "하이라이트 · 결승 직선 · 1위",
+      ""
+    ],
+    [
+      18860.1,
+      3971,
+      "broadcast_replay",
+      "finish_photo",
+      "하이라이트 · 결승 판정 · 1위",
+      ""
+    ],
+    [
+      20761.6,
+      4035,
+      "finished",
+      "reaction",
+      "하이라이트 · 결승 판정 · 1위",
+      ""
+    ]
+  ],
+  "tape": [
+    {
+      "until": 110,
+      "spurt": true,
+      "throttle": 1,
+      "leanOrDraft": true
+    },
+    {
+      "until": 1050,
+      "throttle": 1,
+      "leanOrDraft": true
+    },
+    {
+      "until": 1058,
+      "throttle": 1,
+      "leanOrDraft": true,
+      "steer": -1
+    },
+    {
+      "until": 1488,
+      "throttle": 1,
+      "leanOrDraft": true
+    },
+    {
+      "until": 1502,
+      "throttle": 1,
+      "steer": -1
+    },
+    {
+      "until": 1566,
+      "throttle": 1
+    },
+    {
+      "until": 1574,
+      "throttle": 1,
+      "spurt": true
+    },
+    {
+      "until": 6100,
+      "throttle": 1,
+      "leanOrDraft": true
+    }
+  ]
+}

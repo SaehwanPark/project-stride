@@ -1,0 +1,120 @@
+{
+  "key": {
+    "surface": [
+      "stairs",
+      "shallow_water",
+      "shallow_water",
+      "asphalt",
+      "shallow_water",
+      "dirt",
+      "dirt",
+      "stairs",
+      "turf",
+      "asphalt",
+      "dirt",
+      "turf",
+      "stairs",
+      "asphalt",
+      "turf"
+    ],
+    "motion": [
+      "cruising",
+      "zone",
+      "last_spurt",
+      "zone",
+      "cruising",
+      "bonk",
+      "cruising",
+      "last_spurt",
+      "bonk",
+      "zone",
+      "bonk",
+      "last_spurt"
+    ],
+    "direction": "LRLRRLRLLR"
+  },
+  "read": {
+    "surface": [
+      "stairs",
+      "shallow_water",
+      "shallow_water",
+      "asphalt",
+      "shallow_water",
+      "dirt",
+      "dirt",
+      "stairs",
+      "turf",
+      "asphalt",
+      "dirt",
+      "turf",
+      "stairs",
+      "asphalt",
+      "turf"
+    ],
+    "motion": [
+      "cruising",
+      "zone",
+      "last_spurt",
+      "zone",
+      "cruising",
+      "bonk",
+      "cruising",
+      "last_spurt",
+      "bonk",
+      "zone",
+      "bonk",
+      "last_spurt"
+    ],
+    "direction": "LRLRRLRLLR"
+  },
+  "sources": [
+    [
+      "cruising",
+      275
+    ],
+    [
+      "zone",
+      540
+    ],
+    [
+      "last_spurt",
+      394
+    ],
+    [
+      "zone",
+      645
+    ],
+    [
+      "cruising",
+      535
+    ],
+    [
+      "bonk",
+      701
+    ],
+    [
+      "cruising",
+      405
+    ],
+    [
+      "last_spurt",
+      274
+    ],
+    [
+      "bonk",
+      798
+    ],
+    [
+      "zone",
+      593
+    ],
+    [
+      "bonk",
+      749
+    ],
+    [
+      "last_spurt",
+      514
+    ]
+  ]
+}

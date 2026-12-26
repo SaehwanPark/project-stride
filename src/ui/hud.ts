@@ -8,6 +8,14 @@ const SURFACE_LABELS: SurfaceTable<{ icon: string; label: string }> = {
   stairs: { icon: '▤', label: '계단' },
 };
 
+const setLabel = (el: HTMLElement, value: string) => {
+  if (el.textContent !== value) el.textContent = value;
+};
+
+const setProgress = (el: HTMLProgressElement, value: number) => {
+  if (el.value !== value) el.value = value;
+};
+
 export interface HudCallbacks {
   readonly onOpenGarage: () => void;
   readonly onRetire: () => void;
@@ -145,6 +153,23 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
     callbacks.onOpenGarage();
   });
 
+  // Bib order is fixed within a race. Reuse the markers and update only their coordinates.
+  const dots: HTMLElement[] = [];
+  const positionDots = (runners: WorldSnapshot['runners']) => {
+    while (dots.length > runners.length) dots.pop()?.remove();
+    runners.forEach((runner, index) => {
+      let dot = dots[index];
+      if (!dot) {
+        dot = document.createElement('span');
+        dot.className = runner.isPlayer ? 'mini-dot player' : 'mini-dot';
+        dot.style.backgroundColor = '#' + runner.colorHex.toString(16).padStart(6, '0');
+        elMiniDots.appendChild(dot);
+        dots.push(dot);
+      }
+      dot.style.left = (runner.progress01 * 100).toFixed(1) + '%';
+    });
+  };
+
   let pipHideAt = 0;
   let lastRenderAt = 0;
 
@@ -165,6 +190,10 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
         elPip.classList.add('hidden');
         elHelpBox.classList.add('hidden');
         btnHelp.setAttribute('aria-expanded', 'false');
+        if (dots.length) {
+          dots.length = 0;
+          elMiniDots.replaceChildren();
+        }
         pipHideAt = lastRenderAt = 0;
       }
     },
@@ -203,33 +232,23 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       const secs = (snapshot.elapsedSec % 60).toFixed(2).padStart(5, '0');
       const surf = SURFACE_LABELS[player.surface];
 
-      elRank.textContent = String(player.rank);
-      elTotal.textContent = `/ ${snapshot.runners.length}`;
+      setLabel(elRank, String(player.rank));
+      setLabel(elTotal, `/ ${snapshot.runners.length}`);
       elTime.textContent = `${String(mins).padStart(2, '0')}:${secs}`;
-      elSurface.textContent = `${surf.icon} ${surf.label}`;
-      elProgress.value = Math.round((player.progress01 as number) * 100);
-      elModeLabel.textContent = `진행률 ${Math.round((player.progress01 as number) * 100)}%`;
+      setLabel(elSurface, `${surf.icon} ${surf.label}`);
+      setProgress(elProgress, Math.round((player.progress01 as number) * 100));
+      setLabel(elModeLabel, `진행률 ${Math.round((player.progress01 as number) * 100)}%`);
       elBranch.classList.toggle('hidden', player.branchId === 'main');
 
-      // Live Uma Musume style mini-course runner position dots!
-      const dotsHtml = snapshot.runners
-        .map((r) => {
-          const pct = Math.max(0, Math.min(100, (r.progress01 as number) * 100));
-          const col = `#${r.colorHex.toString(16).padStart(6, '0')}`;
-          return r.isPlayer
-            ? `<span class="mini-dot player" style="left:${pct.toFixed(1)}%;--dot-col:${col}"></span>`
-            : `<span class="mini-dot" style="left:${pct.toFixed(1)}%;background:${col}"></span>`;
-        })
-        .join('');
-      elMiniDots.innerHTML = dotsHtml;
+      positionDots(snapshot.runners);
 
-      elSpeed.textContent = String(Math.round((player.speed as number) * 3.6));
+      setLabel(elSpeed, String(Math.round((player.speed as number) * 3.6)));
       const stamPct = Math.round(
         ((player.stamina as number) / Math.max(1, player.staminaMax as number)) * 100,
       );
-      elStamina.value = stamPct;
+      setProgress(elStamina, stamPct);
       elStamina.classList.toggle('low', stamPct < 25);
-      elZone.value = Math.round((player.zoneCharge as number) * 100);
+      setProgress(elZone, Math.round((player.zoneCharge as number) * 100));
       elZone.classList.toggle('ready', (player.zoneCharge as number) >= 0.99);
 
       elChipLean.classList.toggle('active', player.locomotion.tag === 'corner_lean');
@@ -237,10 +256,9 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       elChipDraft.classList.toggle('active', wake.tag !== 'clean_air');
       if (wake.tag !== 'clean_air') {
         const target = snapshot.runners.find((r) => r.id === wake.targetId);
-        const hint = wake.tag === 'drafting'
+        let hint = wake.tag === 'drafting'
           ? wake.charge >= 1 ? '100% · A / D' : '추종 ' + Math.floor(100 * wake.charge) + '%'
           : wake.side === -1 ? '← 돌파' : '돌파 →';
-        elChipDraft.textContent = hint;
         if (target) {
           const dx = target.worldPos.x - player.worldPos.x;
           const dz = target.worldPos.z - player.worldPos.z;
@@ -248,18 +266,19 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
           const ahead = dx * player.forward.x + dz * player.forward.z;
           const direction = Math.abs(side) < 0.45 ? '' : side > 0 ? '오른쪽 ' : '왼쪽 ';
           const depth = Math.abs(ahead) < 0.65 ? (direction ? '' : '옆') : ahead > 0 ? '앞' : '뒤';
-          elChipDraft.textContent += '  ·  ' + direction + depth + ' ' + Math.hypot(dx, dz).toFixed(1) + 'm';
+          hint += '  ·  ' + direction + depth + ' ' + Math.hypot(dx, dz).toFixed(1) + 'm';
         }
+        setLabel(elChipDraft, hint);
       }
       const zone = player.locomotion.tag === 'zone';
       const sprint = player.locomotion.tag === 'last_spurt';
       const ready = player.zoneCharge >= 0.99 && player.stamina > 18;
       elChipZone.classList.toggle('active', zone || sprint || ready);
-      elChipZone.textContent = zone ? '★ ZONE' : ready ? '★ ZONE · Space' : sprint ? '≫ 스퍼트' : '★ ZONE';
+      setLabel(elChipZone, zone ? '★ ZONE' : ready ? '★ ZONE · Space' : sprint ? '≫ 스퍼트' : '★ ZONE');
       elChipBonk.classList.toggle('active', player.locomotion.tag === 'bonk');
 
       if (player.activeSkillLabel) {
-        elSkill.textContent = `✦ ${player.activeSkillLabel}`;
+        setLabel(elSkill, `✦ ${player.activeSkillLabel}`);
         elSkill.classList.remove('hidden');
       } else {
         elSkill.classList.add('hidden');
