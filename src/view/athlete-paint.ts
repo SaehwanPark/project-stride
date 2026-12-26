@@ -76,7 +76,9 @@ export const paintAthlete = (source: THREE.MeshStandardMaterial): THREE.ShaderMa
             : 'GEAR';
   return new THREE.ShaderMaterial({
     name,
-    vertexColors: ['Complexion', 'Skin', 'Auricle', 'Fringe', 'Ink', 'Tempo'].includes(name),
+    vertexColors: ['Complexion', 'Skin', 'Auricle', 'Fringe', 'Ink', 'Tempo', 'Sunray'].includes(
+      name,
+    ),
     defines: { [channel]: 1, ...(source.map ? { PRINT: 1 } : {}) },
     uniforms: {
       sun: sunDir,
