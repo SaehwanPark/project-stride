@@ -1,3 +1,4 @@
+import type { Effort } from './athlete-effort';
 import * as THREE from 'three';
 import { launchSeconds, type AthleteFrame } from './athlete-cue';
 
@@ -51,7 +52,7 @@ export const createHair = (root: THREE.Group) => {
     pluck = 0,
     turning = 0,
     lean = 0;
-  return (frame: AthleteFrame, cover: number) => {
+  return (frame: AthleteFrame, cover: number, { crush, burst, hold, sprint }: Effort) => {
     const { dt, amt, flow, yaw } = sample(frame);
     const p = Math.PI * 2 * frame.phase;
     spine
@@ -81,10 +82,12 @@ export const createHair = (root: THREE.Group) => {
     const q = clamp(sway * 3.1, -6.5, 7.3) * amt;
     const v = clamp(pluck * 0.061, -5, 5) * amt;
     const drift = (lean + Math.min(12, Math.max(-12, turning * 0.054)) - 0.61 * yaw) * amt;
-    const roll = amt * flow * (1 - 0.61 * cover);
+
+    const pressure = amt * (burst * 9 - 8 * crush + hold * 4 + sprint * 2);
+    const roll = amt * flow * (1 - 0.61 * cover) * (1 + 0.27 * hold - 0.18 * sprint);
     const wind = (offset: number) => Math.cos(2 * p - offset) * roll;
     tail[0]!(
-      -23 + 17 * lift + flow * 2 - 11 * cover + q * 0.34,
+      -23 + 17 * lift + flow * 2 - 11 * cover + pressure + q * 0.34,
       -18 + drift * 0.63 - 4 * roll * Math.sin(p),
       7,
     );

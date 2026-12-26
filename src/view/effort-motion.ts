@@ -2,23 +2,28 @@ import { SIM_HZ } from '@sim/constants';
 import { ZONE_PUSH_TICK, ZONE_TICKS, type RunnerSnapshot } from '@shared/index';
 import type { ComputedGaitPose } from './gait-solver';
 
-const unit = (n: number) => Math.min(1, Math.max(0, n));
+const smoothstep = (v: number, a: number, b: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 
-/** Work from the actual plant, including when playback starts mid-action. */
+// Complete the rebound within the half-cycle that owns the ZONE impulse.
+// The next step can arrive in just seven ticks, even in continuous playback.
 export const zoneMotion = (runner: RunnerSnapshot | undefined, time: number) => {
   if (runner?.locomotion.tag !== 'zone') return null;
-  const age = ZONE_TICKS - runner.locomotion.remainingTicks;
   const step = runner.lastContact;
-  const since =
+  const age = ZONE_TICKS - runner.locomotion.remainingTicks;
+  const passed = step && age >= ZONE_PUSH_TICK && time * SIM_HZ - step.tick <= age - ZONE_PUSH_TICK;
+  const phase =
     step?.pushOff === 'zone'
-      ? Math.max(0, time * SIM_HZ - step.tick)
-      : age >= ZONE_PUSH_TICK && step && time * SIM_HZ - step.tick <= age - ZONE_PUSH_TICK
-        ? 12
+      ? Math.max(0, runner.stridePhase / Math.PI - step.cycle * 2 - (step.foot === 'left' ? 0 : 1))
+      : passed
+        ? 1
         : -1;
-  const compression = unit((age - 2) / 10) * (1 - unit(since / 6));
-  const drive = since >= 0 ? Math.sin(Math.PI * unit(since / 12)) : 0;
-  const release = unit(since / 9);
-  return { compression, drive, release, shout: since >= 0 && age < 34 };
+  const compression = smoothstep(age, 0, 11) * (1 - smoothstep(phase, 0.03, 0.52));
+  const drive = phase > 0 ? Math.sin(Math.PI * Math.min(1, phase)) ** 2 : 0;
+  const release = smoothstep(phase, 0.19, 0.98);
+  return { compression, drive, release, shout: phase >= 0 && age < 32 };
 };
 
 export const applyEffort = (
