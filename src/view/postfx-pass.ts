@@ -130,13 +130,16 @@ export const createCinematicPostFx = (
   const safeH = Math.max(1, Math.floor(height));
 
   const depthTexture = new THREE.DepthTexture(safeW, safeH);
-  depthTexture.type = THREE.UnsignedIntType;
+  // Share the existing depth attachment with the runner silhouette mask.
+  depthTexture.format = THREE.DepthStencilFormat;
+  depthTexture.type = THREE.UnsignedInt248Type;
 
   const sceneTarget = new THREE.WebGLRenderTarget(safeW, safeH, {
     type: THREE.HalfFloatType,
     minFilter: THREE.LinearFilter,
     magFilter: THREE.LinearFilter,
     depthBuffer: true,
+    stencilBuffer: true,
     depthTexture,
   });
 

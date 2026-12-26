@@ -98,6 +98,9 @@ export const paintAthlete = (
               : 'GEAR';
   return new THREE.ShaderMaterial({
     name,
+    stencilWrite: true,
+    stencilRef: 1,
+    stencilZPass: THREE.ReplaceStencilOp,
     vertexColors:
       ['Complexion', 'Skin', 'Auricle', 'Fringe', 'Ink', 'Sunray'].includes(name) ||
       channel === 'SHOE',
