@@ -1,0 +1,170 @@
+import { MathUtils, Vector3 } from 'three';
+import type { CameraCutAngle, RunnerSnapshot } from '@shared/index';
+
+interface CameraPair {
+  readonly focus: RunnerSnapshot;
+  readonly rival: RunnerSnapshot;
+  readonly right: Vector3;
+  readonly forward: Vector3;
+  readonly mode: CameraCutAngle;
+  /** Defined for the continuous follow → pass → reaction, including caption changes. */
+  readonly age?: number;
+  readonly aspect: number;
+  readonly reduced: boolean;
+}
+
+const { smoothstep, clamp, lerp, degToRad, radToDeg } = MathUtils;
+
+// Account for the longest stride as well as the head and the elbow outside a turn.
+// Work in world height here. Using only track height counts the banking twice.
+const fitPair = (
+  right: Vector3,
+  forward: Vector3,
+  aspect: number,
+  side: number,
+  back: number,
+  x: number,
+  z: number,
+  eye: number,
+  degrees: number,
+  opponent?: Vector3,
+) => {
+  const ax = right.x * side + forward.x * back;
+  const az = right.z * side + forward.z * back;
+  const depth = Math.hypot(ax, az);
+  const dx = ax / depth,
+    dz = az / depth;
+  const cx = right.x * x + forward.x * z + ax;
+  const cz = right.z * x + forward.z * z + az;
+  let lo = Infinity,
+    hi = -Infinity,
+    wide = 0;
+  const include = (px: number, py: number, pz: number) => {
+    const u = cx - px,
+      k = cz - pz;
+    const d = Math.max(0.1, u * dx + k * dz);
+    const angle = Math.atan2(py - eye, d);
+    lo = Math.min(lo, angle);
+    hi = Math.max(hi, angle);
+    wide = Math.max(wide, Math.abs(u * dz - k * dx) / d);
+  };
+  const envelope = (px: number, py: number, pz: number) => {
+    for (const sign of [1, -1]) {
+      for (const stride of [-0.892, 0.829]) {
+        include(
+          px + stride * forward.x + sign * 0.216 * right.x,
+          py - 0.04,
+          pz + stride * forward.z + sign * 0.216 * right.z,
+        );
+      }
+      include(
+        px + 0.42 * forward.x + sign * 0.262 * right.x,
+        py + 1.777,
+        pz + 0.42 * forward.z + sign * 0.262 * right.z,
+      );
+      include(
+        px + 0.29 * forward.x + sign * 0.495 * right.x,
+        py + 0.972,
+        pz + 0.29 * forward.z + sign * 0.495 * right.z,
+      );
+    }
+  };
+  envelope(0, 0, 0);
+  if (opponent) envelope(opponent.x, opponent.y, opponent.z);
+  // Reserve extra ground below the sole for the replay controls.
+  const pitch = (lo + hi) * 0.5 - 0.027;
+  const center = eye + Math.tan(pitch) * depth;
+  const wideFit = wide / Math.max(0.15, (Math.cos(pitch) - 0.08) * aspect * 0.908);
+  const aperture = Math.max(
+    Math.tan(degToRad(degrees * 0.5)),
+    wideFit,
+    Math.tan(pitch - lo) / 0.738,
+    Math.tan(hi - pitch) / 0.887,
+  );
+  return { center, fov: radToDeg(2 * Math.atan(aperture)) };
+};
+
+export const createDuelShot = () => {
+  const offset = new Vector3();
+  return ({ focus, rival, mode, age, aspect, reduced, forward, right }: CameraPair) => {
+    offset.subVectors(rival.worldPos, focus.worldPos);
+    // Gradually follow the winner once the runners separate, even at a fork.
+    offset.multiplyScalar(1 - smoothstep(offset.length(), 8.6, 16));
+    const along = offset.dot(forward),
+      across = offset.dot(right);
+    const gap = Math.hypot(along, across);
+    const aim = (
+      angle: number,
+      weight: number,
+      lead: number,
+      lift: number,
+      range: number,
+      degrees: number,
+    ) => {
+      const x = weight * across,
+        z = lead + weight * along;
+      const back = Math.cos(angle) * range,
+        side = Math.sin(angle) * range;
+      const track = right.y * x + forward.y * z;
+      const shift = right.y * side + forward.y * back;
+      const eye = 0.735 + weight * offset.y + lift + 0.57 * shift;
+      const { center, fov } = fitPair(
+        right,
+        forward,
+        aspect,
+        side,
+        back,
+        x,
+        z,
+        eye,
+        degrees,
+        weight > 0 ? offset : undefined,
+      );
+      return { x, y: center - track, z, side, back, eye: eye - center - shift, fov };
+    };
+
+    if (age === undefined) {
+      const flank = Math.tanh((focus.d + rival.d) * 0.25);
+      const rise = 2.31 * (1 - smoothstep(Math.abs(across), 0.1, 2.125));
+      if (mode === 'chase')
+        return aim(
+          -Math.PI - 0.352 * flank,
+          0.419,
+          0.68,
+          2.66 + 0.85 * rise,
+          4.8 + 0.66 * gap,
+          38.9,
+        );
+      return aim(-0.347 * flank, 0.49, 0.106, 1.04 + rise + 0.225 * gap, 4.18 + 0.641 * gap, 36.84);
+    }
+    const pan = reduced ? 0.43 : smoothstep(age, 0.06, 1.21);
+    if (mode === 'low_hero') return aim(1.267 + 0.16 * pan, 0, 0.194, 0.312, 4.1, 38.5);
+    if (mode === 'chase') return aim(-2.802, 0.412, 0.633, 2.09, 5.02 + 0.64 * gap, 39.3);
+    if (mode === 'draft_track') {
+      const theta = 1.644 + 0.552 * Math.tanh(0.58 * across);
+      return aim(theta, 0.492, 0.158, 1 + 0.141 * gap, 4.41 + 0.651 * gap, 38.3);
+    }
+    // The actual release side leads the camera before the shoulders cross.
+    // A renewed pursuit has no release event. Ease through the centreline.
+    const attack = focus.aero.tag === 'slingshot_burst' && focus.aero.targetId === rival.id;
+    const rotation = attack
+      ? Math.atan2(focus.aero.side * along, -focus.aero.side * across)
+      : Math.atan2(-clamp(across, -1, 1) * along, Math.max(0.75, Math.abs(across)));
+    const lane = 0.5 * (focus.d + rival.d);
+    const edge = smoothstep(Math.abs(lane), 1.475, 3.035);
+    const angle = lerp(
+      (reduced ? 0.842 : 0.906) * clamp(rotation, -1.15, 1.08),
+      -Math.sign(lane) * (0.749 - 0.178 * pan),
+      edge,
+    );
+    const wide = smoothstep(gap, 1.56, 4.86);
+    return aim(
+      angle,
+      0.495,
+      0.2,
+      0.197 + 0.361 * wide,
+      3.93 + 0.366 * gap + edge * 0.41,
+      38.53 + wide * 2.77,
+    );
+  };
+};

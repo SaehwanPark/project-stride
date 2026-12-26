@@ -732,7 +732,9 @@ const bootstrap = async (): Promise<void> => {
           })();
     const activeCut =
       mode === 'broadcast_replay' ? findActiveCut(replayCuts, simState.tick) : null;
-    const cutChanged = activeCut !== lastCut;
+    const sameMove = activeCut?.lensStartTick !== undefined &&
+      lastCut?.lensStartTick === activeCut.lensStartTick && lastCut.endTick === activeCut.startTick;
+    const cutChanged = activeCut !== lastCut && !sameMove;
     lastCut = activeCut;
     if (activeCut) {
       const fraction = Math.min(1, (playedFrames + replayHold) / replayLength);
@@ -759,6 +761,8 @@ const bootstrap = async (): Promise<void> => {
       rivalId: opponent?.id ?? activeCut?.rivalId ?? null,
       overrideCameraMode: mode === 'garage' ? 'showcase' : judging ? photo ? 'finish_photo' : 'reaction' : null,
       broadcastAngle: activeCut?.angle ?? null,
+      shotAge: activeCut?.lensStartTick === undefined ? undefined
+        : Math.max(0, snapshot.elapsedSec - activeCut.lensStartTick * SIM_DT),
       focusRunnerId: activeCut?.focusRunnerId ?? null,
       ghostPos: ghostPose?.pos ?? null,
       ghostYaw: ghostPose?.yaw ?? 0,
@@ -888,6 +892,7 @@ const bootstrap = async (): Promise<void> => {
         angle === 'foot_closeup' ||
         angle === 'corner_front45' ||
         angle === 'side_45' ||
+        angle === 'draft_track' ||
         angle === 'side_track' ||
         angle === 'low_hero' ||
         angle === 'helicopter' ||

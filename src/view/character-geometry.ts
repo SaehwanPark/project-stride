@@ -399,31 +399,3 @@ export const createExpressiveHandGroup = (
 
   return hand;
 };
-
-/**
- * Generates curved tapered wind-ribbon trail geometry for Zone / Last Spurt VFX.
- */
-export const createWindRibbonGeometry = (length = 1.8): THREE.BufferGeometry => {
-  const segs = 12;
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
-  for (let i = 0; i <= segs; i++) {
-    const t = i / segs;
-    const z = -t * length;
-    const halfW = Math.sin(t * Math.PI) * 0.048 + 0.004;
-    const archY = Math.sin(t * Math.PI * 1.4) * 0.06;
-    positions.push(-halfW, archY, z, halfW, archY, z);
-    uvs.push(0, t, 1, t);
-    if (i < segs) {
-      const b = i * 2;
-      indices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-};

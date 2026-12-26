@@ -14,7 +14,13 @@ const overlap = (gap: number) => {
   return 1 - t * t * (3 - 2 * t);
 };
 
-const yieldSpeed = (r: RunnerState, player: RunnerState, current: number, desired: number) => {
+const yieldSpeed = (
+  r: RunnerState,
+  player: RunnerState,
+  current: number,
+  desired: number,
+  half: number,
+) => {
   const ahead = r.s - player.s;
   const across = current - player.d;
   const closing = r.speed - player.speed;
@@ -24,6 +30,16 @@ const yieldSpeed = (r: RunnerState, player: RunnerState, current: number, desire
   const side = pass ? -wake.side : Math.sign(across) || 1;
   const width = 0.956 + 0.54 * Math.abs(r.leanAngle - player.leanAngle);
   const lateral = side * player.lateralVel;
+  // Leave the outside rail to a crossing runner while there is still room to stay inside.
+  const exit = half - (player.d * side + lateral * 1.1) - width;
+  if (
+    !pass &&
+    exit < 0 &&
+    Math.abs(ahead) > 1.42 &&
+    Math.abs(ahead) < 2.186 &&
+    Math.abs(across) < lateral * 0.43
+  )
+    return side * Math.min(-1.86, side * desired);
   const opening = pass && ahead < 4.35 && across * side < width;
   let speed = opening ? Math.max(5.28, lateral + 6.8) : side * desired;
   let yielding = opening;
@@ -59,7 +75,7 @@ export const passingLine = (
   const player = field.find((other) => other.isPlayer);
   const target =
     player && r.lap === player.lap && r.branchId === player.branchId && player.finishTick === null
-      ? yieldSpeed(r, player, current, desired)
+      ? yieldSpeed(r, player, current, desired, width * 0.5 - 0.53)
       : undefined;
   if (target === undefined && Math.abs(current - r.d) < 1e-5) return;
   const velocity = speed + limit(limit(target ?? desired, SPEED) - speed, ACCEL * SIM_DT);

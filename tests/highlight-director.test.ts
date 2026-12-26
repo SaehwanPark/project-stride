@@ -75,5 +75,30 @@ describe('Tier 1 — Broadcast Highlight Director', () => {
     });
     expect(findActiveCut(sequence, 673)).toMatchObject({ angle: 'side_track', rivalId: rival });
     expect(findActiveCut(sequence, 720)?.angle).toBe('low_hero');
+
+    // A broken draft explains a later pass only when the same wake is recovered.
+    const recovery: ReplayTape = {
+      ...tape,
+      eventTimeline: [
+        { tag: 'slipstream_locked', runnerId: playerId, targetId: rival, tick: asTick(516) },
+        { tag: 'draft_lost', runnerId: playerId, tick: asTick(556) },
+        { tag: 'zone_activated', runnerId: playerId, tick: asTick(682) },
+        { tag: 'slipstream_locked', runnerId: playerId, targetId: rival, tick: asTick(690) },
+        { tag: 'overtake', passerId: playerId, passedId: rival, tick: asTick(705), newRank: 2 },
+      ],
+    };
+    const late = buildHighlightCuts(recovery);
+    expect(findActiveCut(late, 556)).toMatchObject({ rivalId: rival, reason: '추종 이탈' });
+    expect(findActiveCut(late, 705)).toMatchObject({ rivalId: rival, angle: 'side_track' });
+    expect(late.every((c, i) => !i || late[i - 1]!.endTick <= c.startTick)).toBe(true);
+    const switched = buildHighlightCuts({
+      ...recovery,
+      eventTimeline: recovery.eventTimeline.map((e) =>
+        e.tag === 'slipstream_locked' && e.tick === 690
+          ? { ...e, targetId: asRunnerId('rival_3') }
+          : e,
+      ),
+    });
+    expect(switched.some((c) => c.reason === '추종 이탈')).toBe(false);
   });
 });

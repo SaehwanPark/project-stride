@@ -163,6 +163,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
     });
   };
 
+  let gainUntil = 0;
   let pipHideAt = 0;
   let lastRenderAt = 0;
 
@@ -195,19 +196,22 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
           dots.length = 0;
           elMiniDots.replaceChildren();
         }
-        pipHideAt = lastRenderAt = 0;
+        gainUntil = pipHideAt = lastRenderAt = 0;
       }
     },
     update(snapshot, events, forceUpdate = false) {
       const player = snapshot.runners.find((r) => r.isPlayer) ?? snapshot.runners[0];
       if (!player) return;
 
-      // Handle event-driven PiP cut-ins immediately
+      // A rank change and its notification must land on the same frame.
+      setLabel(elRank, String(player.rank));
       for (const ev of events) {
         if (ev.tag === 'zone_activated' && ev.runnerId === player.id) {
           showPip('★', 'ZONE ACTIVE', '초집중 질주!', '#38bdf8');
         } else if (ev.tag === 'overtake' && ev.passerId === player.id) {
-          showPip('▲', `RANK ${ev.newRank}`, '추월 성공!', '#facc15');
+          gainUntil = ev.tick + 54;
+        } else if (ev.tag === 'overtake' && ev.passedId === player.id) {
+          gainUntil = 0;
         } else if (ev.tag === 'slingshot_triggered' && ev.runnerId === player.id) {
           showPip('≫', 'SLINGSHOT', '바람막이 돌파!', '#2dd4bf');
         } else if (ev.tag === 'draft_lost' && ev.runnerId === player.id) {
@@ -219,6 +223,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
         }
       }
 
+      elRank.classList.toggle('gained', snapshot.tick < gainUntil);
       if (pipHideAt > 0 && performance.now() > pipHideAt) {
         elPip.classList.add('hidden');
         pipHideAt = 0;
@@ -233,7 +238,6 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       const secs = (snapshot.elapsedSec % 60).toFixed(2).padStart(5, '0');
       const surf = SURFACE_LABELS[player.surface];
 
-      setLabel(elRank, String(player.rank));
       setLabel(elTotal, `/ ${snapshot.runners.length}`);
       elTime.textContent = `${String(mins).padStart(2, '0')}:${secs}`;
       setLabel(elSurface, `${surf.icon} ${surf.label}`);

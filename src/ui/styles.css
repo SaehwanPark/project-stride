@@ -661,3 +661,138 @@ kbd {
 .race-caption:empty {
   display: none;
 }
+
+/* Keep the rank, the course and active controls apart on compact screens. */
+.rank-num {
+  position: relative;
+}
+.rank-num.gained {
+  color: #a7f3d0;
+}
+.rank-num.gained::after {
+  content: '▲';
+  position: absolute;
+  font-size: 11px;
+  top: 0;
+  left: calc(100% + 5px);
+  color: inherit;
+}
+@media (max-width: 880px), (max-height: 551px) {
+  .hud-top-left {
+    left: 8px;
+    top: 8px;
+    padding: 4px 8px;
+    gap: 8px;
+  }
+  .rank-num {
+    font-size: 24px;
+  }
+  .rank-total {
+    font-size: 11px;
+  }
+  .hud-time {
+    font-size: 12px;
+  }
+  .surface-pill {
+    font-size: 10px;
+  }
+  .hud-top-right {
+    top: 8px;
+    right: 8px;
+    gap: 4px;
+    z-index: 10;
+  }
+  .hud-top-center {
+    width: 31vw;
+    top: 8px;
+    padding: 5px 10px;
+  }
+  .hud-btn {
+    padding: 6px 8px;
+  }
+  .state-chip:not(.active) {
+    display: none;
+  }
+  .hud-bottom-left {
+    display: flex;
+    flex-flow: column-reverse;
+    gap: 5px;
+    left: 9px;
+    bottom: 9px;
+    align-items: flex-start;
+    max-width: calc(100vw - 180px);
+  }
+  .state-chip,
+  .state-chip[data-el='chip-draft'].active {
+    font-size: 11px;
+    padding: 4px 7px;
+    white-space: nowrap;
+  }
+  .hud-pip {
+    top: 57px;
+    left: 9px;
+    bottom: auto;
+    padding: 5px 9px;
+    gap: 5px;
+  }
+  .pip-kicker {
+    display: none;
+  }
+  .pip-label {
+    font-size: 12px;
+  }
+  .pip-avatar {
+    width: 21px;
+    height: 21px;
+    font-size: 14px;
+  }
+  .hud-bottom-right {
+    right: 9px;
+    bottom: 9px;
+    width: min(164px, 43vw);
+    padding: 7px 10px;
+  }
+  .speed-num {
+    font-size: 27px;
+  }
+  .gauge-row {
+    grid-template-columns: 30px 1fr;
+    gap: 5px;
+  }
+  .race-caption {
+    font-size: 12px;
+    top: 57px;
+  }
+}
+@media (max-width: 396px) {
+  .hud-top-center {
+    left: 140px;
+    width: calc(100vw - 234px);
+    padding-inline: 7px;
+    transform: none;
+  }
+  .hud-btn {
+    font-size: 11px;
+    padding: 6px 7px;
+  }
+}
+@media (max-width: 493px) {
+  .branch-badge {
+    position: absolute;
+    right: 0;
+    top: 46px;
+    background: rgb(5 18 39 / 84%);
+    border-radius: 5px;
+    white-space: nowrap;
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 510px) {
+  .race-caption {
+    top: 99px;
+  }
+  .state-chip[data-el='chip-draft'].active {
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
