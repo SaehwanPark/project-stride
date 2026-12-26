@@ -1,0 +1,157 @@
+{
+  "read": {
+    "surface": [
+      "turf",
+      "dirt",
+      "turf",
+      "shallow_water",
+      "turf",
+      "shallow_water",
+      "dirt",
+      "stairs",
+      "dirt",
+      "asphalt",
+      "asphalt",
+      "stairs",
+      "shallow_water",
+      "stairs",
+      "asphalt"
+    ],
+    "direction": "LRRLLRRRLL",
+    "motion": [
+      "cruising",
+      "cruising",
+      "last_spurt",
+      "bonk",
+      "zone",
+      "bonk",
+      "last_spurt",
+      "cruising",
+      "zone",
+      "last_spurt",
+      "bonk",
+      "zone"
+    ]
+  },
+  "key": {
+    "surface": [
+      "turf",
+      "dirt",
+      "turf",
+      "shallow_water",
+      "turf",
+      "shallow_water",
+      "dirt",
+      "stairs",
+      "dirt",
+      "asphalt",
+      "asphalt",
+      "stairs",
+      "shallow_water",
+      "stairs",
+      "asphalt"
+    ],
+    "direction": "LRRLLRRRLL",
+    "motion": [
+      "cruising",
+      "cruising",
+      "last_spurt",
+      "bonk",
+      "zone",
+      "bonk",
+      "last_spurt",
+      "cruising",
+      "zone",
+      "last_spurt",
+      "bonk",
+      "zone"
+    ]
+  },
+  "dB": [
+    [
+      -14.68,
+      -7.88,
+      -9.16,
+      -10.65,
+      -9.74,
+      -9.41
+    ],
+    [
+      14.57,
+      8.12,
+      9.25,
+      10.76,
+      9.67,
+      9.42
+    ],
+    [
+      14.52,
+      7.87,
+      9.48,
+      10.74,
+      9.68,
+      9.64
+    ],
+    [
+      -14.75,
+      -8.19,
+      -9.6,
+      -10.65,
+      -9.74,
+      -9.41
+    ],
+    [
+      -14.57,
+      -8.12,
+      -9.25,
+      -10.76,
+      -10.12,
+      -9.38
+    ],
+    [
+      14.52,
+      7.87,
+      9.48,
+      10.75,
+      9.68,
+      9.64
+    ],
+    [
+      14.75,
+      7.88,
+      9.16,
+      10.7,
+      9.72,
+      9.41
+    ],
+    [
+      14.57,
+      8.12,
+      9.25,
+      10.76,
+      10.12,
+      9.38
+    ],
+    [
+      -14.52,
+      -7.87,
+      -9.48,
+      -10.74,
+      -9.68,
+      -9.64
+    ],
+    [
+      -14.75,
+      -7.88,
+      -9.16,
+      -10.65,
+      -9.74,
+      -9.4
+    ]
+  ],
+  "score": {
+    "surface": 15,
+    "direction": 10,
+    "motion": 12
+  }
+}

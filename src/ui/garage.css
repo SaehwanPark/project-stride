@@ -112,6 +112,8 @@
 }
 .entry-meta {
   justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
   color: var(--ice);
   font-weight: 800;
   font-size: 13px;
@@ -119,6 +121,40 @@
 .entry-meta span:last-child {
   color: #ccdded;
   font-weight: 600;
+}
+.tour {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #54718d;
+  background: #071b32;
+  border-radius: 8px;
+}
+.tour button {
+  color: #cbe2ff;
+  background: none;
+  border: 0;
+  padding: 7px 10px;
+  border-radius: 5px;
+}
+.tour button:disabled {
+  color: #9aafc4;
+  font-weight: 500;
+  cursor: default;
+}
+.tour button:enabled:hover {
+  background: #345073;
+}
+.tour button[aria-pressed='true'],
+.tour button[aria-pressed='true']:hover {
+  background: var(--ice);
+  color: #082034;
+}
+@media (max-width: 975px), (max-height: 600px) {
+  .tour button {
+    padding: 5px 6px;
+    font-size: 12px;
+  }
 }
 .race-title h1 {
   font-size: clamp(25px, 2.5vw, 39px);
@@ -453,7 +489,6 @@
   }
 }
 @media (max-height: 520px) {
-  .entry-meta,
   .kit-help,
   .kit-stats,
   .race-detail {

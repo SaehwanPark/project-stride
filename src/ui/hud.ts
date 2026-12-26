@@ -1,4 +1,4 @@
-import type { DomainEvent, SurfaceTable, WorldSnapshot } from '@shared/index';
+import type { DomainEvent, SurfaceSegment, SurfaceTable, WorldSnapshot } from '@shared/index';
 
 const SURFACE_LABELS: SurfaceTable<{ icon: string; label: string }> = {
   asphalt: { icon: '▬', label: '아스팔트' },
@@ -23,6 +23,7 @@ export interface HudCallbacks {
 
 export interface HudHandle {
   readonly element: HTMLElement;
+  setCourse(surfaces: readonly SurfaceSegment[]): void;
   setVisible(visible: boolean): void;
   update(
     snapshot: WorldSnapshot,
@@ -117,17 +118,9 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
   const elBranch = q<HTMLElement>('[data-el="branch-badge"]');
   const elMiniBands = q<HTMLElement>('[data-el="mini-bands"]');
   const elMiniDots = q<HTMLElement>('[data-el="mini-dots"]');
-  // Painted surface band segments matching coastal-shrine course rhythm!
-  elMiniBands.innerHTML = `
-    <span style="width:15%;background:#64748b"></span>
-    <span style="width:9%;background:#22c55e"></span>
-    <span style="width:8%;background:#d97706"></span>
-    <span style="width:24%;background:#64748b"></span>
-    <span style="width:13%;background:#d97706"></span>
-    <span style="width:10%;background:#06b6d4"></span>
-    <span style="width:11%;background:#d6c7ad"></span>
-    <span style="width:10%;background:#64748b"></span>
-  `;
+  const bands: SurfaceTable<string> = {
+    asphalt: '#64748b', turf: '#22c55e', dirt: '#d97706', shallow_water: '#06b6d4', stairs: '#d6c7ad',
+  };
   const elSpeed = q<HTMLElement>('[data-el="speed"]');
   const elStamina = q<HTMLProgressElement>('[data-el="stamina"]');
   const elZone = q<HTMLProgressElement>('[data-el="zone"]');
@@ -184,6 +177,14 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
 
   return {
     element: root,
+    setCourse(surfaces) {
+      elMiniBands.replaceChildren(...surfaces.map(({ startT, endT, surface }) => {
+        const band = document.createElement('span');
+        band.style.width = (endT - startT) * 100 + '%';
+        band.style.background = bands[surface];
+        return band;
+      }));
+    },
     setVisible(visible) {
       root.classList.toggle('hidden', !visible);
       if (!visible) {

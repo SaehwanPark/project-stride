@@ -1,67 +1,69 @@
 # 구현 순서와 품질 승인
 
-v0.14.3 이후의 백로그다. 일정과 릴리스 번호는 미정이다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
+v0.14.3에서 출발해 v0.35.0까지 24개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
 제작 중 P1~P5 승인은 [AI 검수 기준](06-review-guide.md#제작-중-ai-검수)을 적용한다. 사람 검수는 전체 제작이 끝난 뒤 비동기로 진행한다.
 
-먼저 S01·S02·S03을 시작한다. 같은 단계에서 직접 선행이 없는 항목은 병행 가능하다. 다음 단계의 제작 조사는 미리 할 수 있으나 승인에는 이전 단계 전체와 직접 선행 항목이 필요하다. 미달 항목은 이슈에 증거를 남기고 같은 범위에서 개선한다.
+[P1~P3의 AI 판독과 대표 구간](review/AI-review.md) · [P4의 두 경기와 중계](review/S23.md) · [P5의 두 대회와 저장·균형 검증](review/S24.md)
+
+S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 항목은 병행 가능하다. 다음 단계의 제작 조사는 미리 할 수 있으나 승인에는 이전 단계 전체와 직접 선행 항목이 필요하다. 미달 항목은 이슈에 증거를 남기고 같은 범위에서 개선한다.
 
 ## P1 · 기존 경기의 구도와 사운드 복구
 
-| 슬라이스 | 직접 선행 | 명세 | 제출 자료 |
+| 슬라이스 | 직접 선행 | 명세 | 검수 기록 |
 |---|---|---|---|
-| [S01 · #21 고속에서도 주인공과 코너 출구가 보이는 추격 카메라](https://github.com/SaehwanPark/project-stride/issues/21) | — | V1 | 동일 주행 전후 영상과 30·60·120fps 구도 표 |
-| [S02 · #22 한 번의 착지에 소리와 입자가 한 번씩 반응하도록 보장](https://github.com/SaehwanPark/project-stride/issues/22) | — | A1 | 소비자별 틱 로그와 착지 동기 영상 |
-| [S03 · #23 바람의 전자음 제거와 완주 후 잔류음 차단](https://github.com/SaehwanPark/project-stride/issues/23) | — | A2 | 속도 변화와 모드 전환을 포함한 녹음 및 주파수 비교 |
-| [S04 · #24 다섯 노면을 발소리와 발밑 반응으로 구분](https://github.com/SaehwanPark/project-stride/issues/24) | S02 | A3 V3 | 무작위 청취 결과표와 다섯 접지 확대 영상 |
-| [S05 · #25 뒤에서 접근하는 라이벌을 귀로 찾기](https://github.com/SaehwanPark/project-stride/issues/25) | S03, S04 | A4 | 좌우 무작위 청취 기록과 밀집 구간 스테레오 녹음 |
-| [S06 · #26 출발 항공 샷과 신사길에서 떠 있는 구조물 제거](https://github.com/SaehwanPark/project-stride/issues/26) | — | V5 | 같은 위치 전후 컷과 분기 통과 영상 |
-| [S07 · #27 숲과 해안에서 얼굴·머리카락·의상 명암 복원](https://github.com/SaehwanPark/project-stride/issues/27) | — | V2 | 같은 포즈의 4광원 정면·후면 비교 |
-| [S08 · #28 중계에서 플레이 HUD를 걷어내고 추월 두 사람을 담기](https://github.com/SaehwanPark/project-stride/issues/28) | — | V6 | 동일 추월의 플레이·중계 비교 영상 |
+| [S01 · #21 고속에서도 주인공과 코너 출구가 보이는 추격 카메라](https://github.com/SaehwanPark/project-stride/issues/21) | — | V1 | [동일 주행 전후 영상과 30·60·120fps 구도 표](review/S01.md) |
+| [S02 · #22 한 번의 착지에 소리와 입자가 한 번씩 반응하도록 보장](https://github.com/SaehwanPark/project-stride/issues/22) | — | A1 | [소비자별 틱 로그와 착지 동기 영상](review/S02.md) |
+| [S03 · #23 바람의 전자음 제거와 완주 후 잔류음 차단](https://github.com/SaehwanPark/project-stride/issues/23) | — | A2 | [속도 변화와 모드 전환을 포함한 녹음 및 주파수 비교](review/S03.md) |
+| [S04 · #24 다섯 노면을 발소리와 발밑 반응으로 구분](https://github.com/SaehwanPark/project-stride/issues/24) | S02 | A3 V3 | [무작위 청취 결과표와 다섯 접지 확대 영상](review/S04.md) |
+| [S05 · #25 뒤에서 접근하는 라이벌을 귀로 찾기](https://github.com/SaehwanPark/project-stride/issues/25) | S03, S04 | A4 | [좌우 무작위 청취 기록과 밀집 구간 스테레오 녹음](review/S05.md) |
+| [S06 · #26 출발 항공 샷과 신사길에서 떠 있는 구조물 제거](https://github.com/SaehwanPark/project-stride/issues/26) | — | V5 | [같은 위치 전후 컷과 분기 통과 영상](review/S06.md) |
+| [S07 · #27 숲과 해안에서 얼굴·머리카락·의상 명암 복원](https://github.com/SaehwanPark/project-stride/issues/27) | — | V2 | [같은 포즈의 4광원 정면·후면 비교](review/S07.md) |
+| [S08 · #28 중계에서 플레이 HUD를 걷어내고 추월 두 사람을 담기](https://github.com/SaehwanPark/project-stride/issues/28) | — | V6 | [동일 추월의 플레이·중계 비교 영상](review/S08.md) |
 
 **단계 승인** — 고속에서 주자와 라인이 보이고, 효과음 유실·중복과 잔류음이 없다. 노면·접근 방향 청취, 프롭·노출·중계 가림을 검수한다.
 
 ## P2 · 선수 한 명을 최종 품질로 제작
 
-| 슬라이스 | 직접 선행 | 명세 | 제출 자료 |
+| 슬라이스 | 직접 선행 | 명세 | 검수 기록 |
 |---|---|---|---|
-| [S09 · #29 전용 주인공과 실제 장착 러닝화를 개러지에서 트랙까지 연결](https://github.com/SaehwanPark/project-stride/issues/29) | S07 | V2 A3 | 4종 비교 컷·재질 청취와 에셋 명세 |
-| [S10 · #30 전신 가속과 순항에 실제 신발 접지 검수 적용](https://github.com/SaehwanPark/project-stride/issues/30) | S01, S09 | V3 | 측면 슬로모션과 신발별 월드 궤적·최댓값 |
-| [S11 · #31 코너 진입과 탈출을 전신 기울기와 관성으로 표현](https://github.com/SaehwanPark/project-stride/issues/31) | S10 | V3 V4 | 양방향 성공·실패 후방과 측면 영상 |
-| [S12 · #32 체력과 의지를 표정·호흡·탈진 자세로 전달](https://github.com/SaehwanPark/project-stride/issues/32) | S09, S10 | V4 A5 | 무음 영상 및 화면 없는 청취 판독표 |
-| [S13 · #33 개러지에서 선수와 주법을 먼저 보여주기](https://github.com/SaehwanPark/project-stride/issues/33) | S09, S10 | V6 | 두 화면 크기의 선택→출발 영상 |
+| [S09 · #29 전용 주인공과 실제 장착 러닝화를 개러지에서 트랙까지 연결](https://github.com/SaehwanPark/project-stride/issues/29) | S07 | V2 A3 | [4종 비교 컷·재질 청취와 에셋 명세](review/S09.md) |
+| [S10 · #30 전신 가속과 순항에 실제 신발 접지 검수 적용](https://github.com/SaehwanPark/project-stride/issues/30) | S01, S09 | V3 | [측면 슬로모션과 신발별 월드 궤적·최댓값](review/S10.md) |
+| [S11 · #31 코너 진입과 탈출을 전신 기울기와 관성으로 표현](https://github.com/SaehwanPark/project-stride/issues/31) | S10 | V3 V4 | [양방향 성공·실패 후방과 측면 영상](review/S11.md) |
+| [S12 · #32 체력과 의지를 표정·호흡·탈진 자세로 전달](https://github.com/SaehwanPark/project-stride/issues/32) | S09, S10 | V4 A5 | [무음 영상 및 화면 없는 청취 판독표](review/S12.md) |
+| [S13 · #33 개러지에서 선수와 주법을 먼저 보여주기](https://github.com/SaehwanPark/project-stride/issues/33) | S09, S10 | V6 | [두 화면 크기의 선택→출발 영상](review/S13.md) |
 
 **단계 승인** — 주인공 한 명의 장비 선택부터 가속·코너·탈진까지 얼굴과 몸, 소리가 연결된다. 실제 신발 접지와 네 광원에서 승인한다.
 
 ## P3 · 숲에서 해안까지 대표 20초
 
-| 슬라이스 | 직접 선행 | 명세 | 제출 자료 |
+| 슬라이스 | 직접 선행 | 명세 | 검수 기록 |
 |---|---|---|---|
-| [S14 · #34 숲 출구에서 해안으로 열리는 약 20초의 무대 제작](https://github.com/SaehwanPark/project-stride/issues/34) | S06, S07 | V5 A4 | 양 경로의 연속 영상과 환경음 단독 녹음 |
-| [S15 · #35 바람막이에서 옆으로 빠져나오는 수동 슬링샷](https://github.com/SaehwanPark/project-stride/issues/35) | S05, S11, S14 | V1 A4 | 성공·실패 입력 테이프와 무HUD 스테레오 영상 |
-| [S16 · #36 ZONE과 마지막 스퍼트를 서로 다른 동작과 소리로 연출](https://github.com/SaehwanPark/project-stride/issues/36) | S12, S15 | V4 A5 | 발동 전후 입력·틱과 영상, 축소 효과 비교 |
-| [S17 · #37 경기 흐름에 맞춰 변하는 오리지널 음악과 믹스](https://github.com/SaehwanPark/project-stride/issues/37) | S03, S12, S14 | A6 | 스템 출처와 두 페이스 전체 믹스·무음악 비교 |
-| [S18 · #38 직접 만든 역전 20초를 다시 보고 싶은 장면으로 완성](https://github.com/SaehwanPark/project-stride/issues/38) | S08, S13, S16, S17 | V6 A6 | 20초 실시간 원본·중계·실패 영상과 검수표 |
+| [S14 · #34 숲 출구에서 해안으로 열리는 약 20초의 무대 제작](https://github.com/SaehwanPark/project-stride/issues/34) | S06, S07 | V5 A4 | [양 경로의 연속 영상과 환경음 단독 녹음](review/S14.md) |
+| [S15 · #35 바람막이에서 옆으로 빠져나오는 수동 슬링샷](https://github.com/SaehwanPark/project-stride/issues/35) | S05, S11, S14 | V1 A4 | [성공·실패 입력 테이프와 무HUD 스테레오 영상](review/S15.md) |
+| [S16 · #36 ZONE과 마지막 스퍼트를 서로 다른 동작과 소리로 연출](https://github.com/SaehwanPark/project-stride/issues/36) | S12, S15 | V4 A5 | [발동 전후 입력·틱과 영상, 축소 효과 비교](review/S16.md) |
+| [S17 · #37 경기 흐름에 맞춰 변하는 오리지널 음악과 믹스](https://github.com/SaehwanPark/project-stride/issues/37) | S03, S12, S14 | A6 | [스템 출처와 두 페이스 전체 믹스·무음악 비교](review/S17.md) |
+| [S18 · #38 직접 만든 역전 20초를 다시 보고 싶은 장면으로 완성](https://github.com/SaehwanPark/project-stride/issues/38) | S08, S13, S16, S17 | V6 A6 | [20초 실시간 원본·중계·실패 영상과 검수표](review/S18.md) |
 
 **단계 승인** — 일반 입력으로 성공과 실패를 재현한다. 경쟁자도 주인공과 구분되는 전용 외형을 쓴다. AI 판독·재관람 평가와 성능 조건을 모두 충족한 원본을 이후 비교 기준으로 동결한다.
 
 ## P4 · 출발부터 결과와 중계까지 한 경기
 
-| 슬라이스 | 직접 선행 | 명세 | 제출 자료 |
+| 슬라이스 | 직접 선행 | 명세 | 검수 기록 |
 |---|---|---|---|
-| [S19 · #39 출발 전 선수 소개와 스타트 신호를 조작에 연결](https://github.com/SaehwanPark/project-stride/issues/39) | S18 | V4 A5 | 정상·생략 두 경로의 녹화와 틱 비교 |
-| [S20 · #40 더트·얕은 물·신사 계단에 높이와 재질 부여](https://github.com/SaehwanPark/project-stride/issues/40) | S18 | V3 V5 A3 | 두 분기 주행과 접지 확대·기록 비교 |
-| [S21 · #41 일곱 라이벌과 관중이 기억되는 최종 직선](https://github.com/SaehwanPark/project-stride/issues/41) | S18 | V2 A6 | 8인 후방 비교표와 선두 교체 영상·믹스 |
-| [S22 · #42 결승선에서 승패와 개인 기록을 분리해 보여주기](https://github.com/SaehwanPark/project-stride/issues/42) | S19, S20, S21 | V6 A2 | 승패별 장면과 기록·고스트 비교 |
-| [S23 · #43 한 경기의 승부처를 압축한 개인 하이라이트](https://github.com/SaehwanPark/project-stride/issues/43) | S22 | V6 A1 | 두 입력 테이프의 전체 리플레이와 성능·청취 보고 |
+| [S19 · #39 출발 전 선수 소개와 스타트 신호를 조작에 연결](https://github.com/SaehwanPark/project-stride/issues/39) | S18 | V4 A5 | [정상·생략 두 경로의 녹화와 틱 비교](review/S19.md) |
+| [S20 · #40 더트·얕은 물·신사 계단에 높이와 재질 부여](https://github.com/SaehwanPark/project-stride/issues/40) | S18 | V3 V5 A3 | [두 분기 주행과 접지 확대·기록 비교](review/S20.md) |
+| [S21 · #41 일곱 라이벌과 관중이 기억되는 최종 직선](https://github.com/SaehwanPark/project-stride/issues/41) | S18 | V2 A6 | [8인 후방 비교표와 선두 교체 영상·믹스](review/S21.md) |
+| [S22 · #42 결승선에서 승패와 개인 기록을 분리해 보여주기](https://github.com/SaehwanPark/project-stride/issues/42) | S19, S20, S21 | V6 A2 | [승패별 장면과 기록·고스트 비교](review/S22.md) |
+| [S23 · #43 한 경기의 승부처를 압축한 개인 하이라이트](https://github.com/SaehwanPark/project-stride/issues/43) | S22 | V6 A1 | [두 입력 테이프의 전체 리플레이와 성능·청취 보고](review/S23.md) |
 
 **단계 승인** — 정규와 두 분기, 승패와 기록, 8인 밀집·완주·재시작·중계 복귀 전체를 검수한다. 대표 구간과 동일한 판독·재관람·성능 조건을 적용한다.
 
 ## P5 · 검증된 경험을 캠페인으로 확장
 
-| 슬라이스 | 직접 선행 | 명세 | 제출 자료 |
+| 슬라이스 | 직접 선행 | 명세 | 검수 기록 |
 |---|---|---|---|
-| [S24 · #44 두 번째 대회에서 캠페인 진출과 고스트 재도전 연결](https://github.com/SaehwanPark/project-stride/issues/44) | S23 | V5 A6 | 두 대회 연속 주행·저장 호환·밸런스 보고 |
+| [S24 · #44 두 번째 대회에서 캠페인 진출과 고스트 재도전 연결](https://github.com/SaehwanPark/project-stride/issues/44) | S23 | V5 A6 | [두 대회 연속 주행·저장 호환·밸런스 보고](review/S24.md) |
 
 **단계 승인** — 두 대회의 해금·기록·저장 호환과 균형을 검토한다. 이전 대회 품질이 유지될 때만 추가 코스와 장비를 확대한다.
 
@@ -71,7 +73,7 @@ v0.14.3 이후의 백로그다. 일정과 릴리스 번호는 미정이다. **S 
 
 1. **계약** — 동일 시드·입력의 최종 좌표와 순위, 이벤트 순서, 성공·실패 경계를 확인한다. 주행 변경 시 정규·두 분기 완주에서 끼임과 추락 0건. 밸런스 변경 시 500판 이상으로 세팅·각질별 표본을 기록하고 승률 70% 초과 편중을 조사한다.
 2. **에셋** — 출처·사용 조건·변환 설정과 로딩 실패 대안을 기록한다. 리그·표정·밑창, GLB 단위·UV·bbox·앵커, 음원 루프·채널·피크를 해당 자산별로 확인한다.
-3. **실시간 경험** — 고정 틱 비교와 일반 재생을 병행한다. 입력과 결과, HUD 없는 영상, 헤드폰·모노, 성능을 [검수표](06-review-guide.md)에 남긴다. 과도한 단위 테스트로 주관적 판독을 대신하지 않는다.
+3. **실시간 경험** — 고정 틱 비교와 일반 재생을 병행한다. 입력과 결과, HUD 없는 영상, 스테레오·모노, 성능을 [검수표](06-review-guide.md)에 남긴다. 과도한 단위 테스트로 주관적 판독을 대신하지 않는다.
 
 ## 범위 통제
 

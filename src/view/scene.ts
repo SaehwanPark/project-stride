@@ -87,8 +87,6 @@ export const createBasicScene = (
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x288ef5);
-  scene.fog = new THREE.FogExp2(0x9bd4ff, 0.00052);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -143,10 +141,17 @@ export const createBasicScene = (
   composer.addPass(bloomPass);
   composer.addPass(outputPass);
 
-  let envFx: EnvironmentFxHandle = createEnvironmentFx(
-    sunDirection,
-    track.biome === 'coastal_shrine',
-  );
+  const createSky = (course: CompiledTrack): EnvironmentFxHandle => {
+    const dusk = course.biome === 'sunset_harbor';
+    scene.background = new THREE.Color(dusk ? 0xfa9b76 : 0x288ef5);
+    scene.fog = new THREE.FogExp2(dusk ? 0xf9ac90 : 0x9bd4ff, dusk ? 0.00163 : 0.00052);
+    sun.color.setHex(dusk ? 0xffc48e : 0xfff1d2);
+    hemi.color.setHex(dusk ? 0xffd4e5 : 0xbde4ff);
+    hemi.groundColor.setHex(dusk ? 0x7472ad : 0x2f6b42);
+    rimLight.color.setHex(dusk ? 0xffac70 : 0x7fd8ff);
+    return createEnvironmentFx(sunDirection, course.biome);
+  };
+  let envFx = createSky(track);
   scene.add(envFx.group);
 
   let runOut = createRunOut(track);
@@ -254,6 +259,7 @@ export const createBasicScene = (
           options?.rivalId ? snapshot.runners.find(r => r.id === options.rivalId) : undefined,
           options?.reducedMotion,
           snapshot.runners,
+          place.forest > 0,
         );
       }
 
@@ -366,7 +372,7 @@ export const createBasicScene = (
       trackHandle.dispose();
       scene.remove(envFx.group);
       envFx.dispose();
-      envFx = createEnvironmentFx(sunDirection, nextTrack.biome === 'coastal_shrine');
+      envFx = createSky(nextTrack);
       scene.add(envFx.group);
       trackHandle = buildTrackWorld(scene, nextTrack, onPropsLoaded);
       warmTrack(trackHandle.group);

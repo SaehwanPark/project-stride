@@ -1,7 +1,6 @@
-import { deckStrip, surfaceBands } from './tread';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { asMeters, type Meters } from '@shared/branded';
-import type { Vec3 } from '@shared/types';
+import type { SurfaceType, Vec3 } from '@shared/types';
 import { SIM_DT } from './constants';
 import type { CompiledTrack } from './track-math';
 
@@ -27,22 +26,21 @@ export const isRapierReady = (): boolean => rapierInitialized;
  */
 export class TrackPhysicsWorld {
   private readonly world: RAPIER.World;
+  private readonly surfaces = new Map<number, SurfaceType>();
   private readonly runnerBodies = new Map<string, RAPIER.RigidBody>();
 
   public constructor(track: CompiledTrack) {
     this.world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
     this.world.integrationParameters.dt = SIM_DT;
 
-    for (const samples of [track.samples, ...track.branchList.map((b) => b.samples)]) {
-      for (const lane of surfaceBands(samples)) {
-        const strip = deckStrip(samples, lane, samples !== track.samples);
-        this.world.createCollider(
-          RAPIER.ColliderDesc.trimesh(
-            new Float32Array(strip.vertices),
-            new Uint32Array(strip.indices),
-          ),
-        );
-      }
+    for (const strip of track.decks) {
+      const collider = this.world.createCollider(
+        RAPIER.ColliderDesc.trimesh(
+          new Float32Array(strip.vertices),
+          new Uint32Array(strip.indices),
+        ),
+      );
+      this.surfaces.set(collider.handle, strip.surface);
     }
     // Populate Rapier's query pipeline so raycasts work before the first simulation step.
     this.world.step();
@@ -68,13 +66,16 @@ export class TrackPhysicsWorld {
     this.world.step();
   }
 
-  public queryGroundHeight(pos: Vec3, fallbackY: number): Meters {
+  public queryGround(pos: Vec3): { height: Meters; surface: SurfaceType } | null {
     const ray = new RAPIER.Ray({ x: pos.x, y: pos.y + 4.0, z: pos.z }, { x: 0, y: -1, z: 0 });
     const hit = this.world.castRay(ray, 12.0, true, RAPIER.QueryFilterFlags.EXCLUDE_KINEMATIC);
-    if (hit !== null) {
-      return asMeters(pos.y + 4.0 - hit.timeOfImpact);
-    }
-    return asMeters(fallbackY);
+    if (!hit) return null;
+    const surface = this.surfaces.get(hit.collider.handle);
+    return surface ? { height: asMeters(pos.y + 4 - hit.timeOfImpact), surface } : null;
+  }
+
+  public queryGroundHeight(pos: Vec3, fallbackY: number): Meters {
+    return this.queryGround(pos)?.height ?? asMeters(fallbackY);
   }
 
   public dispose(): void {

@@ -38,17 +38,12 @@ export const canopy = () => {
     depthWrite: false,
     vertexColors: true,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
-  return {
-    material,
-    dispose() {
-      map.dispose();
-      material.dispose();
-    },
-  };
+  return material;
 };
 
 export const coastalMarkers = (group: THREE.Group, track: CompiledTrack) => {

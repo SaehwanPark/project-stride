@@ -1,0 +1,221 @@
+{
+  "errors": [],
+  "scores": {
+    "audit24-coast-120": {
+      "record": [
+        120,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.0028891782407407408,
+      "max": 110,
+      "pctOver15": 0.0007957175925925925
+    },
+    "audit24-coast-660": {
+      "record": [
+        660,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.22212745949074075,
+      "max": 215,
+      "pctOver15": 0.006727430555555556
+    },
+    "audit24-coast-930": {
+      "record": [
+        930,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.10091254340277778,
+      "max": 110,
+      "pctOver15": 0.0007957175925925925
+    },
+    "audit24-coast-1220": {
+      "record": [
+        1220,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.24453956886574074,
+      "max": 51,
+      "pctOver15": 0.0007957175925925925
+    },
+    "audit24-coast-1610": {
+      "record": [
+        1610,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.003971715856481482,
+      "max": 225,
+      "pctOver15": 0.002242476851851852
+    },
+    "audit24-coast-1940": {
+      "record": [
+        1940,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.0004973234953703704,
+      "max": 94,
+      "pctOver15": 0.00047019675925925923
+    },
+    "audit24-coast-2420": {
+      "record": [
+        2420,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.015355179398148148,
+      "max": 106,
+      "pctOver15": 0.0011574074074074073
+    },
+    "audit24-coast-3110": {
+      "record": [
+        3110,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.02291847511574074,
+      "max": 204,
+      "pctOver15": 0.004195601851851852
+    },
+    "audit24-coast-3610": {
+      "record": [
+        3610,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.03189995659722222,
+      "max": 99,
+      "pctOver15": 0.015407986111111112
+    },
+    "audit24-coast-4100": {
+      "record": [
+        4100,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.0587818287037037,
+      "max": 64,
+      "pctOver15": 0.044487847222222224
+    },
+    "audit24-coast-4560": {
+      "record": [
+        4560,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.009531973379629629,
+      "max": 213,
+      "pctOver15": 0.004267939814814815
+    },
+    "audit24-coast-4800": {
+      "record": [
+        4800,
+        "coastal-shrine"
+      ],
+      "meanAbsRGB": 0.0010828993055555555,
+      "max": 67,
+      "pctOver15": 0.0005425347222222222
+    },
+    "audit24-harbor-120": {
+      "record": [
+        120,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.0022876880787037037,
+      "max": 28,
+      "pctOver15": 0.00014467592592592592
+    },
+    "audit24-harbor-660": {
+      "record": [
+        660,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.008649088541666667,
+      "max": 210,
+      "pctOver15": 0.006727430555555556
+    },
+    "audit24-harbor-930": {
+      "record": [
+        930,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.0005808738425925926,
+      "max": 134,
+      "pctOver15": 0.0007595486111111111
+    },
+    "audit24-harbor-1220": {
+      "record": [
+        1220,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.00004304108796296296,
+      "max": 1,
+      "pctOver15": 0
+    },
+    "audit24-harbor-1610": {
+      "record": [
+        1610,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.005135271990740741,
+      "max": 225,
+      "pctOver15": 0.00365306712962963
+    },
+    "audit24-harbor-1940": {
+      "record": [
+        1940,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.005831524884259259,
+      "max": 235,
+      "pctOver15": 0.005244502314814815
+    },
+    "audit24-harbor-2420": {
+      "record": [
+        2420,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.0004217303240740741,
+      "max": 64,
+      "pctOver15": 0.0006872106481481482
+    },
+    "audit24-harbor-3110": {
+      "record": [
+        3110,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.004128689236111111,
+      "max": 208,
+      "pctOver15": 0.0035807291666666665
+    },
+    "audit24-harbor-3610": {
+      "record": [
+        3610,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.0005197482638888889,
+      "max": 113,
+      "pctOver15": 0.00043402777777777775
+    },
+    "audit24-harbor-4100": {
+      "record": [
+        4100,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.0005504918981481482,
+      "max": 180,
+      "pctOver15": 0.0005425347222222222
+    },
+    "audit24-harbor-4560": {
+      "record": [
+        4560,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.000042317708333333335,
+      "max": 7,
+      "pctOver15": 0
+    },
+    "audit24-harbor-4800": {
+      "record": [
+        4800,
+        "sunset-harbor"
+      ],
+      "meanAbsRGB": 0.0003591579861111111,
+      "max": 136,
+      "pctOver15": 0.0005787037037037037
+    }
+  }
+}

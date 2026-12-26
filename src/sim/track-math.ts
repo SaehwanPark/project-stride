@@ -1,3 +1,4 @@
+import { courseDecks, serviceRoad, type Deck } from './junctions';
 import { compileFloor, type GroundIndex } from './ground';
 import { vecLen, vecNormalize, vecCross, lerp, interpolateSampleAtS, type SplineSample } from './track-sampling';
 export { interpolateSampleAtS, trackToWorldPos, type SplineSample } from './track-sampling';
@@ -41,6 +42,8 @@ export interface CompiledTrack {
   readonly totalLength: Meters;
   readonly elevationGain: Meters;
   readonly floor: GroundIndex;
+  readonly decks: readonly Deck[];
+  readonly serviceRoad: readonly SplineSample[];
   readonly biome: StageDefinition['biome'];
   readonly samples: readonly SplineSample[];
   readonly branches: ReadonlyMap<BranchId, CompiledBranch>;
@@ -294,6 +297,9 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
     stairs: surfaceCounts.stairs / denom,
   };
 
+  const service = stage.biome === 'test_oval' ? [] : serviceRoad(samples);
+  const decks = courseDecks(samples, branchList);
+  if (service.length) decks.push(...courseDecks(service, []));
   return {
     id: stage.id,
     nameKo: stage.nameKo,
@@ -303,7 +309,9 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
     totalLength: asMeters(totalLength),
     elevationGain: asMeters(elevationGain),
     biome: stage.biome,
-    floor: compileFloor([samples,...branchList.map(b=>b.samples)]),
+    decks,
+    serviceRoad: service,
+    floor: compileFloor(decks),
     samples,
     branches,
     branchList,

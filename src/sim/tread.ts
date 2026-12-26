@@ -3,6 +3,8 @@ import { interpolateSampleAtS, trackToWorldPos, type SplineSample } from './trac
 
 /** Arc length along the lane. Keep the race distance and speed on the authored spline. */
 export const TREAD_METERS = 2.04;
+export const DECK_LIFT = 0.02;
+export const FORK_FRACTION = 0.16;
 
 export const treadCenter = (s: number) => (Math.floor(s / TREAD_METERS) + 0.5) * TREAD_METERS;
 
@@ -49,7 +51,7 @@ export const deckStrip = (
   const length = samples[samples.length - 1]!.s;
   const row = (sample: SplineSample, v: number, center?: number) => {
     const x = Math.min(1, Math.max(0, (Math.min(sample.s, length - sample.s) - 11) / 17));
-    const offset = branch ? 0.016 + 0.004 * x * x * (3 - 2 * x) : 0.02;
+    const offset = branch ? DECK_LIFT - 0.004 * (1 - x * x * (3 - 2 * x)) : DECK_LIFT;
     for (const side of [-1, 1]) {
       const d = (side * sample.width) / 2;
       const p =

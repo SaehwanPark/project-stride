@@ -3,7 +3,6 @@ import { asMeters, asMps, asRadians } from '@shared/branded';
 import { headingYawFromForward, type CompiledTrack } from '@sim/track-math';
 import { interpolateSampleAtS, trackToWorldPos } from '@sim/track-sampling';
 import { computeBlendedStrideMeta, SIM_DT } from '@sim/index';
-import { serviceRoad } from './course-supports';
 
 export type PresentedRunner = RunnerSnapshot & { readonly afterLineSec?: number };
 export const PHOTO_SECONDS = 0.84;
@@ -11,7 +10,7 @@ export const FINISH_SECONDS = 3.85;
 
 /** After the photo, only the render clock advances. Preserve all official ticks and ranks. */
 export const createRunOut = (track: CompiledTrack) => {
-  const runoff = serviceRoad(track);
+  const runoff = track.serviceRoad;
   const advance = (r: RunnerSnapshot, race: WorldSnapshot, seconds: number): PresentedRunner => {
     const age = r.finishTick === null ? 0 : (race.tick - r.finishTick) * SIM_DT;
     const left = r.finishTick === null ? (1 - r.progress01) * race.totalLength : 0;

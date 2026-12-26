@@ -19,7 +19,9 @@ export const sceneryAt = (track: CompiledTrack, runner: RunnerSnapshot) => {
   const coast =
     track.biome === 'coastal_shrine'
       ? fade(t, exit - 0.013, exit + 0.022) * (1 - fade(t, 0.55, 0.59))
-      : 0;
+      : track.biome === 'sunset_harbor'
+        ? fade(t, exit, 0.29) * (1 - fade(t, 0.68, 0.79))
+        : 0;
   return { forest, coast };
 };
 

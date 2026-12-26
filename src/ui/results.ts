@@ -1,6 +1,6 @@
 import './results.css';
 import { raceClock, verdict } from './verdict';
-import type { RaceSummary, RivalStrategy } from '@shared/index';
+import type { CampaignStatus, RaceSummary, RivalStrategy } from '@shared/index';
 
 const STRATEGY_KO: Record<RivalStrategy, string> = {
   front_runner: '도주',
@@ -13,11 +13,12 @@ export interface ResultsCallbacks {
   readonly onWatchReplay: (full: boolean) => void;
   readonly onBackToGarage: () => void;
   readonly onRetry: () => void;
+  readonly onNext: () => void;
 }
 
 export interface ResultsHandle {
   readonly element: HTMLElement;
-  show(summary: RaceSummary, highlightSeconds: number): void;
+  show(summary: RaceSummary, highlightSeconds: number, campaign: CampaignStatus, stage: string): void;
   hide(): void;
   dispose(): void;
 }
@@ -33,9 +34,12 @@ export const createResultsOverlay = (
 
   return {
     element: root,
-    show(summary, highlightSeconds) {
+    show(summary, highlightSeconds, campaign, stage) {
       const { kind, place, record, detail, margin } = verdict(summary);
       const dnf = kind === 'dnf';
+      const next = !dnf && campaign.round === 1 && campaign.unlocked && campaign.harborAvailable;
+      const tourComplete = !dnf && campaign.round === 2 && campaign.unlocked;
+      const note = !campaign.round ? '연습' : campaign.sessionOnly ? '이 탭에만 저장' : '';
       const rows = summary.standings
         .slice(0, 8)
         .map((entry) => {
@@ -60,8 +64,8 @@ export const createResultsOverlay = (
         <div class="results-card">
           <div class="results-header">
             <div>
-              <div class="brand-kicker">${dnf ? 'DNF' : 'FINISH'} · ${margin}</div>
-              <h2>${place}</h2>
+              <div class="brand-kicker"><span data-race></span> · ${margin}${note ? ' · ' + note : ''}</div>
+              <h2>${place}${tourComplete ? ' <small>두 대회 완주</small>' : ''}</h2>
             </div>
             <div class="results-time" data-record="${kind}">${record}<small>${detail}</small></div>
           </div>
@@ -85,10 +89,13 @@ export const createResultsOverlay = (
             <button type="button" class="btn-secondary" data-act="full-replay" ${dnf ? 'hidden' : ''}>전체 중계</button>
             <button type="button" class="btn-secondary" data-act="retry">즉시 재도전</button>
             <button type="button" class="btn-secondary" data-act="garage">개러지로</button>
+            ${next ? '<button type="button" class="btn-secondary tour-next" data-act="next-stage">노을항 진출 →</button>' : ''}
           </div>
         </div>
       `;
 
+      root.querySelector('[data-race]')!.textContent = stage;
+      root.querySelector('[data-act="next-stage"]')?.addEventListener('click', callbacks.onNext);
       root
         .querySelector('[data-act="replay"]')
         ?.addEventListener('click', () => callbacks.onWatchReplay(false));

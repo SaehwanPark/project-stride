@@ -76,7 +76,7 @@ export interface StageDefinition {
   readonly tunnels: readonly TunnelSection[];
   readonly branches: readonly BranchSpec[];
   readonly props: readonly PropAnchor[];
-  readonly biome: 'coastal_shrine' | 'test_oval';
+  readonly biome: 'coastal_shrine' | 'sunset_harbor' | 'test_oval';
 }
 
 export interface TrackValidationError {
@@ -275,7 +275,8 @@ export const parseStageDefinition = (
     }
   }
 
-  const biome = raw.biome === 'test_oval' ? 'test_oval' : 'coastal_shrine';
+  const biome = raw.biome === 'test_oval' || raw.biome === 'sunset_harbor'
+    ? raw.biome : 'coastal_shrine';
   return ok({
     id: asStageId(raw.id),
     nameKo: raw.nameKo,

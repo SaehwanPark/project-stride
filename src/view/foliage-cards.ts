@@ -20,12 +20,17 @@ const CARD_VERT = /* glsl */ `
     vUv = uv;
     vCrownDir = normalize(position + vec3(0.0, 0.25, 0.0));
     vec3 p = position;
-    vec4 wp0 = modelMatrix * vec4(p, 1.0);
+    #ifdef USE_INSTANCING
+      mat4 plant = modelMatrix * instanceMatrix;
+    #else
+      mat4 plant = modelMatrix;
+    #endif
+    vec4 wp0 = plant * vec4(p, 1.0);
     // Gentle painterly breeze rustle on outer leaf tips
     float sway = sin(uTime * 1.9 + wp0.x * 0.22 + wp0.z * 0.19) * 0.065;
     p.x += sway * (uv.y - 0.3);
     p.z += cos(uTime * 1.5 + wp0.z * 0.25) * 0.045 * (uv.y - 0.3);
-    vec4 wp = modelMatrix * vec4(p, 1.0);
+    vec4 wp = plant * vec4(p, 1.0);
     vWorldPos = wp.xyz;
     gl_Position = projectionMatrix * viewMatrix * wp;
   }
@@ -253,11 +258,6 @@ export const createFoliageCardAssets = (): FoliageCardAssets => {
     dispose() {
       leafTex.dispose();
       sakuraTex.dispose();
-      clusterGeo.dispose();
-      forestMat.dispose();
-      forestDeepMat.dispose();
-      sakuraMat.dispose();
-      sakuraBrightMat.dispose();
     },
   };
 };

@@ -1,3 +1,5 @@
+import type { StageDefinition } from '@shared/index';
+import { disposeScenery } from './static-scenery';
 import * as THREE from 'three';
 import { createViewRng } from './toon-utils';
 
@@ -29,6 +31,16 @@ const SKY_FRAG = /* glsl */ `
     vec3 dir = normalize(vWorldDir);
     float h = clamp(dir.y, 0.0, 1.0);
 
+    #ifdef DUSK
+    float sunlight = max(0.0, dot(dir, uSunDir));
+    vec3 peach = mix(vec3(1.,.61,.55), vec3(1.,.82,.45), sunlight * sunlight);
+    vec3 dusk = mix(peach, vec3(.98,.46,.53), smoothstep(.015,.18,h));
+    dusk = mix(dusk, vec3(.43,.34,.70), smoothstep(.12,.42,h));
+    dusk = mix(dusk, vec3(.09,.15,.43), smoothstep(.34,.8,h));
+    vec3 col = toLin(dusk);
+    col += vec3(1.,.37,.11) * (.24 * pow(sunlight, 14.) + .62 * pow(sunlight, 85.));
+    col += vec3(2.,1.48,.58) * smoothstep(.9977,.99798,sunlight);
+    #else
     // Vivid Uma Musume / Shinkai summer racing sky (defined in sRGB, converted to linear!)
     vec3 horizonColor = toLin(vec3(0.72, 0.91, 1.00));
     vec3 warmHaze = toLin(vec3(1.00, 0.94, 0.80));
@@ -52,6 +64,7 @@ const SKY_FRAG = /* glsl */ `
       col = mix(horizonColor, toLin(vec3(0.32, 0.70, 0.88)), smoothstep(0.0, -0.25, dir.y));
     }
 
+    #endif
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -88,6 +101,11 @@ const CLOUD_FRAG = /* glsl */ `
     vec3 midShade = toLin(vec3(0.81, 0.90, 0.99));
     vec3 litWhite = toLin(vec3(1.00, 0.995, 0.98));
 
+    #ifdef DUSK
+      deepShadow = toLin(vec3(.40,.29,.58));
+      midShade = toLin(vec3(.89,.48,.58));
+      litWhite = toLin(vec3(1.,.75,.47));
+    #endif
     vec3 col = mix(deepShadow, midShade, smoothstep(0.0, 0.48, shadeMix));
     col = mix(col, litWhite, smoothstep(0.38, 0.78, shadeMix));
 
@@ -146,7 +164,13 @@ const OCEAN_FRAG = /* glsl */ `
     vec3 shallowTurquoise = toLin(vec3(0.08, 0.74, 0.84));
     vec3 crestFoam = toLin(vec3(0.84, 0.96, 1.00));
 
-    float coastal = smoothstep(560.0, 75.0, dist);
+    #ifdef DUSK
+      deepSea = toLin(vec3(.09,.11,.32));
+      midSapphire = toLin(vec3(.13,.28,.52));
+      shallowTurquoise = toLin(vec3(.35,.47,.69));
+      crestFoam = toLin(vec3(1.,.80,.65));
+    #endif
+    float coastal = 1. - smoothstep(75.0, 560.0, dist);
     vec3 baseCol = mix(deepSea, midSapphire, coastal * 0.65 + wave * 0.35);
     baseCol = mix(baseCol, shallowTurquoise, smoothstep(0.38, 0.82, coastal * 0.7 + fineWave * 0.3) * 0.52);
 
@@ -162,25 +186,38 @@ const OCEAN_FRAG = /* glsl */ `
 
     // Sky reflection fresnel
     float fresnel = pow(1.0 - max(dot(viewDir, n), 0.0), 3.4);
-    baseCol = mix(baseCol, toLin(vec3(0.58, 0.84, 1.00)), fresnel * 0.46);
+    #ifdef DUSK
+      vec3 horizon = toLin(vec3(.98,.47,.47));
+      baseCol = mix(baseCol, horizon, fresnel * (.31 + .28 * wave));
+    #else
+      vec3 horizon = toLin(vec3(.72,.91,1.));
+      baseCol = mix(baseCol, toLin(vec3(0.58, 0.84, 1.00)), fresnel * 0.46);
+    #endif
 
     // Delicate elongated anime sun sparkle path
     vec3 halfVec = normalize(normalize(uSunDir) + viewDir);
     float ndh = max(dot(n, halfVec), 0.0);
     float glintMask = smoothstep(0.68, 0.92, sin(wp.x * 0.72 + wp.y * 1.9 + uTime * 3.8) * 0.5 + 0.5);
     float specPath = pow(ndh, 52.0) * 0.65 + smoothstep(0.975, 0.996, ndh) * glintMask * 1.35;
-    baseCol += toLin(vec3(1.0, 0.97, 0.86)) * specPath;
+    #ifdef DUSK
+      float blaze = max(dot(normalize(-viewDir.xz), normalize(uSunDir.xz)), 0.);
+      float stripe = smoothstep(.45,.77, wave * .6 + fineWave * .4);
+      baseCol += vec3(1.,.39,.09) * (pow(blaze, 28.) * .23 + pow(blaze, 135.) * stripe * 1.6);
+      baseCol += vec3(1.,.73,.34) * specPath;
+    #else
+      baseCol += toLin(vec3(1.0, 0.97, 0.86)) * specPath;
+    #endif
 
     // Atmospheric horizon blend matching SKY_FRAG horizon color
     float fogFactor = smoothstep(460.0, 1280.0, dist);
-    baseCol = mix(baseCol, toLin(vec3(0.72, 0.91, 1.00)), fogFactor * 0.86);
+    baseCol = mix(baseCol, horizon, fogFactor * 0.86);
 
     gl_FragColor = vec4(baseCol, 0.98);
   }
 `;
 
 /** Builds towering Shinkai-style summer cumulus cloud banks framing the horizon! */
-const buildAnimeClouds = (sunDir: THREE.Vector3): THREE.Group => {
+const buildAnimeClouds = (sunDir: THREE.Vector3, dusk: boolean): THREE.Group => {
   const clouds = new THREE.Group();
   const rng = createViewRng(4242);
 
@@ -188,6 +225,7 @@ const buildAnimeClouds = (sunDir: THREE.Vector3): THREE.Group => {
   const cloudMat = new THREE.ShaderMaterial({
     vertexShader: CLOUD_VERT,
     fragmentShader: CLOUD_FRAG,
+    defines: dusk ? { DUSK: 1 } : {},
     uniforms: { uSunDir: { value: sunDir.clone().normalize() } },
     fog: false,
   });
@@ -214,6 +252,7 @@ const buildAnimeClouds = (sunDir: THREE.Vector3): THREE.Group => {
       const puff = new THREE.Mesh(puffGeo, cloudMat);
       puff.position.set(px, py, pz);
       puff.scale.set(sx, sy, sz);
+      if (dusk) puff.scale.multiply(new THREE.Vector3(1.6, 0.46, 1));
       cluster.add(puff);
     }
 
@@ -292,7 +331,6 @@ const buildCoastalSailboats = (): {
 const buildDriftingPetals = (): {
   mesh: THREE.InstancedMesh;
   update: (elapsedSec: number, focus: THREE.Vector3) => void;
-  dispose: () => void;
 } => {
   const count = 160;
   const rng = createViewRng(9091);
@@ -300,6 +338,7 @@ const buildDriftingPetals = (): {
   const mat = new THREE.MeshBasicMaterial({
     color: 0xffcce4,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     transparent: true,
     opacity: 0.92,
   });
@@ -349,25 +388,25 @@ const buildDriftingPetals = (): {
       }
       mesh.instanceMatrix.needsUpdate = true;
     },
-    dispose() {
-      geo.dispose();
-      mat.dispose();
-    },
   };
 };
 
 export const createEnvironmentFx = (
   sunDirection: THREE.Vector3,
-  isCoastal: boolean,
+  biome: StageDefinition['biome'],
 ): EnvironmentFxHandle => {
   const group = new THREE.Group();
-  const sunDirNorm = sunDirection.clone().normalize();
+  const dusk = biome === 'sunset_harbor';
+  const sunDirNorm = dusk
+    ? new THREE.Vector3(-1, 0.14, -0.1).normalize()
+    : sunDirection.clone().normalize();
 
   const skyGeo = new THREE.SphereGeometry(1450, 32, 20);
   const skyUniforms = { uSunDir: { value: sunDirNorm } };
   const skyMat = new THREE.ShaderMaterial({
     vertexShader: SKY_VERT,
     fragmentShader: SKY_FRAG,
+    defines: dusk ? { DUSK: 1 } : {},
     uniforms: skyUniforms,
     side: THREE.BackSide,
     depthWrite: false,
@@ -376,18 +415,19 @@ export const createEnvironmentFx = (
   const skyMesh = new THREE.Mesh(skyGeo, skyMat);
   group.add(skyMesh);
 
-  const clouds = buildAnimeClouds(sunDirNorm);
+  const clouds = buildAnimeClouds(sunDirNorm, dusk);
   group.add(clouds);
 
   let oceanMesh: THREE.Mesh | null = null;
   let oceanMat: THREE.ShaderMaterial | null = null;
   let oceanGeo: THREE.PlaneGeometry | null = null;
   let sailboats: ReturnType<typeof buildCoastalSailboats> | null = null;
-  if (isCoastal) {
+  if (biome !== 'test_oval') {
     oceanGeo = new THREE.PlaneGeometry(2600, 2600, 72, 72);
     oceanMat = new THREE.ShaderMaterial({
       vertexShader: OCEAN_VERT,
       fragmentShader: OCEAN_FRAG,
+      defines: dusk ? { DUSK: 1 } : {},
       uniforms: {
         uTime: { value: 0 },
         uSunDir: { value: sunDirNorm },
@@ -399,12 +439,14 @@ export const createEnvironmentFx = (
     oceanMesh.position.y = -3.8;
     group.add(oceanMesh);
 
+  }
+  if (!dusk && oceanMesh) {
     sailboats = buildCoastalSailboats();
     group.add(sailboats.group);
   }
 
-  const petals = buildDriftingPetals();
-  group.add(petals.mesh);
+  const petals = dusk ? null : buildDriftingPetals();
+  if (petals) group.add(petals.mesh);
 
   return {
     group,
@@ -416,14 +458,10 @@ export const createEnvironmentFx = (
         oceanMat.uniforms.uTime!.value = elapsedSec;
       }
       sailboats?.update(elapsedSec);
-      petals.update(elapsedSec, cameraPos);
+      petals?.update(elapsedSec, cameraPos);
     },
     dispose() {
-      skyGeo.dispose();
-      skyMat.dispose();
-      oceanGeo?.dispose();
-      oceanMat?.dispose();
-      petals.dispose();
+      disposeScenery(group);
     },
   };
 };

@@ -16,19 +16,18 @@ export interface GhostRecord {
   readonly startAt?: number;
 }
 
-const keyForStage = (stageId: StageId): string => `project-stride:pb:${stageId}`;
-
-export const loadGhostRecord = (stageId: StageId): GhostRecord | null => {
+export const parseGhostRecord = (stageId: StageId, raw: string | null): GhostRecord | null => {
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(keyForStage(stageId));
-    if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<GhostRecord>;
     if (
       (parsed.stageId !== undefined && parsed.stageId !== stageId) ||
       typeof parsed.bestTimeSec !== 'number' ||
       !Number.isFinite(parsed.bestTimeSec) ||
       parsed.bestTimeSec <= 0 ||
+      (parsed.startAt !== undefined && parsed.startAt !== 0 && parsed.startAt !== 0.1) ||
       !Array.isArray(parsed.samples) ||
+      parsed.samples.length === 0 ||
       !parsed.samples.every(
         (p: GhostSample) => p && [p.x, p.y, p.z, p.yaw, p.phase ?? 0].every(Number.isFinite),
       )
@@ -44,25 +43,6 @@ export const loadGhostRecord = (stageId: StageId): GhostRecord | null => {
     };
   } catch {
     return null;
-  }
-};
-
-export const saveGhostRecord = (
-  stageId: StageId,
-  bestTimeSec: number,
-  samples: readonly GhostSample[],
-): void => {
-  try {
-    const record: GhostRecord = {
-      stageId,
-      bestTimeSec,
-      savedAtIso: new Date().toISOString(),
-      startAt: 0,
-      samples,
-    };
-    localStorage.setItem(keyForStage(stageId), JSON.stringify(record));
-  } catch {
-    // Ignore storage quota / privacy mode errors
   }
 };
 
