@@ -1,0 +1,890 @@
+{
+  "full": {
+    "transitions": [
+      [
+        2.7,
+        "garage",
+        0,
+        "showcase",
+        40,
+        "",
+        0
+      ],
+      [
+        430.5,
+        "countdown",
+        0,
+        "grid",
+        34,
+        "출발 준비",
+        0
+      ],
+      [
+        2606.8,
+        "countdown",
+        0,
+        "grid",
+        41.32,
+        "3",
+        0
+      ],
+      [
+        3609.5,
+        "countdown",
+        0,
+        "grid",
+        45.6,
+        "2",
+        0
+      ],
+      [
+        4612.6,
+        "countdown",
+        0,
+        "grid",
+        50.74,
+        "1",
+        0
+      ],
+      [
+        5613.6,
+        "running",
+        1,
+        "rear",
+        52,
+        "출발!",
+        0.531
+      ]
+    ],
+    "initial": {
+      "tick": 1,
+      "runners": [
+        [
+          "player",
+          4.5,
+          0,
+          0
+        ],
+        [
+          "rival_1",
+          9.2,
+          -1.35,
+          0
+        ],
+        [
+          "rival_2",
+          9.2,
+          1.35,
+          0
+        ],
+        [
+          "rival_3",
+          9.2,
+          4.050000000000001,
+          0
+        ],
+        [
+          "rival_4",
+          6.3999999999999995,
+          -2.646000000000001,
+          0
+        ],
+        [
+          "rival_5",
+          6.3999999999999995,
+          1.9040000000000001,
+          0
+        ],
+        [
+          "rival_6",
+          6.3999999999999995,
+          2.7540000000000004,
+          0
+        ],
+        [
+          "rival_7",
+          6.3999999999999995,
+          5.454000000000001,
+          0
+        ]
+      ],
+      "keys": [
+        [
+          "player",
+          {
+            "steer": 0,
+            "throttle": 1,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_1",
+          {
+            "steer": 0.16279693655405622,
+            "throttle": 1,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_2",
+          {
+            "steer": -0.7217396237929748,
+            "throttle": 0.95,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_3",
+          {
+            "steer": -1,
+            "throttle": 0.9,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_4",
+          {
+            "steer": 0.9276658079561146,
+            "throttle": 0.87,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_5",
+          {
+            "steer": -1,
+            "throttle": 1,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_6",
+          {
+            "steer": -1,
+            "throttle": 0.95,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_7",
+          {
+            "steer": -1,
+            "throttle": 0.9,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ]
+      ]
+    },
+    "foot": [
+      1,
+      "left",
+      5605.300000000745
+    ],
+    "secondFoot": [
+      36,
+      "right",
+      6187.5
+    ],
+    "summary": {
+      "stageId": "coastal-shrine",
+      "seed": 20261362,
+      "playerRank": 8,
+      "playerTimeSec": 74,
+      "isNewBest": true,
+      "previousBestSec": null,
+      "overtakeCount": 8,
+      "zoneCount": 0,
+      "shortcutCount": 0,
+      "bonkCount": 1,
+      "standings": [
+        {
+          "runnerId": "rival_4",
+          "name": "쿠로사키 카이",
+          "isPlayer": false,
+          "strategy": "end_closer",
+          "colorHex": 16498468,
+          "rank": 1,
+          "finishTick": 4103,
+          "finishTimeSec": 68.38333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_3",
+          "name": "시라유키 렌",
+          "isPlayer": false,
+          "strategy": "late_surger",
+          "colorHex": 10980346,
+          "rank": 2,
+          "finishTick": 4199,
+          "finishTimeSec": 69.98333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_2",
+          "name": "카제노 미나",
+          "isPlayer": false,
+          "strategy": "pace_chaser",
+          "colorHex": 3718648,
+          "rank": 3,
+          "finishTick": 4217,
+          "finishTimeSec": 70.28333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_1",
+          "name": "아오이 스칼렛",
+          "isPlayer": false,
+          "strategy": "front_runner",
+          "colorHex": 16734830,
+          "rank": 4,
+          "finishTick": 4270,
+          "finishTimeSec": 71.16666666666667,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_6",
+          "name": "타카네 유즈",
+          "isPlayer": false,
+          "strategy": "pace_chaser",
+          "colorHex": 16486972,
+          "rank": 5,
+          "finishTick": 4275,
+          "finishTimeSec": 71.25,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_7",
+          "name": "히노모토 아키",
+          "isPlayer": false,
+          "strategy": "late_surger",
+          "colorHex": 16020150,
+          "rank": 6,
+          "finishTick": 4423,
+          "finishTimeSec": 73.71666666666667,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_5",
+          "name": "하야세 소라",
+          "isPlayer": false,
+          "strategy": "front_runner",
+          "colorHex": 3003583,
+          "rank": 7,
+          "finishTick": 4430,
+          "finishTimeSec": 73.83333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "player",
+          "name": "한이솔",
+          "isPlayer": true,
+          "strategy": "pace_chaser",
+          "colorHex": 440020,
+          "rank": 8,
+          "finishTick": 4440,
+          "finishTimeSec": 74,
+          "progress01": 1
+        }
+      ]
+    },
+    "phase": "finished"
+  },
+  "skip": {
+    "transitions": [
+      [
+        2.8,
+        "garage",
+        0,
+        "showcase",
+        40,
+        "",
+        0
+      ],
+      [
+        432.8,
+        "countdown",
+        0,
+        "grid",
+        34,
+        "출발 준비",
+        0
+      ],
+      [
+        1018.5,
+        "running",
+        1,
+        "rear",
+        52,
+        "출발!",
+        0.531
+      ]
+    ],
+    "initial": {
+      "tick": 1,
+      "runners": [
+        [
+          "player",
+          4.5,
+          0,
+          0
+        ],
+        [
+          "rival_1",
+          9.2,
+          -1.35,
+          0
+        ],
+        [
+          "rival_2",
+          9.2,
+          1.35,
+          0
+        ],
+        [
+          "rival_3",
+          9.2,
+          4.050000000000001,
+          0
+        ],
+        [
+          "rival_4",
+          6.3999999999999995,
+          -2.646000000000001,
+          0
+        ],
+        [
+          "rival_5",
+          6.3999999999999995,
+          1.9040000000000001,
+          0
+        ],
+        [
+          "rival_6",
+          6.3999999999999995,
+          2.7540000000000004,
+          0
+        ],
+        [
+          "rival_7",
+          6.3999999999999995,
+          5.454000000000001,
+          0
+        ]
+      ],
+      "keys": [
+        [
+          "player",
+          {
+            "steer": 0,
+            "throttle": 1,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_1",
+          {
+            "steer": 0.16279693655405622,
+            "throttle": 1,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_2",
+          {
+            "steer": -0.7217396237929748,
+            "throttle": 0.95,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_3",
+          {
+            "steer": -1,
+            "throttle": 0.9,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_4",
+          {
+            "steer": 0.9276658079561146,
+            "throttle": 0.87,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_5",
+          {
+            "steer": -1,
+            "throttle": 1,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_6",
+          {
+            "steer": -1,
+            "throttle": 0.95,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_7",
+          {
+            "steer": -1,
+            "throttle": 0.9,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ]
+      ]
+    },
+    "foot": [
+      1,
+      "left",
+      1008.8999999985099
+    ],
+    "secondFoot": [
+      36,
+      "right",
+      1607.2999999988824
+    ],
+    "summary": {
+      "stageId": "coastal-shrine",
+      "seed": 20261362,
+      "playerRank": 8,
+      "playerTimeSec": 74,
+      "isNewBest": true,
+      "previousBestSec": null,
+      "overtakeCount": 8,
+      "zoneCount": 0,
+      "shortcutCount": 0,
+      "bonkCount": 1,
+      "standings": [
+        {
+          "runnerId": "rival_4",
+          "name": "쿠로사키 카이",
+          "isPlayer": false,
+          "strategy": "end_closer",
+          "colorHex": 16498468,
+          "rank": 1,
+          "finishTick": 4103,
+          "finishTimeSec": 68.38333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_3",
+          "name": "시라유키 렌",
+          "isPlayer": false,
+          "strategy": "late_surger",
+          "colorHex": 10980346,
+          "rank": 2,
+          "finishTick": 4199,
+          "finishTimeSec": 69.98333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_2",
+          "name": "카제노 미나",
+          "isPlayer": false,
+          "strategy": "pace_chaser",
+          "colorHex": 3718648,
+          "rank": 3,
+          "finishTick": 4217,
+          "finishTimeSec": 70.28333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_1",
+          "name": "아오이 스칼렛",
+          "isPlayer": false,
+          "strategy": "front_runner",
+          "colorHex": 16734830,
+          "rank": 4,
+          "finishTick": 4270,
+          "finishTimeSec": 71.16666666666667,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_6",
+          "name": "타카네 유즈",
+          "isPlayer": false,
+          "strategy": "pace_chaser",
+          "colorHex": 16486972,
+          "rank": 5,
+          "finishTick": 4275,
+          "finishTimeSec": 71.25,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_7",
+          "name": "히노모토 아키",
+          "isPlayer": false,
+          "strategy": "late_surger",
+          "colorHex": 16020150,
+          "rank": 6,
+          "finishTick": 4423,
+          "finishTimeSec": 73.71666666666667,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_5",
+          "name": "하야세 소라",
+          "isPlayer": false,
+          "strategy": "front_runner",
+          "colorHex": 3003583,
+          "rank": 7,
+          "finishTick": 4430,
+          "finishTimeSec": 73.83333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "player",
+          "name": "한이솔",
+          "isPlayer": true,
+          "strategy": "pace_chaser",
+          "colorHex": 440020,
+          "rank": 8,
+          "finishTick": 4440,
+          "finishTimeSec": 74,
+          "progress01": 1
+        }
+      ]
+    },
+    "phase": "finished"
+  },
+  "click": {
+    "transitions": [
+      [
+        4.5,
+        "garage",
+        0,
+        "showcase",
+        40,
+        "",
+        0
+      ],
+      [
+        435.5,
+        "countdown",
+        0,
+        "grid",
+        34,
+        "출발 준비",
+        0
+      ],
+      [
+        1055.8,
+        "running",
+        1,
+        "rear",
+        52,
+        "출발!",
+        0.531
+      ]
+    ],
+    "initial": {
+      "tick": 1,
+      "runners": [
+        [
+          "player",
+          4.5,
+          0,
+          0
+        ],
+        [
+          "rival_1",
+          9.2,
+          -1.35,
+          0
+        ],
+        [
+          "rival_2",
+          9.2,
+          1.35,
+          0
+        ],
+        [
+          "rival_3",
+          9.2,
+          4.050000000000001,
+          0
+        ],
+        [
+          "rival_4",
+          6.3999999999999995,
+          -2.646000000000001,
+          0
+        ],
+        [
+          "rival_5",
+          6.3999999999999995,
+          1.9040000000000001,
+          0
+        ],
+        [
+          "rival_6",
+          6.3999999999999995,
+          2.7540000000000004,
+          0
+        ],
+        [
+          "rival_7",
+          6.3999999999999995,
+          5.454000000000001,
+          0
+        ]
+      ],
+      "keys": [
+        [
+          "player",
+          {
+            "steer": 0,
+            "throttle": 1,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_1",
+          {
+            "steer": 0.16279693655405622,
+            "throttle": 1,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_2",
+          {
+            "steer": -0.7217396237929748,
+            "throttle": 0.95,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_3",
+          {
+            "steer": -1,
+            "throttle": 0.9,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_4",
+          {
+            "steer": 0.9276658079561146,
+            "throttle": 0.87,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_5",
+          {
+            "steer": -1,
+            "throttle": 1,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_6",
+          {
+            "steer": -1,
+            "throttle": 0.95,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ],
+        [
+          "rival_7",
+          {
+            "steer": -1,
+            "throttle": 0.9,
+            "brake": 0,
+            "spurt": false,
+            "leanOrDraft": false,
+            "lookYaw": 0
+          }
+        ]
+      ]
+    },
+    "foot": [
+      1,
+      "left",
+      1045.2999999988824
+    ],
+    "secondFoot": [
+      36,
+      "right",
+      1643
+    ],
+    "summary": {
+      "stageId": "coastal-shrine",
+      "seed": 20261362,
+      "playerRank": 8,
+      "playerTimeSec": 74,
+      "isNewBest": true,
+      "previousBestSec": null,
+      "overtakeCount": 8,
+      "zoneCount": 0,
+      "shortcutCount": 0,
+      "bonkCount": 1,
+      "standings": [
+        {
+          "runnerId": "rival_4",
+          "name": "쿠로사키 카이",
+          "isPlayer": false,
+          "strategy": "end_closer",
+          "colorHex": 16498468,
+          "rank": 1,
+          "finishTick": 4103,
+          "finishTimeSec": 68.38333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_3",
+          "name": "시라유키 렌",
+          "isPlayer": false,
+          "strategy": "late_surger",
+          "colorHex": 10980346,
+          "rank": 2,
+          "finishTick": 4199,
+          "finishTimeSec": 69.98333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_2",
+          "name": "카제노 미나",
+          "isPlayer": false,
+          "strategy": "pace_chaser",
+          "colorHex": 3718648,
+          "rank": 3,
+          "finishTick": 4217,
+          "finishTimeSec": 70.28333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_1",
+          "name": "아오이 스칼렛",
+          "isPlayer": false,
+          "strategy": "front_runner",
+          "colorHex": 16734830,
+          "rank": 4,
+          "finishTick": 4270,
+          "finishTimeSec": 71.16666666666667,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_6",
+          "name": "타카네 유즈",
+          "isPlayer": false,
+          "strategy": "pace_chaser",
+          "colorHex": 16486972,
+          "rank": 5,
+          "finishTick": 4275,
+          "finishTimeSec": 71.25,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_7",
+          "name": "히노모토 아키",
+          "isPlayer": false,
+          "strategy": "late_surger",
+          "colorHex": 16020150,
+          "rank": 6,
+          "finishTick": 4423,
+          "finishTimeSec": 73.71666666666667,
+          "progress01": 1
+        },
+        {
+          "runnerId": "rival_5",
+          "name": "하야세 소라",
+          "isPlayer": false,
+          "strategy": "front_runner",
+          "colorHex": 3003583,
+          "rank": 7,
+          "finishTick": 4430,
+          "finishTimeSec": 73.83333333333333,
+          "progress01": 1
+        },
+        {
+          "runnerId": "player",
+          "name": "한이솔",
+          "isPlayer": true,
+          "strategy": "pace_chaser",
+          "colorHex": 440020,
+          "rank": 8,
+          "finishTick": 4440,
+          "finishTimeSec": 74,
+          "progress01": 1
+        }
+      ]
+    },
+    "phase": "finished"
+  }
+}

@@ -4,6 +4,7 @@ import type { CameraCutAngle, RunnerSnapshot } from '@shared/index';
 
 export type DebugCameraMode =
   | 'auto'
+  | 'grid'
   | 'rear'
   | 'side'
   | 'front'
@@ -169,6 +170,22 @@ export const createCameraRig = (aspect: number): CameraRig => {
 
       if (activeAngle !== 'showcase' && camera.view?.enabled) camera.clearViewOffset();
       switch (activeAngle) {
+        case 'grid': {
+          const t = elapsedSec;
+          const rise = THREE.MathUtils.smoothstep(t, 0.65, 1.85);
+          const arc = THREE.MathUtils.smoothstep(t, 1.92, 4.83);
+          const angle = reducedMotion ? Math.PI : lerp(0.54, Math.PI, arc);
+          const distance = reducedMotion ? 4.24 : 1.93 + rise * 0.24 + arc * 2.07;
+          desiredPos.copy(focus.worldPos)
+            .addScaledVector(forward, Math.cos(angle) * distance)
+            .addScaledVector(right, Math.sin(angle) * distance);
+          desiredPos.y += reducedMotion ? 1.78 : 0.24 + rise * 1.09 + arc * 0.45;
+          desiredTarget.copy(focus.worldPos).addScaledVector(forward, reducedMotion ? 2.1 : 0.06 + 2.04 * arc);
+          desiredTarget.y += reducedMotion ? 1.13
+            : 0.29 + rise * 0.94 - 0.10 * arc;
+          targetFov = reducedMotion ? 52 : 34 + rise * 7 + arc * 11;
+          break;
+        }
         // From +forward looking toward runner, screen-LEFT is +right and screen-RIGHT is -right!
         case 'showcase': {
           // Frame the runner inside the unobstructed region beside or above the kit panel.

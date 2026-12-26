@@ -1059,7 +1059,7 @@ const buildArticulatedRig = (
   for (let b = 0; b < 3; b++) {
     const btn = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 6), goldMat);
     btn.position.set(0, 0.095 + b * 0.068, 0.136);
-    chest.add(btn);
+    if (!athlete) chest.add(btn);
   }
 
   // Tapered white sailor collar & shoulder capelet + gold braid epaulettes!
@@ -1547,6 +1547,7 @@ export interface RunnerViewPool {
     reducedMotion?: boolean,
     focus?: RunnerSnapshot,
     frustum?: THREE.Frustum,
+    preparing?: boolean,
   ): void;
   updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number): void;
   getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
@@ -1565,6 +1566,7 @@ export interface RunnerViewPool {
 export const createRunnerViewPool = (
   scene: THREE.Scene,
   onVrmLoaded?: (loadedCount: number) => void,
+  prepare?: (rig: THREE.Object3D) => void,
 ): RunnerViewPool => {
   const rigs = new Map<string, ArticulatedRig>();
   const ghostRig = buildArticulatedRig(0xe0f2fe, 0x38bdf8, 0, 0, true);
@@ -1597,6 +1599,7 @@ export const createRunnerViewPool = (
         rig.bodyPivot.visible = false;
         rig.bodyPivot.removeFromParent();
         rig.root.add(handle.host);
+        prepare?.(handle.host);
         loadedVrmCount += 1;
         onVrmLoaded?.(loadedVrmCount);
       },
@@ -1654,6 +1657,7 @@ export const createRunnerViewPool = (
     snapPhysics: boolean,
     runner?: RunnerSnapshot,
     reducedMotion = false,
+    preparing = false,
   ): void => {
     const safeDt = Math.min(0.05, Math.max(0.001, dt));
     const pose = rig.pose;
@@ -1675,6 +1679,22 @@ export const createRunnerViewPool = (
       runner?.lastContact?.stance,
     );
 
+    if (preparing || runner?.lastContact?.pushOff === 'start') {
+      const t = elapsedSec + 0.1 * Math.sin(runnerOffset);
+      const glance = THREE.MathUtils.smoothstep(t, 0.9, 1.34) *
+        (1 - THREE.MathUtils.smoothstep(t, 1.65, 2.23));
+      const inhale = Math.sin(Math.PI * clamp((t - 0.87) / 1.62, 0, 1));
+      const brace = preparing
+        ? THREE.MathUtils.smoothstep(t, 3.32, 4.87)
+        : 1 - THREE.MathUtils.smoothstep(speed, 0, 3.3);
+      pose.headYaw = glance * 0.34;
+      pose.shoulderHeave += inhale * 0.035;
+      pose.chestPitch += 0.07 * brace - 0.084 * inhale;
+      pose.bodyForwardPitch += 0.19 * brace;
+      pose.headPitch += 0.07 * inhale - 0.22 * brace;
+      pose.armLPitch += 0.42 * brace;
+      pose.armRPitch -= 0.38 * brace;
+    }
     const isIdle = speed < 0.45;
     const isBonk = modeTag === 'bonk';
     const isZone = modeTag === 'zone';
@@ -2056,7 +2076,7 @@ export const createRunnerViewPool = (
   };
 
   return {
-    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum) {
+    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum, preparing) {
       const soloShot = poseOverride?.soloShot === true;
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
@@ -2166,6 +2186,7 @@ export const createRunnerViewPool = (
           isOverridden,
           isOverridden && poseOverride.phase01 !== undefined ? undefined : r,
           reducedMotion,
+          preparing,
         );
       }
     },
@@ -2289,6 +2310,7 @@ export const createRunnerViewPool = (
           playerRig.bodyPivot.visible = false;
           playerRig.bodyPivot.removeFromParent();
           playerRig.root.add(handle.host);
+          prepare?.(handle.host);
           onVrmLoaded?.(loadedVrmCount);
         }
         return true;

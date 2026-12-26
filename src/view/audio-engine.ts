@@ -17,6 +17,7 @@ import { createFootfalls } from './footfalls';
 
 export interface AudioEngine {
   unlock(): void;
+  signal(cue: 'inhale' | 'ready' | 'go'): void;
   reset(): void;
   setMuted(muted: boolean): void;
   readonly activeRivals: number;
@@ -111,6 +112,12 @@ export const createAudioEngine = (): AudioEngine => {
       if (ctx && ctx.state === 'suspended') {
         void ctx.resume();
       }
+    },
+    signal(cue) {
+      if (!ctx || !mix || muted || ctx.state !== 'running') return;
+      if (cue === 'inhale') voice?.prepare(mix.voice);
+      else if (cue === 'ready') playChime(540, 535, 0.135, ctx.currentTime);
+      else playChime(1080, 1270, 0.34, ctx.currentTime);
     },
     reset() {
       clockOrigin = null;

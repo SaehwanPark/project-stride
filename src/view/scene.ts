@@ -45,6 +45,7 @@ export interface BasicSceneHandle {
       focusRunnerId?: string | null;
       rivalId?: string | null;
       reducedMotion?: boolean;
+      preparing?: boolean;
       snapCamera?: boolean;
       ghostPos?: { x: number; y: number; z: number } | null;
       ghostYaw?: number;
@@ -147,7 +148,6 @@ export const createBasicScene = (
   scene.add(envFx.group);
 
   let trackHandle: BuiltTrackHandle = buildTrackWorld(scene, track, onPropsLoaded);
-  const runners = createRunnerViewPool(scene, onPropsLoaded);
   const vfx = createVfxPool(scene);
   // Compile the hidden PB, first ripple and distant surfaces against the
   // race HDR target now, before they can stall one frame of a crossing.
@@ -156,6 +156,7 @@ export const createBasicScene = (
     renderer.compile(group, cameraRig.camera, scene);
     renderer.setRenderTarget(null);
   };
+  const runners = createRunnerViewPool(scene, onPropsLoaded, warmTrack);
   warmTrack(scene);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
@@ -263,6 +264,7 @@ export const createBasicScene = (
         options?.reducedMotion,
         focus,
         frustum,
+        options?.preparing,
       );
       vfx.consume(snapshot, snapshot.events, dt, options?.reducedMotion);
       if (options?.ghostPos) {

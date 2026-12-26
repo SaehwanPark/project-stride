@@ -95,6 +95,10 @@ describe('Tier 1 — Headless Simulation Contracts', () => {
       expect(player.speed as number).toBeLessThanOrEqual(33.1);
       expect(player.stamina as number).toBeGreaterThanOrEqual(0);
       expect(player.stamina as number).toBeLessThanOrEqual((player.stats.staminaMax as number) + 0.01);
+      if (i === 0) {
+        expect(player.lastContact).toMatchObject({ tick: 1, foot: 'left', pushOff: 'start' });
+        expect(outcome.events.filter(e => e.tag === 'footstep' && e.runnerId === player.id)).toHaveLength(1);
+      }
       if (outcome.events.some((e) => e.tag === 'footstep' && e.runnerId === player.id)) {
         sawFootstep = true;
       }

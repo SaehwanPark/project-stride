@@ -1,10 +1,11 @@
 import type { RunnerSnapshot } from '@shared/index';
 
-export type ScoreScene = 'garage' | 'running' | 'broadcast_replay' | 'finished' | 'silent';
+export type ScoreScene = 'garage' | 'countdown' | 'running' | 'broadcast_replay' | 'finished' | 'silent';
 type Arrangement = ScoreScene | 'launch' | 'final' | 'zone' | 'pass' | 'recovery';
 const parts = ['rhythm', 'bass', 'theme'] as const;
 const levels: Record<Arrangement, readonly [number, number, number]> = {
   silent: [0, 0, 0],
+  countdown: [0.041, 0.05, 0.059],
   garage: [0.046, 0.036, 0.3],
   launch: [0.21, 0.08, 0.14],
   running: [0.15, 0.078, 0.29],
