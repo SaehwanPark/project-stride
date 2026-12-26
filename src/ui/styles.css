@@ -610,21 +610,22 @@ kbd {
   color: #38bdf8;
 }
 
-.pb-badge {
-  display: inline-block;
-  margin-left: 8px;
-  font-size: 11px;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.22);
-  color: #e2e8f0;
-  vertical-align: middle;
+.results-time small {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  color: #bcdaee;
 }
-
-.pb-badge.new {
-  background: #facc15;
-  color: #0f172a;
+.results-time[data-record="best"] small,
+.results-time[data-record="first"] small {
+  color: #edff62;
+}
+.results-header .brand-kicker {
+  color: #bcdaee;
+  font-size: 12px;
+  letter-spacing: 0.025em;
+  font-weight: 700;
 }
 
 .summary-stats {
