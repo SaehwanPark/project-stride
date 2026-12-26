@@ -38,6 +38,7 @@ export const canopy = () => {
     depthWrite: false,
     vertexColors: true,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,

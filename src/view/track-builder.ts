@@ -1,4 +1,4 @@
-import { disposeScenery } from './dispose-scenery';
+import { batchScenery, disposeScenery } from './static-scenery';
 import { buildHarbor } from './harbor';
 import { createScoreboard } from './scoreboard';
 import { metersLeft } from './race-calls';
@@ -1534,7 +1534,7 @@ export const buildTrackWorld = (
 
     // Only flags use animated object transforms. Crowd and foliage animate
     // via instances and shader uniforms, leaving the world matrices fixed.
-    group.updateMatrixWorld(true);
+    batchScenery(group, foliage.clusterGeo);
     group.traverse((part) => {
       if (part.userData.baseRotY !== undefined) return;
       part.matrixAutoUpdate = false;

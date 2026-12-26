@@ -109,8 +109,16 @@ export const createCampaign = (
       if (active.round) save(kitKey(active.stage), JSON.stringify(loadout));
     },
     finish(time: number | null, samples: readonly GhostSample[]) {
-      if (time === null || !Number.isFinite(time) || time <= 0 || !samples.length) return;
-      if (active.ghost && active.ghost.bestTimeSec <= time) return;
+      // A different tab can set a faster record while this race is running.
+      if (active.round && time !== null) {
+        const saved = parseGhostRecord(active.stage.id, read(pbKey(active.stage)));
+        if (saved && (!active.ghost || saved.bestTimeSec < active.ghost.bestTimeSec)) {
+          active.ghost = saved;
+        }
+      }
+      const previous = active.ghost?.bestTimeSec ?? null;
+      if (time === null || !Number.isFinite(time) || time <= 0 || !samples.length) return previous;
+      if (previous !== null && previous <= time) return previous;
       active.ghost = {
         stageId: active.stage.id,
         bestTimeSec: time,
@@ -119,6 +127,7 @@ export const createCampaign = (
         startAt: 0,
       };
       if (active.round) save(pbKey(active.stage), JSON.stringify(active.ghost));
+      return previous;
     },
   };
 };

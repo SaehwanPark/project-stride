@@ -1,5 +1,5 @@
 import type { StageDefinition } from '@shared/index';
-import { disposeScenery } from './dispose-scenery';
+import { disposeScenery } from './static-scenery';
 import * as THREE from 'three';
 import { createViewRng } from './toon-utils';
 
@@ -338,6 +338,7 @@ const buildDriftingPetals = (): {
   const mat = new THREE.MeshBasicMaterial({
     color: 0xffcce4,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     transparent: true,
     opacity: 0.92,
   });

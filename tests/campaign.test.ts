@@ -43,8 +43,9 @@ it('resumes the last eligible stage and keeps legacy samples, PB and gear local 
   expect(tour.select(2)).toBe(true);
   expect(tour.current.ghost).toBeNull();
   tour.equip({ ...DEFAULT_LOADOUT, style: 'stride' });
+  const otherTab = createCampaign(coast, harbor, storage);
   tour.finish(73, samples);
-  tour.finish(76, samples);
+  expect(otherTab.finish(76, samples)).toBe(73);
   const resumed = createCampaign(coast, harbor, storage);
   expect(resumed.current).toMatchObject({
     round: 2,

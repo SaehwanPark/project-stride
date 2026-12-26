@@ -107,6 +107,7 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
+      forceSinglePass: true,
     });
     const ripple = new THREE.Mesh(ring, material);
     ripple.visible = false;

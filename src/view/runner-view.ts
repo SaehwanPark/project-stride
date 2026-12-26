@@ -1405,6 +1405,7 @@ const buildArticulatedRig = (
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
+      forceSinglePass: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });

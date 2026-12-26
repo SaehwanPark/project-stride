@@ -479,11 +479,9 @@ const bootstrap = async (): Promise<void> => {
     const player = simState.runners.find((r) => r.isPlayer) ?? simState.runners[0]!;
     const playerTimeSec =
       player.finishTick !== null ? (player.finishTick as number) * SIM_DT : null;
-    const prevBest = campaign.current.ghost?.bestTimeSec ?? null;
+    const prevBest = campaign.finish(playerTimeSec, recordedGhostSamples);
     const isNewBest =
       playerTimeSec !== null && prevBest !== null && playerTimeSec < prevBest;
-
-    campaign.finish(playerTimeSec, recordedGhostSamples);
 
     latestTape = buildReplayTape(
       track.id,
@@ -666,13 +664,12 @@ const bootstrap = async (): Promise<void> => {
       interpAlpha >= 0.999 || prevSimState === simState
         ? currSnap
         : (() => {
-            const prevSnap = buildWorldSnapshot(prevSimState, track, []);
             const alpha = Math.max(0, Math.min(1, interpAlpha));
             return {
               ...currSnap,
-              elapsedSec: lerpNum(prevSnap.elapsedSec, currSnap.elapsedSec, alpha),
+              elapsedSec: lerpNum(prevSimState.tick * SIM_DT, currSnap.elapsedSec, alpha),
               runners: currSnap.runners.map((cr, idx) => {
-                const pr = prevSnap.runners[idx];
+                const pr = prevSimState.runners[idx];
                 if (!pr || pr.id !== cr.id) return cr;
                 const jumpDist = Math.hypot(
                   cr.worldPos.x - pr.worldPos.x,
