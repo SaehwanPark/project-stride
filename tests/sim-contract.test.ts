@@ -11,6 +11,7 @@ import {
   generateAutopilotInput,
   replayTapeHeadless,
   buildReplayTape,
+  buildWorldSnapshot,
   resolveTuning,
   SIM_HZ,
   stepWorld,
@@ -41,6 +42,27 @@ describe('Tier 1 — Headless Simulation Contracts', () => {
       expect(burst.event).toMatchObject({ tag: 'slingshot_triggered', side, targetId: target.id });
       expect(step(burst.aero, -side).event).toBeUndefined();
     }
+  });
+
+  it('keeps progress and steering while the body and toe yield on the same side', () => {
+    const initial = createInitialSimState({
+      track, seed: 42, playerLoadout: DEFAULT_LOADOUT, rivalCount: 1,
+    });
+    const player = { ...initial.runners[0]!, s: asMeters(20), speed: asMps(14) };
+    const rival = { ...initial.runners[1]!, s: player.s, speed: player.speed, d: asMeters(0.64) };
+    const alone = stepWorld({ ...initial, runners: [rival] }, new Map(), track).nextState.runners[0]!;
+    const { nextState, events } = stepWorld({ ...initial, runners: [player, rival] }, new Map(), track);
+    const next = nextState.runners[1]!;
+    const visible = buildWorldSnapshot(nextState, track, events).runners[1]!;
+    expect(next.s).toBe(alone.s);
+    expect(next.d).toBe(alone.d);
+    expect(visible.d).toBeGreaterThan(next.d);
+    const foot = events.find(e => e.tag === 'footstep' && e.runnerId === rival.id);
+    expect(foot).toEqual(visible.lastContact);
+    const delta = visible.d - next.d;
+    expect(visible.worldPos.x - alone.worldPos.x).toBeCloseTo(delta * next.right.x, 6);
+    const shift = visible.lastContact!.contact.x - alone.lastContact!.contact.x;
+    expect(shift).toBeCloseTo(delta * next.right.x, 3);
   });
 
   it('starts ZONE on a fresh press and accents exactly one real footstrike', () => {

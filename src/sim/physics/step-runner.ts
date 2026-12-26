@@ -1,6 +1,7 @@
 import { floorContact, floorSurface } from '../ground';
 import { FORK_FRACTION, stairLanding, treadPoint } from '../tread';
 import { BONK_TICKS, SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared/index';
+import { passingLine } from './passing-line';
 import { stepDraft } from './drafting';
 import {
   asBranchId,
@@ -105,7 +106,7 @@ export const stepRunner = (
         stridePhase: asRadians(
           (runner.stridePhase as number) + strideMeta.cyclesPerSec * Math.PI * 2 * SIM_DT,
         ),
-        worldPos: trackToWorldPos(sample, runner.d),
+        worldPos: trackToWorldPos(sample, runner.avoidance?.d ?? runner.d),
         groundHeight: asMeters(sample.position.y),
       },
       events,
@@ -431,7 +432,9 @@ export const stepRunner = (
   }
 
   const nextSample = sampleTrackAt(track, nextBranchId, nextS);
-  const worldPos = trackToWorldPos(nextSample, nextD);
+  const avoidance = passingLine(runner, ctx.allRunners, asMeters(nextD), nextSample.width);
+  const occupied = avoidance?.d ?? nextD;
+  const worldPos = trackToWorldPos(nextSample, occupied);
 
   // Body lean visually matches steering + corner lean mode + banking
   const targetLean =
@@ -466,7 +469,7 @@ export const stepRunner = (
       ? interpolateSampleAtS(lane, beyond)
       : sampleTrackAt(track, nextBranchId, nextS + reach);
     const landing = target.surface === 'stairs' ? stairLanding(lane, target) : target;
-    const lateral = nextD + side * width;
+    const lateral = occupied + side * width;
     const toe = landing.surface === 'stairs'
       ? treadPoint(lane, landing, lateral)
       : trackToWorldPos(landing, lateral);
@@ -514,7 +517,7 @@ export const stepRunner = (
 
   const groundHeight =
     ctx.groundHeightOverride ?? (nextSample.surface === 'stairs'
-      ? treadPoint(track.branches.get(nextBranchId)?.samples ?? track.samples, nextSample, nextD).y
+      ? treadPoint(track.branches.get(nextBranchId)?.samples ?? track.samples, nextSample, occupied).y
       : worldPos.y);
 
   return {
@@ -522,6 +525,7 @@ export const stepRunner = (
       ...runner,
       s: asMeters(nextS),
       d: asMeters(nextD),
+      avoidance,
       branchId: nextBranchId,
       lap: nextLap,
       speed: asMps(speed),

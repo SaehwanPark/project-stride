@@ -29,7 +29,10 @@ export interface RunnerState {
   readonly accentHex: number;
   readonly stats: ResolvedStats;
   readonly s: Meters;
+  /** Steering line used for route decisions, slipstream and AI intent. */
   readonly d: Meters;
+  /** Actual path while making room for a nearby runner. */
+  readonly avoidance?: { readonly d: Meters; readonly velocity: MetersPerSec };
   readonly branchId: BranchId;
   readonly lap: number;
   readonly speed: MetersPerSec;
