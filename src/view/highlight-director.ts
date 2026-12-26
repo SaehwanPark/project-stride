@@ -1,11 +1,5 @@
 import { asRunnerId, asTick } from '@shared/branded';
-import type {
-  CameraCut,
-  CameraCutAngle,
-  DomainEvent,
-  ReplayTape,
-  RunnerId,
-} from '@shared/index';
+import type { CameraCut, CameraCutAngle, DomainEvent, ReplayTape, RunnerId } from '@shared/index';
 
 interface ScoredEvent {
   readonly tick: number;
@@ -104,6 +98,54 @@ const scoreEvent = (ev: DomainEvent, playerId: RunnerId): ScoredEvent | null => 
   }
 };
 
+// Keep the approached rival in frame through the actual crossing. A nearby
+// ZONE reaction must not evict the manoeuvre that made it possible.
+const passSequence = (tape: ReplayTape, player: RunnerId): CameraCut[] => {
+  const cuts: CameraCut[] = [];
+  let available = 0;
+  for (const event of tape.eventTimeline) {
+    if (event.tag !== 'slingshot_triggered' || event.runnerId !== player) continue;
+    const cross = tape.eventTimeline.find(
+      (e) =>
+        e.tag === 'overtake' &&
+        e.passerId === player &&
+        e.passedId === event.targetId &&
+        e.tick > event.tick &&
+        e.tick - event.tick <= 128,
+    );
+    if (cross?.tag !== 'overtake') continue;
+    const zone = tape.eventTimeline.find(
+      (e) =>
+        e.tag === 'zone_activated' &&
+        e.runnerId === player &&
+        e.tick >= cross.tick &&
+        e.tick - cross.tick < 90,
+    );
+    if (zone?.tag !== 'zone_activated') continue;
+    const begin = event.tick - 138;
+    const approach = event.tick - 45;
+    const reaction = Math.max(cross.tick + 16, zone.tick + 9);
+    const end = Math.min(tape.totalTicks - 90, reaction + 124);
+    if (begin < available || end < reaction + 60) continue;
+    const shot = (a: number, b: number, angle: CameraCutAngle, reason: string): CameraCut => ({
+      startTick: asTick(a),
+      endTick: asTick(b),
+      angle,
+      reason,
+      focusRunnerId: player,
+      rivalId: event.targetId,
+      priority: 9,
+    });
+    cuts.push(
+      shot(begin, approach, 'chase', '바람막이 추종'),
+      shot(approach, reaction, 'side_track', '슬링샷 · ' + cross.newRank + '위'),
+      shot(reaction, end, 'low_hero', 'ZONE 각성'),
+    );
+    available = end;
+  }
+  return cuts;
+};
+
 /**
  * Deterministically builds a non-overlapping broadcast camera cut schedule
  * by scoring the ReplayTape's DomainEvent timeline.
@@ -120,7 +162,7 @@ export const buildHighlightCuts = (tape: ReplayTape): CameraCut[] => {
 
   // Pick highest-priority non-overlapping highlight windows first
   candidates.sort((a, b) => b.priority - a.priority || a.tick - b.tick);
-  const picked: CameraCut[] = [];
+  const picked = passSequence(tape, playerId);
 
   for (const c of candidates) {
     const start = Math.max(0, c.tick - c.leadTicks);
@@ -181,10 +223,7 @@ export const buildHighlightCuts = (tape: ReplayTape): CameraCut[] => {
   return filled;
 };
 
-export const findActiveCut = (
-  cuts: readonly CameraCut[],
-  tick: number,
-): CameraCut | null => {
+export const findActiveCut = (cuts: readonly CameraCut[], tick: number): CameraCut | null => {
   for (const cut of cuts) {
     if (tick >= (cut.startTick as number) && tick < (cut.endTick as number)) {
       return cut;

@@ -185,8 +185,9 @@ export const createAudioEngine = (): AudioEngine => {
 
       // A stable clock preserves sub-frame spacing. Rebase after suspension or a seek.
       const frameTime = ctx.currentTime;
-      const origin = frameTime - snapshot.elapsedSec + 0.018;
-      if (clockOrigin === null || Math.abs(origin - clockOrigin) > 0.035) clockOrigin = origin;
+      // Interpolation already puts the latest contact up to one tick ahead.
+      const origin = frameTime - snapshot.elapsedSec + 0.002;
+      if (clockOrigin === null || Math.abs(origin - clockOrigin) > 0.012) clockOrigin = origin;
       for (const ev of events) {
         const when = Math.max(
           frameTime,

@@ -1,10 +1,11 @@
 import { applyEffort, zoneMotion } from './effort-motion';
+import { createGhostLabel } from './ghost-label';
 import { bindPonytail } from './ponytail';
 import { clearSwing, plantShoe } from './plant';
 import { shoeRack } from './shoes';
 import * as THREE from 'three';
 import { type VRM, VRMUtils } from '@pixiv/three-vrm';
-import { SLINGSHOT_TICKS, type RunnerSnapshot, type Vec3 } from '@shared/index';
+import { asShoeId, SLINGSHOT_TICKS, type RunnerSnapshot, type Vec3 } from '@shared/index';
 import {
   CHARACTER_ARCHETYPES,
   createAnimeHeadGeometry,
@@ -847,8 +848,9 @@ const buildArticulatedRig = (
   const hairMc = getSharedHairMatCap();
 
   const baseColor = new THREE.Color(colorHex);
-  const athlete = bibNumber === 1;
-  const hairHex = athlete ? 0x273467 : HAIR_PALETTES[archetypeIndex % HAIR_PALETTES.length]!;
+  const athlete = bibNumber <= 2;
+  const hairHex = bibNumber === 2 ? 0x702135 : athlete
+    ? 0x273467 : HAIR_PALETTES[archetypeIndex % HAIR_PALETTES.length]!;
   const sockHex = 0x202742;
   const goldHex = 0xfbbf24;
 
@@ -1402,7 +1404,7 @@ const buildArticulatedRig = (
   const legRPair = makeLeg(athlete ? -1 : 1);
   let equip: ReturnType<typeof shoeRack> | undefined;
   if (athlete) {
-    // Isol's track kit uses the articulated rig, with a high ponytail and fitted split shorts.
+    // The lead pair use team-coloured track kits and different hair silhouettes.
     for (const part of [earLeft, earRight, tailRoot, backBow, frontRibbon, skirtMesh, petticoatMesh,
       beltBuckle, beltTrim, frontPlacket, collarTrim, ribbonLeft, ribbonRight, ribbonKnot]) {
       part.visible = false;
@@ -1412,7 +1414,7 @@ const buildArticulatedRig = (
       lock.pivot.scale.set(0.72, 0.54, 0.76);
     }
     const tie = hairPivots[0]?.pivot;
-    if (tie) {
+    if (tie && bibNumber !== 2) {
       for (const strip of [ribbonLeft, ribbonRight]) {
         strip.visible = true;
         strip.scale.set(0.7, 0.68, 0.49);
@@ -1470,7 +1472,7 @@ const buildArticulatedRig = (
     root,
     bodyPivot,
     ...(equip ? { equip } : {}),
-    ...(athlete && hairPivots[0] ? { flexHair: bindPonytail(hairPivots[0].pivot) } : {}),
+    ...(bibNumber === 1 && hairPivots[0] ? { flexHair: bindPonytail(hairPivots[0].pivot) } : {}),
     hips,
     chest,
     head,
@@ -1544,6 +1546,7 @@ export interface RunnerViewPool {
     cameraPos?: Vec3 | null,
     reducedMotion?: boolean,
     focus?: RunnerSnapshot,
+    frustum?: THREE.Frustum,
   ): void;
   updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number): void;
   getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
@@ -1565,6 +1568,19 @@ export const createRunnerViewPool = (
 ): RunnerViewPool => {
   const rigs = new Map<string, ArticulatedRig>();
   const ghostRig = buildArticulatedRig(0xe0f2fe, 0x38bdf8, 0, 0, true);
+  ghostRig.equip?.(asShoeId('tempo_hybrid'));
+  // No live team materials, bib numbers, or competing contact shadows on a PB.
+  const ghostBody = new THREE.MeshBasicMaterial({
+    color: 0x91f3ff, depthWrite: false, transparent: true, opacity: 0.19,
+  });
+  ghostRig.bodyPivot.traverse((part) => {
+    if (part instanceof THREE.Mesh) {
+      part.material = ghostBody;
+      part.castShadow = false;
+    }
+  });
+  const ghostLabel = createGhostLabel();
+  ghostRig.root.add(ghostLabel);
   ghostRig.root.visible = false;
   scene.add(ghostRig.root);
   let loadedVrmCount = 0;
@@ -1579,6 +1595,7 @@ export const createRunnerViewPool = (
         rig.vrmHandle = handle;
         rig.vrm = handle.vrm;
         rig.bodyPivot.visible = false;
+        rig.bodyPivot.removeFromParent();
         rig.root.add(handle.host);
         loadedVrmCount += 1;
         onVrmLoaded?.(loadedVrmCount);
@@ -1587,6 +1604,7 @@ export const createRunnerViewPool = (
   };
 
   // Pre-allocated scratch vectors & quaternions
+  const actorBounds = new THREE.Sphere(new THREE.Vector3(), 1.63);
   const scratchToeL = new THREE.Vector3();
   const scratchToeR = new THREE.Vector3();
   const scratchGroundUp = new THREE.Vector3();
@@ -1610,7 +1628,7 @@ export const createRunnerViewPool = (
     const rig = buildArticulatedRig(r.colorHex, r.accentHex, bib, archetypeIdx, false);
     scene.add(rig.root);
     rigs.set(r.id, rig);
-    if (!r.isPlayer) attachBundledVrm(rig);
+    if (bib > 2) attachBundledVrm(rig);
     return rig;
   };
 
@@ -1663,7 +1681,7 @@ export const createRunnerViewPool = (
     const isSpurt = modeTag === 'last_spurt' || isZone;
 
     const stride = runner?.style === 'pitch' ? -1 : runner?.style === 'stride' ? 1 : 0;
-    if (runner?.isPlayer && !isIdle) {
+    if (runner && !rig.vrmHandle && !isIdle) {
       const drive = Math.max(0, 1 - elapsedSec / 2.1);
       pose.bodyForwardPitch += drive * 0.21;
       pose.armLPitch *= 1 + drive * 0.14 + stride * 0.07;
@@ -1760,36 +1778,38 @@ export const createRunnerViewPool = (
     rig.foreArmL.rotation.set(pose.foreArmLPitch, 0, 0);
     rig.foreArmR.rotation.set(pose.foreArmRPitch, 0, 0);
 
-    // Real-time continuous skirt exact thigh-capsule push-out (ZERO clipping!)
-    scratchThighDirL.set(
-      Math.sin(pose.legLRoll) * LEG_THIGH_LEN,
-      -Math.cos(pose.legLPitch) * LEG_THIGH_LEN,
-      -Math.sin(pose.legLPitch) * LEG_THIGH_LEN,
-    );
-    scratchThighDirR.set(
-      Math.sin(pose.legRRoll) * LEG_THIGH_LEN,
-      -Math.cos(pose.legRPitch) * LEG_THIGH_LEN,
-      -Math.sin(pose.legRPitch) * LEG_THIGH_LEN,
-    );
     const speedNorm = clamp(speed / 22, 0, 1);
-    const deflOuter = deformContinuousSkirt(
-      rig.skirtData,
-      scratchThighDirL,
-      scratchThighDirR,
-      speedNorm,
-      elapsedSec + runnerOffset,
-      0,
-    );
-    deformContinuousSkirt(
-      rig.petticoatData,
-      scratchThighDirL,
-      scratchThighDirR,
-      speedNorm,
-      elapsedSec + runnerOffset + 0.35,
-      -0.024,
-      true,
-    );
-    rig.skirtMaxDeflectionDeg = deflOuter;
+    if (rig.bodyPivot.visible && rig.skirtMesh.visible) {
+      // Real-time continuous skirt exact thigh-capsule push-out (ZERO clipping!)
+      scratchThighDirL.set(
+        Math.sin(pose.legLRoll) * LEG_THIGH_LEN,
+        -Math.cos(pose.legLPitch) * LEG_THIGH_LEN,
+        -Math.sin(pose.legLPitch) * LEG_THIGH_LEN,
+      );
+      scratchThighDirR.set(
+        Math.sin(pose.legRRoll) * LEG_THIGH_LEN,
+        -Math.cos(pose.legRPitch) * LEG_THIGH_LEN,
+        -Math.sin(pose.legRPitch) * LEG_THIGH_LEN,
+      );
+      const deflOuter = deformContinuousSkirt(
+        rig.skirtData,
+        scratchThighDirL,
+        scratchThighDirR,
+        speedNorm,
+        elapsedSec + runnerOffset,
+        0,
+      );
+      deformContinuousSkirt(
+        rig.petticoatData,
+        scratchThighDirL,
+        scratchThighDirR,
+        speedNorm,
+        elapsedSec + runnerOffset + 0.35,
+        -0.024,
+        true,
+      );
+      rig.skirtMaxDeflectionDeg = deflOuter;
+    }
 
     // Dynamic SpringBone Wind + Turbulence
     // NOTE: right-handed +X rotation swings our -45° back-and-down ribbons toward HORIZONTAL (-Z)!
@@ -1975,8 +1995,8 @@ export const createRunnerViewPool = (
         rig.toeR.getWorldPosition(scratchToeR);
       }
     } else {
-      const planted = !!runner?.isPlayer && plantShoe(rig, runner, phase01);
-      if (runner?.isPlayer) clearSwing(rig, runner, planted);
+      const planted = !!runner && plantShoe(rig, runner, phase01);
+      if (runner) clearSwing(rig, runner, planted);
       rig.root.updateMatrixWorld(true);
       rig.toeL.getWorldPosition(scratchToeL);
       rig.toeR.getWorldPosition(scratchToeR);
@@ -1988,7 +2008,7 @@ export const createRunnerViewPool = (
         const normal = scratchGroundUp.copy(runner.lastContact.up);
         pose.footSlideErrorCm = delta.addScaledVector(normal, -delta.dot(normal)).length() * 100;
         pose.isFlight = false;
-      } else if (!runner?.isPlayer && minToeRelY < 0.03) {
+      } else if (!runner && minToeRelY < 0.03) {
         rig.bodyPivot.position.y += 0.03 - minToeRelY;
         rig.root.updateMatrixWorld(true);
         rig.toeL.getWorldPosition(scratchToeL);
@@ -2036,7 +2056,7 @@ export const createRunnerViewPool = (
   };
 
   return {
-    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus) {
+    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum) {
       const soloShot = poseOverride?.soloShot === true;
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
@@ -2060,7 +2080,18 @@ export const createRunnerViewPool = (
               Math.abs(dy - fy * along) < 0.96) tooCloseToLens = true;
         }
         rig.root.visible = !(soloShot && !r.isPlayer) && !tooCloseToLens;
-        rig.root.position.set(r.worldPos.x, r.worldPos.y, r.worldPos.z);
+        rig.root.position.copy(r.worldPos);
+        if (r !== focus && frustum) {
+          actorBounds.center.copy(r.worldPos);
+          actorBounds.center.y += 0.95;
+          if (!frustum.intersectsSphere(actorBounds)) rig.root.visible = false;
+        }
+        if (!rig.root.visible && !r.isPlayer) {
+          // Three still propagates matrices through invisible subtrees.
+          rig.root.removeFromParent();
+          continue;
+        }
+        if (!rig.root.parent) scene.add(rig.root);
 
         // Align runner root gently with track slope & bank (75% ground tilt keeps feet planted while body stays athletic!)
         scratchGroundUp.set(r.up.x, r.up.y, r.up.z).normalize();
@@ -2141,9 +2172,10 @@ export const createRunnerViewPool = (
 
     updateGhost(pos, headingYaw, stridePhase) {
       if (!pos) {
-        ghostRig.root.visible = false;
+        ghostRig.root.removeFromParent();
         return;
       }
+      if (!ghostRig.root.parent) scene.add(ghostRig.root);
       ghostRig.root.visible = true;
       ghostRig.root.position.set(pos.x, pos.y, pos.z);
       ghostRig.root.rotation.set(0, headingYaw, 0);
@@ -2255,6 +2287,7 @@ export const createRunnerViewPool = (
           playerRig.vrmHandle = handle;
           playerRig.vrm = handle.vrm;
           playerRig.bodyPivot.visible = false;
+          playerRig.bodyPivot.removeFromParent();
           playerRig.root.add(handle.host);
           onVrmLoaded?.(loadedVrmCount);
         }
@@ -2283,6 +2316,9 @@ export const createRunnerViewPool = (
       for (const tex of ghostRig.ownedTextures) tex.dispose();
       ghostRig.skirtData.geometry.dispose();
       ghostRig.petticoatData.geometry.dispose();
+      ghostBody.dispose();
+      ghostLabel.material.map?.dispose();
+      ghostLabel.material.dispose();
       scene.remove(ghostRig.root);
     },
   };

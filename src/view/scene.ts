@@ -149,9 +149,20 @@ export const createBasicScene = (
   let trackHandle: BuiltTrackHandle = buildTrackWorld(scene, track, onPropsLoaded);
   const runners = createRunnerViewPool(scene, onPropsLoaded);
   const vfx = createVfxPool(scene);
+  // Compile the hidden PB, first ripple and distant surfaces against the
+  // race HDR target now, before they can stall one frame of a crossing.
+  const warmTrack = (group: THREE.Object3D) => {
+    renderer.setRenderTarget(postFx.sceneTarget);
+    renderer.compile(group, cameraRig.camera, scene);
+    renderer.setRenderTarget(null);
+  };
+  warmTrack(scene);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
   // Pre-allocated scratch vectors (zero hot-loop allocations!)
+  const frustum = new THREE.Frustum();
+  const pbBounds = new THREE.Sphere(new THREE.Vector3(), 1.65);
+  const projection = new THREE.Matrix4();
   const scratchFootBound = new THREE.Vector3();
   const scratchHeadBound = new THREE.Vector3();
   const scratchFootNdc = new THREE.Vector3();
@@ -240,6 +251,9 @@ export const createBasicScene = (
         );
       }
 
+      cameraRig.camera.updateMatrixWorld();
+      projection.multiplyMatrices(cameraRig.camera.projectionMatrix, cameraRig.camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(projection);
       runners.updateAll(
         snapshot.runners,
         dt,
@@ -248,9 +262,16 @@ export const createBasicScene = (
         cameraRig.camera.position,
         options?.reducedMotion,
         focus,
+        frustum,
       );
       vfx.consume(snapshot, snapshot.events, dt, options?.reducedMotion);
       if (options?.ghostPos) {
+        pbBounds.center.copy(options.ghostPos);
+        pbBounds.center.y += 1;
+      }
+      if (options?.ghostPos && focus && frustum.intersectsSphere(pbBounds) &&
+          scratchFocusPos.copy(options.ghostPos).distanceTo(focus.worldPos) > 1.25 &&
+          scratchFocusPos.distanceTo(cameraRig.camera.position) > 2.8) {
         runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
       } else {
         runners.updateGhost(null, 0, 0);
@@ -339,6 +360,7 @@ export const createBasicScene = (
       envFx = createEnvironmentFx(sunDirection, nextTrack.biome === 'coastal_shrine');
       scene.add(envFx.group);
       trackHandle = buildTrackWorld(scene, nextTrack, onPropsLoaded);
+      warmTrack(trackHandle.group);
     },
     setCameraAngle(angle) {
       cameraRig.setMode(angle);

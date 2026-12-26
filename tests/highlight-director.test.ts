@@ -19,8 +19,19 @@ describe('Tier 1 — Broadcast Highlight Director', () => {
       finalPlayerRank: 1,
       finalPlayerTimeSec: 30,
       eventTimeline: [
-        { tag: 'overtake', passerId: playerId, passedId: asRunnerId('rival_1'), newRank: 3, tick: asTick(400) },
-        { tag: 'shortcut_entered', runnerId: playerId, branchId: asBranchId('cliff_ledge_cut'), tick: asTick(850) },
+        {
+          tag: 'overtake',
+          passerId: playerId,
+          passedId: asRunnerId('rival_1'),
+          newRank: 3,
+          tick: asTick(400),
+        },
+        {
+          tag: 'shortcut_entered',
+          runnerId: playerId,
+          branchId: asBranchId('cliff_ledge_cut'),
+          tick: asTick(850),
+        },
         { tag: 'zone_activated', runnerId: playerId, tick: asTick(1200) },
         { tag: 'runner_finished', runnerId: playerId, rank: 1, finishTick: asTick(1760) },
       ],
@@ -37,9 +48,28 @@ describe('Tier 1 — Broadcast Highlight Director', () => {
     }
 
     expect(findActiveCut(cuts, 400)).toMatchObject({
-      focusRunnerId: playerId, rivalId: asRunnerId('rival_1'),
+      focusRunnerId: playerId,
+      rivalId: asRunnerId('rival_1'),
     });
     expect(findActiveCut(cuts, 1210)?.angle).toBe('low_hero');
     expect(findActiveCut(cuts, 1750)?.angle).toBe('finish_photo');
+
+    const rival = asRunnerId('rival_2');
+    const sequence = buildHighlightCuts({
+      ...tape,
+      eventTimeline: [
+        {
+          tag: 'slingshot_triggered',
+          runnerId: playerId,
+          targetId: rival,
+          tick: asTick(610),
+          side: 1,
+        },
+        { tag: 'overtake', passerId: playerId, passedId: rival, tick: asTick(673), newRank: 2 },
+        { tag: 'zone_activated', runnerId: playerId, tick: asTick(680) },
+      ],
+    });
+    expect(findActiveCut(sequence, 673)).toMatchObject({ angle: 'side_track', rivalId: rival });
+    expect(findActiveCut(sequence, 720)?.angle).toBe('low_hero');
   });
 });
