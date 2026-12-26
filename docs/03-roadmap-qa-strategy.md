@@ -1,8 +1,8 @@
 # 구현 순서와 품질 승인
 
-v0.14.3에서 출발해 v0.36.0까지 28개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
+v0.14.3에서 출발해 v0.37.0까지 29개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
-**다음 작업은 [S29 · #74](https://github.com/SaehwanPark/project-stride/issues/74)** 이다.
+**다음 작업은 [S30 · #75](https://github.com/SaehwanPark/project-stride/issues/75)** 이다.
 
 제작 중 P1~P5 승인은 [AI 검수 기준](06-review-guide.md#제작-중-ai-검수)을 적용한다. 사람 검수는 전체 제작이 끝난 뒤 비동기로 진행한다.
 
@@ -90,7 +90,7 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 
 | 슬라이스 | 직접 선행 | 명세 | 완료 증거 |
 |---|---|---|---|
-| [S29 · #74 Blender 키프레임으로 가속·고속 순항·전력질주 재제작](https://github.com/SaehwanPark/project-stride/issues/74) | S28 | V3 | 출발과 75km/h 두 주기의 측면·후방 정속 및 저속 영상, 무효과 실루엣과 루프 경계 |
+| [S29 · #74 Blender 키프레임으로 가속·고속 순항·전력질주 재제작](https://github.com/SaehwanPark/project-stride/issues/74) | S28 | V3 | [세 주기·착지와 저속 영상](review/S29.md) |
 | [S30 · #75 세 주법과 네 신발에서 지지와 반발을 실시간으로 연결](https://github.com/SaehwanPark/project-stride/issues/75) | S29 | V3 A3 | 실제 밑창 좌우 접선 이탈 최대 3cm 이하, 관통·무릎 튐·골반 순간이동 없는 영상과 최악 표본 |
 | [S31 · #76 코너·추월·ZONE과 탈진에 서로 다른 전신 연기 부여](https://github.com/SaehwanPark/project-stride/issues/76) | S30 | V1 V3 V4 | 양방향 조작·실패·회복 영상과 HUD·VFX·소리 없이 네 상태를 구분한 12문항 기록 |
 

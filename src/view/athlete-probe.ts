@@ -99,9 +99,9 @@ export const createProbe = (root: THREE.Group, shoes: ReadonlyMap<string, THREE.
         isFlight: Math.min(left.y, right.y) > surface + 0.04,
         flightRatio: speed < 0.25 ? 0 : 1 - 2 * Math.min(0.16, 0.84 / gait.strideLen),
         activeClipWeights: {
-          jog: 0,
-          run_drive: 0,
-          full_sprint: weight,
+          jog: weight * gait.jog,
+          run_drive: weight * gait.runDrive,
+          full_sprint: weight * gait.fullSprint,
           playbackRate: gait.cyclesPerSec / gait.nominalCps,
         },
         springWindStrength: THREE.MathUtils.smoothstep(speed, 0, 15.5),

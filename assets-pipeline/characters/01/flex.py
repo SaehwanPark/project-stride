@@ -4,7 +4,7 @@ from collections import defaultdict
 from math import atan2, floor
 
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Vector
 from model import mix, smooth, unit, weights
 from rig import SIDES
 
@@ -25,18 +25,6 @@ def support(arm):
         item.roll = source.roll
         item.parent = source.parent
   bpy.ops.object.mode_set(mode="OBJECT")
-
-
-def key(arm):
-  for f in range(1, 74):
-    bpy.context.scene.frame_set(f)
-    for side, d in SIDES:
-      for stem, n in DIVISIONS.items():
-        q = arm.pose.bones[stem + side].rotation_quaternion
-        for i in range(1, n):
-          pb = arm.pose.bones[f"{stem}{i}{side}"]
-          pb.rotation_quaternion = Quaternion().slerp(q, i / n)
-          pb.keyframe_insert("rotation_quaternion", frame=f, group=pb.name)
 
 
 def arc(stem, side, f):
