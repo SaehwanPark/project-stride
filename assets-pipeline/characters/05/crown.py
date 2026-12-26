@@ -37,8 +37,6 @@ def halo(f):
   )
   for i in range(36):
     spread = i * 2.4
-    root = -12.93 - 11.17 * (i % 4) / 3
-    top = 156.26 + 6.41 * sin(i * 2.76)
     yaw = pi * i / 18
     high = 16.63 + 1.73 * sin(i * 5.16)
     back = 11.48 + 1.61 * cos(i * 3.14)
@@ -50,7 +48,7 @@ def halo(f):
       c = yaw + 0.114 * sin(q)
       r = 1.28 * cos(q)
       s = (15.36 + 1.69 * cos(i * 1.73) + r) * sin(a)
-      x = s * sin(c)
+      x = s * sin(c) * (1 - 0.351 * smooth(1.35, 2.31, a))
       y = 158.91 + high * cos(a) + 0.86 * sin(q)
       z = -18.65 + (back + r) * cos(c) * sin(a)
       h = (2.47 + 0.35 * sin(q * 0.63)) * (1 - t**6 * 0.96)
@@ -65,17 +63,20 @@ def halo(f):
       0.17,
     )
     if sin(yaw) ** 2 > 0.63 or i % 3 == 0:
+      # Start inside the parent curl, then coil out along the edge of its silhouette.
       path = []
-      for j in range(14):
-        t = j / 13
-        k = spread + t * 13.41
-        radius = 17.76 + 1.21 * sin(k)
-        x = radius * sin(yaw + 0.071 * cos(k)) * (1 - 0.28 * t * t)
-        y = top + 4.66 - 13.14 * t + 0.83 * sin(k)
-        z = root + 1.16 * cos(k) + 1.27 * cos(yaw)
-        w = (1.31 + 0.22 * sin(k)) * (1 - 0.97 * t**3)
-        path.append((x, y, z, w, w * 0.71))
-      f.lock(path, "4c201b", (1, 0, 0), bind, 9, 2, 0.21)
+      for j in range(16):
+        t = j / 15
+        k = spread * 0.75 + t * 12.17
+        idx = min(26, 12 + j * 3 // 4)
+        x, y, z, *_ = strands[idx]
+        margin = smooth(0, 0.52, t)
+        x += margin * (2.05 + 1.43 * sin(k)) * sin(yaw)
+        z += margin * (2.57 + cos(k)) * cos(yaw)
+        y += margin * (1.26 * cos(k * 0.86) - 3.74 * t)
+        w = 1.46 - 0.32 * sin(k * 0.84) - 1.11 * t**3
+        path.append((x, y, z, w, w * 0.72))
+      f.lock(path, "522019", (cos(yaw), 0, -sin(yaw)), bind, 9, 2, 0.22)
 
 
 def hair(arm, frame):

@@ -3,8 +3,8 @@
 from math import cos, pi, sin
 
 from folds import Folds
-from locks import side_lock, stream
-from model import smooth, tint
+from locks import stream
+from model import smooth, tint, weights
 
 
 def part(f):
@@ -55,6 +55,9 @@ def part(f):
 
 
 def rosette(f, d):
+  def tie(_t, p):
+    return weights("Head", "BowL" if d > 0 else "BowR", smooth(10.16, 16.63, abs(p.x)))
+
   for k in range(3):
     knots = []
     for i in range(31):
@@ -63,23 +66,23 @@ def rosette(f, d):
       r = 4.36 + 0.73 * sin(s)
       knots.append(
         (
-          d * (11.34 + 0.91 * r * cos(a) + 0.76 * cos(s)),
-          149.46 + r * sin(a),
+          d * (10.92 + 0.86 * r * cos(a) + 0.76 * cos(s)),
+          151.4 + r * sin(a),
           -6.64 + 0.51 * r * cos(a) - 1.22 * cos(s),
           1.67,
           1.45,
         )
       )
-    f.wisp(knots, k, side_lock(d, 0.18, 0.89), (0.57 * d, 0, -1), 3, 10)
+    f.wisp(knots, k, tie, (0.57 * d, 0, -1), 3, 10)
   f.wisp(
     [
       (d * 8.91, 150.2, -4.92, 3.81, 3.59),
-      (d * 10.14, 150.1, -6.27, 5.06, 5.13),
-      (d * 12.68, 149.6, -8.1, 3.64, 3.27),
-      (d * 14.31, 148.97, -9.17, 1.96, 2.01),
+      (d * 10.14, 151.5, -6.27, 5.06, 5.13),
+      (d * 12.68, 151.1, -8.1, 3.64, 3.27),
+      (d * 14.31, 150.73, -9.17, 1.96, 2.01),
     ],
     0,
-    side_lock(d, 0.18, 0.91),
+    tie,
     (0, 1, 0),
   )
   for i in range(2):
