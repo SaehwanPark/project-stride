@@ -2,7 +2,7 @@ import './garage.css';
 import { courseDetails } from './garage-details';
 import { asShoeId, asSkillId } from '@shared/branded';
 import { AUDIO_CHANNELS, type AudioChannel, type AudioLevels } from '@shared/index';
-import type { ResolvedStats, StyleTag, TuningError, TuningLoadout } from '@shared/index';
+import type { CampaignStatus, ResolvedStats, StyleTag, TuningError, TuningLoadout } from '@shared/index';
 import {
   resolveTuning,
   SHOE_CATALOG,
@@ -26,6 +26,8 @@ const formatTuningError = (error: TuningError): string => {
 };
 
 export interface GarageCallbacks {
+  readonly campaign: () => CampaignStatus;
+  readonly onSelectRound: (round: 1 | 2) => void;
   readonly onStartRace: (loadout: TuningLoadout) => void;
   readonly onLoadoutChange: (loadout: TuningLoadout) => void;
   readonly audioSettings: () => { levels: AudioLevels; muted: boolean };
@@ -44,8 +46,7 @@ export interface GarageOverlayHandle {
   readonly element: HTMLElement;
   setOpen(open: boolean): void;
   syncMute(muted: boolean): void;
-  updateTrack(track: CompiledTrack, bestTimeSec: number | null): void;
-  setLoadout(loadout: TuningLoadout): void;
+  updateTrack(track: CompiledTrack, bestTimeSec: number | null, loadout: TuningLoadout): void;
   dispose(): void;
 }
 
@@ -163,6 +164,9 @@ export const createGarageOverlay = (
       (sum, s) => sum + (loadout.skillIds.includes(s.id) ? s.cost : 0),
       0,
     );
+    const { round, unlocked, coastAvailable, harborAvailable, sessionOnly } = callbacks.campaign();
+    const locked = !unlocked || !harborAvailable;
+    const hint = !harborAvailable ? '불러오기 실패' : !unlocked ? '01 완주 시 열림' : '';
     const best = bestSec === null ? '첫 도전' : `내 고스트 ${bestSec.toFixed(2)}초`;
     root.innerHTML = `
       <section class="garage-hero" aria-label="선수 미리보기">
@@ -175,7 +179,13 @@ export const createGarageOverlay = (
       </section>
       <div class="garage-shell">
         <header class="race-title">
-          <div class="entry-meta"><span>레이스 준비</span><span>${best}</span></div>
+          <div class="entry-meta">
+            <div class="tour" role="group" aria-label="대회 선택">
+              <button data-act="coast" aria-pressed="${round === 1}" ${coastAvailable ? '' : 'disabled'}>01 해안 신사${coastAvailable ? '' : ' · 오류'}</button>
+              <button data-act="harbor" aria-pressed="${round === 2}" ${locked ? 'disabled' : ''}>02 노을항${hint ? ` · ${hint}` : ''}</button>
+            </div>
+            <span role="status">${!round ? '연습 · ' : sessionOnly ? '이 탭 한정 · ' : ''}${best}</span>
+          </div>
           <h1></h1>
           <div class="race-detail">${Math.round(track.totalLength).toLocaleString('ko-KR')} m <i></i> ${track.branchList.length}개 지름길 <i></i> 8인 레이스</div>
         </header>
@@ -253,6 +263,10 @@ export const createGarageOverlay = (
     if (!button) return;
     if (button.dataset.panel !== undefined) selectPanel(Number(button.dataset.panel));
     switch (button.dataset.act) {
+      case 'coast':
+      case 'harbor':
+        callbacks.onSelectRound(button.dataset.act === 'coast' ? 1 : 2);
+        break;
       case 'start':
         launch();
         break;
@@ -342,12 +356,17 @@ export const createGarageOverlay = (
       const toggle = root.querySelector<HTMLInputElement>('[name="mute"]');
       if (toggle) toggle.checked = muted;
     },
-    updateTrack(nextTrack, best) {
+    updateTrack(nextTrack, best, nextKit) {
       track = nextTrack;
       bestSec = best;
+      const result = resolveTuning(nextKit);
+      if (result.ok) {
+        valid = loadout = nextKit;
+        prevStats = currentError = null;
+        lastValidStats = result.value;
+      }
       render();
     },
-    setLoadout: apply,
     dispose() {
       window.removeEventListener('keydown', onKey);
       root.remove();

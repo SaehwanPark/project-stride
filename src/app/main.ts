@@ -1,14 +1,12 @@
 import '../ui/styles.css';
 import { asMps, asRadians, asTick } from '@shared/branded';
 import {
-  parseStageDefinition,
   type DebugTelemetry,
   type DomainEvent,
   type InputFrame,
   type RaceSummary,
   type ReplayTape,
   type CameraCut,
-  type StageDefinition,
   type TuningLoadout,
 } from '@shared/index';
 import {
@@ -17,13 +15,11 @@ import {
   compileTrack,
   computeBlendedStrideMeta,
   createInitialSimState,
-  DEFAULT_LOADOUT,
   ensureRapierInit,
   type SimState,
   SIM_DT,
   SHOE_CATALOG,
   stepRaceFrame,
-  TEST_OVAL_STAGE,
   TrackPhysicsWorld,
 } from '@sim/index';
 import { createGarageOverlay } from '@ui/garage';
@@ -40,29 +36,15 @@ import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 import { createBasicScene } from '@view/scene';
 import type { DebugPoseOverride } from '@view/runner-view';
 import {
-  loadGhostRecord,
   sampleGhostPoseAtTime,
-  saveGhostRecord,
-  type GhostRecord,
   type GhostSample,
 } from './ghost-store';
+import { loadCampaign } from './campaign';
 import { createReplayIndex } from './replay-index';
 import './debug-bridge';
 
 const isTestMode = (): boolean =>
   new URLSearchParams(window.location.search).get('testMode') === '1';
-
-const loadDefaultStage = async (): Promise<StageDefinition> => {
-  try {
-    const res = await fetch('/assets/stages/coastal-shrine.json');
-    if (!res.ok) return TEST_OVAL_STAGE;
-    const raw = (await res.json()) as unknown;
-    const parsed = parseStageDefinition(raw);
-    return parsed.ok ? parsed.value : TEST_OVAL_STAGE;
-  } catch {
-    return TEST_OVAL_STAGE;
-  }
-};
 
 type AppMode = 'garage' | 'countdown' | 'running' | 'finish_review' | 'finished' | 'broadcast_replay';
 
@@ -72,9 +54,9 @@ const bootstrap = async (): Promise<void> => {
   const uiRoot = document.getElementById('ui-root');
   if (!canvas || !uiRoot) return;
 
-  let stageDef = await loadDefaultStage();
-  let track = compileTrack(stageDef);
-  let activeLoadout: TuningLoadout = { ...DEFAULT_LOADOUT };
+  const campaign = await loadCampaign();
+  let track = compileTrack(campaign.current.stage);
+  let activeLoadout = campaign.current.loadout;
   let activeSeed = 20261225;
   let finishTime = 0;
   let gridTime = 0;
@@ -86,7 +68,6 @@ const bootstrap = async (): Promise<void> => {
     if (saved !== null) reducedMotion = saved === '1';
   } catch { /* Retain the system preference. */ }
   let previewRunning = !reducedMotion;
-  let ghostRecord: GhostRecord | null = loadGhostRecord(track.id);
 
   // In ?testMode=1 start straight in running mode for deterministic QA stepping
   let mode: AppMode = isTestMode() ? 'running' : 'garage';
@@ -243,6 +224,8 @@ const bootstrap = async (): Promise<void> => {
     },
   });
 
+  hud.setCourse(campaign.current.stage.surfaces);
+
   const durationFrames = (cuts: readonly CameraCut[]) =>
     cuts.reduce((sum, cut) => sum + cut.endTick - cut.startTick, 0) + Math.round(PHOTO_SECONDS / SIM_DT);
 
@@ -272,20 +255,33 @@ const bootstrap = async (): Promise<void> => {
 
   const results = createResultsOverlay(uiRoot, {
     onWatchReplay: startBroadcastReplay,
+    onNext: () => selectRound(2),
     onRetry: () => startRace(activeLoadout),
     onBackToGarage: () => openGarage(),
   });
 
-  const editor = createStageEditor(uiRoot, stageDef, {
+  const changeCourse = () => {
+    const { stage, loadout } = campaign.current;
+    activeLoadout = loadout;
+    track = compileTrack(stage);
+    physicsWorld.dispose();
+    physicsWorld = new TrackPhysicsWorld(track);
+    sceneHandle.rebuildTrack(track);
+    editor.setStage(stage);
+    hud.setCourse(stage.surfaces);
+  };
+
+  const selectRound = (round: 1 | 2) => {
+    if ((mode !== 'garage' && mode !== 'finished') || !campaign.select(round)) return;
+    changeCourse();
+    openGarage();
+  };
+
+  const editor = createStageEditor(uiRoot, campaign.current.stage, {
     onApplyStage(nextStage) {
-      stageDef = nextStage;
-      track = compileTrack(stageDef);
-      ghostRecord = loadGhostRecord(track.id);
-      sceneHandle.rebuildTrack(track);
-      physicsWorld.dispose();
-      physicsWorld = new TrackPhysicsWorld(track);
-      garage.updateTrack(track, ghostRecord?.bestTimeSec ?? null);
-      startRace(activeLoadout);
+      campaign.practice(nextStage);
+      changeCourse();
+      startRace();
     },
     onClose() {
       editor.setOpen(false);
@@ -296,8 +292,10 @@ const bootstrap = async (): Promise<void> => {
     uiRoot,
     track,
     activeLoadout,
-    ghostRecord?.bestTimeSec ?? null,
+    campaign.current.ghost?.bestTimeSec ?? null,
     {
+      campaign: campaign.status,
+      onSelectRound: selectRound,
       previewRunning,
       reducedMotion,
       audioSettings: () => ({ levels: audio.levels, muted: audio.isMuted }),
@@ -317,6 +315,7 @@ const bootstrap = async (): Promise<void> => {
           shoeId: nextLoadout.shoeId,
           skillIds: [...nextLoadout.skillIds],
         };
+        campaign.equip(activeLoadout);
       },
       onToggleEditor: () => {
         const open = editor.element.classList.contains('hidden');
@@ -354,7 +353,7 @@ const bootstrap = async (): Promise<void> => {
     pendingEvents.length = 0;
     sceneHandle.resetEffects();
     syncOverlays();
-    results.show(lastSummary, highlightSeconds);
+    results.show(lastSummary, highlightSeconds, campaign.status(), track.nameKo);
   };
   const finish = createFinishBanner(uiRoot, showResults);
   const syncOverlays = (): void => {
@@ -387,7 +386,7 @@ const bootstrap = async (): Promise<void> => {
     prevSimState = simState;
     replayIndex = createReplayIndex(simState);
     sceneHandle.setCameraAngle('showcase');
-    garage.updateTrack(track, ghostRecord?.bestTimeSec ?? null);
+    garage.updateTrack(track, campaign.current.ghost?.bestTimeSec ?? null, activeLoadout);
     syncOverlays();
     renderOnce(SIM_DT, true);
   };
@@ -480,14 +479,11 @@ const bootstrap = async (): Promise<void> => {
     const player = simState.runners.find((r) => r.isPlayer) ?? simState.runners[0]!;
     const playerTimeSec =
       player.finishTick !== null ? (player.finishTick as number) * SIM_DT : null;
-    const prevBest = ghostRecord?.bestTimeSec ?? null;
+    const prevBest = campaign.current.ghost?.bestTimeSec ?? null;
     const isNewBest =
       playerTimeSec !== null && prevBest !== null && playerTimeSec < prevBest;
 
-    if (playerTimeSec !== null && (prevBest === null || isNewBest)) {
-      saveGhostRecord(track.id, playerTimeSec, recordedGhostSamples);
-      ghostRecord = loadGhostRecord(track.id);
-    }
+    campaign.finish(playerTimeSec, recordedGhostSamples);
 
     latestTape = buildReplayTape(
       track.id,
@@ -739,7 +735,7 @@ const bootstrap = async (): Promise<void> => {
     }
 
     const ghostPose =
-      mode === 'running' ? sampleGhostPoseAtTime(ghostRecord, snapshot.elapsedSec) : null;
+      mode === 'running' ? sampleGhostPoseAtTime(campaign.current.ghost, snapshot.elapsedSec) : null;
     const judging = mode === 'finish_review';
     const photo = judging && finishTime < PHOTO_SECONDS;
     const keepFinish = judging || (mode === 'finished' && finishTime > 0 && simState.raceFinished);
@@ -802,6 +798,9 @@ const bootstrap = async (): Promise<void> => {
     const speedMps = poseOverride?.speedMps ?? (player.speed as number);
     return {
       phase: mode,
+      stageId: track.id,
+      playerLoadout: activeLoadout,
+      bestTimeSec: campaign.current.ghost?.bestTimeSec ?? null,
       tick: snap.tick as number,
       elapsedSec: snap.elapsedSec,
       speedMps,

@@ -30,8 +30,8 @@
     { "startT": 0.192, "endT": 0.292, "surface": "stairs" },
     { "startT": 0.292, "endT": 0.517, "surface": "asphalt" },
     { "startT": 0.517, "endT": 0.603, "surface": "dirt" },
-    { "startT": 0.603, "endT": 0.726, "surface": "shallow_water" },
-    { "startT": 0.726, "endT": 0.83, "surface": "turf" },
+    { "startT": 0.603, "endT": 0.684, "surface": "shallow_water" },
+    { "startT": 0.684, "endT": 0.83, "surface": "turf" },
     { "startT": 0.83, "endT": 1, "surface": "asphalt" }
   ],
   "tunnels": [

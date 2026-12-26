@@ -210,7 +210,18 @@ export interface DebugVisualMetrics {
   readonly cameraSwingYawDeg: number;
 }
 
+export interface CampaignStatus {
+  readonly round: 1 | 2 | null;
+  readonly coastAvailable: boolean;
+  readonly harborAvailable: boolean;
+  readonly unlocked: boolean;
+  readonly sessionOnly: boolean;
+}
+
 export interface DebugTelemetry {
+  readonly stageId: StageId;
+  readonly playerLoadout: TuningLoadout;
+  readonly bestTimeSec: number | null;
   readonly phase: RacePhase['tag'];
   readonly tick: number;
   readonly elapsedSec: number;

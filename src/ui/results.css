@@ -13,7 +13,7 @@
 }
 
 .results-card {
-  width: min(620px, 100%);
+  width: min(680px, 100%);
   border: 1px solid var(--stride-border);
   border-radius: 18px;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
@@ -125,6 +125,15 @@
   justify-content: flex-end;
 }
 
+.results-actions button {
+  padding: 11px 12px;
+  font-size: 14px;
+}
+.results-actions .tour-next {
+  color: #82f3ff;
+  border-color: #66ddec;
+  background: #06364c;
+}
 .finish-strip {
   position: fixed;
   inset: auto max(3vw, 12px) max(3vh, 12px);
