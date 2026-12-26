@@ -1,6 +1,6 @@
 import { floorContact, floorSurface } from '../ground';
 import { FORK_FRACTION, stairLanding, treadPoint } from '../tread';
-import { SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared/index';
+import { BONK_TICKS, SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared/index';
 import { stepDraft } from './drafting';
 import {
   asBranchId,
@@ -340,7 +340,7 @@ export const stepRunner = (
     }
 
     if (stamina <= 0.05) {
-      locomotion = { tag: 'bonk', recoveryTicks: asTick(150) };
+      locomotion = { tag: 'bonk', recoveryTicks: asTick(BONK_TICKS) };
       events.push({ tag: 'bonk_triggered', runnerId: runner.id, tick });
     }
   }

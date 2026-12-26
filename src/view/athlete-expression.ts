@@ -1,3 +1,4 @@
+import type { Fatigue } from './athlete-fatigue';
 import type { Effort } from './athlete-effort';
 import * as THREE from 'three';
 import type { DraftMotion } from './athlete-draft';
@@ -32,11 +33,11 @@ export const createExpression = (root: THREE.Group) => {
     { runner, time, cue, mode, lean }: AthleteFrame,
     { look, breath, shelter, check }: DraftMotion,
     { sprint, burst, crush, hold, shout }: Effort,
+    { drag, haze, air }: Fatigue,
   ) => {
     const grid = cue === 'grid';
     const idle = cue === 'idle';
     const effort = mode === 'last_spurt' || mode === 'zone';
-    const tired = mode === 'bonk';
     const breathe = 0.5 - 0.5 * Math.cos(2 * Math.PI * (idle ? time * 0.33 : runner.breathCount));
     const sideLook = grid ? pulse(time, 0.84, 1.284, 2.09) : 0;
     const lower = grid ? smooth(time, 1.8, 3.38) : 0;
@@ -46,8 +47,7 @@ export const createExpression = (root: THREE.Group) => {
       : pulse((time + 1.37) % 3.823, 2.56, 2.633, 2.758);
     const open = 1 - shut;
     value.Blink = lid.value = shut;
-    value.Set =
-      open * (grid ? lower : idle || tired ? 0 : cue === 'launch' || effort ? 0.97 : 0.49);
+    value.Set = open * (grid ? lower : idle ? 0 : cue === 'launch' || effort ? 0.97 : 0.49);
     value.Ease = open * (idle ? 0.91 : grid ? 0.84 * (1 - lower) : 0);
     value.Inhale = grid
       ? 0.084 + 0.837 * pulse(time, 0.825, 1.674, 2.65) + 0.17 * lower
@@ -55,12 +55,9 @@ export const createExpression = (root: THREE.Group) => {
         ? 0.083 + 0.22 * breathe
         : cue === 'launch'
           ? 0.247 + 0.57 * smooth(time, 0, 0.3)
-          : tired
-            ? 0.63 + 0.34 * breathe
-            : effort
-              ? 0.78 + 0.2 * breathe
-              : 0.276 + 0.338 * breathe;
-    value.Drain = open * Number(tired);
+          : effort
+            ? 0.78 + 0.2 * breathe
+            : 0.276 + 0.338 * breathe;
     gaze.set(
       grid ? -0.079 * sideLook : idle ? 0.022 : lean * 0.133,
       grid ? -0.023 + 0.059 * lower : 0.031,
@@ -75,6 +72,10 @@ export const createExpression = (root: THREE.Group) => {
     );
     value.Set *= 1 - 0.25 * hold;
     gaze.y += sprint * 0.023 + crush * 0.04 - hold * 0.008;
+    value.Drain = drag * open;
+    value.Set *= 1 - drag;
+    value.Inhale = THREE.MathUtils.lerp(value.Inhale, air, drag);
+    gaze.y -= 0.058 * haze;
     for (const binding of channels) binding.weights[binding.index] = value[binding.key];
     return value.Inhale;
   };

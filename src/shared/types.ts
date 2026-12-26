@@ -152,6 +152,7 @@ export interface InputFrame {
 }
 
 export const SLINGSHOT_TICKS = 105;
+export const BONK_TICKS = 150;
 export const ZONE_TICKS = 190;
 export const ZONE_PUSH_TICK = 13;
 

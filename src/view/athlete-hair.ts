@@ -52,7 +52,12 @@ export const createHair = (root: THREE.Group) => {
     pluck = 0,
     turning = 0,
     lean = 0;
-  return (frame: AthleteFrame, cover: number, { crush, burst, hold, sprint }: Effort) => {
+  return (
+    frame: AthleteFrame,
+    cover: number,
+    { crush, burst, hold, sprint }: Effort,
+    sag: number,
+  ) => {
     const { dt, amt, flow, yaw } = sample(frame);
     const p = Math.PI * 2 * frame.phase;
     spine
@@ -87,7 +92,7 @@ export const createHair = (root: THREE.Group) => {
     const roll = amt * flow * (1 - 0.61 * cover) * (1 + 0.27 * hold - 0.18 * sprint);
     const wind = (offset: number) => Math.cos(2 * p - offset) * roll;
     tail[0]!(
-      -23 + 17 * lift + flow * 2 - 11 * cover + pressure + q * 0.34,
+      -23 + 17 * lift + flow * 2 - 11 * cover + pressure + sag * 19 + q * 0.34,
       -18 + drift * 0.63 - 4 * roll * Math.sin(p),
       7,
     );
@@ -106,7 +111,7 @@ export const createHair = (root: THREE.Group) => {
       11 + 8.5 * roll * Math.cos(p - 2.27),
       2,
     );
-    const base = -22 + 19 * lift + q * 1.66;
+    const base = -22 + 19 * lift + sag * 11 + q * 1.66;
     left(base - 5 + 10 * wind(2.01), -14 + drift * 0.36, 7);
     right(base + 4 + v + 12 * wind(1.39), 17 + 0.55 * drift, -4);
   };
