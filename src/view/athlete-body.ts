@@ -20,20 +20,27 @@ export const createBody = (root: THREE.Group) => {
     const parent = bone.parent;
     if (!parent) throw new Error('Unparented athlete joint ' + name);
     const original = bone.quaternion.clone();
+    const bindPose = bone.getWorldQuaternion(new THREE.Quaternion());
+    const inverse = bindPose.clone().invert();
     const value = new THREE.Quaternion();
     const helpers = Array.from({ length: count - 1 }, (_, i) => requireBone(name + (i + 1) + side));
     reads.push(() => {
       bone.getWorldQuaternion(value).premultiply(undo);
     });
-    return (pitch = 0, yaw = 0, roll = 0) => {
-      angles.set(pitch * DEG2RAD, yaw * DEG2RAD, roll * DEG2RAD);
-      turn.setFromEuler(angles);
-      parent
-        .getWorldQuaternion(bone.quaternion)
-        .invert()
-        .multiply(orientation)
-        .multiply(turn)
-        .multiply(value);
+    return (pitch = 0, yaw = 0, roll = 0, reach?: number) => {
+      if (reach === undefined) {
+        angles.set(pitch * DEG2RAD, yaw * DEG2RAD, roll * DEG2RAD);
+        turn.setFromEuler(angles).multiply(value);
+      } else {
+        // A rising fist has to pass in front even if the hand started behind
+        // the back. Keep the authored winding through a half turn.
+        angles.setFromQuaternion(turn.copy(value).multiply(inverse));
+        angles.x += (pitch * DEG2RAD - angles.x) * reach;
+        angles.y += (yaw * DEG2RAD - angles.y) * reach;
+        angles.z += (roll * DEG2RAD - angles.z) * reach;
+        turn.setFromEuler(angles).multiply(bindPose);
+      }
+      parent.getWorldQuaternion(bone.quaternion).invert().multiply(orientation).multiply(turn);
       for (let i = 0; i < helpers.length; i++)
         helpers[i]?.quaternion.slerpQuaternions(original, bone.quaternion, (i + 1) / count);
     };

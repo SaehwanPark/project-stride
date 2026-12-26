@@ -1,3 +1,4 @@
+import type { FinishMotion } from './athlete-finish';
 import type { Fatigue } from './athlete-fatigue';
 import type { Effort } from './athlete-effort';
 import * as THREE from 'three';
@@ -34,6 +35,7 @@ export const createExpression = (root: THREE.Group) => {
     { look, breath, shelter, check }: DraftMotion,
     { sprint, burst, crush, hold, shout }: Effort,
     { drag, haze, air }: Fatigue,
+    finish: FinishMotion,
   ) => {
     const grid = cue === 'grid';
     const idle = cue === 'idle';
@@ -76,6 +78,21 @@ export const createExpression = (root: THREE.Group) => {
     value.Set *= 1 - drag;
     value.Inhale = THREE.MathUtils.lerp(value.Inhale, air, drag);
     gaze.y -= 0.058 * haze;
+    value.Win = 0;
+    if (finish) {
+      const { reach, joy, loss, relief, air, look, lift } = finish;
+      value.Set = THREE.MathUtils.lerp(value.Set, open, reach) * (1 - relief);
+      value.Ease = open * relief * 0.45;
+      value.Drain = loss * open;
+      value.Win = joy;
+      value.Inhale = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(value.Inhale, 0.94, reach),
+        air,
+        relief,
+      );
+      gaze.x += look;
+      gaze.y += lift;
+    }
     for (const binding of channels) binding.weights[binding.index] = value[binding.key];
     return value.Inhale;
   };

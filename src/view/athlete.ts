@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AthleteFrame } from './athlete-cue';
 import { createBody } from './athlete-body';
+import { createFinishMotion } from './athlete-finish';
 import { createHandSwing } from './athlete-hand';
 import { createFatigue } from './athlete-fatigue';
 import { createEffort } from './athlete-effort';
@@ -125,6 +126,7 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
     const draft = createDraft(root, body);
     const effort = createEffort(body);
     const fatigue = createFatigue(body);
+    const finish = createFinishMotion(body);
     const swing = createHandSwing(root, body);
     const contact = soleController(root, shoes);
     const probe = createProbe(root, shoes);
@@ -144,9 +146,10 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
         const wind = draft(frame);
         const force = effort(frame);
         const load = fatigue(frame);
+        const reaction = finish(frame);
         swing(frame, fade);
         contact(frame);
-        correct(expression(frame, wind, force, load));
+        correct(expression(frame, wind, force, load, reaction));
         hair(frame, wind.shelter, force, load.drag);
         probe.update(frame, fade);
       },
