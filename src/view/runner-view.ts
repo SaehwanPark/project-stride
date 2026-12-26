@@ -1,3 +1,4 @@
+import { createWake } from './race-wake';
 import type { PresentedRunner } from './run-out';
 import type { AthleteCue } from './athlete-cue';
 import type { Cast } from './athlete';
@@ -19,7 +20,6 @@ import {
   createExpressiveHandGroup,
   createRibbonHairGeometry,
   createRunningShoeGeometry,
-  createWindRibbonGeometry,
   type CharacterArchetype,
   type ContinuousSkirtMeshData,
 } from './character-geometry';
@@ -146,8 +146,7 @@ interface ArticulatedRig {
   readonly footR: THREE.Group;
   readonly toeL: THREE.Object3D;
   readonly toeR: THREE.Object3D;
-  readonly auraGroup: THREE.Group;
-  readonly auraStreaks: readonly THREE.Mesh[];
+  readonly wake: ReturnType<typeof createWake>;
   readonly contactShadow: THREE.Mesh;
   hairSpringAngle: number;
   hairSpringVel: number;
@@ -190,7 +189,6 @@ let sharedHairMatCap: THREE.CanvasTexture | null = null;
 let sharedShadowTex: THREE.CanvasTexture | null = null;
 let sharedHeadGeo: THREE.BufferGeometry | null = null;
 let sharedShoeGeo: THREE.BufferGeometry | null = null;
-let sharedWindRibbonGeo: THREE.BufferGeometry | null = null;
 
 const getSharedMetalMatCap = (): THREE.CanvasTexture => {
   if (!sharedMetalMatCap) sharedMetalMatCap = createMetalMatCapTexture();
@@ -211,10 +209,6 @@ const getSharedHeadGeo = (): THREE.BufferGeometry => {
 const getSharedShoeGeo = (): THREE.BufferGeometry => {
   if (!sharedShoeGeo) sharedShoeGeo = createRunningShoeGeometry();
   return sharedShoeGeo;
-};
-const getSharedWindRibbonGeo = (): THREE.BufferGeometry => {
-  if (!sharedWindRibbonGeo) sharedWindRibbonGeo = createWindRibbonGeometry(2.15);
-  return sharedWindRibbonGeo;
 };
 
 const makeSculptedLathe = (
@@ -1395,31 +1389,6 @@ const buildArticulatedRig = (
     equip = (id) => { left(id); right(id); };
   }
 
-  // Curved dynamic wind-ribbon speed trails for Zone / Last Spurt!
-  const auraGroup = new THREE.Group();
-  auraGroup.position.set(0, 0.92, -0.1);
-  root.add(auraGroup);
-
-  const auraStreaks: THREE.Mesh[] = [];
-  const windGeo = getSharedWindRibbonGeo();
-  for (let i = 0; i < 8; i++) {
-    const ang = (i / 8) * Math.PI * 2;
-    const mat = new THREE.MeshBasicMaterial({
-      color: i % 2 === 0 ? 0x38bdf8 : 0xfef08a,
-      transparent: true,
-      opacity: 0,
-      side: THREE.DoubleSide,
-      forceSinglePass: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const streak = new THREE.Mesh(windGeo, mat);
-    streak.position.set(Math.cos(ang) * 0.62, Math.sin(ang) * 0.56, -0.1 - (i % 3) * 0.25);
-    streak.rotation.z = ang;
-    auraGroup.add(streak);
-    auraStreaks.push(streak);
-  }
-
   // Prevent unused warning on baseColor
   void baseColor;
 
@@ -1457,8 +1426,7 @@ const buildArticulatedRig = (
     footR: legRPair.foot,
     toeL: legLPair.toe,
     toeR: legRPair.toe,
-    auraGroup,
-    auraStreaks,
+    wake: createWake(root),
     contactShadow,
     hairSpringAngle: 0,
     hairSpringVel: 0,
@@ -1959,25 +1927,13 @@ export const createRunnerViewPool = (
     rig.contactShadow.position.y = runner?.surface === 'stairs'
       ? runner.groundHeight - runner.worldPos.y + 0.042 : 0.038;
 
-    // A pair of short, alternating ribbons follows the arm drive. ZONE is a steady wake.
-    const sprint = modeTag === 'last_spurt';
-    const burst = aeroTag === 'slingshot_burst';
-    for (const [i, streak] of rig.auraStreaks.entries()) {
-      const shown = isZone ? i !== 2 && i !== 6 : sprint ? i === 0 || i === 4 : burst;
-      streak.visible = shown && !isFinished;
-      if (!streak.visible) continue;
-      const mat = streak.material as THREE.MeshBasicMaterial;
-      mat.color.setHex(isZone ? 0x33dfff : sprint ? 0xff7932 : 0xffdf76);
-      const moving = !reducedMotion && !isZone;
-      const arm = (i === 0 ? 1 : -1) * Math.sin(phase01 * Math.PI * 2);
-      const pulse = sprint ? 0.64 + 0.35 * arm : 0.72 + 0.24 * Math.sin(elapsedSec * 9 + i);
-      mat.opacity = (isZone ? 0.74 * (beat?.release ?? 1) : 0.64) * (moving ? pulse : 0.67);
-      const angle = (i / 8) * Math.PI * 2;
-      const y = sprint ? 0.19 : Math.sin(angle) * 0.55;
-      streak.position.set(Math.cos(angle) * (sprint ? 0.36 : 0.55), y, -0.08);
-      const length = isZone ? 1.05 : sprint ? 0.55 : 0.73;
-      streak.scale.set(isZone ? 0.76 : 1, 1, length * (moving ? pulse : reducedMotion ? 0.64 : 1));
-    }
+    rig.wake.paint(
+      isFinished ? null : isZone ? 'zone' : modeTag === 'last_spurt' ? 'spurt' :
+        aeroTag === 'slingshot_burst' ? 'slingshot' : null,
+      phase01,
+      beat?.release ?? 1,
+      reducedMotion,
+    );
 
     // World-space toe matrix update & zero ground penetration clamp
     const groundY = rig.root.position.y;
@@ -2082,17 +2038,17 @@ export const createRunnerViewPool = (
           const dx = r.worldPos.x - cameraPos.x;
           const dy = r.worldPos.y + 1.0 - cameraPos.y;
           const dz = r.worldPos.z - cameraPos.z;
-          tooCloseToLens = dx * dx + dy * dy + dz * dz < 1.9 * 1.9;
-          // Cull only bodies in the camera-to-chest corridor. Keep the two runners
-          // visible through a side-by-side pass, including a broadcast focus change.
+          // Keep a passing runner at the side of the frame even inside 1.9 m.
+          // Only clear the narrow corridor from the lens to the subject's chest.
           const fx = focus.worldPos.x - cameraPos.x;
-          const fy = focus.worldPos.y + 1.0 - cameraPos.y;
+          const fy = focus.worldPos.y + 1 - cameraPos.y;
           const fz = focus.worldPos.z - cameraPos.z;
-          const span = Math.max(0.01, fx * fx + fz * fz);
-          const along = (dx * fx + dz * fz) / span;
-          const cross = dx * fz - dz * fx;
-          if (along > 0 && along < 0.985 && cross * cross < 0.31 * span &&
-              Math.abs(dy - fy * along) < 0.96) tooCloseToLens = true;
+          const range = Math.max(0.001, Math.hypot(fx, fz));
+          const distance = (dx * fx + dz * fz) / range;
+          const clearance = Math.abs(dx * fz - dz * fx) / range;
+          const radius = 0.61 - 0.135 * Math.min(1, Math.abs(distance / range));
+          tooCloseToLens = distance > -0.27 && distance < range - 0.09 &&
+            clearance < radius && Math.abs(dy - fy * distance / range) < 0.86;
         }
         rig.root.visible = !(soloShot && !r.isPlayer) && !tooCloseToLens;
         rig.root.position.copy(r.worldPos);
@@ -2357,6 +2313,7 @@ export const createRunnerViewPool = (
     dispose() {
       performers?.dispose();
       for (const rig of rigs.values()) {
+        rig.wake.dispose();
         for (const tex of rig.ownedTextures) tex.dispose();
         rig.skirtData.geometry.dispose();
         rig.petticoatData.geometry.dispose();
@@ -2366,6 +2323,7 @@ export const createRunnerViewPool = (
       for (const tex of ghostRig.ownedTextures) tex.dispose();
       ghostRig.skirtData.geometry.dispose();
       ghostRig.petticoatData.geometry.dispose();
+      ghostRig.wake.dispose();
       ghostBody.dispose();
       ghostLabel.material.map?.dispose();
       ghostLabel.material.dispose();

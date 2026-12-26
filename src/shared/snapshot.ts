@@ -120,6 +120,7 @@ export interface ReplayTape {
 
 export type CameraCutAngle =
   | 'chase'
+  | 'draft_track'
   | 'side_track'
   | 'low_hero'
   | 'helicopter'
@@ -129,6 +130,8 @@ export interface CameraCut {
   readonly startTick: Tick;
   readonly endTick: Tick;
   readonly angle: CameraCutAngle;
+  /** Start of an uninterrupted camera move across adjacent caption changes. */
+  readonly lensStartTick?: Tick;
   readonly focusRunnerId: RunnerId;
   readonly rivalId?: RunnerId;
   readonly reason: string;

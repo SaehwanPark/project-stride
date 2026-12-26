@@ -44,6 +44,7 @@ export interface BasicSceneHandle {
     dt: number,
     options?: {
       broadcastAngle?: CameraCutAngle | null;
+      shotAge?: number;
       overrideCameraMode?: DebugCameraMode | null;
       focusRunnerId?: string | null;
       rivalId?: string | null;
@@ -272,6 +273,7 @@ export const createBasicScene = (
           options?.reducedMotion,
           snapshot.runners,
           place.forest > 0,
+          options?.shotAge,
         );
       }
 
