@@ -1,0 +1,90 @@
+import * as THREE from 'three';
+import { getSharedMToonLighting } from './mtoon-materials';
+import { palette } from './athlete-light';
+
+const vertexShader = /* glsl */ `
+  #include <common>
+  #include <skinning_pars_vertex>
+  #include <morphtarget_pars_vertex>
+  #include <color_pars_vertex>
+  varying vec2 vUv;
+  varying vec3 vLocal;
+  varying vec3 vNormalWorld;
+  varying vec3 vWorld;
+  varying vec3 vKey;
+  uniform vec3 sun;
+  void main() {
+    vUv = uv;
+    vLocal = position;
+    #include <color_vertex>
+    #include <skinbase_vertex>
+    #include <beginnormal_vertex>
+    #include <morphnormal_vertex>
+    #include <skinnormal_vertex>
+    #include <begin_vertex>
+    #include <morphtarget_vertex>
+    #include <skinning_vertex>
+    vec4 world = modelMatrix * vec4(transformed, 1.);
+    vWorld = world.xyz;
+    vNormalWorld = normalize(mat3(modelMatrix) * objectNormal);
+    vKey = sun * mat3(modelMatrix) * mat3(skinMatrix);
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  #include <common>
+  #include <color_pars_fragment>
+  varying vec2 vUv;
+  varying vec3 vLocal;
+  varying vec3 vNormalWorld;
+  varying vec3 vWorld;
+  varying vec3 vKey;
+  uniform vec3 sun;
+  uniform vec3 rim;
+  uniform vec3 pigment;
+  uniform sampler2D atlas;
+  void main() {
+    vec3 base = pigment;
+    #ifdef USE_COLOR
+      base *= vColor.rgb;
+    #endif
+    #ifdef PRINT
+      base *= texture2D(atlas, vUv).rgb;
+    #endif
+    vec3 n = normalize(vNormalWorld);
+    vec3 view = normalize(cameraPosition - vWorld);
+    ${palette}
+    gl_FragColor = vec4(shade, 1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+export const paintAthlete = (source: THREE.MeshStandardMaterial): THREE.ShaderMaterial => {
+  const { sunDir, rimDir } = getSharedMToonLighting();
+  const name = source.name;
+  const channel =
+    name.startsWith('Ink') || name === 'Eyes'
+      ? 'DETAIL'
+      : name === 'Complexion'
+        ? 'FACE'
+        : name === 'Skin' || name === 'Auricle'
+          ? 'SKIN'
+          : name === 'Fringe'
+            ? 'HAIR'
+            : 'GEAR';
+  return new THREE.ShaderMaterial({
+    name,
+    vertexColors: ['Complexion', 'Skin', 'Auricle', 'Fringe', 'Ink', 'Tempo'].includes(name),
+    defines: { [channel]: 1, ...(source.map ? { PRINT: 1 } : {}) },
+    uniforms: {
+      sun: sunDir,
+      rim: rimDir,
+      pigment: { value: source.color.clone() },
+      atlas: { value: source.map },
+    },
+    vertexShader,
+    fragmentShader,
+  });
+};

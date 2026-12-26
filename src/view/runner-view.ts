@@ -1,4 +1,5 @@
 import type { PresentedRunner } from './run-out';
+import { loadAthlete, type Athlete } from './athlete';
 import { SIM_DT } from '@sim/constants';
 import { applyEffort, zoneMotion } from './effort-motion';
 import { WATER_LAYER } from './water-reflection';
@@ -1518,6 +1519,7 @@ export const createRunnerViewPool = (
   scene: THREE.Scene,
   onVrmLoaded?: (loadedCount: number) => void,
   prepare?: (rig: THREE.Object3D) => void,
+  cast: string | null = null,
 ): RunnerViewPool => {
   const rigs = new Map<string, ArticulatedRig>();
   const ghostRig = buildArticulatedRig(0xe0f2fe, 0x38bdf8, 0, 0, true);
@@ -1538,7 +1540,21 @@ export const createRunnerViewPool = (
   scene.add(ghostRig.root);
   let loadedVrmCount = 0;
 
-  const previewVrm = new URLSearchParams(window.location.search).get('cast') === 'vrm';
+  const previewVrm = cast === 'vrm';
+  let trial: Athlete | null = null;
+  const preview = async (rig: ArticulatedRig): Promise<void> => {
+    const model = await loadAthlete();
+    if (!model) return;
+    if (rigs.get('player') !== rig || rig.vrmHandle) {
+      model.dispose();
+      return;
+    }
+    trial = model;
+    rig.root.add(model.root);
+    rig.bodyPivot.visible = false;
+    prepare?.(model.root);
+    onVrmLoaded?.(loadedVrmCount);
+  };
   const attachBundledVrm = (rig: ArticulatedRig): void => {
     if (rig.vrmLoadStarted || rig.root === ghostRig.root) return;
     rig.vrmLoadStarted = true;
@@ -1585,6 +1601,7 @@ export const createRunnerViewPool = (
     scene.add(rig.root);
     rig.bodyPivot.traverse((part) => part.layers.enable(WATER_LAYER));
     rigs.set(r.id, rig);
+    if (cast === 'atelier' && r.isPlayer) void preview(rig);
     if (previewVrm && bib > 2) attachBundledVrm(rig);
     return rig;
   };
@@ -2170,6 +2187,7 @@ export const createRunnerViewPool = (
           reducedMotion,
           preparing,
         );
+        if (r.isPlayer && trial) trial.pose(speed, phase01);
       }
     },
 
@@ -2286,6 +2304,8 @@ export const createRunnerViewPool = (
           } else {
             loadedVrmCount += 1;
           }
+          trial?.dispose();
+          trial = null;
           playerRig.vrmLoadStarted = true;
           playerRig.vrmHandle = handle;
           playerRig.vrm = handle.vrm;
@@ -2311,6 +2331,8 @@ export const createRunnerViewPool = (
     },
 
     dispose() {
+      trial?.dispose();
+      trial = null;
       for (const rig of rigs.values()) {
         for (const tex of rig.ownedTextures) tex.dispose();
         rig.skirtData.geometry.dispose();
