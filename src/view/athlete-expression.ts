@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { DraftMotion } from './athlete-draft';
 import type { AthleteFrame } from './athlete-cue';
 
 const smooth = THREE.MathUtils.smoothstep;
@@ -26,7 +27,10 @@ export const createExpression = (root: THREE.Group) => {
     }
   });
   const value: Record<Key, number> = { Ease: 0, Blink: 0, Set: 0, Inhale: 0, Win: 0, Drain: 0 };
-  return ({ runner, time, cue, mode, lean }: AthleteFrame) => {
+  return (
+    { runner, time, cue, mode, lean }: AthleteFrame,
+    { look, breath, shelter, check }: DraftMotion,
+  ) => {
     const grid = cue === 'grid';
     const idle = cue === 'idle';
     const effort = mode === 'last_spurt' || mode === 'zone';
@@ -59,6 +63,9 @@ export const createExpression = (root: THREE.Group) => {
       grid ? -0.079 * sideLook : idle ? 0.022 : lean * 0.133,
       grid ? -0.023 + 0.059 * lower : 0.031,
     );
+    gaze.x = THREE.MathUtils.clamp(gaze.x + 0.058 * look, -0.09, 0.09);
+    value.Inhale = THREE.MathUtils.lerp(value.Inhale * (1 - 0.41 * shelter), 0.998, breath);
+    value.Set = Math.min(open, value.Set + 0.34 * open * (shelter + breath + 0.45 * check));
     for (const binding of channels) binding.weights[binding.index] = value[binding.key];
     return value.Inhale;
   };

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AthleteFrame } from './athlete-cue';
 import { createBody } from './athlete-body';
+import { createDraft } from './athlete-draft';
 import { createCorner } from './athlete-corner';
 import { soleController } from './athlete-contact';
 import { createStride } from './athlete-stride';
@@ -118,6 +119,7 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
     const hair = createHair(root);
     const body = createBody(root);
     const corner = createCorner(body);
+    const draft = createDraft(root, body);
     const contact = soleController(root, shoes);
     const probe = createProbe(root, shoes);
     let current: THREE.SkinnedMesh | undefined;
@@ -133,9 +135,10 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
         }
         const fade = sample(frame);
         corner(frame);
+        const wind = draft(frame);
         contact(frame);
-        correct(expression(frame));
-        hair(frame);
+        correct(expression(frame, wind));
+        hair(frame, wind.shelter);
         probe.update(frame, fade);
       },
       dispose() {
