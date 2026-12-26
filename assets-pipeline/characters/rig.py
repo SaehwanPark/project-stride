@@ -19,7 +19,7 @@ TIE = (0., 163.2, -10.5)
 TAIL = (TIE, (3., 168., -18.), (6., 169., -31.), (6., 165., -44.), (5., 156., -54.))
 
 
-def make_rig(name):
+def make_rig(name, proportions=None):
   data = bpy.data.armatures.new(name)
   arm = bpy.data.objects.new(name, data)
   bpy.context.collection.objects.link(arm)
@@ -31,6 +31,8 @@ def make_rig(name):
 
   def bone(label, parent, start, end):
     item = data.edit_bones.new(label)
+    if proportions:
+      start, end = proportions.joint(label, start), proportions.joint(label, end)
     item.head, item.tail = blender(start), blender(end)
     if parent:
       item.parent = data.edit_bones[parent]

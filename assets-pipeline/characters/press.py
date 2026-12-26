@@ -50,22 +50,29 @@ def support(mark, pitch):
   return y, mark - z, pitch, fold
 
 
-def leg(hip, h, z, d, target):
+def lengths(rig):
+  # Read actual rest joints, not a scale applied over a finished stride.
+  bones = rig.data.bones
+  return tuple(round(bones[name].length * 100, 4) for name in ("ThighL", "ShinL"))
+
+
+def leg(hip, h, z, d, target, thigh, shin):
   y, reach, pitch, fold = target
   offset = hip @ blender((8.3 * d, 0, 0))
   length = h + 100 * offset.z - y
   span = reach - z + 100 * offset.y
   distance = hypot(span, length)
-  if distance > 81.99:
-    if distance > 82.2:
+  reach = thigh + shin - 0.01
+  if distance > reach:
+    if distance > reach + 0.21:
       raise ValueError(f"Unreachable blocking key {target} at {distance:.2f}cm")
-    span = (1 if span > 0 else -1) * sqrt(max(0.01, 81.99**2 - length**2))
+    span = (1 if span > 0 else -1) * sqrt(max(0.01, reach**2 - length**2))
     distance = hypot(span, length)
   a = -degrees(
     atan2(span, length)
-    + acos(min(1.0, (distance * distance + 41.5**2 - 40.5**2) / (2 * distance * 41.5)))
+    + acos(min(1.0, (distance * distance + thigh**2 - shin**2) / (2 * distance * thigh)))
   )
-  b = degrees(acos(max(-1.0, (distance * distance - 41.5**2 - 40.5**2) / (2 * 41.5 * 40.5))))
+  b = degrees(acos(max(-1.0, (distance * distance - thigh**2 - shin**2) / (2 * thigh * shin))))
   return (
     hip.inverted() @ delta((a, 0, 0)),
     delta((b, 0, 0)),
@@ -103,7 +110,7 @@ def row(rig, frame, core, limbs, plume):
   }
   rot.update(plume)
   for (s, d), (foot, hand) in zip(SIDES, limbs):
-    leg_rot = leg(hip, h, z, d, foot)
+    leg_rot = leg(hip, h, z, d, foot, *lengths(rig))
     arm_rot = arm(rib, d, hand, shrug)
     for name, q in zip(
       ["Thigh", "Shin", "Foot", "Toe", "Clavicle", "Arm", "Forearm", "Hand"], leg_rot + arm_rot
@@ -112,7 +119,8 @@ def row(rig, frame, core, limbs, plume):
       if name in DIVISIONS:
         for i in range(1, DIVISIONS[name]):
           rot[name + str(i) + s] = Quaternion().slerp(q, i / DIVISIONS[name])
-  key_pose(rig, frame, (0, h - 90, z), rot)
+  rest = round(rig.data.bones["Pelvis"].head_local.z * 100, 4)
+  key_pose(rig, frame, (0, h - rest, z), rot)
 
 
 def start(rig, pose):

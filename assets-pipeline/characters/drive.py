@@ -3,7 +3,7 @@
 from math import cos, pi, sin, sqrt
 
 from model import blender
-from press import read, rocker, row, support
+from press import lengths, read, rocker, row, support
 from rig import SIDES, delta, new_action
 
 
@@ -40,12 +40,12 @@ def swing(keys, f):
   return max(y, rocker(pitch, fold)[0]), z, pitch, fold
 
 
-def limb(keys, hip, h, z, d, f):
+def limb(keys, hip, h, z, d, f, reach_limit):
   # Keep a soft knee while the ankle changes direction ahead of landing.
   y, reach, pitch, fold = swing(keys, f)
   offset = hip @ blender((8.3 * d, 0, 0))
   span = reach - z + offset.y * 100
-  dy = sqrt(81.42**2 - span**2)
+  dy = sqrt(reach_limit**2 - span**2)
   y = max(y, h + offset.z * 100 - dy)
   return (y, reach, pitch, fold), cycle(keys.hand, f, 72)
 
@@ -64,11 +64,12 @@ def breeze(t):
 
 def race(rig, name, keys):
   action = new_action(rig, name, 144, 60)
+  reach_limit = sum(lengths(rig)) - 0.58
   for i in range(145):
     t = i / 2
     trunk = core(keys, t)
     h, z, tilt, twist, _, roll, *_ = trunk
     hip = delta((tilt, twist, -roll * 0.29))
-    limbs = [limb(keys, hip, h, z, d, (t + j * 36) % 72) for j, (_, d) in enumerate(SIDES)]
+    limbs = [limb(keys, hip, h, z, d, (t + j * 36) % 72, reach_limit) for j, (_, d) in enumerate(SIDES)]
     row(rig, 1 + i, trunk, limbs, breeze(t))
   return action
