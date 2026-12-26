@@ -6,6 +6,7 @@ import { createFinishMotion } from './athlete-finish';
 import { createHandSwing } from './athlete-hand';
 import { createFatigue } from './athlete-fatigue';
 import { createEffort } from './athlete-effort';
+import { createAnswer } from './athlete-answer';
 import { createDraft } from './athlete-draft';
 import { createCorner } from './athlete-corner';
 import { soleController } from './athlete-contact';
@@ -116,6 +117,7 @@ const dress = (glb: GLTF, library: THREE.Group): Athlete | null => {
     const body = createBody(root);
     const corner = createCorner(body);
     const draft = createDraft(root, body);
+    const answer = createAnswer(body);
     const effort = createEffort(body);
     const fatigue = createFatigue(body);
     const finish = createFinishMotion(body);
@@ -136,12 +138,13 @@ const dress = (glb: GLTF, library: THREE.Group): Athlete | null => {
         const fade = sample(frame);
         corner(frame);
         const wind = draft(frame);
+        const reply = answer(frame);
         const force = effort(frame);
         const load = fatigue(frame);
         const reaction = finish(frame);
         swing(frame, fade);
         contact(frame);
-        correct(expression(frame, wind, force, load, reaction));
+        correct(expression(frame, wind, force, load, reaction, reply));
         hair(frame, wind.shelter, force, load.drag);
         probe.update(frame, fade);
       },
