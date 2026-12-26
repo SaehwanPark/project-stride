@@ -226,6 +226,7 @@ export const createInitialSimState = (options: CreateWorldOptions): SimState => 
       slope: sample.slope,
       surface: sample.surface,
       stamina: stats.staminaMax,
+      spurtHeld: false,
       zoneCharge: clampRatio01(0.25),
       locomotion: { tag: 'cruising' },
       aero: { tag: 'clean_air' },

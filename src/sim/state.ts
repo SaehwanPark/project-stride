@@ -45,6 +45,7 @@ export interface RunnerState {
   readonly slope: number;
   readonly surface: SurfaceType;
   readonly stamina: Stamina;
+  readonly spurtHeld: boolean;
   readonly zoneCharge: Ratio01;
   readonly locomotion: LocomotionMode;
   readonly aero: AeroState;
