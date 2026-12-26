@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { computeBlendedStrideMeta } from '@sim/constants';
+import { DECK_LIFT } from '@sim/tread';
+import { toeSupport } from './athlete-stairs';
 import type { AthleteFrame } from './athlete-cue';
 
 // Find the original rubber vertex on either side of the flex line.
@@ -17,9 +19,11 @@ const readPads = (part: THREE.SkinnedMesh) => {
   const locate = (side: 'L' | 'R') => {
     const medial = find('BallMedial' + side);
     const lateral = find('BallLateral' + side);
-    return (out: THREE.Vector3) => {
-      part.getVertexPosition(medial, out);
-      part.getVertexPosition(lateral, spare);
+    const inner = find('TipMedial' + side);
+    const outer = find('TipLateral' + side);
+    return (out: THREE.Vector3, tip: boolean) => {
+      part.getVertexPosition(tip ? inner : medial, out);
+      part.getVertexPosition(tip ? outer : lateral, spare);
       return out.lerp(spare, 0.5).applyMatrix4(part.matrixWorld);
     };
   };
@@ -51,12 +55,23 @@ export const createProbe = (root: THREE.Group, shoes: ReadonlyMap<string, THREE.
     normal = new THREE.Vector3();
   let current: AthleteFrame;
   let weight = 0;
-  const foot = (side: 'left' | 'right', out: THREE.Vector3) =>
-    pads.get(current.runner.shoeId)![side](out);
+  let toe: 'left' | 'right' | undefined;
+  const foot = (side: 'left' | 'right', out: THREE.Vector3) => {
+    const rubber = pads.get(current.runner.shoeId);
+    if (!rubber) throw new Error('Missing shoe landmarks');
+    return rubber[side](out, side === toe);
+  };
   return {
     update(frame: AthleteFrame, run: number) {
       current = frame;
       weight = run;
+      const step = frame.runner.lastContact;
+      toe = undefined;
+      if (step?.surface === 'stairs') {
+        temp.copy(step.contact);
+        temp.y += DECK_LIFT;
+        if (toeSupport(frame.track.floor, temp, step.forward, normal)) toe = step.foot;
+      }
     },
     foot,
     bounds(bottom: THREE.Vector3, top: THREE.Vector3) {

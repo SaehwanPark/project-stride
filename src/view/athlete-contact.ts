@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { computeBlendedStrideMeta } from '@sim/constants';
-import { sampleTrackAt } from '@sim/track-math';
+import { lead, stairPath, toeSupport, transfer } from './athlete-stairs';
 import { floorContact } from '@sim/ground';
-import { DECK_LIFT, stairLanding } from '@sim/tread';
+import { DECK_LIFT, treadPoint } from '@sim/tread';
 import type { AthleteFrame } from './athlete-cue';
 import { createLeg } from './athlete-leg';
 import { rubberRack, type Sole } from './athlete-sole';
@@ -11,23 +11,6 @@ type Gait = ReturnType<typeof computeBlendedStrideMeta>;
 type Step = AthleteFrame['runner']['lastContact'];
 type Rack = ReadonlyMap<string, THREE.SkinnedMesh>;
 const { smoothstep } = THREE.MathUtils;
-const lead = (length: number) => 0.11 + Math.min(0.42, 0.08 * length);
-
-// Translate the pelvis before contact, leaving rotation to the pose.
-const stairTransfer = (frame: AthleteFrame, meta: Gait) => {
-  const { track, phase, runner } = frame;
-  const t = ((phase + 0.25) % 0.5) - 0.25;
-  if (t < -0.21 || t > 0.24 || runner.surface !== 'stairs') return 0;
-  const { strideLen } = meta;
-  const mark = lead(strideLen);
-  const target = sampleTrackAt(track, runner.branchId, runner.s + mark - t * strideLen);
-  const lane = track.branches.get(runner.branchId)?.samples ?? track.samples;
-  if (target.surface !== 'stairs') return 0;
-  const advance = stairLanding(lane, target).s - target.s;
-  const value =
-    THREE.MathUtils.smoothstep(t, -0.21, -0.012) * (1 - THREE.MathUtils.smoothstep(t, 0.031, 0.24));
-  return advance * value;
-};
 
 const makeFoot = (root: THREE.Group, pelvis: THREE.Bone, shoes: Rack, sign: 'L' | 'R') => {
   const leg = createLeg(root, sign);
@@ -68,17 +51,58 @@ const makeFoot = (root: THREE.Group, pelvis: THREE.Bone, shoes: Rack, sign: 'L' 
     if (event) point.copy(event.contact);
     else point.copy(frame.runner.worldPos).addScaledVector(front, toe).addScaledVector(side, 0.11);
     point.y = (floorContact(floor, point)?.height ?? point.y) + DECK_LIFT;
+    let tip = false;
     if (event?.surface === 'stairs') {
+      tip = toeSupport(floor, point, front, probe);
       // The previous step can be higher under the heel than under the ball.
       probe.copy(point).addScaledVector(front, -0.162);
       const raised =
         (floorContact(floor, probe)?.height ?? probe.y - DECK_LIFT) - probe.y + DECK_LIFT;
       pitch = Math.max(pitch, Math.min(0.48, raised / 0.134));
     }
-    rot.copy(basis).multiply(temp.setFromAxisAngle(xAxis, pitch));
-    aim.copy(point).sub(sole.pivot(rot, flex));
+    rot.copy(basis).multiply(temp.setFromAxisAngle(xAxis, tip ? Math.max(0.245, pitch) : pitch));
+    aim.copy(point).sub(tip ? sole.end(rot, flex) : sole.pivot(rot, flex));
   };
 
+  // Predict the tread until a real event exists. Keep the toe behind
+  // the vertical face until the calf has lifted the shoe clear.
+  const arc = (
+    frame: AthleteFrame,
+    meta: Gait,
+    t: number,
+    end: number,
+    sole: Sole,
+    step: Step,
+    wide: number,
+    pitch: number,
+  ) => {
+    const { runner: r, track } = frame;
+    const { lane, landing: predicted } = stairPath(frame, meta.strideLen, t);
+    if (predicted.surface !== 'stairs' && !step) return;
+    const free = Math.max(-t, t - end);
+    const glide = 1 - smoothstep(free, 0, t < 0 ? 0.116 : 0.115);
+    if (!glide) return;
+    const forward = step?.forward ?? predicted.forward;
+    point.copy(step?.contact ?? treadPoint(lane, predicted, r.d - x * wide));
+    point.y = (floorContact(track.floor, point)?.height ?? point.y) + DECK_LIFT;
+    const tip = toeSupport(track.floor, point, forward, probe);
+    up.copy(step?.up ?? predicted.up).normalize();
+    front.copy(forward).normalize();
+    side.crossVectors(up, front).normalize();
+    q.setFromRotationMatrix(axes.makeBasis(side, up, front));
+    q.multiply(temp.setFromAxisAngle(xAxis, tip ? Math.max(0.245, pitch) : Math.max(0, pitch)));
+    rot.slerp(q, glide);
+    probe.copy(point).sub(tip ? sole.end(rot, flex) : sole.pivot(rot, flex));
+    probe.y += free * (t < 0 ? 1.62 : 2.42);
+    if (t < 0) probe.addScaledVector(front, free * (-meta.strideLen + 1.14));
+    else {
+      const lift = tip ? 1 : Math.min(1, Math.max(0, (point.y - r.worldPos.y) * -5));
+      const delay = lift * smoothstep(free, 0, 0.043);
+      probe.addScaledVector(front, -0.7 * free - 0.113 * delay);
+      probe.y += 0.121 * delay;
+    }
+    aim.lerp(probe, glide);
+  };
   const reach = leg.reach - 0.009;
   const limit = (plant: boolean) => {
     delta.subVectors(aim, hip);
@@ -128,10 +152,18 @@ const makeFoot = (root: THREE.Group, pelvis: THREE.Bone, shoes: Rack, sign: 'L' 
         const advance = meta.jog * 0.164 + toe - 0.53;
         aim.addScaledVector(side, (cross - x * 0.081) * weight);
         aim.addScaledVector(front, ((t > 0 ? -1 : 1) * advance + 0.13 * shift) * weight);
+        if (r.surface === 'stairs' && r.slope > 0.01) {
+          const next = step && step.foot === (left ? 'left' : 'right') ? step : undefined;
+          arc(frame, meta, t, end, sole, next, wide, pitch);
+          if (t > end)
+            aim.y +=
+              smoothstep(t - end, 0, 0.076) * 0.098 * (1 - smoothstep(t - end, 0.076, 0.128));
+        }
       }
     }
-    if (aim.y - r.worldPos.y < 0.392 || plant) {
-      const gap = sole.clearance(track.floor, aim, rot, flex, r.worldPos.y);
+    const stairs = r.surface === 'stairs' || event?.surface === 'stairs';
+    if (aim.y - r.worldPos.y < (stairs ? 0.536 : 0.392) || plant) {
+      const gap = sole.clearance(track.floor, aim, rot, flex, r.worldPos.y, stairs);
       if (Number.isFinite(gap)) aim.y += plant ? 0.0018 - gap : Math.max(0, 0.002 - gap);
     }
     if (aim.distanceToSquared(at) < 1e-12 && weight === 0) return;
@@ -148,9 +180,7 @@ export const soleController = (root: THREE.Group, shoes: Rack) => {
   return (frame: AthleteFrame) => {
     root.position.y = DECK_LIFT;
     const gait = computeBlendedStrideMeta(frame.speed, frame.runner.style);
-    const shift = stairTransfer(frame, gait);
-    pelvis.position.z += 0.88 * shift;
-    pelvis.position.y -= 0.122 * Math.max(shift, 0);
+    const shift = transfer(frame, gait.strideLen, pelvis);
     if (frame.runner.lastContact?.foot === 'right') {
       right(frame, gait, shift);
       left(frame, gait, shift);
