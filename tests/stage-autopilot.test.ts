@@ -6,6 +6,8 @@ import {
   compileTrack,
   createInitialSimState,
   DEFAULT_LOADOUT,
+  ensureRapierInit,
+  TrackPhysicsWorld,
   generateAiInput,
   generateAutopilotInput,
   SIM_HZ,
@@ -34,11 +36,13 @@ describe('Tier 1 — Coastal Shrine Technical Stage & Shortcut Autopilot', () =>
     expect(track.surfaceBreakdown.stairs).toBeGreaterThan(0);
   });
 
-  it('completes main route and every shortcut branch with zero stuck/NaN states', () => {
+  it('completes main route and every shortcut branch with zero stuck/NaN states', async () => {
     const parsed = parseStageDefinition(loadCoastalShrineJson());
     if (!parsed.ok) throw new Error(parsed.error.message);
     const track = compileTrack(parsed.value);
 
+    await ensureRapierInit();
+    const world = new TrackPhysicsWorld(track);
     const targets: (string | undefined)[] = [
       undefined,
       ...track.branchList.map((b) => b.id),
@@ -52,6 +56,7 @@ describe('Tier 1 — Coastal Shrine Technical Stage & Shortcut Autopilot', () =>
         rivalCount: 3,
       });
 
+      let maxSurfaceError = 0;
       let sawShortcut = forceBranch === undefined;
       for (let i = 0; i < SIM_HZ * 140; i++) {
         const inputs = new Map<RunnerId, InputFrame>();
@@ -71,6 +76,11 @@ describe('Tier 1 — Coastal Shrine Technical Stage & Shortcut Autopilot', () =>
         expect(Number.isFinite(player.worldPos.y)).toBe(true);
         expect(Number.isFinite(player.worldPos.z)).toBe(true);
 
+        const step = player.lastContact;
+        if (step?.tick === state.tick) {
+          const ground = world.queryGroundHeight(step.contact, -999);
+          maxSurfaceError = Math.max(maxSurfaceError, Math.abs(ground - step.contact.y - 0.02));
+        }
         if (
           forceBranch &&
           out.events.some(
@@ -84,6 +94,8 @@ describe('Tier 1 — Coastal Shrine Technical Stage & Shortcut Autopilot', () =>
 
       expect(state.raceFinished).toBe(true);
       expect(sawShortcut).toBe(true);
+      expect(maxSurfaceError).toBeLessThan(0.001);
     }
+    world.dispose();
   });
 });

@@ -7,7 +7,7 @@ const SURFACE_PARTICLE_COLORS: SurfaceTable<number> = {
   asphalt: 0xe2e8f0,
   dirt: 0xc28a52,
   turf: 0x4ade80,
-  shallow_water: 0x7dd3fc,
+  shallow_water: 0xa2efff,
   stairs: 0xe2d2b8,
 };
 
@@ -81,6 +81,7 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
   const mesh = new THREE.InstancedMesh(geo, mat, MAX_PARTICLES);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
   scene.add(mesh);
 
   const slots: ParticleSlot[] = [];
@@ -219,21 +220,23 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
 
       for (const ev of events) {
         if (ev.tag === 'footstep') {
-          const count = ev.surface === 'shallow_water' ? 7 : ev.surface === 'dirt' ? 5 : 4;
+          const wet = ev.surface === 'shallow_water';
+          const count = wet ? (ev.surfaceBoost ? 16 : 10) : ev.surface === 'dirt' ? 5 : 4;
           const { contact, forward } = ev;
           if (ev.surface === 'shallow_water') {
             const ripple = ripples[nextRipple]!;
             nextRipple = (nextRipple + 1) % ripples.length;
             ripple.position.copy(contact);
-            ripple.position.y += 0.035;
+            ripple.position.y += 0.079;
+            ripple.renderOrder = 2;
             ripple.quaternion.setFromUnitVectors(normal, scratchPos.copy(ev.up));
-            ripple.scale.setScalar(0.095);
+            ripple.scale.setScalar(ev.surfaceBoost ? 0.18 : 0.095);
             ripple.material.opacity = 0.85;
             ripple.visible = true;
           }
           spawnBurstInternal(
             contact.x,
-            contact.y + 0.02,
+            contact.y + (wet ? 0.075 : 0.02),
             contact.z,
             forward.x,
             forward.z,

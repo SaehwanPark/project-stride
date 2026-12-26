@@ -54,7 +54,7 @@ export const plantShoe = (rig: LegRig, runner: RunnerSnapshot, phase: number) =>
   scratch.set(0, -FOOT_SOLE_HEIGHT, 0.14).applyQuaternion(rotation);
   ankle
     .copy(step.contact)
-    .addScaledVector(up, step.surface === 'stairs' ? 0.038 : 0.032)
+    .addScaledVector(up, step.surface === 'stairs' ? 0.026 : 0.032)
     .sub(scratch);
   leg.getWorldPosition(hip);
 
@@ -103,7 +103,7 @@ export const clearSwing = (rig: LegRig, runner: RunnerSnapshot, planted: boolean
       0.051 * Math.abs(scratch.x) -
       FOOT_SOLE_HEIGHT * scratch.y +
       (scratch.z >= 0 ? -0.048 : 0.151) * scratch.z;
-    const clearance = runner.surface === 'stairs' ? 0.03 : 0.025;
+    const clearance = runner.surface === 'stairs' ? 0.085 + Math.max(0,runner.groundHeight - runner.worldPos.y) : 0.025;
     if (floor >= clearance) continue;
     const leg = left ? rig.legL : rig.legR;
     leg.getWorldPosition(hip);

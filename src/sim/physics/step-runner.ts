@@ -1,3 +1,5 @@
+import { floorPoint } from '../ground';
+import { stairLanding, treadPoint } from '../tread';
 import { SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared/index';
 import { stepDraft } from './drafting';
 import {
@@ -457,29 +459,33 @@ export const stepRunner = (
     const side = foot === 'left' ? -1 : 1;
     const braces = locomotion.tag === 'corner_lean' && locomotion.side !== side;
     const width = braces ? 0.11 + Math.abs(leanAngle) * 0.12 : 0.11;
-    const toe = trackToWorldPos(nextSample, nextD + side * width);
-    const forward = nextSample.forward;
+    const target = sampleTrackAt(track, nextBranchId, nextS + reach);
+    const lane = track.branches.get(nextBranchId)?.samples ?? track.samples;
+    const landing = target.surface === 'stairs' ? stairLanding(lane, target) : target;
+    const lateral = nextD + side * width;
+    const toe = landing.surface === 'stairs'
+      ? treadPoint(lane, landing, lateral)
+      : trackToWorldPos(landing, lateral);
     const previous = runner.lastContact?.tick ?? -1;
     const age = locomotion.tag === 'zone' ? ZONE_TICKS - locomotion.remainingTicks : -1;
     const zonePush = age >= ZONE_PUSH_TICK && previous < tick - age + ZONE_PUSH_TICK;
     const burstPush = aero.tag === 'slingshot_burst' &&
       previous < tick - (SLINGSHOT_TICKS - aero.remainingTicks);
+    const activeSkill = activeSkillTicks > 0 ? usedSkillIds[usedSkillIds.length - 1] : null;
     lastContact = {
       tag: 'footstep',
+      surfaceBoost: (landing.surface === 'shallow_water' && activeSkill === 'water_cleave')
+        || (landing.surface === 'stairs' && activeSkill === 'shrine_rhythm'),
       pushOff: launch ? 'start' : zonePush ? 'zone' : burstPush ? 'slingshot' : null,
       stance,
       shoeId: runner.stats.shoe.id,
       cycle: Math.floor(footstepHalfCycle / 2),
       foot,
-      up: nextSample.up,
-      forward,
-      contact: {
-        x: toe.x + forward.x * reach,
-        y: toe.y + forward.y * reach,
-        z: toe.z + forward.z * reach,
-      },
+      up: landing.up,
+      forward: landing.forward,
+      contact: floorPoint(track.floor, toe),
       runnerId: runner.id,
-      surface: nextSample.surface,
+      surface: landing.surface,
       intensity: clampRatio01(speed / 24),
       tick,
     };
@@ -501,7 +507,9 @@ export const stepRunner = (
   const smoothedYaw = lerpAngle(runner.headingYaw as number, targetYaw, clamp(16 * SIM_DT, 0, 1));
 
   const groundHeight =
-    ctx.groundHeightOverride !== undefined ? ctx.groundHeightOverride : nextSample.position.y;
+    ctx.groundHeightOverride ?? (nextSample.surface === 'stairs'
+      ? treadPoint(track.branches.get(nextBranchId)?.samples ?? track.samples, nextSample, nextD).y
+      : worldPos.y);
 
   return {
     runner: {
