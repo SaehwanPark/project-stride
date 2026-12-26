@@ -227,6 +227,8 @@ export interface DebugTelemetry {
   readonly rendererBackend: string;
   readonly recentEvents: readonly string[];
   readonly runnerCount: number;
+  readonly musicSources: number;
+  readonly arrangement: string;
   readonly activeRivalFootfalls: number;
   readonly visual?: DebugVisualMetrics;
 }

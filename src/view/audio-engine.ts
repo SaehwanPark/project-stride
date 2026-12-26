@@ -4,7 +4,14 @@ import { createEffortVoice } from './effort-voice';
 import { createFieldAudio } from './field-audio';
 import { RaceMix } from './race-mix';
 import { SIM_DT } from '@sim/constants';
-import type { DomainEvent, WorldSnapshot } from '@shared/index';
+import type { ScoreScene } from './score';
+import {
+  AUDIO_CHANNELS,
+  type AudioChannel,
+  type AudioLevels,
+  type DomainEvent,
+  type WorldSnapshot,
+} from '@shared/index';
 
 import { createFootfalls } from './footfalls';
 
@@ -13,6 +20,11 @@ export interface AudioEngine {
   reset(): void;
   setMuted(muted: boolean): void;
   readonly activeRivals: number;
+  readonly musicSources: number;
+  readonly arrangement: string;
+  readonly levels: AudioLevels;
+  setLevel(channel: AudioChannel, value: number): void;
+  setScene(scene: ScoreScene): void;
   readonly isMuted: boolean;
   update(snapshot: WorldSnapshot, events: readonly DomainEvent[], track?: CompiledTrack): void;
   dispose(): void;
@@ -29,8 +41,15 @@ export const createAudioEngine = (): AudioEngine => {
   let field: ReturnType<typeof createFieldAudio> | null = null;
   let voice: ReturnType<typeof createEffortVoice> | null = null;
   let muted = false;
+  let scene: ScoreScene = 'garage';
+  const levels = { master: 90, effects: 100, music: 77, voice: 100 };
+  const valid = (v: number) => Number.isFinite(v) && v >= 0 && v <= 100;
   try {
     muted = localStorage.getItem('stride.muted') === '1';
+    for (const channel of AUDIO_CHANNELS) {
+      const stored = localStorage.getItem('stride.volume.' + channel);
+      if (stored !== null && valid(Number(stored))) levels[channel] = Number(stored);
+    }
   } catch {
     /* Storage is optional. */
   }
@@ -45,7 +64,8 @@ export const createAudioEngine = (): AudioEngine => {
       playFootstep = createFootfalls(ctx);
       field = createFieldAudio(playFootstep);
       voice = createEffortVoice(ctx);
-      mix.master.gain.value = muted ? 0 : 1;
+      mix.setLevels(levels, muted, true);
+      mix.score.setScene(scene);
     } catch {
       void ctx?.close();
       ctx = null;
@@ -99,6 +119,29 @@ export const createAudioEngine = (): AudioEngine => {
       field?.reset();
       mix?.reset();
     },
+    get levels() {
+      return { ...levels };
+    },
+    get musicSources() {
+      return mix?.score.sources ?? 0;
+    },
+    get arrangement() {
+      return mix?.score.arrangement ?? 'silent';
+    },
+    setLevel(channel, value) {
+      if (!valid(value)) return;
+      levels[channel] = value;
+      mix?.setLevels(levels, muted);
+      try {
+        localStorage.setItem('stride.volume.' + channel, String(value));
+      } catch {
+        /* In-memory changes work with storage disabled. */
+      }
+    },
+    setScene(next) {
+      scene = next;
+      mix?.score.setScene(next);
+    },
     setMuted(nextMuted) {
       if (muted === nextMuted) return;
       muted = nextMuted;
@@ -107,7 +150,7 @@ export const createAudioEngine = (): AudioEngine => {
         field?.reset();
         mix?.reset();
       }
-      if (mix && ctx) mix.master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.008);
+      mix?.setLevels(levels, muted);
       try {
         localStorage.setItem('stride.muted', muted ? '1' : '0');
       } catch {
@@ -125,10 +168,11 @@ export const createAudioEngine = (): AudioEngine => {
       const player = snapshot.runners.find((r) => r.isPlayer);
       if (!player) return;
 
+      mix.score.follow(player, snapshot.elapsedSec);
       const place = track && sceneryAt(track, player);
       mix.rush(player.speed, player.aero.tag === 'drafting', place?.forest, place?.coast);
 
-      voice?.update(player, mix.effects);
+      voice?.update(player, mix.voice);
 
       // Low stamina / bonk heartbeat cue
       const stamRatio = (player.stamina as number) / Math.max(1, player.staminaMax as number);
@@ -151,7 +195,7 @@ export const createAudioEngine = (): AudioEngine => {
         if (ev.tag === 'footstep') {
           if (ev.runnerId === player.id) {
             playFootstep?.(ev, mix.effects, when, ev.pushOff ? 1.56 : 1);
-            if (ev.pushOff === 'zone') voice?.shout(mix.effects, when);
+            if (ev.pushOff === 'zone') voice?.shout(mix.voice, when);
           } else field?.strike(ev, snapshot, player, mix.effects, when);
         } else if (ev.tag === 'zone_activated' && ev.runnerId === player.id) {
           mix.focus(when);

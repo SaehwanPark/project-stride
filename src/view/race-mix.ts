@@ -1,8 +1,15 @@
+import type { AudioLevels } from '@shared/index';
+import { createScore } from './score';
 import { createLandscapeAudio } from './scenery';
 /** One wind source per context. Only the transient bus is replaced on a seek. */
 export class RaceMix {
   readonly landscape: ReturnType<typeof createLandscapeAudio>;
   readonly master: GainNode;
+  readonly score: ReturnType<typeof createScore>;
+  private readonly fxLevel: GainNode;
+  private readonly musicLevel: GainNode;
+  private readonly voiceLevel: GainNode;
+  private voiceBus: GainNode | null = null;
   private readonly environment: GainNode;
   private readonly wind: GainNode;
   private readonly filter: BiquadFilterNode;
@@ -11,8 +18,15 @@ export class RaceMix {
   constructor(readonly ctx: AudioContext) {
     this.master = ctx.createGain();
     this.master.connect(ctx.destination);
+    this.fxLevel = ctx.createGain();
+    this.musicLevel = ctx.createGain();
+    this.voiceLevel = ctx.createGain();
+    this.fxLevel.connect(this.master);
+    this.musicLevel.connect(this.master);
+    this.voiceLevel.connect(this.master);
+    this.score = createScore(ctx, this.musicLevel);
     this.environment = ctx.createGain();
-    this.environment.connect(this.master);
+    this.environment.connect(this.fxLevel);
     this.landscape = createLandscapeAudio(ctx, this.environment);
     this.wind = ctx.createGain();
     this.wind.gain.value = 0;
@@ -45,9 +59,29 @@ export class RaceMix {
   get effects(): GainNode {
     if (!this.bus) {
       this.bus = this.ctx.createGain();
-      this.bus.connect(this.master);
+      this.bus.connect(this.fxLevel);
     }
     return this.bus;
+  }
+
+  get voice(): GainNode {
+    if (!this.voiceBus) {
+      this.voiceBus = this.ctx.createGain();
+      this.voiceBus.connect(this.voiceLevel);
+    }
+    return this.voiceBus;
+  }
+
+  setLevels(levels: AudioLevels, muted: boolean, instant = false) {
+    const adjust = (node: GainNode, level: number) => {
+      const value = level / 100;
+      if (instant) node.gain.value = value;
+      else node.gain.setTargetAtTime(value, this.ctx.currentTime, 0.008);
+    };
+    adjust(this.master, muted ? 0 : levels.master);
+    adjust(this.voiceLevel, levels.voice);
+    adjust(this.musicLevel, levels.music);
+    adjust(this.fxLevel, levels.effects);
   }
 
   rush(speed: number, drafting: boolean, forest = 0, coast = 0): void {
@@ -67,6 +101,7 @@ export class RaceMix {
   }
 
   focus(at: number): void {
+    this.score.focus(at);
     const gain = this.environment.gain;
     gain.cancelScheduledValues(at);
     gain.setValueAtTime(1, at);
@@ -82,12 +117,12 @@ export class RaceMix {
     this.environment.gain.setValueAtTime(1, t);
     this.wind.gain.cancelScheduledValues(t);
     this.wind.gain.setTargetAtTime(0, t, 0.025);
-    if (this.bus) {
-      // Scheduled tails stay on a retired bus even if the next race starts immediately.
-      this.bus.gain.setTargetAtTime(0, t, 0.006);
-      const retired = this.bus;
-      this.bus = null;
+    // Scheduled tails stay on retired buses even when retry follows immediately.
+    for (const retired of [this.bus, this.voiceBus]) {
+      if (!retired) continue;
+      retired.gain.setTargetAtTime(0, t, 0.006);
       setTimeout(() => retired.disconnect(), 80);
     }
+    this.bus = this.voiceBus = null;
   }
 }

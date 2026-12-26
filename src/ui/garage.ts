@@ -1,6 +1,7 @@
 import './garage.css';
 import { courseDetails } from './garage-details';
 import { asShoeId, asSkillId } from '@shared/branded';
+import { AUDIO_CHANNELS, type AudioChannel, type AudioLevels } from '@shared/index';
 import type { ResolvedStats, StyleTag, TuningError, TuningLoadout } from '@shared/index';
 import {
   resolveTuning,
@@ -27,6 +28,9 @@ const formatTuningError = (error: TuningError): string => {
 export interface GarageCallbacks {
   readonly onStartRace: (loadout: TuningLoadout) => void;
   readonly onLoadoutChange: (loadout: TuningLoadout) => void;
+  readonly audioSettings: () => { levels: AudioLevels; muted: boolean };
+  readonly onMute: (muted: boolean) => void;
+  readonly onLevel: (channel: AudioChannel, level: number) => void;
   readonly reducedMotion: boolean;
   readonly onMotionChange: (reduced: boolean) => void;
   readonly previewRunning: boolean;
@@ -39,6 +43,7 @@ export interface GarageCallbacks {
 export interface GarageOverlayHandle {
   readonly element: HTMLElement;
   setOpen(open: boolean): void;
+  syncMute(muted: boolean): void;
   updateTrack(track: CompiledTrack, bestTimeSec: number | null): void;
   setLoadout(loadout: TuningLoadout): void;
   dispose(): void;
@@ -92,6 +97,23 @@ export const createGarageOverlay = (
       </div>`;
   };
 
+  const soundOptions = () => {
+    const { levels, muted } = callbacks.audioSettings();
+    const names = { master: '전체', effects: '효과', music: '음악', voice: '보이스' };
+    return `<div class="mix-panel">
+      <label class="mix-mute">
+        <input type="checkbox" name="mute" ${muted ? 'checked' : ''}>음소거 <kbd>M</kbd>
+      </label>
+      ${AUDIO_CHANNELS.map(
+        (channel) => `<label class="mix-channel">
+        <span>${names[channel]}</span>
+        <input type="range" min="0" max="100" value="${levels[channel]}" data-channel="${channel}">
+        <output>${levels[channel]}%</output>
+      </label>`,
+      ).join('')}
+    </div>`;
+  };
+
   const renderChoices = () => {
     if (panel === 0) {
       return (['balanced', 'pitch', 'stride'] as StyleTag[])
@@ -123,7 +145,7 @@ export const createGarageOverlay = (
       </label>`,
       ).join('');
     if (panel === 4)
-      return `<label class="kit-option">
+      return `${soundOptions()}<label class="kit-option">
         <input type="checkbox" name="reduced-motion" ${reducedMotion ? 'checked' : ''}>
         <span><strong>움직임 감소</strong><small>카메라 흔들림과 추가 시야 확장, 잔상 효과를 끕니다.</small></span>
       </label>`;
@@ -248,9 +270,18 @@ export const createGarageOverlay = (
         break;
     }
   });
+  root.addEventListener('input', (event) => {
+    const el = event.target;
+    if (!(el instanceof HTMLInputElement)) return;
+    const channel = AUDIO_CHANNELS.find((c) => c === el.dataset.channel);
+    if (!channel) return;
+    callbacks.onLevel(channel, el.valueAsNumber);
+    el.closest('label')!.querySelector('output')!.textContent = el.value + '%';
+  });
   root.addEventListener('change', (event) => {
     const el = event.target;
     if (!(el instanceof HTMLInputElement)) return;
+    if (el.name === 'mute') callbacks.onMute(el.checked);
     if (el.name === 'reduced-motion') {
       reducedMotion = el.checked;
       callbacks.onMotionChange(reducedMotion);
@@ -295,7 +326,7 @@ export const createGarageOverlay = (
             ? tabs.length - 1
             : panel + (event.key === 'ArrowLeft' ? -1 : 1),
       );
-    } else if (event.key === 'Enter' && !target.closest('button,details')) {
+    } else if (event.key === 'Enter' && !target.closest('button,details,.mix-panel')) {
       event.preventDefault();
       launch();
     }
@@ -306,6 +337,10 @@ export const createGarageOverlay = (
     element: root,
     setOpen(open) {
       root.classList.toggle('hidden', !open);
+    },
+    syncMute(muted) {
+      const toggle = root.querySelector<HTMLInputElement>('[name="mute"]');
+      if (toggle) toggle.checked = muted;
     },
     updateTrack(nextTrack, best) {
       track = nextTrack;

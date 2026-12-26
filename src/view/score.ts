@@ -56,7 +56,8 @@ export const createScore = (ctx: AudioContext, output: AudioNode) => {
     if (active === next) return;
     active = next;
     const now = ctx.currentTime;
-    const response = next === 'pass' || next === 'silent' ? 0.035 : next === 'launch' ? 0.063 : 0.23;
+    const response =
+      next === 'pass' || next === 'silent' ? 0.035 : next === 'launch' ? 0.063 : 0.23;
     gains.forEach(({ gain }, i) => {
       gain.cancelScheduledValues(now);
       gain.setTargetAtTime(levels[next][i]!, now, response);
@@ -65,8 +66,12 @@ export const createScore = (ctx: AudioContext, output: AudioNode) => {
   };
 
   return {
-    get sources() { return sources; },
-    get arrangement() { return active; },
+    get sources() {
+      return sources;
+    },
+    get arrangement() {
+      return active;
+    },
     setScene(next: ScoreScene) {
       scene = next;
       duck.gain.cancelScheduledValues(ctx.currentTime);
