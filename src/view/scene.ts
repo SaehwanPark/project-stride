@@ -126,7 +126,7 @@ export const createBasicScene = (
   scene.add(rimLight.target);
 
   // High-threshold selective HDR bloom (ONLY sun disc, lanterns & Zone energy glow — NO white haze!)
-  const cast = new URLSearchParams(window.location.search).get('cast');
+  const cast = new URLSearchParams(window.location.search).get('cast') ?? 'atelier';
   // Resolve thin lashes and facial line work before the depth-of-field pass.
   // Native high-DPI views already have enough coverage.
   const sceneRatio = (width: number, height: number): number => {
