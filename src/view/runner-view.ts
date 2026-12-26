@@ -36,7 +36,6 @@ import {
   createHairStrandAtlas1024,
   createMetalMatCapTexture,
   createOutfitAtlas2048,
-  createShoeOutsoleAtlas1024,
   createSoftContactShadowTexture,
 } from './mtoon-materials';
 import {
@@ -229,19 +228,10 @@ const makeSculptedLathe = (
   return geo;
 };
 
-/**
- * Curated vibrant Uma Musume-inspired hair palettes per runner index
- * so the starting pack immediately reads as a diverse anime ensemble cast!
- */
-const HAIR_PALETTES: readonly number[] = [
-  0x1a7f9c, // 0 Player: vibrant jewel sea-teal
-  0x5c2036, // 1 Rival: rich wine-crimson
-  0x6b4328, // 2 Rival: warm chestnut
-  0x52348c, // 3 Rival: royal twilight violet
-  0x1c3168, // 4 Rival: deep midnight sapphire
-  0x9a5426, // 5 Rival: sunlit cinnamon-amber
-  0x455874, // 6 Rival: cool slate-silver
-  0x8c2a5e, // 7 Rival: berry-rose plum
+// Grid position fixes a runner's colour, even after a change of leader.
+const HAIR_PALETTES = [
+  0x273467, 0x702135, 0x924320, 0x40225d,
+  0x192847, 0xc37025, 0x66798d, 0x822754,
 ];
 
 /**
@@ -849,19 +839,16 @@ const buildArticulatedRig = (
   const hairMc = getSharedHairMatCap();
 
   const baseColor = new THREE.Color(colorHex);
-  const athlete = bibNumber <= 2;
-  const hairHex = bibNumber === 2 ? 0x702135 : athlete
-    ? 0x273467 : HAIR_PALETTES[archetypeIndex % HAIR_PALETTES.length]!;
-  const sockHex = 0x202742;
+  const hairHex = HAIR_PALETTES[archetypeIndex % HAIR_PALETTES.length]!;
+  const sockHex = bibNumber === 5 || bibNumber === 7 ? 0xe3edfa : 0x202742;
   const goldHex = 0xfbbf24;
 
   // High-resolution procedural atlases
   const faceTex = createAnimeFaceAtlas1024(colorHex);
   const hairTex = createHairStrandAtlas1024(hairHex);
   const outfitTex = createOutfitAtlas2048(colorHex, accentHex);
-  const soleTex = createShoeOutsoleAtlas1024(accentHex);
   const bibTex = createCrispBibTexture(bibNumber, accentHex, colorHex);
-  ownedTextures.push(faceTex, hairTex, outfitTex, soleTex, bibTex);
+  ownedTextures.push(faceTex, hairTex, outfitTex, bibTex);
 
   const primaryMat = createAnimeMToonMaterial(colorHex, 'cloth', { transparent, opacity });
   const skirtMat = createAnimeMToonMaterial(0xffffff, 'cloth', {
@@ -891,17 +878,6 @@ const buildArticulatedRig = (
     transparent,
     opacity,
     side: THREE.DoubleSide,
-  });
-  const shoeMat = createAnimeMToonMaterial(accentHex, 'cloth', {
-    transparent,
-    opacity,
-    emissiveBoost: isGhost ? 0.35 : 0.0,
-  });
-  const soleMat = createAnimeMToonMaterial(0xffffff, 'shoe_sole', {
-    map: soleTex,
-    matcap: metalMc,
-    transparent,
-    opacity,
   });
   const faceExpr = new THREE.Vector4();
   const faceMat = createAnimeMToonMaterial(0xffffff, 'face', {
@@ -1057,11 +1033,6 @@ const buildArticulatedRig = (
   const frontPlacket = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.24, 0.014), whiteMat);
   frontPlacket.position.set(0, 0.16, 0.126);
   chest.add(frontPlacket);
-  for (let b = 0; b < 3; b++) {
-    const btn = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 6), goldMat);
-    btn.position.set(0, 0.095 + b * 0.068, 0.136);
-    if (!athlete) chest.add(btn);
-  }
 
   // Tapered white sailor collar & shoulder capelet + gold braid epaulettes!
   const collarGeo = makeSculptedLathe(
@@ -1259,8 +1230,8 @@ const buildArticulatedRig = (
     chest.add(upper);
     return { upper, lower };
   };
-  const armLPair = makeArm(athlete ? 1 : -1);
-  const armRPair = makeArm(athlete ? -1 : 1);
+  const armLPair = makeArm(1);
+  const armRPair = makeArm(-1);
 
   // Sculpted Athletic Legs + Sleek Running Sneaker with Metallic Forefoot Spikes!
   const makeLeg = (
@@ -1342,56 +1313,6 @@ const buildArticulatedRig = (
     const foot = new THREE.Group();
     foot.position.y = -LEG_SHIN_LEN;
 
-    if (!athlete) {
-      const shoeUpper = new THREE.Mesh(getSharedShoeGeo(), shoeMat);
-      shoeUpper.castShadow = !isGhost;
-      addChromaticOutline(shoeUpper, accentHex, 'cloth', isGhost, 0.75);
-      foot.add(shoeUpper);
-
-      // Crisp racing swoosh stripe hugging both sides of shoe upper
-      for (const s of [-1, 1]) {
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.015, 0.11), whiteMat);
-        stripe.position.set(s * 0.046, -0.006, 0.048);
-        stripe.rotation.x = -0.16;
-        foot.add(stripe);
-      }
-
-      // Raised molded white collar & athletic heel cushion
-      const ankleCollar = new THREE.Mesh(
-        new THREE.TorusGeometry(0.036, 0.009, 8, 14),
-        whiteMat,
-      );
-      ankleCollar.rotation.x = Math.PI / 2 - 0.16;
-      ankleCollar.position.set(0, 0.032, -0.004);
-      foot.add(ankleCollar);
-
-      const laces = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.01, 0.056), goldMat);
-      laces.position.set(0, 0.036, 0.068);
-      laces.rotation.x = 0.36;
-      foot.add(laces);
-
-      // High-contrast spiked outsole plate facing downward (-Y)
-      const outsole = new THREE.Mesh(new THREE.PlaneGeometry(0.088, 0.212), soleMat);
-      outsole.rotation.x = Math.PI / 2;
-      outsole.position.set(0, -FOOT_SOLE_HEIGHT + 0.006, 0.054);
-      foot.add(outsole);
-
-      // Physical metallic forefoot spike studs that glint during heel recovery!
-      const studGeo = new THREE.ConeGeometry(0.008, 0.018, 6);
-      for (const [sx, sz] of [
-        [-0.025, 0.115],
-        [0.025, 0.115],
-        [0, 0.14],
-        [-0.027, 0.072],
-        [0.027, 0.072],
-      ] as const) {
-        const stud = new THREE.Mesh(studGeo, goldMat);
-        stud.rotation.x = Math.PI;
-        stud.position.set(sx, -FOOT_SOLE_HEIGHT - 0.002, sz);
-        foot.add(stud);
-      }
-
-    }
     const toe = new THREE.Object3D();
     toe.position.set(0, -FOOT_SOLE_HEIGHT, 0.14);
     foot.add(toe);
@@ -1401,11 +1322,11 @@ const buildArticulatedRig = (
     hips.add(thigh);
     return { thigh, shin, foot, toe };
   };
-  const legLPair = makeLeg(athlete ? 1 : -1);
-  const legRPair = makeLeg(athlete ? -1 : 1);
+  const legLPair = makeLeg(1);
+  const legRPair = makeLeg(-1);
   let equip: ReturnType<typeof shoeRack> | undefined;
-  if (athlete) {
-    // The lead pair use team-coloured track kits and different hair silhouettes.
+  {
+    // All competitors share the running rig, including the shoe contact points.
     for (const part of [earLeft, earRight, tailRoot, backBow, frontRibbon, skirtMesh, petticoatMesh,
       beltBuckle, beltTrim, frontPlacket, collarTrim, ribbonLeft, ribbonRight, ribbonKnot]) {
       part.visible = false;
@@ -1415,7 +1336,31 @@ const buildArticulatedRig = (
       lock.pivot.scale.set(0.72, 0.54, 0.76);
     }
     const tie = hairPivots[0]?.pivot;
-    if (tie && bibNumber !== 2) {
+    if (bibNumber === 3) {
+      tie?.scale.set(1.05, 0.39, 0.64);
+    } else if (bibNumber === 5 || bibNumber === 6) {
+      // Single high knot or paired low knots.
+      for (const lock of hairPivots) {
+        lock.pivot.visible = false;
+        const knot = new THREE.Mesh(new THREE.SphereGeometry(bibNumber === 5 ? 0.108 : 0.082, 16, 12), hairMat);
+        knot.position.set(lock.pivot.position.x, bibNumber === 5 ? 0.323 : 0.16, -0.105);
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.073, 0.013, 6, 16), primaryMat);
+        band.position.z = 0.04;
+        knot.add(band);
+        head.add(knot);
+      }
+    } else if (bibNumber === 7) {
+      tie?.scale.set(0.88, 0.22, 0.51);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.172, 0.165, 0.055, 24, 1, true), primaryMat);
+      band.position.y = 0.195;
+      band.scale.z = 1.08;
+      head.add(band);
+    } else if (bibNumber === 8 && hairPivots[1]) {
+      const tail = hairPivots[1].pivot;
+      tail.position.x *= -1;
+      tail.scale.set(-1.14, 1.04, 1.22);
+    }
+    if (tie && bibNumber === 1) {
       for (const strip of [ribbonLeft, ribbonRight]) {
         strip.visible = true;
         strip.scale.set(0.7, 0.68, 0.49);
@@ -1588,6 +1533,7 @@ export const createRunnerViewPool = (
   scene.add(ghostRig.root);
   let loadedVrmCount = 0;
 
+  const previewVrm = new URLSearchParams(window.location.search).get('cast') === 'vrm';
   const attachBundledVrm = (rig: ArticulatedRig): void => {
     if (rig.vrmLoadStarted || rig.root === ghostRig.root) return;
     rig.vrmLoadStarted = true;
@@ -1634,7 +1580,7 @@ export const createRunnerViewPool = (
     scene.add(rig.root);
     rig.bodyPivot.traverse((part) => part.layers.enable(WATER_LAYER));
     rigs.set(r.id, rig);
-    if (bib > 2) attachBundledVrm(rig);
+    if (previewVrm && bib > 2) attachBundledVrm(rig);
     return rig;
   };
 
