@@ -102,10 +102,12 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
     const shoes = mountShoes(root, library.value.scene);
     const mixer = new THREE.AnimationMixer(root);
     const sample = createStride(root, mixer, glb.animations);
-    if (!shoes || !sample || !root.getObjectByName('Head')) {
+    const head = root.getObjectByName('Head');
+    if (!shoes || !sample || !head) {
       release(root);
       return null;
     }
+    const crownOffset = head.getWorldPosition(new THREE.Vector3()).y - 1.42;
     root.traverse((part) => {
       part.layers.enable(WATER_LAYER);
       if (!(part instanceof THREE.SkinnedMesh)) return;
@@ -113,7 +115,7 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
       part.frustumCulled = false;
       const material = part.material;
       if (material instanceof THREE.MeshStandardMaterial) {
-        part.material = paintAthlete(material);
+        part.material = paintAthlete(material, crownOffset);
         material.dispose();
       }
     });

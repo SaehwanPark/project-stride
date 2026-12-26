@@ -108,6 +108,8 @@ def row(rig, frame, core, limbs, plume):
     "Neck": rib.inverted() @ neck,
     "Head": neck.inverted() @ head,
   }
+  if rig.get("bob"):
+    plume = {k: tuple(0.19 * a for a in angles) for k, angles in plume.items()}
   rot.update(plume)
   for (s, d), (foot, hand) in zip(SIDES, limbs):
     leg_rot = leg(hip, h, z, d, foot, *lengths(rig))
