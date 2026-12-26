@@ -141,10 +141,12 @@ const bootstrap = async (): Promise<void> => {
     if (event.code === 'KeyM' && !event.repeat && !event.metaKey && !event.ctrlKey &&
         !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)) {
       audio.setMuted(!audio.isMuted);
+      garage.syncMute(audio.isMuted);
     }
   });
   document.addEventListener('visibilitychange', () => {
     audio.reset();
+    audio.setScene(document.hidden ? 'silent' : mode);
     keys.clear();
     mouseButtons.left = mouseButtons.right = false;
   });
@@ -235,6 +237,9 @@ const bootstrap = async (): Promise<void> => {
     {
       previewRunning,
       reducedMotion,
+      audioSettings: () => ({ levels: audio.levels, muted: audio.isMuted }),
+      onLevel: (channel, value) => audio.setLevel(channel, value),
+      onMute: (muted) => audio.setMuted(muted),
       onMotionChange: (reduce) => {
         reducedMotion = reduce;
         try {
@@ -273,6 +278,7 @@ const bootstrap = async (): Promise<void> => {
 
   const syncOverlays = (): void => {
     audio.reset();
+    audio.setScene(document.hidden ? 'silent' : mode);
     garage.setOpen(mode === 'garage');
     hud.setVisible(mode === 'running');
     replayBar.classList.toggle('hidden', mode !== 'broadcast_replay');
@@ -670,6 +676,8 @@ const bootstrap = async (): Promise<void> => {
       rendererBackend: sceneHandle.backendName,
       recentEvents,
       runnerCount: snap.runners.length,
+      musicSources: audio.musicSources,
+      arrangement: audio.arrangement,
       activeRivalFootfalls: audio.activeRivals,
       visual: vis.runner
         ? {
