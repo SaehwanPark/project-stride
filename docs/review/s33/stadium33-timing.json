@@ -1,0 +1,672 @@
+{
+  "win": {
+    "seed": 20261362,
+    "equipment": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "inputs": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1488,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1502,
+        "throttle": 1,
+        "steer": -1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ],
+    "keys": 2170,
+    "inputDifferences": 0,
+    "events": [
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 1360
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 1401
+      },
+      {
+        "tag": "slingshot_triggered",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "side": -1,
+        "tick": 1492
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 6,
+        "tick": 1555
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1567
+      }
+    ],
+    "shots": [
+      {
+        "startTick": 1280,
+        "endTick": 1401,
+        "angle": "chase",
+        "reason": "추격",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1280
+      },
+      {
+        "startTick": 1401,
+        "endTick": 1492,
+        "angle": "draft_track",
+        "reason": "바람막이",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1401
+      },
+      {
+        "startTick": 1492,
+        "endTick": 1517,
+        "angle": "draft_track",
+        "reason": "슬링샷",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1401
+      },
+      {
+        "startTick": 1517,
+        "endTick": 1590,
+        "angle": "side_track",
+        "reason": "슬링샷",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1517
+      },
+      {
+        "startTick": 1590,
+        "endTick": 1685,
+        "angle": "low_hero",
+        "reason": "ZONE",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1590
+      },
+      {
+        "startTick": 1685,
+        "endTick": 1912,
+        "angle": "chase",
+        "reason": "대열",
+        "priority": 9,
+        "focusRunnerId": "player"
+      }
+    ],
+    "movies": [
+      {
+        "n": 707,
+        "seconds": 11.95,
+        "maxIntervalMs": 83.3
+      },
+      {
+        "n": 1542,
+        "seconds": 25.682,
+        "maxIntervalMs": 16.7
+      }
+    ],
+    "live": {
+      "painted": 632,
+      "ticks": 632,
+      "worstGapMs": 21.5
+    },
+    "broadcast": {
+      "painted": 632,
+      "ticks": 632,
+      "worstGapMs": 17.7
+    },
+    "all": {
+      "painted": 1489,
+      "ticks": 1406,
+      "worstGapMs": 23
+    },
+    "rankMismatches": 0,
+    "hudAt": [
+      [
+        1300,
+        8,
+        8,
+        false,
+        ""
+      ],
+      [
+        1419,
+        8,
+        8,
+        false,
+        ""
+      ],
+      [
+        1441,
+        8,
+        8,
+        false,
+        ""
+      ],
+      [
+        1492,
+        8,
+        8,
+        false,
+        "≫/SLINGSHOT/바람막이 돌파!"
+      ],
+      [
+        1555,
+        6,
+        6,
+        true,
+        "≫/SLINGSHOT/바람막이 돌파!"
+      ],
+      [
+        1567,
+        6,
+        6,
+        true,
+        "★/ZONE ACTIVE/초집중 질주!"
+      ],
+      [
+        1575,
+        6,
+        6,
+        true,
+        "★/ZONE ACTIVE/초집중 질주!"
+      ],
+      [
+        1578,
+        6,
+        6,
+        true,
+        "★/ZONE ACTIVE/초집중 질주!"
+      ],
+      [
+        1642,
+        1,
+        1,
+        true,
+        "★/ZONE ACTIVE/초집중 질주!"
+      ],
+      [
+        1681,
+        1,
+        1,
+        true,
+        "★/ZONE ACTIVE/초집중 질주!"
+      ],
+      [
+        1783,
+        2,
+        2,
+        false,
+        ""
+      ]
+    ],
+    "paths": [
+      {
+        "run": "result",
+        "mode": "finished",
+        "seed": 20261362,
+        "tick": 4035,
+        "pb": 67.25,
+        "matches": true,
+        "storage": true,
+        "tape": [
+          4035,
+          1,
+          67.25
+        ],
+        "played": 0,
+        "wait": 0,
+        "duration": 0,
+        "hud": false,
+        "result": true
+      },
+      {
+        "run": "short",
+        "mode": "finished",
+        "seed": 20261362,
+        "tick": 4035,
+        "pb": 67.25,
+        "matches": true,
+        "storage": true,
+        "tape": [
+          4035,
+          1,
+          67.25
+        ],
+        "played": 1438,
+        "wait": 50,
+        "duration": 1488,
+        "hud": false,
+        "result": true
+      },
+      {
+        "run": "esc",
+        "mode": "finished",
+        "seed": 20261362,
+        "tick": 4035,
+        "pb": 67.25,
+        "matches": true,
+        "storage": true,
+        "tape": [
+          4035,
+          1,
+          67.25
+        ],
+        "played": 107,
+        "wait": 0,
+        "duration": 4085,
+        "hud": false,
+        "result": true
+      },
+      {
+        "run": "return",
+        "mode": "finished",
+        "seed": 20261362,
+        "tick": 4035,
+        "pb": 67.25,
+        "matches": true,
+        "storage": true,
+        "tape": [
+          4035,
+          1,
+          67.25
+        ],
+        "played": 109,
+        "wait": 0,
+        "duration": 4085,
+        "hud": false,
+        "result": true
+      },
+      {
+        "run": "retry",
+        "mode": "running",
+        "seed": 20261499,
+        "tick": 149,
+        "pb": 67.25,
+        "matches": false,
+        "storage": true,
+        "tape": null,
+        "played": 109,
+        "wait": 0,
+        "duration": 4085,
+        "hud": true,
+        "result": false
+      }
+    ],
+    "errors": [],
+    "videoRetake": {
+      "keysVerified": 2143,
+      "inputDifferences": 0,
+      "samples": 718,
+      "seconds": 11.95,
+      "maxIntervalMs": 16.7
+    }
+  },
+  "loss": {
+    "seed": 20261362,
+    "equipment": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "inputs": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1440,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1454,
+        "throttle": 1,
+        "steer": -1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ],
+    "keys": 2116,
+    "inputDifferences": 0,
+    "events": [
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_7",
+        "tick": 1360
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 1401
+      },
+      {
+        "tag": "draft_lost",
+        "runnerId": "player",
+        "tick": 1441
+      },
+      {
+        "tag": "zone_activated",
+        "runnerId": "player",
+        "tick": 1567
+      },
+      {
+        "tag": "slipstream_locked",
+        "runnerId": "player",
+        "targetId": "rival_1",
+        "tick": 1575
+      },
+      {
+        "tag": "overtake",
+        "passerId": "player",
+        "passedId": "rival_1",
+        "newRank": 5,
+        "tick": 1642
+      }
+    ],
+    "shots": [
+      {
+        "startTick": 1270,
+        "endTick": 1391,
+        "angle": "chase",
+        "reason": "추격",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1270
+      },
+      {
+        "startTick": 1391,
+        "endTick": 1441,
+        "angle": "draft_track",
+        "reason": "바람막이",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1391
+      },
+      {
+        "startTick": 1441,
+        "endTick": 1567,
+        "angle": "draft_track",
+        "reason": "추종 이탈",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1391
+      },
+      {
+        "startTick": 1567,
+        "endTick": 1604,
+        "angle": "draft_track",
+        "reason": "ZONE 재추격",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1391
+      },
+      {
+        "startTick": 1604,
+        "endTick": 1677,
+        "angle": "side_track",
+        "reason": "ZONE 재추격",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1604
+      },
+      {
+        "startTick": 1677,
+        "endTick": 1772,
+        "angle": "low_hero",
+        "reason": "추월 성공",
+        "priority": 9,
+        "focusRunnerId": "player",
+        "rivalId": "rival_1",
+        "lensStartTick": 1677
+      },
+      {
+        "startTick": 1772,
+        "endTick": 1902,
+        "angle": "chase",
+        "reason": "대열",
+        "priority": 9,
+        "focusRunnerId": "player"
+      }
+    ],
+    "movies": [
+      {
+        "n": 718,
+        "seconds": 11.95,
+        "maxIntervalMs": 16.7
+      },
+      {
+        "n": 1542,
+        "seconds": 25.682,
+        "maxIntervalMs": 16.7
+      }
+    ],
+    "live": {
+      "painted": 632,
+      "ticks": 632,
+      "worstGapMs": 18
+    },
+    "broadcast": {
+      "painted": 632,
+      "ticks": 632,
+      "worstGapMs": 17.7
+    },
+    "all": {
+      "painted": 1489,
+      "ticks": 1412,
+      "worstGapMs": 25.5
+    },
+    "rankMismatches": 0,
+    "hudAt": [
+      [
+        1300,
+        8,
+        8,
+        false,
+        ""
+      ],
+      [
+        1419,
+        8,
+        8,
+        false,
+        ""
+      ],
+      [
+        1441,
+        8,
+        8,
+        false,
+        "↗/DRAFT LOST/추종 해제"
+      ],
+      [
+        1492,
+        8,
+        8,
+        false,
+        "↗/DRAFT LOST/추종 해제"
+      ],
+      [
+        1555,
+        8,
+        8,
+        false,
+        "↗/DRAFT LOST/추종 해제"
+      ],
+      [
+        1567,
+        8,
+        8,
+        false,
+        "★/ZONE ACTIVE/초집중 질주!"
+      ],
+      [
+        1575,
+        8,
+        8,
+        false,
+        "★/ZONE ACTIVE/초집중 질주!"
+      ],
+      [
+        1578,
+        8,
+        8,
+        false,
+        "★/ZONE ACTIVE/초집중 질주!"
+      ],
+      [
+        1642,
+        5,
+        5,
+        true,
+        "★/ZONE ACTIVE/초집중 질주!"
+      ],
+      [
+        1681,
+        3,
+        3,
+        true,
+        "★/ZONE ACTIVE/초집중 질주!"
+      ],
+      [
+        1783,
+        3,
+        3,
+        false,
+        ""
+      ]
+    ],
+    "paths": [
+      {
+        "run": "result",
+        "mode": "finished",
+        "seed": 20261362,
+        "tick": 4061,
+        "pb": 67.68333333333334,
+        "matches": true,
+        "storage": true,
+        "tape": [
+          4061,
+          1,
+          67.68333333333334
+        ],
+        "played": 0,
+        "wait": 0,
+        "duration": 0,
+        "hud": false,
+        "result": true
+      },
+      {
+        "run": "short",
+        "mode": "finished",
+        "seed": 20261362,
+        "tick": 4061,
+        "pb": 67.68333333333334,
+        "matches": true,
+        "storage": true,
+        "tape": [
+          4061,
+          1,
+          67.68333333333334
+        ],
+        "played": 1438,
+        "wait": 50,
+        "duration": 1488,
+        "hud": false,
+        "result": true
+      }
+    ],
+    "errors": []
+  }
+}
