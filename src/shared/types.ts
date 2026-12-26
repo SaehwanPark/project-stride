@@ -129,7 +129,12 @@ export type LocomotionMode =
 export type AeroState =
   | { readonly tag: 'clean_air' }
   | { readonly tag: 'drafting'; readonly targetId: RunnerId; readonly charge: Ratio01 }
-  | { readonly tag: 'slingshot_burst'; readonly remainingTicks: Tick };
+  | {
+      readonly tag: 'slingshot_burst';
+      readonly targetId: RunnerId;
+      readonly side: -1 | 1;
+      readonly remainingTicks: Tick;
+    };
 
 export interface InputFrame {
   /** Steering input: -1 (left) .. +1 (right) */
@@ -146,6 +151,8 @@ export interface InputFrame {
   readonly lookYaw: Radians;
 }
 
+export const SLINGSHOT_TICKS = 105;
+
 export const NEUTRAL_INPUT: InputFrame = {
   steer: 0,
   throttle: 0,
@@ -160,6 +167,7 @@ export type DomainEvent =
       readonly tag: 'footstep';
       readonly shoeId: ShoeId;
       readonly cycle: number;
+      readonly pushOff: boolean;
       readonly stance: number;
       readonly foot: 'left' | 'right';
       readonly contact: Vec3;
@@ -177,7 +185,13 @@ export type DomainEvent =
       readonly tick: Tick;
     }
   | {
+      readonly tag: 'draft_lost';
+      readonly runnerId: RunnerId;
+      readonly tick: Tick;
+    }
+  | {
       readonly tag: 'slingshot_triggered';
+      readonly side: -1 | 1;
       readonly runnerId: RunnerId;
       readonly targetId: RunnerId;
       readonly tick: Tick;

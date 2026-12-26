@@ -462,6 +462,8 @@ kbd {
   left: 20px;
   bottom: 18px;
   display: flex;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 318px);
   gap: 6px;
 }
 
@@ -473,6 +475,12 @@ kbd {
   background: rgba(15, 23, 42, 0.46);
   border: 1px solid rgba(148, 163, 184, 0.22);
   color: rgba(203, 213, 225, 0.55);
+}
+
+.state-chip[data-el="chip-draft"].active {
+  background: #bafaff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .state-chip.active {

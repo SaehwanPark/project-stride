@@ -3,7 +3,7 @@ import { clearSwing, plantShoe } from './plant';
 import { shoeRack } from './shoes';
 import * as THREE from 'three';
 import { type VRM, VRMUtils } from '@pixiv/three-vrm';
-import type { RunnerSnapshot, Vec3 } from '@shared/index';
+import { SLINGSHOT_TICKS, type RunnerSnapshot, type Vec3 } from '@shared/index';
 import {
   CHARACTER_ARCHETYPES,
   createAnimeHeadGeometry,
@@ -140,7 +140,6 @@ interface ArticulatedRig {
   readonly toeR: THREE.Object3D;
   readonly auraGroup: THREE.Group;
   readonly auraStreaks: readonly THREE.Mesh[];
-  readonly draftRing: THREE.Mesh;
   readonly contactShadow: THREE.Mesh;
   hairSpringAngle: number;
   hairSpringVel: number;
@@ -1463,21 +1462,6 @@ const buildArticulatedRig = (
     auraStreaks.push(streak);
   }
 
-  // Subtle translucent ground ring for drafting / corner lean
-  const draftRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.56, 0.64, 32),
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    }),
-  );
-  draftRing.rotation.x = -Math.PI / 2;
-  draftRing.position.y = 0.032;
-  root.add(draftRing);
-
   // Prevent unused warning on baseColor
   void baseColor;
 
@@ -1517,7 +1501,6 @@ const buildArticulatedRig = (
     toeR: legRPair.toe,
     auraGroup,
     auraStreaks,
-    draftRing,
     contactShadow,
     hairSpringAngle: 0,
     hairSpringVel: 0,
@@ -1558,7 +1541,6 @@ export interface RunnerViewPool {
     elapsedSec: number,
     poseOverride?: DebugPoseOverride | null,
     cameraPos?: Vec3 | null,
-    broadcast?: boolean,
   ): void;
   updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number): void;
   getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
@@ -1706,6 +1688,28 @@ export const createRunnerViewPool = (
       pose.armRPitch *= 1 - recovery * 0.5;
       pose.foreArmLPitch += recovery * 0.58;
       pose.foreArmRPitch += recovery * 0.58;
+    }
+    const wake = runner?.aero;
+    if (wake?.tag === 'drafting') {
+      const depth = wake.charge;
+      pose.hipHeight -= 0.052 * depth;
+      pose.bodyForwardPitch += 0.15 * depth;
+      pose.headPitch -= 0.13 * depth;
+      pose.armLRoll *= 1 - 0.62 * depth;
+      pose.armRRoll *= 1 - 0.62 * depth;
+      pose.chestTwistY *= 1 - 0.4 * depth;
+    } else if (wake?.tag === 'slingshot_burst') {
+      const age = SLINGSHOT_TICKS - wake.remainingTicks;
+      const drive = Math.max(0, 1 - age / 25);
+      const reach = Math.sin(Math.PI * Math.min(1, age / 32));
+      pose.hipHeight -= 0.052 * drive;
+      pose.bodyForwardPitch += 0.15 * drive;
+      pose.headPitch -= 0.13 * drive;
+      pose.bodyRoll += wake.side * 0.105 * reach;
+      pose.headYaw -= wake.side * 0.18 * reach;
+      pose.chestTwistY -= wake.side * 0.21 * reach;
+      pose.armLPitch *= 1 + 0.27 * reach;
+      pose.armRPitch *= 1 + 0.27 * reach;
     }
     const bank = clamp(leanAngle, -0.46, 0.46);
     const exit = (runner?.cornerExitBoostTicks ?? 0) / 55;
@@ -1928,17 +1932,6 @@ export const createRunnerViewPool = (
       }
     }
 
-    const ringMat = rig.draftRing.material as THREE.MeshBasicMaterial;
-    if (aeroTag === 'drafting') {
-      ringMat.color.setHex(0x38bdf8);
-      ringMat.opacity = 0.52 + Math.sin(elapsedSec * 12) * 0.14;
-    } else if (modeTag === 'corner_lean') {
-      ringMat.color.setHex(0xfacc15);
-      ringMat.opacity = 0.46;
-    } else {
-      ringMat.opacity = 0;
-    }
-
     // World-space toe matrix update & zero ground penetration clamp
     const groundY = rig.root.position.y;
     if (rig.vrmHandle) {
@@ -2031,13 +2024,12 @@ export const createRunnerViewPool = (
   };
 
   return {
-    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, broadcast = false) {
+    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null) {
       const soloShot = poseOverride?.soloShot === true;
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
         const rig = getOrCreate(r, i);
         rig.equip?.(r.shoeId);
-        rig.draftRing.visible = !broadcast && !soloShot && r.isPlayer;
         let tooCloseToLens = false;
         if (!r.isPlayer && cameraPos) {
           const dx = r.worldPos.x - cameraPos.x;

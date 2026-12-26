@@ -93,7 +93,7 @@ export const generateAiInput = (
 
   // Drafting / slingshot behavior
   let wantsDraft = false;
-  if (runner.aero.tag === 'drafting' && (runner.aero.charge as number) > 0.75) {
+  if (runner.aero.tag === 'drafting' && runner.aero.charge >= 1) {
     // Pull out cleanly for slingshot burst
     targetD = (runner.d as number) >= 0 ? -(sample.width as number) * 0.28 : (sample.width as number) * 0.28;
   } else {
@@ -115,7 +115,8 @@ export const generateAiInput = (
   const wave = Math.sin((tick as number) * 0.015 + runner.id.length * 1.7) * 0.55;
   targetD += wave;
 
-  const steer = clamp((targetD - (runner.d as number)) * 0.48, -1, 1);
+  const maxSteer = wantsDraft ? 0.5 : 1;
+  const steer = clamp((targetD - runner.d) * 0.48, -maxSteer, maxSteer);
   const staminaRatio = (runner.stamina as number) / Math.max(1, runner.stats.staminaMax as number);
 
   let throttle = progress01 < 0.3 ? params.earlyThrottle : params.midThrottle;

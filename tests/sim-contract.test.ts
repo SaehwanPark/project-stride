@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { asRadians, asShoeId, asSkillId } from '@shared/branded';
-import type { InputFrame, RunnerId } from '@shared/index';
+import { stepDraft } from '@sim/physics/drafting';
+import { NEUTRAL_INPUT, asTick, asMps, asMeters, type InputFrame, type RunnerId } from '@shared/index';
 import {
   compileTrack,
   createInitialSimState,
@@ -19,6 +20,28 @@ import {
 
 describe('Tier 1 — Headless Simulation Contracts', () => {
   const track = compileTrack(TEST_OVAL_STAGE);
+
+  it('requires a charged wake and a deliberate pull on the same target', () => {
+    const { runners } = createInitialSimState({
+      track, seed: 42, playerLoadout: DEFAULT_LOADOUT, rivalCount: 1,
+    });
+    const player = { ...runners[0]!, speed: asMps(14), s: asMeters(10), d: asMeters(0) };
+    const target = { ...runners[1]!, s: asMeters(13), d: asMeters(0) };
+    const step = (aero: typeof player.aero, steer = 0, others = [target]) => stepDraft(
+      { ...player, aero }, others, { ...NEUTRAL_INPUT, leanOrDraft: true, steer },
+      steer, 10, asTick(42),
+    );
+    let current = step(player.aero);
+    expect(step(current.aero, 1).event?.tag).toBe('draft_lost');
+    for (let i = 0; i < 100; i++) current = step(current.aero);
+    expect(current.aero).toMatchObject({ tag: 'drafting', charge: 1 });
+    expect(step(current.aero, 0, []).aero.tag).toBe('clean_air');
+    for (const side of [-1, 1]) {
+      const burst = step(current.aero, side);
+      expect(burst.event).toMatchObject({ tag: 'slingshot_triggered', side, targetId: target.id });
+      expect(step(burst.aero, -side).event).toBeUndefined();
+    }
+  });
 
   it('maintains speed, stamina, and finish invariants over a 60s autopilot run', () => {
     let state = createInitialSimState({

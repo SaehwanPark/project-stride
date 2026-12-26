@@ -1,0 +1,291 @@
+{
+  "seed": 20261362,
+  "loadout": {
+    "style": "balanced",
+    "shoeId": "tempo_hybrid",
+    "skillIds": [
+      "hill_grit",
+      "apex_snap",
+      "water_cleave"
+    ]
+  },
+  "until": "inclusive from tick 1",
+  "fields": [
+    "tick",
+    "rank",
+    "state",
+    "target",
+    "charge",
+    "rival3AheadMeters",
+    "rival3RightMeters"
+  ],
+  "takes": {
+    "left": {
+      "tape": [
+        {
+          "until": 420,
+          "throttle": 1,
+          "leanOrDraft": true
+        },
+        {
+          "until": 432,
+          "throttle": 1,
+          "steer": -1
+        },
+        {
+          "until": 720,
+          "throttle": 1
+        }
+      ],
+      "log": [
+        [
+          424,
+          "slingshot_triggered",
+          -1
+        ],
+        [
+          430,
+          "footstep",
+          "right"
+        ],
+        [
+          473,
+          "overtake",
+          null
+        ]
+      ],
+      "checkpoints": [
+        [
+          420,
+          6,
+          "drafting",
+          "rival_3",
+          1,
+          3.16,
+          0.06
+        ],
+        [
+          424,
+          6,
+          "slingshot_burst",
+          "rival_3",
+          0,
+          3.02,
+          0.11
+        ],
+        [
+          448,
+          5,
+          "slingshot_burst",
+          "rival_3",
+          0,
+          1.55,
+          1.2
+        ],
+        [
+          473,
+          2,
+          "slingshot_burst",
+          "rival_3",
+          0,
+          -0.04,
+          1.57
+        ],
+        [
+          516,
+          2,
+          "slingshot_burst",
+          "rival_3",
+          0,
+          -2.2,
+          2.34
+        ],
+        [
+          565,
+          3,
+          "clean_air",
+          null,
+          0,
+          -2.49,
+          1.81
+        ]
+      ]
+    },
+    "right": {
+      "tape": [
+        {
+          "until": 420,
+          "throttle": 1,
+          "leanOrDraft": true
+        },
+        {
+          "until": 432,
+          "throttle": 1,
+          "steer": 1
+        },
+        {
+          "until": 720,
+          "throttle": 1
+        }
+      ],
+      "log": [
+        [
+          424,
+          "slingshot_triggered",
+          1
+        ],
+        [
+          430,
+          "footstep",
+          "right"
+        ],
+        [
+          473,
+          "overtake",
+          null
+        ]
+      ],
+      "checkpoints": [
+        [
+          420,
+          6,
+          "drafting",
+          "rival_3",
+          1,
+          3.16,
+          0.06
+        ],
+        [
+          424,
+          6,
+          "slingshot_burst",
+          "rival_3",
+          0,
+          3.02,
+          0.07
+        ],
+        [
+          448,
+          5,
+          "slingshot_burst",
+          "rival_3",
+          0,
+          1.55,
+          -0.65
+        ],
+        [
+          473,
+          2,
+          "slingshot_burst",
+          "rival_3",
+          0,
+          -0.04,
+          -1.3
+        ],
+        [
+          516,
+          2,
+          "slingshot_burst",
+          "rival_3",
+          0,
+          -2.2,
+          -0.77
+        ],
+        [
+          565,
+          3,
+          "clean_air",
+          null,
+          0,
+          -2.49,
+          -0.43
+        ]
+      ]
+    },
+    "early": {
+      "tape": [
+        {
+          "until": 380,
+          "throttle": 1
+        },
+        {
+          "until": 420,
+          "throttle": 1,
+          "leanOrDraft": true
+        },
+        {
+          "until": 432,
+          "throttle": 1,
+          "steer": -1
+        },
+        {
+          "until": 720,
+          "throttle": 1
+        }
+      ],
+      "log": [
+        [
+          421,
+          "draft_lost",
+          null
+        ]
+      ],
+      "checkpoints": [
+        [
+          420,
+          7,
+          "drafting",
+          "rival_6",
+          0.556,
+          7.24,
+          0.05
+        ],
+        [
+          424,
+          7,
+          "clean_air",
+          null,
+          0,
+          7.13,
+          0.1
+        ],
+        [
+          448,
+          7,
+          "clean_air",
+          null,
+          0,
+          6.78,
+          1.19
+        ],
+        [
+          473,
+          7,
+          "clean_air",
+          null,
+          0,
+          6.53,
+          1.56
+        ],
+        [
+          516,
+          7,
+          "clean_air",
+          null,
+          0,
+          6.91,
+          2.33
+        ],
+        [
+          565,
+          6,
+          "clean_air",
+          null,
+          0,
+          7.74,
+          2.18
+        ]
+      ]
+    }
+  }
+}

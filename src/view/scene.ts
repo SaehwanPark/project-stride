@@ -244,7 +244,6 @@ export const createBasicScene = (
         snapshot.elapsedSec,
         options?.poseOverride ?? null,
         cameraRig.camera.position,
-        !!options?.broadcastAngle,
       );
       vfx.consume(snapshot, snapshot.events, dt);
       if (options?.ghostPos) {
