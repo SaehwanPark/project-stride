@@ -14,18 +14,17 @@ import {
   stepWorld,
 } from '@sim/index';
 
-const loadCoastalShrineJson = (): unknown => {
-  const filePath = resolve(__dirname, '../public/assets/stages/coastal-shrine.json');
-  return JSON.parse(readFileSync(filePath, 'utf-8')) as unknown;
-};
+describe.each(['coastal-shrine', 'sunset-harbor'])('Tier 1 — %s routes', (id) => {
+  const file = resolve(__dirname, `../public/assets/stages/${id}.json`);
+  const parsed = parseStageDefinition(JSON.parse(readFileSync(file, 'utf-8')) as unknown);
 
-describe('Tier 1 — Coastal Shrine Technical Stage & Shortcut Autopilot', () => {
-  it('validates coastal-shrine.json schema with all 5 surface types and tunnels', () => {
-    const parsed = parseStageDefinition(loadCoastalShrineJson());
+  it('loads the matching course, two branches and five surfaces', () => {
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
 
     const track = compileTrack(parsed.value);
+    expect(track.id).toBe(id);
+    expect(track.biome).toBe(id.replace('-', '_'));
     expect(track.totalLength as number).toBeGreaterThan(800);
     expect(track.tunnels.length).toBeGreaterThan(0);
     expect(track.branchList.length).toBe(2);
@@ -37,16 +36,12 @@ describe('Tier 1 — Coastal Shrine Technical Stage & Shortcut Autopilot', () =>
   });
 
   it('completes main route and every shortcut branch with zero stuck/NaN states', async () => {
-    const parsed = parseStageDefinition(loadCoastalShrineJson());
     if (!parsed.ok) throw new Error(parsed.error.message);
     const track = compileTrack(parsed.value);
 
     await ensureRapierInit();
     const world = new TrackPhysicsWorld(track);
-    const targets: (string | undefined)[] = [
-      undefined,
-      ...track.branchList.map((b) => b.id),
-    ];
+    const targets: (string | undefined)[] = [undefined, ...track.branchList.map((b) => b.id)];
 
     for (const forceBranch of targets) {
       let state = createInitialSimState({
@@ -84,7 +79,10 @@ describe('Tier 1 — Coastal Shrine Technical Stage & Shortcut Autopilot', () =>
         if (
           forceBranch &&
           out.events.some(
-            (e) => e.tag === 'shortcut_entered' && e.branchId === forceBranch,
+            (e) =>
+              e.tag === 'shortcut_entered' &&
+              e.runnerId === player.id &&
+              e.branchId === forceBranch,
           )
         ) {
           sawShortcut = true;
