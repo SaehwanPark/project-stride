@@ -11,7 +11,7 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 
 `model.py`의 조형 좌표는 cm 단위에 위쪽 +Y, 진행 +Z, 선수의 왼쪽 +X다. Blender 데이터는 m 단위 Z축 위로 변환한다. `rig.py`는 골반이 루트인 뼈와 부모를 기준으로 회전하는 키를 만든다. 게임용 산출물은 선별 후 public 아래에 따로 둔다.
 
-## 한이솔 시험 리그
+## 01 한이솔
 
 [runner.blend](01/runner.blend)에서 원본 크기, 표정과 스키닝을 수정한다. 아래 명령은 해당 파일과 [배포 GLB](../../public/assets/characters/01.glb)를 다시 만든다. Blender에서 직접 편집한 부분은 재생성 전에 별도 저장한다. Blender 5.3.1, 프로젝트 루트 기준이다.
 
@@ -21,7 +21,10 @@ blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/chara
 
 - [face.py](01/face.py)가 얼굴에 눈과 입의 경계를 만들고 [iris.png](01/iris.png)를 채운다. 저지 인쇄 PNG와 직접 그린 홍채 SVG도 같은 디렉터리에 있다. SVG 수정 시 원본 크기 그대로 PNG를 다시 렌더한다.
 - [body.py](01/body.py)는 앞·뒤 판을 나눠 겨드랑이와 안쪽 다리를 연결한다. [flex.py](01/flex.py)가 원래 뼈와 같은 중심을 가진 보조 뼈에 순차적인 회전을 걸고 가중치를 네 개 이내로 제한한다. [tailoring.py](01/tailoring.py)가 부위별 재질과 UV 좌표를 입힌다.
-- 개발 서버에서 `?cast=atelier`를 열면 01에 한해 시험 리그를 볼 수 있다. 로드 실패 시 기존 모델을 유지하고 사용자 VRM을 불러오면 전용 모델을 내린다. `?testMode=1&cast=atelier`는 수동 자세 검사에 쓴다.
+- 기본 화면에서 01에 이 리그를 사용한다. 개발 서버의 `?testMode=1`은 수동 자세 검사, `?cast=vrm`은 기존 경로 비교에 쓴다. 로드 시 선수와 신발 중 실패한 파일을 한 번 다시 읽고 여전히 실패하면 기존 선수와 신발을 함께 쓴다. 사용자 VRM을 올리면 전용 선수를 내린다.
+- [expression.py](01/expression.py)의 Blink·Inhale·Set·Ease·Drain·Win은 원래 얼굴에서 독립 변형한다. [tissue.py](01/tissue.py)에 Breath와 좌우의 Knee·Curl·Sleeve·Crease 보정 키가 있다. 게임의 [표정](../../src/view/athlete-expression.ts)과 [관절](../../src/view/athlete-muscle.ts)에서 실제 굴곡과 호흡으로 가중치를 준다.
+- 준비 Action `Start`는 60fps다. [inhale.py](01/inhale.py)에 준비 1~313과 첫 발 밀기, [launch.py](01/launch.py)에 오른발 지지와 연결 키를 둔다. [press.py](press.py)가 손으로 잡은 흉곽·팔·고무 위치에서 뼈 키를 굽는다. 맨 앞 5.2초 뒤 게임의 첫 주기 위상 p에 대해 1.30초 안에서 √(2p)를 쓴다. 프레임 313에 왼발, 373에 오른발 하중이 시작된다. 1.168~1.294초에 달리기로 넘긴다. 전진은 게임이 담당한다.
+- 실루엣의 Rake는 게임용 파일에서도 1~73이다. 여러 Action을 내보낼 때 공통 장면은 60fps로 두고 게임에서 첫 키와 마지막 키 사이를 보폭 위상으로 정규화한다. [모발](../../src/view/athlete-hair.ts)은 Head 아래 Tail0~3과 BowL·BowR를 마지막에 덮어쓴다. 프레임 탐색이나 긴 정지 뒤에는 과거 속도를 버린다.
 
 ## 머리와 장비
 

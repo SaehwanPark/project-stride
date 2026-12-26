@@ -1,4 +1,5 @@
 import type { StageDefinition } from '@shared/index';
+import { buildDriftingPetals } from './petals';
 import { disposeScenery } from './static-scenery';
 import * as THREE from 'three';
 import { createViewRng } from './toon-utils';
@@ -323,70 +324,6 @@ const buildCoastalSailboats = (): {
         b.pivot.position.y = b.baseY + Math.sin(elapsedSec * 1.4 + b.phase) * 0.28;
         b.pivot.rotation.z = Math.sin(elapsedSec * 1.1 + b.phase) * 0.05;
       }
-    },
-  };
-};
-
-/** Gentle ambient drifting cherry-blossom petals around the coastal shrine race. */
-const buildDriftingPetals = (): {
-  mesh: THREE.InstancedMesh;
-  update: (elapsedSec: number, focus: THREE.Vector3) => void;
-} => {
-  const count = 160;
-  const rng = createViewRng(9091);
-  const geo = new THREE.PlaneGeometry(0.24, 0.14);
-  const mat = new THREE.MeshBasicMaterial({
-    color: 0xffcce4,
-    side: THREE.DoubleSide,
-    forceSinglePass: true,
-    transparent: true,
-    opacity: 0.92,
-  });
-  const mesh = new THREE.InstancedMesh(geo, mat, count);
-  mesh.frustumCulled = false;
-
-  const offsets = new Float32Array(count * 3);
-  const phases = new Float32Array(count * 3);
-  const tmpColor = new THREE.Color();
-  const palette = [0xffb7d5, 0xffe0ee, 0xfff0f6, 0xfb8fbe];
-
-  for (let i = 0; i < count; i++) {
-    offsets[i * 3] = (rng() - 0.5) * 60;
-    offsets[i * 3 + 1] = rng() * 18;
-    offsets[i * 3 + 2] = (rng() - 0.5) * 60;
-    phases[i * 3] = rng() * Math.PI * 2;
-    phases[i * 3 + 1] = 0.6 + rng() * 1.4;
-    phases[i * 3 + 2] = 0.6 + rng() * 0.7;
-    tmpColor.setHex(palette[i % palette.length]!);
-    mesh.setColorAt(i, tmpColor);
-  }
-  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-
-  const scratchPos = new THREE.Vector3();
-  const scratchQuat = new THREE.Quaternion();
-  const scratchEuler = new THREE.Euler();
-  const scratchScale = new THREE.Vector3();
-  const scratchMat = new THREE.Matrix4();
-
-  return {
-    mesh,
-    update(elapsedSec, focus) {
-      for (let i = 0; i < count; i++) {
-        const ph = phases[i * 3]!;
-        const spd = phases[i * 3 + 1]!;
-        const scl = phases[i * 3 + 2]!;
-        const ox = offsets[i * 3]! + Math.sin(elapsedSec * 0.9 + ph) * 3.2;
-        const oz = offsets[i * 3 + 2]! + Math.cos(elapsedSec * 0.7 + ph) * 3.2;
-        const yWrap = ((offsets[i * 3 + 1]! - elapsedSec * spd * 1.6) % 18 + 18) % 18;
-
-        scratchPos.set(focus.x + ox, Math.max(0.4, focus.y - 3 + yWrap), focus.z + oz);
-        scratchEuler.set(elapsedSec * 2.1 + ph, elapsedSec * 1.7 + ph, elapsedSec * 1.3);
-        scratchQuat.setFromEuler(scratchEuler);
-        scratchScale.set(scl, scl, scl);
-        scratchMat.compose(scratchPos, scratchQuat, scratchScale);
-        mesh.setMatrixAt(i, scratchMat);
-      }
-      mesh.instanceMatrix.needsUpdate = true;
     },
   };
 };

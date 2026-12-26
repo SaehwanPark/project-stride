@@ -1,8 +1,8 @@
 # 구현 순서와 품질 승인
 
-v0.14.3에서 출발해 v0.35.3까지 27개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
+v0.14.3에서 출발해 v0.36.0까지 28개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
-**다음 작업은 [S28 · #73](https://github.com/SaehwanPark/project-stride/issues/73)** 이다.
+**다음 작업은 [S29 · #74](https://github.com/SaehwanPark/project-stride/issues/74)** 이다.
 
 제작 중 P1~P5 승인은 [AI 검수 기준](06-review-guide.md#제작-중-ai-검수)을 적용한다. 사람 검수는 전체 제작이 끝난 뒤 비동기로 진행한다.
 
@@ -84,7 +84,7 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 | [S25 · #70 한이솔의 후방 실루엣과 질주 원화 확정](https://github.com/SaehwanPark/project-stride/issues/70) | S24 | V2 V3 | [원화·흑백 회전과 두 보폭의 포즈 판독](review/S25.md) |
 | [S26 · #71 Blender에서 한이솔의 얼굴과 전신을 연속 메시로 제작](https://github.com/SaehwanPark/project-stride/issues/71) | S25 | V2 V3 | [회전과 최대 굴곡, 개러지 시험 로드](review/S26.md) |
 | [S27 · #72 포니테일·경기복·네 러닝화에 고유 형태와 재질 부여](https://github.com/SaehwanPark/project-stride/issues/72) | S26 | V2 | [무채색 신발 네 켤레와 다섯 광원의 얼굴·등판](review/S27.md) |
-| [S28 · #73 전용 변형 리그와 표정으로 개러지에서 출발까지 연결](https://github.com/SaehwanPark/project-stride/issues/73) | S27 | V2 V4 | 동일 장비로 준비·집중·출발 전환 영상과 최대 굴곡·머리 충돌·로드 실패 복구 확인 |
+| [S28 · #73 전용 변형 리그와 표정으로 개러지에서 출발까지 연결](https://github.com/SaehwanPark/project-stride/issues/73) | S27 | V2 V4 | [한이솔의 준비와 첫 두 걸음](review/S28.md) |
 
 ### P7 · 전신 질주와 실시간 접지
 

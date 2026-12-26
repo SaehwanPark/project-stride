@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { type AthleteFrame, firstStep, launchSeconds } from './athlete-cue';
 import { createMuscleKeys } from './athlete-muscle';
+import { createProbe } from './athlete-probe';
 import { createHair } from './athlete-hair';
 import { createExpression } from './athlete-expression';
 import { shoeModels } from './shoes';
@@ -10,6 +11,7 @@ import { WATER_LAYER } from './water-reflection';
 
 export interface Athlete {
   readonly root: THREE.Group;
+  readonly probe: ReturnType<typeof createProbe>;
   pose(frame: AthleteFrame): void;
   dispose(): void;
 }
@@ -66,9 +68,19 @@ const mountShoes = (root: THREE.Group, library: THREE.Group) => {
 
 export const loadAthlete = async (): Promise<Athlete | null> => {
   const loader = new GLTFLoader();
+  const load = async (path: string) => {
+    const get = async (cache: RequestCache) => {
+      const response = await fetch(path, { cache, signal: AbortSignal.timeout(3000) });
+      if (!response.ok) throw new Error('Runner asset unavailable');
+      return loader.parseAsync(await response.arrayBuffer(), '/assets/characters/');
+    };
+    // Keep the good half. A bad response should never reveal the bind pose or
+    // replace the runner once the player has started to drive.
+    return get('default').catch(() => get('reload'));
+  };
   const [runner, library] = await Promise.allSettled([
-    loader.loadAsync('/assets/characters/01.glb'),
-    loader.loadAsync('/assets/characters/shoes.glb'),
+    load('/assets/characters/01.glb'),
+    load('/assets/characters/shoes.glb'),
   ]);
   if (runner.status !== 'fulfilled' || library.status !== 'fulfilled') {
     if (runner.status === 'fulfilled') release(runner.value.scene);
@@ -82,15 +94,15 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
     const clip = glb.animations.find((item) => item.name === 'Rake');
     const firstKey = clip?.tracks[0]?.times[0];
     const prepare = glb.animations.find((item) => item.name === 'Start');
-    if (!shoes || !clip || firstKey === undefined || !root.getObjectByName('Head')) {
+    if (!shoes || !clip || !prepare || firstKey === undefined || !root.getObjectByName('Head')) {
       release(root);
       return null;
     }
     const scene = root;
     const mixer = new THREE.AnimationMixer(scene);
     const cycle = mixer.clipAction(clip).play();
-    const intro = prepare ? mixer.clipAction(prepare).play() : null;
-    const initial = prepare?.tracks[0]?.times[0] ?? 0;
+    const intro = mixer.clipAction(prepare).play();
+    const initial = prepare.tracks[0]?.times[0] ?? 0;
     scene.traverse((part) => {
       part.layers.enable(WATER_LAYER);
       if (!(part instanceof THREE.SkinnedMesh)) return;
@@ -106,9 +118,11 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
     const expression = createExpression(root);
     const correct = createMuscleKeys(root);
     const hair = createHair(root);
+    const probe = createProbe(root, shoes);
     let current: THREE.SkinnedMesh | undefined;
     return {
       root: scene,
+      probe,
       pose(frame) {
         const {
           cue,
@@ -126,21 +140,20 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
           cue === 'launch'
             ? THREE.MathUtils.smoothstep(launch, 1.168, 1.294)
             : Number(cue === 'run');
-        if (intro) {
-          intro.time =
-            initial +
-            (cue === 'grid'
-              ? Math.min(launchSeconds, time)
-              : cue === 'launch'
-                ? launchSeconds + launch
-                : 0);
-          intro.weight = 1 - fade;
-        }
+        intro.time =
+          initial +
+          (cue === 'grid'
+            ? Math.min(launchSeconds, time)
+            : cue === 'launch'
+              ? launchSeconds + launch
+              : 0);
+        intro.weight = 1 - fade;
         cycle.time = firstKey + (phase % 1) * (clip.duration - firstKey);
-        cycle.weight = intro ? fade : Number(frame.speed > 0);
+        cycle.weight = fade;
         mixer.update(0);
         correct(expression(frame));
         hair(frame);
+        probe.update(frame, fade);
       },
       dispose() {
         mixer.stopAllAction();
