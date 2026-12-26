@@ -185,13 +185,14 @@ export const createAudioEngine = (): AudioEngine => {
       const player = snapshot.runners.find((r) => r.isPlayer);
       if (!player) return;
 
+      mix.narrowBackground(field?.crowded(snapshot, player) ?? false);
       mix.score.follow(player, snapshot.elapsedSec);
       const place = track && sceneryAt(track, player);
       mix.rush(player.speed, player.aero.tag === 'drafting', place?.forest, place?.coast);
 
       voice?.update(player, mix.voice, stadium?.speaking);
       voice?.nearby(snapshot.runners, player, mix.voice);
-      stadium?.update(snapshot, mix.effects);
+      stadium?.update(snapshot, mix.stands);
 
       // Low stamina / bonk heartbeat cue
       const stamRatio = (player.stamina as number) / Math.max(1, player.staminaMax as number);

@@ -28,7 +28,7 @@ it('keeps calls current through a double pass, ZONE and the final hundred', () =
       runners: grid.runners.map((r, i) => ({
         ...r,
         rank: i === 0 ? rank : i < rank ? i : i + 1,
-        progress01: clampRatio01(1 - left / (grid.totalLength * grid.totalLaps)),
+        progress01: clampRatio01(1 - left / grid.totalLength),
       })),
     });
   const pass = (at: number, newRank: number): DomainEvent => ({

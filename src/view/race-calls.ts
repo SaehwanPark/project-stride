@@ -15,7 +15,7 @@ export const calls = {
 export type RaceCall = keyof typeof calls;
 
 export const metersLeft = (race: WorldSnapshot, progress: number) =>
-  (1 - progress) * race.totalLength * race.totalLaps;
+  (1 - progress) * race.totalLength;
 
 /** Current incidents only. Never queue calls behind a sprint or a cut. */
 export const createCommentary = () => {
