@@ -44,6 +44,7 @@ export interface BasicSceneHandle {
       overrideCameraMode?: DebugCameraMode | null;
       focusRunnerId?: string | null;
       rivalId?: string | null;
+      reducedMotion?: boolean;
       snapCamera?: boolean;
       ghostPos?: { x: number; y: number; z: number } | null;
       ghostYaw?: number;
@@ -235,6 +236,7 @@ export const createBasicScene = (
           options?.poseOverride?.mode ?? null,
           sampleTrackAt(track, focus.branchId, focus.s).width,
           options?.rivalId ? snapshot.runners.find(r => r.id === options.rivalId) : undefined,
+          options?.reducedMotion,
         );
       }
 
@@ -244,8 +246,10 @@ export const createBasicScene = (
         snapshot.elapsedSec,
         options?.poseOverride ?? null,
         cameraRig.camera.position,
+        options?.reducedMotion,
+        focus,
       );
-      vfx.consume(snapshot, snapshot.events, dt);
+      vfx.consume(snapshot, snapshot.events, dt, options?.reducedMotion);
       if (options?.ghostPos) {
         runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
       } else {
@@ -297,7 +301,7 @@ export const createBasicScene = (
       postFx.renderSceneAndFx(renderer, scene, cameraRig.camera, composer.readBuffer, {
         focusDist,
         dofStrength,
-        motionBlur,
+        motionBlur: options?.reducedMotion ? 0 : motionBlur,
         vignette,
         elapsedSec: snapshot.elapsedSec,
       });

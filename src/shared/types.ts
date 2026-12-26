@@ -152,6 +152,8 @@ export interface InputFrame {
 }
 
 export const SLINGSHOT_TICKS = 105;
+export const ZONE_TICKS = 190;
+export const ZONE_PUSH_TICK = 13;
 
 export const NEUTRAL_INPUT: InputFrame = {
   steer: 0,
@@ -167,7 +169,7 @@ export type DomainEvent =
       readonly tag: 'footstep';
       readonly shoeId: ShoeId;
       readonly cycle: number;
-      readonly pushOff: boolean;
+      readonly pushOff: 'slingshot' | 'zone' | null;
       readonly stance: number;
       readonly foot: 'left' | 'right';
       readonly contact: Vec3;

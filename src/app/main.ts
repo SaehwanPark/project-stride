@@ -70,7 +70,12 @@ const bootstrap = async (): Promise<void> => {
   let activeSeed = 20261225;
   let previewTime = 0;
   let previewPhase = 0;
-  let previewRunning = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try {
+    const saved = localStorage.getItem('stride.reducedMotion');
+    if (saved !== null) reducedMotion = saved === '1';
+  } catch { /* Retain the system preference. */ }
+  let previewRunning = !reducedMotion;
   let ghostRecord: GhostRecord | null = loadGhostRecord(track.id);
 
   // In ?testMode=1 start straight in running mode for deterministic QA stepping
@@ -229,6 +234,13 @@ const bootstrap = async (): Promise<void> => {
     ghostRecord?.bestTimeSec ?? null,
     {
       previewRunning,
+      reducedMotion,
+      onMotionChange: (reduce) => {
+        reducedMotion = reduce;
+        try {
+          localStorage.setItem('stride.reducedMotion', reduce ? '1' : '0');
+        } catch { /* Keep the in-memory setting. */ }
+      },
       onPreview: (running) => { previewRunning = running; },
       onStartRace: (nextLoadout) => startRace(nextLoadout),
       onLoadoutChange: (nextLoadout) => {
@@ -584,6 +596,7 @@ const bootstrap = async (): Promise<void> => {
     const ghostPose =
       mode === 'running' ? sampleGhostPoseAtTime(ghostRecord, snapshot.elapsedSec) : null;
     sceneHandle.render(snapshot, dt, {
+      reducedMotion,
       snapCamera: snapCamera || cutChanged,
       rivalId: activeCut?.rivalId ?? null,
       overrideCameraMode: mode === 'garage' ? 'showcase' : null,
@@ -608,7 +621,7 @@ const bootstrap = async (): Promise<void> => {
               ? 0.3
               : 0;
         const alpha = Math.max(0, Math.min(0.65, (sp - 16.5) * 0.045 + boostBonus));
-        speedLines.style.opacity = alpha.toFixed(2);
+        speedLines.style.opacity = reducedMotion ? '0' : alpha.toFixed(2);
       }
     }
 

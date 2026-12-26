@@ -27,6 +27,8 @@ const formatTuningError = (error: TuningError): string => {
 export interface GarageCallbacks {
   readonly onStartRace: (loadout: TuningLoadout) => void;
   readonly onLoadoutChange: (loadout: TuningLoadout) => void;
+  readonly reducedMotion: boolean;
+  readonly onMotionChange: (reduced: boolean) => void;
   readonly previewRunning: boolean;
   readonly onPreview: (running: boolean) => void;
   readonly onToggleEditor?: () => void;
@@ -66,8 +68,9 @@ export const createGarageOverlay = (
   root.setAttribute('aria-label', '레이스 준비 및 튜닝 개러지');
   parent.appendChild(root);
 
-  const tabs = ['주법', '러닝화', '스킬', '코스'] as const;
+  const tabs = ['주법', '러닝화', '스킬', '코스', '설정'] as const;
   const developerMode = new URLSearchParams(location.search).get('editor') === '1';
+  let reducedMotion = callbacks.reducedMotion;
   let running = callbacks.previewRunning;
   let panel = 0;
 
@@ -119,6 +122,11 @@ export const createGarageOverlay = (
         <b>${skill.cost} pt</b>
       </label>`,
       ).join('');
+    if (panel === 4)
+      return `<label class="kit-option">
+        <input type="checkbox" name="reduced-motion" ${reducedMotion ? 'checked' : ''}>
+        <span><strong>움직임 감소</strong><small>카메라 흔들림과 추가 시야 확장, 잔상 효과를 끕니다.</small></span>
+      </label>`;
     return lastValidStats ? courseDetails(track, lastValidStats, prevStats) : '';
   };
 
@@ -243,6 +251,15 @@ export const createGarageOverlay = (
   root.addEventListener('change', (event) => {
     const el = event.target;
     if (!(el instanceof HTMLInputElement)) return;
+    if (el.name === 'reduced-motion') {
+      reducedMotion = el.checked;
+      callbacks.onMotionChange(reducedMotion);
+      if (reducedMotion) {
+        running = false;
+        callbacks.onPreview(false);
+        render();
+      }
+    }
     if (el.name === 'running-style') apply({ ...loadout, style: el.value as StyleTag });
     if (el.name === 'shoe-id') apply({ ...loadout, shoeId: asShoeId(el.value) });
     if (el.dataset.skill) {

@@ -3,6 +3,7 @@ import { createLandscapeAudio } from './scenery';
 export class RaceMix {
   readonly landscape: ReturnType<typeof createLandscapeAudio>;
   readonly master: GainNode;
+  private readonly environment: GainNode;
   private readonly wind: GainNode;
   private readonly filter: BiquadFilterNode;
   private bus: GainNode | null = null;
@@ -10,10 +11,12 @@ export class RaceMix {
   constructor(readonly ctx: AudioContext) {
     this.master = ctx.createGain();
     this.master.connect(ctx.destination);
-    this.landscape = createLandscapeAudio(ctx, this.master);
+    this.environment = ctx.createGain();
+    this.environment.connect(this.master);
+    this.landscape = createLandscapeAudio(ctx, this.environment);
     this.wind = ctx.createGain();
     this.wind.gain.value = 0;
-    this.wind.connect(this.master);
+    this.wind.connect(this.environment);
 
     const noise = ctx.createBuffer(2, ctx.sampleRate * 11, ctx.sampleRate);
     let seed = 0x7d34a6b;
@@ -63,9 +66,20 @@ export class RaceMix {
     );
   }
 
+  focus(at: number): void {
+    const gain = this.environment.gain;
+    gain.cancelScheduledValues(at);
+    gain.setValueAtTime(1, at);
+    gain.linearRampToValueAtTime(0.14, at + 0.1);
+    gain.setValueAtTime(0.14, at + 0.32);
+    gain.linearRampToValueAtTime(1, at + 0.6);
+  }
+
   reset(): void {
     const t = this.ctx.currentTime;
     this.landscape.reset();
+    this.environment.gain.cancelScheduledValues(t);
+    this.environment.gain.setValueAtTime(1, t);
     this.wind.gain.cancelScheduledValues(t);
     this.wind.gain.setTargetAtTime(0, t, 0.025);
     if (this.bus) {

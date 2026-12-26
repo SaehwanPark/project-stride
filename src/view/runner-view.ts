@@ -1,3 +1,4 @@
+import { applyEffort, zoneMotion } from './effort-motion';
 import { bindPonytail } from './ponytail';
 import { clearSwing, plantShoe } from './plant';
 import { shoeRack } from './shoes';
@@ -1541,6 +1542,8 @@ export interface RunnerViewPool {
     elapsedSec: number,
     poseOverride?: DebugPoseOverride | null,
     cameraPos?: Vec3 | null,
+    reducedMotion?: boolean,
+    focus?: RunnerSnapshot,
   ): void;
   updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number): void;
   getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
@@ -1632,6 +1635,7 @@ export const createRunnerViewPool = (
     runnerOffset: number,
     snapPhysics: boolean,
     runner?: RunnerSnapshot,
+    reducedMotion = false,
   ): void => {
     const safeDt = Math.min(0.05, Math.max(0.001, dt));
     const pose = rig.pose;
@@ -1689,6 +1693,8 @@ export const createRunnerViewPool = (
       pose.foreArmLPitch += recovery * 0.58;
       pose.foreArmRPitch += recovery * 0.58;
     }
+    const beat = zoneMotion(runner, elapsedSec);
+    if (!isFinished) applyEffort(pose, beat, modeTag === 'last_spurt', phase01);
     const wake = runner?.aero;
     if (wake?.tag === 'drafting') {
       const depth = wake.charge;
@@ -1895,6 +1901,8 @@ export const createRunnerViewPool = (
       const strain = isBonk ? 1 : Math.max(recovery, fatigue * 0.63);
       const open = isBonk ? 0.39 : isSpurt ? 0.24 : 0.03;
       expr.mouthOpen = open + exhale * (0.28 + strain * 0.16) + strain * 0.1;
+      if (beat?.shout) expr.mouthOpen = 0.82;
+      if (modeTag === 'last_spurt') expr.browAngle += 0.13;
       expr.aa = expr.mouthOpen * 0.75;
       expr.mouthSmile -= 0.44 * strain;
       expr.blink = Math.max(expr.blink, strain * 0.29);
@@ -1916,20 +1924,24 @@ export const createRunnerViewPool = (
     rig.contactShadow.quaternion.copy(rig.root.quaternion).invert().multiply(scratchShadowQuat).multiply(scratchFlatRot);
     rig.contactShadow.position.y = 0.038;
 
-    // Sleek curved wind-ribbon speed trails during Zone / Last Spurt / Slingshot
-    const showAura = isZone || aeroTag === 'slingshot_burst' || modeTag === 'last_spurt';
-    for (let i = 0; i < rig.auraStreaks.length; i++) {
-      const s = rig.auraStreaks[i]!;
-      const mat = s.material as THREE.MeshBasicMaterial;
-      if (!showAura) {
-        mat.opacity = 0;
-      } else {
-        const isZoneCol = isZone ? 0x38bdf8 : modeTag === 'last_spurt' ? 0xfb923c : 0xfef08a;
-        mat.color.setHex(i % 2 === 0 ? isZoneCol : 0xfff8c2);
-        const pulse = 0.45 + 0.55 * Math.sin(elapsedSec * 16 + i * 1.25);
-        mat.opacity = (isZone ? 0.68 : 0.44) * pulse;
-        s.position.z = -0.05 - ((elapsedSec * 5.2 + i * 0.36) % 1.25);
-      }
+    // A pair of short, alternating ribbons follows the arm drive. ZONE is a steady wake.
+    const sprint = modeTag === 'last_spurt';
+    const burst = aeroTag === 'slingshot_burst';
+    for (const [i, streak] of rig.auraStreaks.entries()) {
+      const shown = isZone ? i !== 2 && i !== 6 : sprint ? i === 0 || i === 4 : burst;
+      streak.visible = shown && !isFinished;
+      if (!streak.visible) continue;
+      const mat = streak.material as THREE.MeshBasicMaterial;
+      mat.color.setHex(isZone ? 0x33dfff : sprint ? 0xff7932 : 0xffdf76);
+      const moving = !reducedMotion && !isZone;
+      const arm = (i === 0 ? 1 : -1) * Math.sin(phase01 * Math.PI * 2);
+      const pulse = sprint ? 0.64 + 0.35 * arm : 0.72 + 0.24 * Math.sin(elapsedSec * 9 + i);
+      mat.opacity = (isZone ? 0.74 * (beat?.release ?? 1) : 0.64) * (moving ? pulse : 0.67);
+      const angle = (i / 8) * Math.PI * 2;
+      const y = sprint ? 0.19 : Math.sin(angle) * 0.55;
+      streak.position.set(Math.cos(angle) * (sprint ? 0.36 : 0.55), y, -0.08);
+      const length = isZone ? 1.05 : sprint ? 0.55 : 0.73;
+      streak.scale.set(isZone ? 0.76 : 1, 1, length * (moving ? pulse : reducedMotion ? 0.64 : 1));
     }
 
     // World-space toe matrix update & zero ground penetration clamp
@@ -2024,18 +2036,28 @@ export const createRunnerViewPool = (
   };
 
   return {
-    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null) {
+    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus) {
       const soloShot = poseOverride?.soloShot === true;
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
         const rig = getOrCreate(r, i);
         rig.equip?.(r.shoeId);
         let tooCloseToLens = false;
-        if (!r.isPlayer && cameraPos) {
+        if (r !== focus && cameraPos && focus) {
           const dx = r.worldPos.x - cameraPos.x;
           const dy = r.worldPos.y + 1.0 - cameraPos.y;
           const dz = r.worldPos.z - cameraPos.z;
           tooCloseToLens = dx * dx + dy * dy + dz * dz < 1.9 * 1.9;
+          // Cull only bodies in the camera-to-chest corridor. Keep the two runners
+          // visible through a side-by-side pass, including a broadcast focus change.
+          const fx = focus.worldPos.x - cameraPos.x;
+          const fy = focus.worldPos.y + 1.0 - cameraPos.y;
+          const fz = focus.worldPos.z - cameraPos.z;
+          const span = Math.max(0.01, fx * fx + fz * fz);
+          const along = (dx * fx + dz * fz) / span;
+          const cross = dx * fz - dz * fx;
+          if (along > 0 && along < 0.985 && cross * cross < 0.31 * span &&
+              Math.abs(dy - fy * along) < 0.96) tooCloseToLens = true;
         }
         rig.root.visible = !(soloShot && !r.isPlayer) && !tooCloseToLens;
         rig.root.position.set(r.worldPos.x, r.worldPos.y, r.worldPos.z);
@@ -2112,6 +2134,7 @@ export const createRunnerViewPool = (
           i * 1.13,
           isOverridden,
           isOverridden && poseOverride.phase01 !== undefined ? undefined : r,
+          reducedMotion,
         );
       }
     },

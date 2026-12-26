@@ -57,7 +57,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       <button type="button" class="hud-btn" data-act="garage">개러지</button>
       <div class="hud-help hidden" data-el="help-box">
         <div><kbd>A</kbd>/<kbd>D</kbd> 조향 · <kbd>W</kbd>/<kbd>S</kbd> 페이스</div>
-        <div><kbd>좌클릭</kbd>/<kbd>Space</kbd> 스퍼트 · 존</div>
+        <div><kbd>좌클릭</kbd>/<kbd>Space</kbd> 스퍼트 · 충전 후 다시 눌러 ZONE</div>
         <div><kbd>우클릭</kbd>/<kbd>Shift</kbd> 코너 린 · 추종</div>
         <div>추종 100%에서 <kbd>A</kbd> 또는 <kbd>D</kbd>로 추월</div>
       </div>
@@ -243,10 +243,11 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
           elChipDraft.textContent += '  ·  ' + direction + depth + ' ' + Math.hypot(dx, dz).toFixed(1) + 'm';
         }
       }
-      elChipZone.classList.toggle(
-        'active',
-        player.locomotion.tag === 'zone' || player.locomotion.tag === 'last_spurt',
-      );
+      const zone = player.locomotion.tag === 'zone';
+      const sprint = player.locomotion.tag === 'last_spurt';
+      const ready = player.zoneCharge >= 0.99 && player.stamina > 18;
+      elChipZone.classList.toggle('active', zone || sprint || ready);
+      elChipZone.textContent = zone ? '★ ZONE' : ready ? '★ ZONE · Space' : sprint ? '≫ 스퍼트' : '★ ZONE';
       elChipBonk.classList.toggle('active', player.locomotion.tag === 'bonk');
 
       if (player.activeSkillLabel) {

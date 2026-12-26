@@ -1,4 +1,4 @@
-import { SLINGSHOT_TICKS } from '@shared/index';
+import { SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared/index';
 import { stepDraft } from './drafting';
 import {
   asBranchId,
@@ -171,8 +171,9 @@ export const stepRunner = (
     cornerLeanHeldTicks = 0;
   } else {
     // Can trigger Zone when pressing spurt with full charge and healthy stamina
-    if (rawInput.spurt && zoneCharge >= 0.99 && stamina > 18) {
-      locomotion = { tag: 'zone', remainingTicks: asTick(190) };
+    const pressed = rawInput.spurt && (!runner.isPlayer || !runner.spurtHeld);
+    if (pressed && zoneCharge >= 0.99 && stamina > 18) {
+      locomotion = { tag: 'zone', remainingTicks: asTick(ZONE_TICKS) };
       zoneCharge = 0.2;
       events.push({ tag: 'zone_activated', runnerId: runner.id, tick });
       cornerLeanHeldTicks = 0;
@@ -456,10 +457,14 @@ export const stepRunner = (
     const width = braces ? 0.11 + Math.abs(leanAngle) * 0.12 : 0.11;
     const toe = trackToWorldPos(nextSample, nextD + side * width);
     const forward = nextSample.forward;
+    const previous = runner.lastContact?.tick ?? -1;
+    const age = locomotion.tag === 'zone' ? ZONE_TICKS - locomotion.remainingTicks : -1;
+    const zonePush = age >= ZONE_PUSH_TICK && previous < tick - age + ZONE_PUSH_TICK;
+    const burstPush = aero.tag === 'slingshot_burst' &&
+      previous < tick - (SLINGSHOT_TICKS - aero.remainingTicks);
     lastContact = {
       tag: 'footstep',
-      pushOff: aero.tag === 'slingshot_burst' &&
-        (runner.lastContact?.tick ?? -1) < tick - (SLINGSHOT_TICKS - aero.remainingTicks),
+      pushOff: zonePush ? 'zone' : burstPush ? 'slingshot' : null,
       stance,
       shoeId: runner.stats.shoe.id,
       cycle: Math.floor(footstepHalfCycle / 2),
@@ -516,6 +521,7 @@ export const stepRunner = (
       slope: nextSample.slope,
       surface: nextSample.surface,
       stamina: asStamina(stamina),
+      spurtHeld: rawInput.spurt,
       zoneCharge: clampRatio01(zoneCharge),
       locomotion,
       aero,

@@ -20,6 +20,13 @@ export const createEffortVoice = (ctx: AudioContext) => {
   let phrases: AudioBuffer | null = null;
   let previous = -1;
   let available = 0;
+  let current: GainNode | null = null;
+  const fade = (at: number) => {
+    current?.gain.cancelScheduledValues(at);
+    current?.gain.setTargetAtTime(0, at, 0.009);
+    current = null;
+    available = 0;
+  };
   void fetch('/assets/audio/isol-effort.mp3')
     .then((response) => response.arrayBuffer())
     .then((bytes) => ctx.decodeAudioData(bytes))
@@ -41,6 +48,7 @@ export const createEffortVoice = (ctx: AudioContext) => {
     const [offset, duration] = slice;
     const end = at + duration / rate;
     const gain = ctx.createGain();
+    current = gain;
     gain.gain.setValueAtTime(0, at);
     gain.gain.linearRampToValueAtTime(strength, at + 0.026);
     gain.gain.setValueAtTime(strength, end - 0.105);
@@ -54,6 +62,14 @@ export const createEffortVoice = (ctx: AudioContext) => {
   };
 
   return {
+    focus(at: number) {
+      fade(at);
+      available = at + 0.6;
+    },
+    shout(bus: AudioNode, at: number) {
+      fade(at);
+      play([15.135, 0.61], 0.25, bus, at);
+    },
     update(runner: RunnerSnapshot, bus: AudioNode) {
       const cycle = Math.floor(runner.breathCount);
       if (cycle === previous) return;
@@ -79,7 +95,7 @@ export const createEffortVoice = (ctx: AudioContext) => {
     },
     reset() {
       previous = -1;
-      available = 0;
+      fade(ctx.currentTime);
     },
   };
 };

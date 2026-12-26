@@ -1,3 +1,4 @@
+import { zoneMotion } from './effort-motion';
 import * as THREE from 'three';
 import type { CameraCutAngle, RunnerSnapshot } from '@shared/index';
 
@@ -31,6 +32,7 @@ export interface CameraRig {
     overrideLocomotion?: RunnerSnapshot['locomotion']['tag'] | null,
     roadWidth?: number,
     rival?: RunnerSnapshot,
+    reducedMotion?: boolean,
   ): void;
   resize(width: number, height: number): void;
 }
@@ -117,6 +119,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
       overrideLocomotion = null,
       roadWidth = Infinity,
       rival,
+      reducedMotion = false,
     ) {
       const safeDt = Math.min(0.1, Math.max(0.001, dt));
       const speed = overrideSpeedMps !== null ? overrideSpeedMps : (focus.speed as number);
@@ -138,7 +141,11 @@ export const createCameraRig = (aspect: number): CameraRig => {
       const activeAngle: DebugCameraMode = broadcastOverride ?? (mode === 'auto' ? 'rear' : mode);
       currentAngleName = activeAngle;
 
-      let targetFov = computeTargetFov(speed, modeTag, isSlingshot);
+      const beat = zoneMotion(focus, elapsedSec);
+      let targetFov = reducedMotion
+        ? computeTargetFov(Math.min(speed, 21), 'cruising', false)
+        : computeTargetFov(speed, modeTag, isSlingshot);
+      if (beat && !reducedMotion) targetFov = 65 - 2 * beat.compression + 7 * beat.release;
 
       // Corner outward dynamic swing Yaw 8° ~ 15° (spec §4.3 — solves the "back problem"!)
       const leanNorm = clamp(Math.abs(focus.leanAngle as number) / 0.34, 0, 1);
@@ -338,9 +345,12 @@ export const createCameraRig = (aspect: number): CameraRig => {
         case 'chase':
         case 'rear':
         default: {
-          const dist = isZone ? 3.4 : lerp(4.24, 3.98, clamp(speed / 21, 0, 1));
+          const approach = isZone && !reducedMotion ? 1 - (beat?.release ?? 1) : 0;
+          const dist = isZone && !reducedMotion
+            ? 3.4 - 0.72 * approach
+            : lerp(4.24, 3.98, clamp(speed / 21, 0, 1));
           const height =
-            broadcastOverride === 'chase' ? 3.35 : (isZone ? 1.55 : 1.78) + leanNorm * 0.24;
+            broadcastOverride === 'chase' ? 3.35 : (isZone && !reducedMotion ? 1.55 - 0.16 * approach : 1.78) + leanNorm * 0.24;
           // Keep the orbit inside the rails even when looking out from the shoulder.
           const edge = Math.max(0, roadWidth / 2 - 0.95);
           const totalYaw = clamp(
@@ -386,8 +396,8 @@ export const createCameraRig = (aspect: number): CameraRig => {
       }
 
       camera.position.copy(currentPos).add(anchor);
-      if ((isZone || isSlingshot) && !snapImmediate) {
-        const shake = isZone ? 0.036 : 0.022;
+      if ((isZone || isSlingshot) && !snapImmediate && !reducedMotion) {
+        const shake = isZone ? 0.027 * (beat?.drive ?? 0) : 0.014;
         camera.position.x += Math.sin(elapsedSec * 57) * shake;
         camera.position.y += Math.cos(elapsedSec * 49) * shake;
       }

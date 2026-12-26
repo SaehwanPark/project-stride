@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { asRadians, asShoeId, asSkillId } from '@shared/branded';
 import { stepDraft } from '@sim/physics/drafting';
-import { NEUTRAL_INPUT, asTick, asMps, asMeters, type InputFrame, type RunnerId } from '@shared/index';
+import { NEUTRAL_INPUT, clampRatio01, asTick, asMps, asMeters, type InputFrame, type RunnerId } from '@shared/index';
 import {
   compileTrack,
   createInitialSimState,
@@ -41,6 +41,31 @@ describe('Tier 1 — Headless Simulation Contracts', () => {
       expect(burst.event).toMatchObject({ tag: 'slingshot_triggered', side, targetId: target.id });
       expect(step(burst.aero, -side).event).toBeUndefined();
     }
+  });
+
+  it('starts ZONE on a fresh press and accents exactly one real footstrike', () => {
+    const state = createInitialSimState({
+      track, seed: 18, playerLoadout: DEFAULT_LOADOUT, rivalCount: 0,
+    });
+    const ready = {
+      ...state.runners[0]!, speed: asMps(20), spurtHeld: true, zoneCharge: clampRatio01(1),
+    };
+    let next = { ...state, runners: [ready] };
+    const fire: number[] = [];
+    const strikes: number[] = [];
+    for (let i = 1; i <= 100; i++) {
+      const frame = { ...NEUTRAL_INPUT, throttle: 1, spurt: i !== 4 };
+      const step = stepWorld(next, new Map([[ready.id, frame]]), track);
+      next = { ...step.nextState, runners: [...step.nextState.runners] };
+      for (const ev of step.events) {
+        if (ev.tag === 'zone_activated') fire.push(ev.tick);
+        if (ev.tag === 'footstep' && ev.pushOff === 'zone') strikes.push(ev.tick);
+      }
+    }
+    expect(fire).toEqual([5]);
+    expect(strikes).toHaveLength(1);
+    expect(strikes[0]).toBeGreaterThanOrEqual(18);
+    expect(strikes[0]).toBeLessThan(33);
   });
 
   it('maintains speed, stamina, and finish invariants over a 60s autopilot run', () => {

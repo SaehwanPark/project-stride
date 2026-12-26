@@ -1,0 +1,299 @@
+{
+  "seed": 20261362,
+  "loadout": {
+    "style": "balanced",
+    "shoeId": "tempo_hybrid",
+    "skillIds": [
+      "hill_grit",
+      "apex_snap",
+      "water_cleave"
+    ]
+  },
+  "until": "inclusive from tick 1",
+  "fields": [
+    "tick",
+    "mode",
+    "d",
+    "charge",
+    "pushOff",
+    "rank"
+  ],
+  "samples": {
+    "zone": {
+      "tape": [
+        {
+          "until": 420,
+          "throttle": 1,
+          "leanOrDraft": true
+        },
+        {
+          "until": 432,
+          "throttle": 1,
+          "steer": -1
+        },
+        {
+          "until": 509,
+          "throttle": 1
+        },
+        {
+          "until": 516,
+          "throttle": 1,
+          "spurt": true,
+          "steer": 1
+        },
+        {
+          "until": 524,
+          "throttle": 1,
+          "steer": 1
+        },
+        {
+          "until": 960,
+          "throttle": 1
+        }
+      ],
+      "log": [
+        [
+          1,
+          "cruising",
+          0,
+          0.25,
+          null,
+          8
+        ],
+        [
+          430,
+          "cruising",
+          -0.176,
+          1,
+          "slingshot",
+          6
+        ],
+        [
+          509,
+          "cruising",
+          -1.618,
+          1,
+          null,
+          2
+        ],
+        [
+          510,
+          "zone",
+          -1.618,
+          0.2,
+          null,
+          2
+        ],
+        [
+          524,
+          "zone",
+          -1.277,
+          0.12,
+          null,
+          1
+        ],
+        [
+          528,
+          "zone",
+          -1.053,
+          0.1,
+          "zone",
+          1
+        ],
+        [
+          540,
+          "zone",
+          -0.427,
+          0.03,
+          null,
+          1
+        ],
+        [
+          575,
+          "zone",
+          0.218,
+          0,
+          null,
+          1
+        ],
+        [
+          688,
+          "zone",
+          0.204,
+          0,
+          null,
+          1
+        ],
+        [
+          700,
+          "cruising",
+          0.197,
+          0,
+          null,
+          1
+        ]
+      ]
+    },
+    "sprint": {
+      "tape": [
+        {
+          "until": 250,
+          "throttle": 1
+        },
+        {
+          "until": 1200,
+          "throttle": 1,
+          "spurt": true
+        }
+      ],
+      "log": [
+        [
+          1,
+          "cruising",
+          0,
+          0.25,
+          null,
+          8
+        ],
+        [
+          251,
+          "last_spurt",
+          0,
+          0.3,
+          null,
+          7
+        ],
+        [
+          509,
+          "last_spurt",
+          -0.081,
+          0.41,
+          null,
+          1
+        ],
+        [
+          524,
+          "last_spurt",
+          -0.088,
+          0.42,
+          null,
+          1
+        ],
+        [
+          540,
+          "last_spurt",
+          -0.096,
+          0.43,
+          null,
+          1
+        ],
+        [
+          575,
+          "last_spurt",
+          -0.117,
+          0.44,
+          null,
+          1
+        ],
+        [
+          642,
+          "cruising",
+          -0.166,
+          0.47,
+          null,
+          1
+        ],
+        [
+          688,
+          "cruising",
+          -0.192,
+          0.48,
+          null,
+          2
+        ],
+        [
+          696,
+          "bonk",
+          -0.196,
+          0.48,
+          null,
+          2
+        ],
+        [
+          846,
+          "cruising",
+          -0.239,
+          0.48,
+          null,
+          8
+        ],
+        [
+          847,
+          "last_spurt",
+          -0.24,
+          0.48,
+          null,
+          8
+        ]
+      ]
+    },
+    "cruise": {
+      "tape": [
+        {
+          "until": 960,
+          "throttle": 1
+        }
+      ],
+      "log": [
+        [
+          1,
+          "cruising",
+          0,
+          0.25,
+          null,
+          8
+        ],
+        [
+          509,
+          "cruising",
+          -0.055,
+          0.41,
+          null,
+          7
+        ],
+        [
+          524,
+          "cruising",
+          -0.061,
+          0.42,
+          null,
+          7
+        ],
+        [
+          540,
+          "cruising",
+          -0.066,
+          0.43,
+          null,
+          7
+        ],
+        [
+          575,
+          "cruising",
+          -0.08,
+          0.44,
+          null,
+          7
+        ],
+        [
+          688,
+          "cruising",
+          -0.138,
+          0.49,
+          null,
+          7
+        ]
+      ]
+    }
+  }
+}
