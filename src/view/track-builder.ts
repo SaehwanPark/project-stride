@@ -1204,6 +1204,7 @@ const buildFestivalDetails = (
   const scratchM = new THREE.Matrix4();
   const scratchP = new THREE.Vector3();
   const scratchQ = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
   const scratchS = new THREE.Vector3(1, 1, 1);
 
   return {
@@ -1218,7 +1219,7 @@ const buildFestivalDetails = (
           const c = crowdBase[i]!;
           const hop = Math.abs(Math.sin(elapsedSec * 4.5 + c.phase)) * 0.2;
           scratchP.set(c.x, c.y + hop, c.z);
-          scratchQ.setFromEuler(new THREE.Euler(0, c.yaw, 0));
+          scratchQ.setFromAxisAngle(up, c.yaw);
           scratchM.compose(scratchP, scratchQ, scratchS);
           crowdMesh.setMatrixAt(i, scratchM);
         }
@@ -1710,6 +1711,14 @@ export const buildTrackWorld = (
       }
     }
 
+    // Only flags use animated object transforms. Crowd and foliage animate
+    // via instances and shader uniforms, leaving the world matrices fixed.
+    group.updateMatrixWorld(true);
+    group.traverse((part) => {
+      if (part.userData.baseRotY !== undefined) return;
+      part.matrixAutoUpdate = false;
+      part.matrixWorldAutoUpdate = false;
+    });
     onPropsLoaded?.(loadedPropKinds);
   };
 

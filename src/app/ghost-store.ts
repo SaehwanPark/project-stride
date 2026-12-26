@@ -25,10 +25,13 @@ export const loadGhostRecord = (stageId: StageId): GhostRecord | null => {
     const parsed = JSON.parse(raw) as Partial<GhostRecord>;
     if (
       (parsed.stageId !== undefined && parsed.stageId !== stageId) ||
-      typeof parsed.bestTimeSec !== 'number' || !Number.isFinite(parsed.bestTimeSec) ||
-      parsed.bestTimeSec <= 0 || !Array.isArray(parsed.samples) ||
-      !parsed.samples.every((p: GhostSample) => p &&
-        [p.x, p.y, p.z, p.yaw, p.phase ?? 0].every(Number.isFinite))
+      typeof parsed.bestTimeSec !== 'number' ||
+      !Number.isFinite(parsed.bestTimeSec) ||
+      parsed.bestTimeSec <= 0 ||
+      !Array.isArray(parsed.samples) ||
+      !parsed.samples.every(
+        (p: GhostSample) => p && [p.x, p.y, p.z, p.yaw, p.phase ?? 0].every(Number.isFinite),
+      )
     ) {
       return null;
     }
@@ -81,8 +84,10 @@ export const sampleGhostPoseAtTime = (
       z: a.z + (b.z - a.z) * u,
     },
     yaw: a.yaw + Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw)) * u,
-    phase: a.phase !== undefined && b.phase !== undefined
-      ? a.phase + (b.phase - a.phase) * u : elapsedSec * 14,
+    phase:
+      a.phase !== undefined && b.phase !== undefined
+        ? a.phase + (b.phase - a.phase) * u
+        : elapsedSec * 14,
   };
 };
 

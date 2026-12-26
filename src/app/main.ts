@@ -106,7 +106,6 @@ const bootstrap = async (): Promise<void> => {
   let frameCount = 0;
   let lastFrameMs = 0;
   let avgFrameMs = 16.6;
-  let cameraAngle = 'rear';
   let poseOverride: DebugPoseOverride | null = null;
   let forcedInput: {
     steer?: number;
@@ -674,7 +673,7 @@ const bootstrap = async (): Promise<void> => {
       locomotion: poseOverride?.mode ?? player.locomotion.tag,
       aero: poseOverride?.aero ?? player.aero.tag,
       cameraFov: sceneHandle.camera.fov,
-      cameraAngle,
+      cameraAngle: sceneHandle.currentCameraAngle,
       frameCount,
       lastFrameMs,
       avgFrameMs,
@@ -715,7 +714,6 @@ const bootstrap = async (): Promise<void> => {
     },
     getTelemetry,
     setCameraAngle(angle: string) {
-      cameraAngle = angle;
       if (
         angle === 'auto' ||
         angle === 'rear' ||
