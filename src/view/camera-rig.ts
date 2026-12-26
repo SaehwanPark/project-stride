@@ -1,3 +1,4 @@
+import { createDuelShot } from './duel-shot';
 import { createFraming } from './chase-shot';
 import { assembly, frameStart, fromBlocks, handoffTime } from './start-shot';
 import { zoneMotion } from './effort-motion';
@@ -69,6 +70,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
   let swingYawRad = 0;
   let currentAngleName = 'rear';
   const framing = createFraming();
+  const duelShot = createDuelShot();
   let initialized = false;
   let opening = false;
 
@@ -128,6 +130,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
       reducedMotion = false,
       field,
       underCanopy = false,
+      shotAge,
     ) {
       const safeDt = Math.min(0.1, Math.max(0.001, dt));
       const speed = overrideSpeedMps !== null ? overrideSpeedMps : (focus.speed as number);
@@ -195,6 +198,17 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
         desiredTarget.copy(focus.worldPos).addScaledVector(forward, lead).addScaledVector(right, side);
         desiredTarget.y += height;
         targetFov = 2 * RAD2DEG * Math.atan(Math.tan(fov * DEG2RAD / 2) * lerp(fit, 1, fade));
+      } else if (rival && broadcastOverride && broadcastOverride !== 'finish_photo') {
+        const pair = duelShot({
+          focus, rival, right, forward, age: shotAge, aspect: camera.aspect,
+          mode: broadcastOverride, reduced: reducedMotion,
+        });
+        desiredTarget.copy(focus.worldPos).addScaledVector(right, pair.x).addScaledVector(forward, pair.z);
+        desiredTarget.y += pair.y;
+        desiredPos.copy(desiredTarget).addScaledVector(right, pair.side).addScaledVector(forward, pair.back);
+        desiredPos.y += pair.eye;
+        targetFov = pair.fov;
+        snapImmediate = true;
       } else switch (activeAngle) {
         case 'showcase': {
           // Frame the runner inside the unobstructed region beside or above the kit panel.
@@ -299,30 +313,6 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
         }
         case 'draft_track':
         case 'side_track': {
-          if (rival) {
-            // A high trailing diagonal exposes lane separation at the crossing.
-            const a = focus.worldPos;
-            const b = rival.worldPos;
-            const gap = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
-            if (gap < 13 && focus.branchId === rival.branchId) {
-              desiredTarget.set((a.x + b.x) / 2, (a.y + b.y) / 2 + 0.82, (a.z + b.z) / 2);
-              // Rise above the pair before the trailing body crosses the lens-to-chest line.
-              const open = reducedMotion ? 0 : THREE.MathUtils.smoothstep(gap, 0.85, 3.4);
-              const dist = (4.4 + gap * 0.74) / Math.min(1, camera.aspect);
-              const lateral = Math.min(2.25, roadWidth * 0.2) * open;
-              desiredPos
-                .copy(desiredTarget)
-                .addScaledVector(forward, -dist * lerp(0.13, 0.81, open))
-                .addScaledVector(right, lateral);
-              desiredPos.y += dist * lerp(0.98, 0.63, open);
-              targetFov = 43;
-            } else {
-              desiredPos.copy(focus.worldPos).addScaledVector(forward, -5.8);
-              desiredPos.y += 2.8;
-              targetFov = 58;
-            }
-            break;
-          }
           desiredPos.set(
             focus.worldPos.x + right.x * 7.8 + forward.x * 3.8,
             focus.worldPos.y + 1.85,

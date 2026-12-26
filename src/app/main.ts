@@ -761,9 +761,8 @@ const bootstrap = async (): Promise<void> => {
       rivalId: opponent?.id ?? activeCut?.rivalId ?? null,
       overrideCameraMode: mode === 'garage' ? 'showcase' : judging ? photo ? 'finish_photo' : 'reaction' : null,
       broadcastAngle: activeCut?.angle ?? null,
-      shotAge: activeCut
-        ? Math.max(0, snapshot.elapsedSec - (activeCut.lensStartTick ?? activeCut.startTick) * SIM_DT)
-        : 0,
+      shotAge: activeCut?.lensStartTick === undefined ? undefined
+        : Math.max(0, snapshot.elapsedSec - activeCut.lensStartTick * SIM_DT),
       focusRunnerId: activeCut?.focusRunnerId ?? null,
       ghostPos: ghostPose?.pos ?? null,
       ghostYaw: ghostPose?.yaw ?? 0,

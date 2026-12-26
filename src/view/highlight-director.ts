@@ -33,11 +33,12 @@ const programDuel = ({ id, lock, trigger, pass, rank, zone, late }: Duel): Seque
   const ahead = Math.max(zone + 21, pass + 35);
   const meet = Math.max(pass - 38, trigger);
   const title = late ? 'ZONE 재추격' : '슬링샷';
-  const shots = [shot(from, approach, 'chase', '추격', 9, id)];
+  const shots: CameraCut[] = [];
   // A title may change during one camera move. Do not reset the lens mid-stride.
   const hold = (a: number, b: number, reason: string, angle: CameraCutAngle, origin: number) => {
     if (a < b) shots.push({ ...shot(a, b, angle, reason, 9, id), lensStartTick: asTick(origin) });
   };
+  hold(from, approach, '추격', 'chase', from);
   hold(approach, trigger, '바람막이', 'draft_track', approach);
   if (late) {
     hold(trigger, Math.min(zone, meet), '추종 이탈', 'draft_track', approach);
@@ -47,10 +48,8 @@ const programDuel = ({ id, lock, trigger, pass, rank, zone, late }: Duel): Seque
     hold(trigger, meet, title, 'draft_track', approach);
   }
   hold(late ? Math.max(zone, meet) : meet, ahead, title, 'side_track', meet);
-  shots.push(
-    shot(ahead, ahead + 95, 'low_hero', late ? '추월 성공' : 'ZONE', 9, id),
-    shot(ahead + 95, Math.max(from + 632, ahead + 173), 'chase', '대열', 9),
-  );
+  hold(ahead, ahead + 95, late ? '추월 성공' : 'ZONE', 'low_hero', ahead);
+  shots.push(shot(ahead + 95, Math.max(from + 632, ahead + 173), 'chase', '대열', 9));
   return { kind: 'combination', weight: 20 - rank / 100, shots };
 };
 const combinations = (events: readonly DomainEvent[]) => duels(events, player).map(programDuel);
