@@ -228,6 +228,8 @@ const bootstrap = async (): Promise<void> => {
     activeLoadout,
     ghostRecord?.bestTimeSec ?? null,
     {
+      previewRunning,
+      onPreview: (running) => { previewRunning = running; },
       onStartRace: (nextLoadout) => startRace(nextLoadout),
       onLoadoutChange: (nextLoadout) => {
         activeLoadout = {
@@ -286,6 +288,9 @@ const bootstrap = async (): Promise<void> => {
       shoeId: loadout.shoeId,
       skillIds: [...loadout.skillIds],
     };
+    keys.clear();
+    mouseButtons.left = mouseButtons.right = false;
+    editor.setOpen(false);
     activeSeed = seed ?? ((activeSeed + 137) >>> 0);
     simState = createInitialSimState({
       track,
