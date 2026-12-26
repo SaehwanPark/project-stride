@@ -1,3 +1,4 @@
+import { createFraming } from './chase-shot';
 import { assembly, frameStart, fromBlocks, handoffTime } from './start-shot';
 import { zoneMotion } from './effort-motion';
 import * as THREE from 'three';
@@ -66,6 +67,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
   let freeLookIdleSec = 0;
   let swingYawRad = 0;
   let currentAngleName = 'rear';
+  const framing = createFraming();
   let initialized = false;
   let opening = false;
 
@@ -377,8 +379,34 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
           targetFov = camera.aspect < 1 ? 47 : 35;
           break;
         }
+        case 'rear': {
+          const point = framing({
+            focus,
+            field: field ?? [],
+            speed,
+            delta: safeDt,
+            time: elapsedSec,
+            width: roadWidth,
+            aspect: camera.aspect,
+            turn: swingYawRad,
+            yaw: freeLookYaw,
+            reduced: reducedMotion,
+            reset: snapImmediate || !initialized,
+            charge: beat ? 1 - beat.release : 0,
+            fov: targetFov,
+          });
+          desiredPos.copy(focus.worldPos)
+            .addScaledVector(forward, -point.back)
+            .addScaledVector(right, point.side);
+          desiredPos.y += point.eye;
+          desiredTarget.copy(focus.worldPos)
+            .addScaledVector(forward, point.lead)
+            .addScaledVector(right, point.lateral);
+          desiredTarget.y += point.at;
+          targetFov = point.fov;
+          break;
+        }
         case 'chase':
-        case 'rear':
         default: {
           const approach = isZone && !reducedMotion ? 1 - (beat?.release ?? 1) : 0;
           const dist = isZone && !reducedMotion

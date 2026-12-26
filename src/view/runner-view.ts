@@ -2082,17 +2082,17 @@ export const createRunnerViewPool = (
           const dx = r.worldPos.x - cameraPos.x;
           const dy = r.worldPos.y + 1.0 - cameraPos.y;
           const dz = r.worldPos.z - cameraPos.z;
-          tooCloseToLens = dx * dx + dy * dy + dz * dz < 1.9 * 1.9;
-          // Cull only bodies in the camera-to-chest corridor. Keep the two runners
-          // visible through a side-by-side pass, including a broadcast focus change.
+          // Keep a passing runner at the side of the frame even inside 1.9 m.
+          // Only clear the narrow corridor from the lens to the subject's chest.
           const fx = focus.worldPos.x - cameraPos.x;
-          const fy = focus.worldPos.y + 1.0 - cameraPos.y;
+          const fy = focus.worldPos.y + 1 - cameraPos.y;
           const fz = focus.worldPos.z - cameraPos.z;
-          const span = Math.max(0.01, fx * fx + fz * fz);
-          const along = (dx * fx + dz * fz) / span;
-          const cross = dx * fz - dz * fx;
-          if (along > 0 && along < 0.985 && cross * cross < 0.31 * span &&
-              Math.abs(dy - fy * along) < 0.96) tooCloseToLens = true;
+          const range = Math.max(0.001, Math.hypot(fx, fz));
+          const distance = (dx * fx + dz * fz) / range;
+          const clearance = Math.abs(dx * fz - dz * fx) / range;
+          const radius = 0.61 - 0.135 * Math.min(1, Math.abs(distance / range));
+          tooCloseToLens = distance > -0.27 && distance < range - 0.09 &&
+            clearance < radius && Math.abs(dy - fy * distance / range) < 0.86;
         }
         rig.root.visible = !(soloShot && !r.isPlayer) && !tooCloseToLens;
         rig.root.position.copy(r.worldPos);
