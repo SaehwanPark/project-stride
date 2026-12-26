@@ -5,7 +5,7 @@ from math import cos, exp, pi, sin, sqrt
 from mathutils import Vector
 from model import mix, smooth, weights
 from rig import SIDES
-from tailoring import Body, fingers, shoes, skin
+from tailoring import Body, fingers, skin
 
 
 class Panels:
@@ -231,4 +231,3 @@ def tailor(rig):
   support(rig)
   dress(panels.skin)
   panels.skin.finish(rig)
-  shoes(rig)

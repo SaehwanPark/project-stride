@@ -1,40 +1,75 @@
-// Keep the face terminator in head space so lighting cannot flip at the nose.
+// sky = forest cover, coast, backlight, harbor. Keep the face terminator in
+// head space and the ponytail sheen in bind space as the runner turns.
 export const palette = /* glsl */ `
-  float nl = dot(n,sun);
-  float outer = max(0., dot(n,view));
-  float penumbra = 1.-smoothstep(.035,.19,outer);
-  float glint = smoothstep(.23,.64,dot(n,rim))*(1.-smoothstep(.21,.48,outer));
-  float light = smoothstep(-.09,.012,nl);
-  vec3 shade = base * mix(vec3(.45,.5,.68),vec3(1.15,1.127,1.06),light);
-  vec3 ink = vec3(.015,.013,.033);
+  float eye=clamp(dot(n,view),0.,1.);
+  float contour=(1.-smoothstep(.025,.172,eye));
+  float nl=dot(n,sun);
+  float side=dot(n,rim);
+  float north=clamp(.58+.42*n.y,0.,1.);
+  float key=smoothstep(-.05,.031,nl);
+  float highlight=smoothstep(.61,.691,nl*.71+eye*.29);
+  float silhouette=smoothstep(.358,.56,side)*(1.-smoothstep(.23,.41,eye));
+  float lower=(1.-smoothstep(-.66,-.59,nl));
+  vec3 ink=vec3(.014,.012,.042);
+  vec3 shadow=vec3(.463,.49,.69)+vec3(-.079,.039,.038)*sky.x+vec3(.082,.002,.029)*sky.w;
+  vec3 fill=vec3(1.058,1.052,1.077)+vec3(.059,.088,.112)*sky.y-vec3(.23,.12,.071)*sky.x
+            +vec3(.23,-.004,-.216)*sky.w;
+  vec3 line=mix(vec3(.34,.708,.99),vec3(1.,.516,.186),sky.w);
+  float halo=.235+.083*sky.z+.135*sky.w;
+  vec3 shade=base*mix(shadow,fill,key);
   #ifdef DETAIL
-    shade = base*1.15;
-    penumbra=0.;
-  #else
-    shade+=glint*vec3(.135,.238,.32);
-  #endif
-  #ifdef SKIN
-    shade = base*mix(vec3(.96,.661,.632),vec3(1.13,1.094,1.062),light);
-    shade *= .97+.077*nl;
-    ink=vec3(.14,.034,.05);
+    shade=base*(1.16+.055*sky.z);
+    contour=0.;
   #endif
   #ifdef FACE
-    vec3 key=normalize(vKey);
     vec2 p=vec2(vLocal.x,vLocal.y-1.49);
+    vec3 light=normalize(vKey);
     float depth=smoothstep(.009,.081,vLocal.z);
-    float brow=smoothstep(.045+.011*sin(p.x*54.),.067,p.y);
-    float contour=abs(p.x+.025*key.x);
-    float medial = .62*key.z + .21*key.y + p.x*key.x*6.07 + p.y*1.95;
-    float face = smoothstep(-.328,-.286,medial-(1.-depth)*.17);
-    float cheek=mix(.89,1.,(1.-smoothstep(.034,.07,contour)));
-    shade=base*mix(vec3(.997,.756,.731),vec3(1.112,1.071,1.029),face*cheek-.2*brow);
-    ink=vec3(.24,.057,.044);
-    penumbra *= 1. - smoothstep(.065,.108,vLocal.z);
-    shade += vec3(.093,.056,.032)*glint;
+    float brow=smoothstep(.043+.009*sin(p.x*54.),.065,p.y);
+    float medial=.53*light.z+.23*light.y+p.x*light.x*6.75+p.y*1.72;
+    float plane=smoothstep(-.30,-.245,medial-(1.-depth)*.19);
+    float blush=1.-smoothstep(.024,.068,abs(p.x+.021*light.x));
+    vec3 bright=mix(fill,vec3(1.146,1.083,1.044),.48);
+    vec3 cool=vec3(1.,.716,.741)+vec3(.052,-.016,-.034)*sky.w+vec3(-.067,.012,.075)*sky.x;
+    shade=base*mix(cool,bright,(.87+.13*blush)*plane-.24*brow);
+    shade+=.11*silhouette*line;
+    ink=vec3(.218,.071,.041);
+    contour*=1.-smoothstep(.055,.104,vLocal.z);
+  #endif
+  #ifdef SKIN
+    vec3 cool=vec3(.921,.602,.607)+.16*(shadow-.44);
+    shade=base*mix(cool,fill,key)*(.938+.116*north+.044*highlight);
+    shade+=.142*silhouette*line;
+    ink=vec3(.131,.037,.048);
   #endif
   #ifdef HAIR
-    shade=base*mix(vec3(.585,.56,.71),vec3(1.62,1.67,1.72),light);
-    shade+=glint*vec3(.075,.143,.232);
+    float tail=1.-smoothstep(-.185,-.084,vLocal.z);
+    float band=vLocal.y-1.573+.014*vKey.x+.003*cos(vLocal.x*166.);
+    float flare=abs(band-.025);
+    float sweep=vLocal.z+.283+.13*vLocal.x+.046*nl;
+    float field=mix(1.-smoothstep(.006,.014,flare),1.-smoothstep(.011,.034,abs(sweep)),tail);
+    float root=1.-smoothstep(.035,.093,abs(vLocal.y-1.597));
+    float raised=mix(.64*root+.29*north,.94,tail);
+    vec3 night=vec3(.773,.866,1.09)+vec3(.273,.034,.231)*sky.w;
+    shade=base*mix(mix(shadow,night,raised),fill*1.352,key);
+    shade+=base*(.48*highlight+.691*field+.74*tail+.28*root);
+    shade+=line*(silhouette*halo+.027*highlight+.047*tail*north);
+    ink=base*.129;
   #endif
-  shade=mix(shade,ink,.82*penumbra);
+  #ifdef GEAR
+    shade=base*mix(shadow,fill,key)*(.91+.23*highlight-.131*lower);
+    shade+=.045*base*north+silhouette*line*halo;
+    ink=base*.185;
+  #endif
+  #ifdef SHOE
+    // Blank margin in the printed upper stores a discrete part index.
+    float region=vUv.y<.914 ? 0. : floor(8.*vUv.x+.5);
+    float flexible=float(region==3.||region==4.);
+    float trim=float(region==1.||region==5.);
+    float rubber=float(region==4.);
+    shade=base*mix(shadow,fill,key)*(.95+.164*highlight-.11*lower-.134*rubber+.075*flexible);
+    shade+=line*(.065*silhouette+.142*trim*smoothstep(.825,.88,.57*eye+.43*nl));
+    contour*=.42;
+  #endif
+  shade=mix(shade,ink,.838*contour);
 `;

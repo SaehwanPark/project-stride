@@ -2187,7 +2187,7 @@ export const createRunnerViewPool = (
           reducedMotion,
           preparing,
         );
-        if (r.isPlayer && trial) trial.pose(speed, phase01);
+        if (r.isPlayer && trial) trial.pose(speed, phase01, r.shoeId);
       }
     },
 

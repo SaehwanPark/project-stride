@@ -37,6 +37,10 @@ const models = {
   },
 };
 
+export const isRaceShoe = (name: string): name is ShoeId => Object.hasOwn(models, name);
+
+export const shoeModels = Object.keys(models).filter(isRaceShoe);
+
 type Profile = (typeof models)[keyof typeof models];
 
 const pairHalf = (upperGeometry: THREE.BufferGeometry, model: Profile) => {
