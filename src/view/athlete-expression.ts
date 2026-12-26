@@ -13,6 +13,7 @@ const keys = ['Ease', 'Blink', 'Set', 'Inhale', 'Win', 'Drain'] as const;
 type Key = (typeof keys)[number];
 
 export const createExpression = (root: THREE.Group) => {
+  const aoi = !!root.getObjectByName('Aoi');
   const channels: { key: Key; weights: number[]; index: number }[] = [];
   const gaze = new THREE.Vector2();
   const lid = { value: 0 };
@@ -44,9 +45,13 @@ export const createExpression = (root: THREE.Group) => {
     const sideLook = grid ? pulse(time, 0.84, 1.284, 2.09) : 0;
     const lower = grid ? smooth(time, 1.8, 3.38) : 0;
     // No lash pop at the gun, or expression tied to frame rate.
-    const shut = grid
-      ? pulse(time, 0.79, 0.875, 0.993) + pulse(time, 2.079, 2.157, 2.267)
-      : pulse((time + 1.37) % 3.823, 2.56, 2.633, 2.758);
+    const shut = aoi
+      ? grid
+        ? pulse(time, 1.77, 1.826, 1.972)
+        : pulse((time + 0.795) % 4.233, 2.28, 2.35, 2.438)
+      : grid
+        ? pulse(time, 0.79, 0.875, 0.993) + pulse(time, 2.079, 2.157, 2.267)
+        : pulse((time + 1.37) % 3.823, 2.56, 2.633, 2.758);
     const open = 1 - shut;
     value.Blink = lid.value = shut;
     value.Set = open * (grid ? lower : idle ? 0 : cue === 'launch' || effort ? 0.97 : 0.49);
@@ -92,6 +97,21 @@ export const createExpression = (root: THREE.Group) => {
       );
       gaze.x += look;
       gaze.y += lift;
+    }
+    if (aoi && !finish) {
+      const inhale = grid
+        ? pulse(time, 0.67, 1.18, 2.36)
+        : idle
+          ? 0.21
+          : pulse(runner.breathCount % 1, 0.07, 0.26, 0.51);
+      value.Inhale = Math.min(
+        1,
+        0.12 * value.Inhale + (effort ? 0.74 : 0.54) * inhale + 0.34 * drag + 0.14 * crush,
+      );
+      value.Set = Math.min(open, value.Set + open * (grid ? 0.17 : 0.36) * (1 - drag));
+      value.Ease *= 0.22;
+      gaze.x += grid ? 0.105 * sideLook : 0.013 * open;
+      gaze.y -= 0.018;
     }
     for (const binding of channels) binding.weights[binding.index] = value[binding.key];
     return value.Inhale;

@@ -33,7 +33,7 @@ import { calls, createCommentary, type RaceCall } from '@view/race-calls';
 import { createReplayCalls } from '@view/replay-calls';
 import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
-import { loadAthlete } from '@view/athlete';
+import { loadCast } from '@view/athlete';
 import { createBasicScene } from '@view/scene';
 import type { DebugPoseOverride } from '@view/runner-view';
 import {
@@ -55,8 +55,8 @@ const bootstrap = async (): Promise<void> => {
   if (!canvas || !uiRoot) return;
 
   const cast = new URLSearchParams(window.location.search).get('cast') ?? 'atelier';
-  const [playerView] = await Promise.all([
-    cast === 'atelier' ? loadAthlete() : null,
+  const [performers] = await Promise.all([
+    cast === 'atelier' ? loadCast() : null,
     ensureRapierInit(),
   ]);
   const campaign = await loadCampaign();
@@ -162,7 +162,7 @@ const bootstrap = async (): Promise<void> => {
       });
       renderOnce(SIM_DT, true);
     });
-  }, cast, playerView);
+  }, cast, performers);
   const audio = createAudioEngine();
   const caption = document.createElement('div');
   caption.className = 'race-caption';
