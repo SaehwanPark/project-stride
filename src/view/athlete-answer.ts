@@ -1,11 +1,47 @@
 import * as THREE from 'three';
 import type { Body } from './athlete-body';
+import type { PassTiming } from './athlete-rhythm';
 import type { AthleteFrame } from './athlete-cue';
+
+type Beat = (start: number, top: number, hold: number, stop: number) => number;
+
+const react = (body: Body, side: number, phase: number, beat: Beat, timing: PassTiming) => {
+  const { glance, twist, pitch, tilt, shrug, drive, leadIn, release } = timing;
+  const lead = side * beat(-0.48 - leadIn, -0.245 - leadIn, 0.015, 0.23);
+  const sight = beat(-0.31 - leadIn, -0.095, 0.015, release);
+  const load = beat(-0.29 - leadIn, -0.14, -0.02, 0.22);
+  const kick = beat(-0.042, 0.116, 0.301, 0.575) * drive;
+  if (sight + load + kick + Math.abs(lead) < 0.0001) return;
+  const turn = sight * side;
+  body.start();
+  body.spine(1.8 * load + 2 * kick, -twist * 0.59 * side * load);
+  body.chest(3.6 * load + 7 * kick, -twist * side * load, side * shrug * load);
+  body.neck((pitch * 0.63 - 2) * sight, -0.57 * glance * turn, tilt * 0.63 * turn);
+  body.head((pitch - 2) * sight + 1.35 * kick, -glance * turn, tilt * turn);
+  const swing = Math.cos(phase * Math.PI * 2 - 0.23) * kick;
+  const stroke = (d: number, arm: Body['left']) => {
+    const sweep = d * swing;
+    const out = Math.max(d * side, 0) * load;
+    arm.shoulder(5 * kick, -0.69 * twist * side * load, side * shrug * load - 8 * d * out);
+    arm.upper(sweep * 8.2 - 5 * out, -3 * side * load, d * (3.6 * load + 1.8 * kick));
+    arm.lower(sweep * 12, -4 * side * load, d * 3.8 * load);
+    arm.hand(sweep * 8.46, -3 * side * load);
+  };
+  stroke(1, body.left);
+  stroke(-1, body.right);
+  return {
+    eyes: 0.081 * lead,
+    raise: 0.012 * sight,
+    lips: Math.min(0.99, 0.15 + kick * 1.01),
+    force: Math.min(1, Math.max(sight, kick)),
+    resist: load,
+  };
+};
 
 // Relative distance and closing speed put both runners on the same beat even after a replay seek.
 // Lead with the eyes, load the outside shoulder and drive the next backswing.
 export const createAnswer =
-  (body: Body) =>
+  (body: Body, timing?: PassTiming) =>
   ({ runner: r, field, cue, phase }: AthleteFrame) => {
     if (r.isPlayer || cue !== 'run' || r.finishTick !== null || r.locomotion.tag === 'bonk') return;
     const foe = field.find((p) => p.isPlayer);
@@ -20,6 +56,7 @@ export const createAnswer =
     const beat = (start: number, top: number, hold: number, stop: number) =>
       pressure * s(time, start, top) * (1 - s(time, hold, stop));
     const side = Math.tanh(across * 1.12);
+    if (timing) return react(body, side, phase, beat, timing);
     const look = side * beat(-0.54, -0.14, 0.03, 0.29);
     const turn = beat(-0.37, -0.075, 0.11, 0.32);
     const brace = beat(-0.45, -0.16, 0.09, 0.24);

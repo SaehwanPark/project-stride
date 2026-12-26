@@ -1,3 +1,4 @@
+import type { FaceTiming } from './athlete-rhythm';
 import type { Answer } from './athlete-answer';
 import type { FinishMotion } from './athlete-finish';
 import type { Fatigue } from './athlete-fatigue';
@@ -13,8 +14,25 @@ const pulse = (t: number, a: number, peak: number, end: number) =>
 const keys = ['Ease', 'Blink', 'Set', 'Inhale', 'Win', 'Drain'] as const;
 type Key = (typeof keys)[number];
 
-export const createExpression = (root: THREE.Group) => {
-  const aoi = !!root.getObjectByName('Aoi');
+const blinkAt = (time: number, center: number) =>
+  pulse(time, center - 0.062, center, center + 0.101);
+
+const blink = (time: number, grid: boolean, aoi: boolean, face?: FaceTiming) => {
+  if (face)
+    return grid
+      ? blinkAt(time, face.firstBlink) +
+          (face.nextBlink === null ? 0 : blinkAt(time, face.nextBlink))
+      : pulse((time + face.blinkOffset) % face.blinkPeriod, 1.53, 1.605, 1.731);
+  return aoi
+    ? grid
+      ? pulse(time, 1.77, 1.826, 1.972)
+      : pulse((time + 0.795) % 4.233, 2.28, 2.35, 2.438)
+    : grid
+      ? pulse(time, 0.79, 0.875, 0.993) + pulse(time, 2.079, 2.157, 2.267)
+      : pulse((time + 1.37) % 3.823, 2.56, 2.633, 2.758);
+};
+
+export const createExpression = (root: THREE.Group, aoi: boolean, face?: FaceTiming) => {
   const channels: { key: Key; weights: number[]; index: number }[] = [];
   const gaze = new THREE.Vector2();
   const lid = { value: 0 };
@@ -47,13 +65,7 @@ export const createExpression = (root: THREE.Group) => {
     const sideLook = grid ? pulse(time, 0.84, 1.284, 2.09) : 0;
     const lower = grid ? smooth(time, 1.8, 3.38) : 0;
     // No lash pop at the gun, or expression tied to frame rate.
-    const shut = aoi
-      ? grid
-        ? pulse(time, 1.77, 1.826, 1.972)
-        : pulse((time + 0.795) % 4.233, 2.28, 2.35, 2.438)
-      : grid
-        ? pulse(time, 0.79, 0.875, 0.993) + pulse(time, 2.079, 2.157, 2.267)
-        : pulse((time + 1.37) % 3.823, 2.56, 2.633, 2.758);
+    const shut = blink(time, grid, aoi, face);
     const open = 1 - shut;
     value.Blink = lid.value = shut;
     value.Set = open * (grid ? lower : idle ? 0 : cue === 'launch' || effort ? 0.97 : 0.49);
@@ -114,6 +126,32 @@ export const createExpression = (root: THREE.Group) => {
       value.Ease *= 0.22;
       gaze.x += grid ? 0.105 * sideLook : 0.013 * open;
       gaze.y -= 0.018;
+    }
+    if (face && !finish) {
+      const { check: mark, lookX, lookY, breathe: depth, focus, ease, exhale, mouth } = face;
+      const warm = grid ? 1 - smooth(time, 2.12, 3.48) : idle ? 1 : 0;
+      const airBeat = pulse((runner.breathCount + exhale) % 1, 0.064, 0.243, 0.718);
+      const watch = grid ? pulse(time, mark - 0.57, mark - 0.28, mark + 0.69) : 0;
+      const inhale = grid
+        ? 0.071 + depth * pulse(time, mark - 0.42, mark + 0.287, mark + 1.06) + 0.137 * lower
+        : mouth + (0.25 + 0.14 * depth) * airBeat;
+      gaze.x = THREE.MathUtils.clamp(
+        grid ? lookX * watch : lookX * 0.19 * airBeat + lean * 0.104 + 0.064 * look,
+        -0.096,
+        0.096,
+      );
+      gaze.y = THREE.MathUtils.clamp(
+        grid ? -0.018 + 0.051 * lower + lookY * watch : gaze.y + lookY * 0.26 * airBeat,
+        -0.104,
+        0.102,
+      );
+      value.Inhale = THREE.MathUtils.lerp(
+        value.Inhale,
+        Math.min(1, inhale),
+        (effort ? 0.26 : 0.85) * (1 - 0.92 * drag) * (1 - 0.53 * shelter),
+      );
+      value.Set = Math.min(open, open * focus * (1 - warm) * (1 - drag) * 0.64 + value.Set * 0.49);
+      value.Ease = ease * open * warm;
     }
     if (reply && !finish) {
       gaze.x = THREE.MathUtils.clamp(gaze.x + reply.eyes, -0.104, 0.104);

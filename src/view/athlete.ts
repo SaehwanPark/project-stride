@@ -6,6 +6,7 @@ import { createFinishMotion } from './athlete-finish';
 import { createHandSwing } from './athlete-hand';
 import { createFatigue } from './athlete-fatigue';
 import { createEffort } from './athlete-effort';
+import { rhythmFor } from './athlete-rhythm';
 import { createAnswer } from './athlete-answer';
 import { createDraft } from './athlete-draft';
 import { createCorner } from './athlete-corner';
@@ -111,13 +112,14 @@ const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | 
       }
     });
 
-    const expression = createExpression(root);
+    const rhythm = rhythmFor(model);
+    const expression = createExpression(root, model === 'Aoi', rhythm?.face);
     const correct = createMuscleKeys(root);
     const hair = createHair(root, model);
     const body = createBody(root);
     const corner = createCorner(body);
     const draft = createDraft(root, body);
-    const answer = createAnswer(body);
+    const answer = createAnswer(body, rhythm?.pass);
     const effort = createEffort(body);
     const fatigue = createFatigue(body);
     const finish = createFinishMotion(body);
