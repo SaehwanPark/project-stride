@@ -1,3 +1,4 @@
+import { floodFilm, graniteFlight, surfaceBands } from './road-materials';
 import { canopy, coastalMarkers, seaStacks } from './coast-course';
 import { addSupports, serviceRoad } from './course-supports';
 import * as THREE from 'three';
@@ -190,32 +191,22 @@ const createSurfaceTextures = (): Record<SurfaceType, THREE.CanvasTexture> => {
   }
   drawCurbsAndLines(dCtx, size, '#ea580c', '#fef3c7', false);
 
-  // 4. Shallow water (crystal luminous turquoise riverbed + organic caustic ripple network!)
+  // Underwater gravel. The moving reflection belongs to the film above it.
   const waterCanvas = document.createElement('canvas');
   waterCanvas.width = size;
   waterCanvas.height = size;
   const wCtx = waterCanvas.getContext('2d')!;
-  const imgData = wCtx.createImageData(size, size);
-  const px = imgData.data;
-  for (let y = 0; y < size; y++) {
-    const ny = (y / size) * Math.PI * 2;
-    for (let x = 0; x < size; x++) {
-      const nx = (x / size) * Math.PI * 2;
-      const w1 = Math.sin(nx * 4.0 + Math.sin(ny * 3.0) * 1.4);
-      const w2 = Math.sin(ny * 5.0 - Math.cos(nx * 4.0) * 1.2);
-      const w3 = Math.sin(nx * 3.0 + ny * 3.0 + Math.sin(nx * 5.0 - ny * 2.0));
-      const ridge = 1.0 - Math.abs(w1 + w2 + w3) / 3.0;
-      const caustic = Math.pow(Math.max(0, ridge), 6.0);
-      const bedNoise = 0.5 + 0.5 * Math.sin(nx * 8.0 + w2) * Math.cos(ny * 7.0 + w1);
-      const idx = (y * size + x) * 4;
-      px[idx] = Math.min(255, Math.round(14 + bedNoise * 16 + caustic * 215));
-      px[idx + 1] = Math.min(255, Math.round(146 + bedNoise * 26 + caustic * 104));
-      px[idx + 2] = Math.min(255, Math.round(192 + bedNoise * 22 + caustic * 62));
-      px[idx + 3] = 255;
-    }
+  wCtx.fillStyle = '#627c7e';
+  wCtx.fillRect(0, 0, size, size);
+  const pebbles = ['#779092','#697c74','#94a09a','#aaa394','#506b6c','#91afaf'];
+  for (let i = 0; i < 18600; i++) {
+    const radius = 1 + rng() * 6;
+    wCtx.fillStyle = pebbles[Math.floor(rng() * pebbles.length)]!;
+    wCtx.beginPath();
+    wCtx.ellipse(rng() * size, rng() * size, radius, radius * 0.55, rng() * 3, 0, Math.PI * 2);
+    wCtx.fill();
   }
-  wCtx.putImageData(imgData, 0, 0);
-  drawCurbsAndLines(wCtx, size, '#e0f2fe', '#0284c7', false);
+  drawCurbsAndLines(wCtx, size, '#bcdcd7', '#344f5b', false);
 
   // 5. Shrine stone stairs (rich carved warm granite flagstones + moss joints + vermilion curb!)
   const stairCanvas = document.createElement('canvas');
@@ -508,112 +499,26 @@ const buildTexturedTrackRibbons = (
   samples: readonly SplineSample[],
   materials: Record<SurfaceType, THREE.Material>,
   group: THREE.Group,
+  water: THREE.Material,
   taperEndsMeters = 0,
   totalLength = 0,
 ): void => {
-  if (samples.length < 2) return;
-  let runStart = 0;
-  for (let i = 1; i <= samples.length; i++) {
-    const isEnd = i === samples.length;
-    const changed = !isEnd && samples[i]!.surface !== samples[runStart]!.surface;
-    if (isEnd || changed) {
-      const sliceEnd = Math.min(samples.length, i + 1);
-      const slice = samples.slice(runStart, sliceEnd);
-      if (slice.length >= 2) {
-        const surf = samples[runStart]!.surface;
-        const uvRate = surf === 'stairs' ? 0.14 : surf === 'turf' ? 0.065 : 0.085;
-        group.add(
-          buildSurfaceSubRibbon(slice, materials[surf], uvRate, 0.02, taperEndsMeters, totalLength),
-        );
-      }
-      runStart = i;
+  for (const lane of surfaceBands(samples)) {
+    const surface = lane[0]!.surface;
+    if (surface === 'stairs') {
+      group.add(graniteFlight(samples, lane, materials.stairs, taperEndsMeters > 0));
+      continue;
+    }
+    group.add(buildSurfaceSubRibbon(
+      lane, materials[surface], surface === 'turf' ? 0.065 : 0.085,
+      0.02, taperEndsMeters, totalLength,
+    ));
+    if (surface === 'shallow_water') {
+      const film = buildSurfaceSubRibbon(lane, water, 1, 0.071, taperEndsMeters, totalLength);
+      film.renderOrder = 1;
+      group.add(film);
     }
   }
-};
-
-/** Soft feathered transition decal bridging adjacent surface textures seamlessly! */
-const buildSurfaceTransitionDecals = (
-  samples: readonly SplineSample[],
-  group: THREE.Group,
-): THREE.Texture[] => {
-  const created: THREE.Texture[] = [];
-  const makeTransTex = (): THREE.CanvasTexture => {
-    const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 128;
-    const ctx = c.getContext('2d')!;
-    const grad = ctx.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0.0, 'rgba(255,255,255,0)');
-    grad.addColorStop(0.45, 'rgba(255,255,255,0.52)');
-    grad.addColorStop(0.55, 'rgba(255,255,255,0.52)');
-    grad.addColorStop(1.0, 'rgba(255,255,255,0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 128);
-    // Subtle cross-joint racing threshold line
-    ctx.fillStyle = 'rgba(15,23,42,0.22)';
-    ctx.fillRect(16, 60, 224, 8);
-    const tex = configureCanvasTex(c, false);
-    created.push(tex);
-    return tex;
-  };
-  const transTex = makeTransTex();
-  const transMat = new THREE.MeshBasicMaterial({
-    map: transTex,
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-  });
-
-  for (let i = 1; i < samples.length; i++) {
-    if (samples[i]!.surface !== samples[i - 1]!.surface) {
-      const s = samples[i]!;
-      const strip = new THREE.Mesh(
-        new THREE.PlaneGeometry((s.width as number) - 0.8, 3.8),
-        transMat,
-      );
-      strip.position.set(s.position.x, s.position.y + 0.048, s.position.z);
-      strip.rotation.order = 'YXZ';
-      strip.rotation.y = Math.atan2(s.forward.x, s.forward.z);
-      strip.rotation.x = -Math.PI / 2;
-      group.add(strip);
-    }
-  }
-  return created;
-};
-
-/** Subtle 3D beveled stone stair nosing strips along stairs sections for light & shadow depth! */
-const buildStairStepRidges = (samples: readonly SplineSample[], group: THREE.Group): void => {
-  const stepMat = createAnimeToonMaterial(0xcab99b);
-  const riserGeo = new THREE.BoxGeometry(1, 0.024, 0.24);
-  const stairSamples = samples.filter((s) => s.surface === 'stairs');
-  if (stairSamples.length === 0) return;
-
-  const mesh = new THREE.InstancedMesh(riserGeo, stepMat, stairSamples.length);
-  mesh.receiveShadow = true;
-  mesh.castShadow = false;
-  const m = new THREE.Matrix4();
-  const p = new THREE.Vector3();
-  const q = new THREE.Quaternion();
-  const scl = new THREE.Vector3();
-  const up = new THREE.Vector3();
-  const wUp = new THREE.Vector3(0, 1, 0);
-  const qTilt = new THREE.Quaternion();
-  const qYaw = new THREE.Quaternion();
-
-  stairSamples.forEach((s, idx) => {
-    p.set(s.position.x, s.position.y + 0.014, s.position.z);
-    up.set(s.up.x, s.up.y, s.up.z).normalize();
-    qTilt.setFromUnitVectors(wUp, up);
-    qYaw.setFromAxisAngle(wUp, Math.atan2(s.forward.x, s.forward.z));
-    q.copy(qTilt).multiply(qYaw);
-    scl.set((s.width as number) - 1.5, 1, 1);
-    m.compose(p, q, scl);
-    mesh.setMatrixAt(idx, m);
-  });
-  mesh.instanceMatrix.needsUpdate = true;
-  group.add(mesh);
 };
 
 const buildDeckSkirt = (
@@ -1269,16 +1174,12 @@ export const buildTrackWorld = (
   scene.add(group);
 
   const surfaceTextures = createSurfaceTextures();
+  const water = floodFilm();
   const surfaceMaterials: Record<SurfaceType, THREE.Material> = {
     asphalt: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.asphalt, side: THREE.DoubleSide }),
     turf: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.turf, side: THREE.DoubleSide }),
     dirt: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.dirt, side: THREE.DoubleSide }),
-    shallow_water: new THREE.MeshStandardMaterial({
-      map: surfaceTextures.shallow_water,
-      roughness: 0.12,
-      metalness: 0.3,
-      side: THREE.DoubleSide,
-    }),
+    shallow_water: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.shallow_water, side: THREE.DoubleSide }),
     stairs: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.stairs, side: THREE.DoubleSide }),
   };
 
@@ -1286,14 +1187,11 @@ export const buildTrackWorld = (
 
   const service = serviceRoad(track);
   if (service.length) {
-    buildTexturedTrackRibbons(service, surfaceMaterials, group);
+    buildTexturedTrackRibbons(service, surfaceMaterials, group, water.material);
     group.add(buildDeckSkirt(service, skirtMat));
   }
-  buildTexturedTrackRibbons(track.samples, surfaceMaterials, group);
+  buildTexturedTrackRibbons(track.samples, surfaceMaterials, group, water.material);
   group.add(buildDeckSkirt(track.samples, skirtMat));
-  const transitionTextures = buildSurfaceTransitionDecals(track.samples, group);
-  buildStairStepRidges(track.samples, group);
-
   // Render every branch seamlessly down to its snapped fork/merge endpoints (zero cut gaps!)
   for (const branch of track.branchList) {
     if (branch.samples.length >= 2) {
@@ -1301,6 +1199,7 @@ export const buildTrackWorld = (
         branch.samples,
         surfaceMaterials,
         group,
+        water.material,
         28.0,
         branch.length as number,
       );
@@ -1310,7 +1209,6 @@ export const buildTrackWorld = (
           skirtMat,
         ),
       );
-      buildStairStepRidges(branch.samples, group);
     }
   }
 
@@ -1730,7 +1628,7 @@ export const buildTrackWorld = (
       return loadedPropKinds;
     },
     update(elapsedSec) {
-      surfaceTextures.shallow_water.offset.y = -elapsedSec * 0.28;
+      water.update(elapsedSec);
       foliage.updateTime(elapsedSec);
       festival.update(elapsedSec);
     },
@@ -1743,7 +1641,7 @@ export const buildTrackWorld = (
       standBannerB.dispose();
       jumbotronTex.dispose();
       distanceDiscTextures.forEach((t) => t.dispose());
-      transitionTextures.forEach((t) => t.dispose());
+      water.material.dispose();
       for (const shadow of shadows) shadow.geometry.dispose();
       shade.dispose();
       stacks?.geometry.dispose();
