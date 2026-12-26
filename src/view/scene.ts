@@ -175,7 +175,7 @@ export const createBasicScene = (
     renderer.compile(group, cameraRig.camera, scene);
     renderer.setRenderTarget(null);
   };
-  const runners = createRunnerViewPool(scene, onPropsLoaded, warmTrack, cast, athlete);
+  const runners = createRunnerViewPool(scene, () => track, onPropsLoaded, warmTrack, cast, athlete);
   warmTrack(scene);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
