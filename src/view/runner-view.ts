@@ -95,14 +95,6 @@ export interface RunnerVisualMetrics {
   readonly phase01: number;
 }
 
-interface FaceExpressionRig {
-  readonly browL: THREE.Group;
-  readonly browR: THREE.Group;
-  readonly lidL: THREE.Mesh;
-  readonly lidR: THREE.Mesh;
-  readonly mouth: THREE.Mesh;
-}
-
 interface FlowingHairPivot {
   readonly pivot: THREE.Group;
   readonly basePitch: number;
@@ -120,7 +112,7 @@ interface ArticulatedRig {
   readonly chest: THREE.Group;
   readonly head: THREE.Group;
   readonly headTarget: THREE.Object3D;
-  readonly faceExpr: FaceExpressionRig;
+  readonly faceExpr: THREE.Vector4;
   readonly earLeft: THREE.Group;
   readonly earRight: THREE.Group;
   readonly ahoge: THREE.Group;
@@ -908,8 +900,10 @@ const buildArticulatedRig = (
     transparent,
     opacity,
   });
+  const faceExpr = new THREE.Vector4();
   const faceMat = createAnimeMToonMaterial(0xffffff, 'face', {
     map: faceTex,
+    expression: faceExpr,
     faceNormalMix: 0.84,
     faceCenterLocal: new THREE.Vector3(0, 0.132, 0.0),
     transparent,
@@ -1157,7 +1151,7 @@ const buildArticulatedRig = (
   addChromaticOutline(neck, 0xffe9db, 'skin', isGhost, 0.65);
   chest.add(neck);
 
-  // Sculpted Uma Musume V-chin Head!
+  // Sculpted face with planar UVs for the animated eyes and lips.
   const head = new THREE.Group();
   head.position.y = 0.432;
   chest.add(head);
@@ -1170,42 +1164,6 @@ const buildArticulatedRig = (
   headMesh.castShadow = !isGhost;
   addChromaticOutline(headMesh, 0xffe9db, 'face', isGhost, 0.85);
   head.add(headMesh);
-
-  // Curved expressive 3D brow arcs & soft eyelids hugging the sculpted frontal face plane
-  const browMat = createAnimeMToonMaterial(
-    new THREE.Color(hairHex).multiplyScalar(0.55).getHex(),
-    'hair',
-    { transparent, opacity },
-  );
-  const makeCurvedBrow = (side: -1 | 1): THREE.Group => {
-    const g = new THREE.Group();
-    g.position.set(side * 0.046, 0.16, 0.123);
-    const arc = new THREE.Mesh(
-      new THREE.TorusGeometry(0.028, 0.0032, 6, 12, Math.PI * 0.56),
-      browMat,
-    );
-    arc.rotation.z = Math.PI * 0.22;
-    arc.position.y = -0.022;
-    g.add(arc);
-    return g;
-  };
-  const browL = makeCurvedBrow(-1);
-  const browR = makeCurvedBrow(1);
-
-  const lidGeo = new THREE.SphereGeometry(0.034, 12, 8);
-  const lidL = new THREE.Mesh(lidGeo, skinMat);
-  lidL.position.set(-0.052, 0.125, 0.119);
-  lidL.scale.set(1.08, 0.01, 0.35);
-  const lidR = new THREE.Mesh(lidGeo, skinMat);
-  lidR.position.set(0.052, 0.125, 0.119);
-  lidR.scale.set(1.08, 0.01, 0.35);
-
-  // Expressive open-mouth cavity positioned right over the sculpted mouth hollow
-  const mouthMat = createAnimeMToonMaterial(0xd9566e, 'skin', { transparent, opacity });
-  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), mouthMat);
-  mouth.position.set(0, 0.056, 0.125);
-  mouth.scale.set(1.0, 0.01, 0.4);
-  head.add(browL, browR, lidL, lidR, mouth);
 
   // Lush layered bangs, sidelocks, ahoge, and archetype-specific flowing back hair!
   const ahoge = addLayeredFrontAndCrownHair(head, hairMat, hairHex, archetype, goldMat, accentMat, isGhost);
@@ -1532,7 +1490,7 @@ const buildArticulatedRig = (
     chest,
     head,
     headTarget,
-    faceExpr: { browL, browR, lidL, lidR, mouth },
+    faceExpr,
     earLeft,
     earRight,
     ahoge,
@@ -1733,6 +1691,22 @@ export const createRunnerViewPool = (
       const height = 0.79 - 0.028 * load + rise * arc - drive * 0.038;
       pose.hipHeight = THREE.MathUtils.lerp(pose.hipHeight, height, clamp(speed / 5, 0, 1));
     }
+    const breath = (runner?.breathCount ?? elapsedSec * 0.6) % 1;
+    const exhale = Math.max(0, Math.sin(Math.min(1, breath / 0.48) * Math.PI));
+    const recovery = runner?.recovery ?? 0;
+    const fatigue = clamp((0.34 - staminaRatio) / 0.34, 0, 1);
+    if (!isIdle && !isFinished) {
+      const sag = isBonk ? 1 : recovery;
+      pose.chestPitch += sag * 0.18 + exhale * 0.043;
+      pose.shoulderHeave = (0.5 - exhale) * (0.018 + fatigue * 0.036 + sag * 0.032);
+      pose.hipHeight -= sag * 0.036;
+      const downcast = 0.31 + 0.06 * exhale - pose.bodyForwardPitch - pose.chestPitch;
+      pose.headPitch = THREE.MathUtils.lerp(pose.headPitch, downcast, sag);
+      pose.armLPitch *= 1 - recovery * 0.5;
+      pose.armRPitch *= 1 - recovery * 0.5;
+      pose.foreArmLPitch += recovery * 0.58;
+      pose.foreArmRPitch += recovery * 0.58;
+    }
     const bank = clamp(leanAngle, -0.46, 0.46);
     const exit = (runner?.cornerExitBoostTicks ?? 0) / 55;
     const push = Math.sin(Math.PI * Math.min(1, (1 - exit) * 1.9));
@@ -1913,20 +1887,16 @@ export const createRunnerViewPool = (
       runnerOffset,
       expr,
     );
-    rig.faceExpr.browL.position.y = 0.16 + expr.browHeight;
-    rig.faceExpr.browR.position.y = 0.16 + expr.browHeight;
-    rig.faceExpr.browL.rotation.z = -expr.browAngle * 0.85;
-    rig.faceExpr.browR.rotation.z = expr.browAngle * 0.85;
-
-    const blinkScale = Math.max(0.01, expr.blink * 1.1);
-    rig.faceExpr.lidL.scale.y = blinkScale;
-    rig.faceExpr.lidR.scale.y = blinkScale;
-    rig.faceExpr.lidL.visible = expr.blink > 0.05;
-    rig.faceExpr.lidR.visible = expr.blink > 0.05;
-
-    const openFactor = expr.mouthOpen > 0.22 ? (expr.mouthOpen - 0.22) * 1.55 : 0;
-    rig.faceExpr.mouth.visible = openFactor > 0.05;
-    rig.faceExpr.mouth.scale.set(0.95 + openFactor * 0.45, 0.1 + openFactor * 1.1, 0.45);
+    if (!isFinished && !isIdle) {
+      const strain = isBonk ? 1 : Math.max(recovery, fatigue * 0.63);
+      const open = isBonk ? 0.39 : isSpurt ? 0.24 : 0.03;
+      expr.mouthOpen = open + exhale * (0.28 + strain * 0.16) + strain * 0.1;
+      expr.aa = expr.mouthOpen * 0.75;
+      expr.mouthSmile -= 0.44 * strain;
+      expr.blink = Math.max(expr.blink, strain * 0.29);
+      expr.browAngle -= recovery * 0.23;
+    }
+    rig.faceExpr.set(expr.blink, expr.browAngle, expr.mouthOpen, expr.mouthSmile);
 
     // Ground-normal-aligned soft Contact Shadow reacting to hipHeight
     const shadowHeightOffset = Math.max(0, pose.hipHeight - (BASE_HIP_Y - 0.06));

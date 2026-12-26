@@ -2,7 +2,6 @@ import type { RunnerSnapshot } from '@shared/index';
 
 const effort = [
   [6.615, 0.45],
-  [8.603, 0.51],
   [9.58, 0.49],
   [10.5, 0.5],
   [11.418, 0.47],
