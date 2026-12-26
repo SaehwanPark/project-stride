@@ -58,7 +58,8 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       <div class="hud-help hidden" data-el="help-box">
         <div><kbd>A</kbd>/<kbd>D</kbd> 조향 · <kbd>W</kbd>/<kbd>S</kbd> 페이스</div>
         <div><kbd>좌클릭</kbd>/<kbd>Space</kbd> 스퍼트 · 존</div>
-        <div><kbd>우클릭</kbd>/<kbd>Shift</kbd> 코너 린 · 슬립스트림</div>
+        <div><kbd>우클릭</kbd>/<kbd>Shift</kbd> 코너 린 · 추종</div>
+        <div>추종 100%에서 <kbd>A</kbd> 또는 <kbd>D</kbd>로 추월</div>
       </div>
     </div>
 
@@ -171,6 +172,8 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
           showPip('▲', `RANK ${ev.newRank}`, '추월 성공!', '#facc15');
         } else if (ev.tag === 'slingshot_triggered' && ev.runnerId === player.id) {
           showPip('≫', 'SLINGSHOT', '바람막이 돌파!', '#2dd4bf');
+        } else if (ev.tag === 'draft_lost' && ev.runnerId === player.id) {
+          showPip('↗', 'DRAFT LOST', '추종 해제', '#fbbf24');
         } else if (ev.tag === 'shortcut_entered' && ev.runnerId === player.id) {
           showPip('⚡', 'SHORTCUT', '지름길 진입!', '#f97316');
         } else if (ev.tag === 'bonk_triggered' && ev.runnerId === player.id) {
@@ -222,10 +225,24 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       elZone.classList.toggle('ready', (player.zoneCharge as number) >= 0.99);
 
       elChipLean.classList.toggle('active', player.locomotion.tag === 'corner_lean');
-      elChipDraft.classList.toggle(
-        'active',
-        player.aero.tag === 'drafting' || player.aero.tag === 'slingshot_burst',
-      );
+      const wake = player.aero;
+      elChipDraft.classList.toggle('active', wake.tag !== 'clean_air');
+      if (wake.tag !== 'clean_air') {
+        const target = snapshot.runners.find((r) => r.id === wake.targetId);
+        const hint = wake.tag === 'drafting'
+          ? wake.charge >= 1 ? '100% · A / D' : '추종 ' + Math.floor(100 * wake.charge) + '%'
+          : wake.side === -1 ? '← 돌파' : '돌파 →';
+        elChipDraft.textContent = hint;
+        if (target) {
+          const dx = target.worldPos.x - player.worldPos.x;
+          const dz = target.worldPos.z - player.worldPos.z;
+          const side = dx * player.right.x + dz * player.right.z;
+          const ahead = dx * player.forward.x + dz * player.forward.z;
+          const direction = Math.abs(side) < 0.45 ? '' : side > 0 ? '오른쪽 ' : '왼쪽 ';
+          const depth = Math.abs(ahead) < 0.65 ? (direction ? '' : '옆') : ahead > 0 ? '앞' : '뒤';
+          elChipDraft.textContent += '  ·  ' + direction + depth + ' ' + Math.hypot(dx, dz).toFixed(1) + 'm';
+        }
+      }
       elChipZone.classList.toggle(
         'active',
         player.locomotion.tag === 'zone' || player.locomotion.tag === 'last_spurt',

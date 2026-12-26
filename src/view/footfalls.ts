@@ -58,16 +58,44 @@ const renderSample = (ctx: BaseAudioContext, surface: SurfaceType, variant: numb
   return buffer;
 };
 
-export const createFootfalls = (ctx: AudioContext) => {
+// An asset holds eight 240 ms takes with identical offsets at every sample rate.
+// Replace the bank atomically once all takes decode, preserving the dry impact layer.
+const hydrateSurface = async (ctx: BaseAudioContext, surface: SurfaceType, base: AudioBuffer[]) => {
+  const response = await fetch('/assets/audio/sole-' + surface + '.mp3');
+  if (!response.ok) return base;
+  const recording = await ctx.decodeAudioData(await response.arrayBuffer());
+  const data = recording.getChannelData(0);
+  if (data.length < Math.floor(ctx.sampleRate * 1.92) - 1) return base;
+  return base.map((dry, index) => {
+    const take = ctx.createBuffer(1, dry.length, ctx.sampleRate);
+    const out = take.getChannelData(0);
+    const layer = dry.getChannelData(0);
+    const start = Math.round(index * 0.24 * ctx.sampleRate);
+    const end = Math.round((index + 1) * 0.24 * ctx.sampleRate);
+    for (let i = 0; i < out.length; i++) {
+      const recorded = i + start < end ? (data[i + start] ?? 0) : 0;
+      out[i] = recorded + layer[i]! * 0.23;
+    }
+    return take;
+  });
+};
+
+export const createFootfalls = (ctx: BaseAudioContext) => {
   const bank = new Map<SurfaceType, AudioBuffer[]>();
   for (const surface of ALL_SURFACES) {
-    bank.set(
-      surface,
-      Array.from({ length: 8 }, (_, i) => renderSample(ctx, surface, i)),
-    );
+    const dry = Array.from({ length: 8 }, (_, i) => renderSample(ctx, surface, i));
+    bank.set(surface, dry);
+    if (surface !== 'shallow_water') {
+      void hydrateSurface(ctx, surface, dry)
+        .then((takes) => bank.set(surface, takes))
+        .catch(() => {
+          /* The dry bank remains available offline. */
+        });
+    }
   }
   return (step: Step, output: AudioNode, when: number, volume = 1, pan = 0) => {
-    const index = (step.cycle % 4) * 2 + (step.foot === 'left' ? 0 : 1);
+    const offset = step.runnerId === 'player' ? 0 : Number(step.runnerId?.slice(-1)) || 0;
+    const index = ((step.cycle + offset) % 4) * 2 + (step.foot === 'left' ? 0 : 1);
     const buffer = bank.get(step.surface)?.[index];
     if (!buffer) return;
     const source = ctx.createBufferSource();

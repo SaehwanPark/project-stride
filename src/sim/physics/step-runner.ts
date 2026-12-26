@@ -1,3 +1,4 @@
+import { SLINGSHOT_TICKS } from '@shared/index';
 import { stepDraft } from './drafting';
 import {
   asBranchId,
@@ -457,6 +458,8 @@ export const stepRunner = (
     const forward = nextSample.forward;
     lastContact = {
       tag: 'footstep',
+      pushOff: aero.tag === 'slingshot_burst' &&
+        (runner.lastContact?.tick ?? -1) < tick - (SLINGSHOT_TICKS - aero.remainingTicks),
       stance,
       shoeId: runner.stats.shoe.id,
       cycle: Math.floor(footstepHalfCycle / 2),

@@ -149,14 +149,10 @@ export const createAudioEngine = (): AudioEngine => {
           clockOrigin + ('tick' in ev ? ev.tick : ev.finishTick) * SIM_DT,
         );
         if (ev.tag === 'footstep') {
-          if (ev.runnerId === player.id) playFootstep?.(ev, mix.effects, when);
+          if (ev.runnerId === player.id) playFootstep?.(ev, mix.effects, when, ev.pushOff ? 1.56 : 1);
           else field?.strike(ev, snapshot, player, mix.effects, when);
         } else if (ev.tag === 'zone_activated' && ev.runnerId === player.id) {
           playChime(523, 1046, 0.42, when);
-        } else if (ev.tag === 'slingshot_triggered' && ev.runnerId === player.id) {
-          playChime(392, 784, 0.28, when);
-        } else if (ev.tag === 'overtake' && ev.passerId === player.id) {
-          playChime(440, 660, 0.18, when);
         } else if (ev.tag === 'shortcut_entered' && ev.runnerId === player.id) {
           playChime(330, 620, 0.24, when);
         }

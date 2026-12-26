@@ -151,6 +151,8 @@ export interface InputFrame {
   readonly lookYaw: Radians;
 }
 
+export const SLINGSHOT_TICKS = 105;
+
 export const NEUTRAL_INPUT: InputFrame = {
   steer: 0,
   throttle: 0,
@@ -165,6 +167,7 @@ export type DomainEvent =
       readonly tag: 'footstep';
       readonly shoeId: ShoeId;
       readonly cycle: number;
+      readonly pushOff: boolean;
       readonly stance: number;
       readonly foot: 'left' | 'right';
       readonly contact: Vec3;

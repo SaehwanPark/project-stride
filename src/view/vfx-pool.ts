@@ -238,13 +238,13 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
             forward.x,
             forward.z,
             ev.surface,
-            count,
+            ev.pushOff ? count * 3 : count,
           );
           colorDirty = true;
-        } else if (ev.tag === 'zone_activated' || ev.tag === 'slingshot_triggered') {
+        } else if (ev.tag === 'zone_activated') {
           const r = snapshot.runners.find((item) => item.id === ev.runnerId);
           if (!r) continue;
-          const colorHex = ev.tag === 'zone_activated' ? 0x38bdf8 : 0xfef08a;
+          const colorHex = 0x38bdf8;
           for (let i = 0; i < 14; i++) {
             const ang = (i / 14) * Math.PI * 2;
             spawn(

@@ -1,5 +1,6 @@
 import {
   asTick,
+  SLINGSHOT_TICKS,
   clampRatio01,
   type AeroState,
   type DomainEvent,
@@ -8,7 +9,6 @@ import {
 } from '@shared/index';
 import type { RunnerState } from '../state';
 
-export const BURST_TICKS = 105;
 const CHARGE_TICKS = 72;
 
 interface DraftStep {
@@ -83,7 +83,7 @@ export const stepDraft = (
     if (side * steering < 0.32) return { aero: prev, cooldown: 0 };
     const targetId = target.id;
     return {
-      aero: { tag: 'slingshot_burst', targetId, side, remainingTicks: asTick(BURST_TICKS) },
+      aero: { tag: 'slingshot_burst', targetId, side, remainingTicks: asTick(SLINGSHOT_TICKS) },
       cooldown: 150,
       event: { tag: 'slingshot_triggered', runnerId, targetId, side, tick },
     };
