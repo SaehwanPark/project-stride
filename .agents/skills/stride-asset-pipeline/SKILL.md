@@ -1,11 +1,20 @@
 ---
 name: stride-asset-pipeline
-description: Build or validate hybrid 3D assets (original VRM runners, shoes, motion clips, licensed sounds, Bndrwe/bob .pipe props with UV and bbox JSON) and technical stage CatmullRomCurve3 spline JSONs.
+description: Create Blender runner models, rigs, skin weights, facial shape keys and hand-keyed running Actions. Build or validate assets (skinned GLB, VRM compatibility, shoes, motion clips, licensed sounds, Bndrwe/bob .pipe props with UV and bbox JSON) and technical stage CatmullRomCurve3 spline JSONs.
 ---
 
 # Stride Asset Pipeline
 
-블렌더 의존도를 최소화한 3분할 하이브리드 에셋 파이프라인을 일관되게 운영·검증한다. 도구 역할과 리스크 대응은 [02-tech-architecture-domain.md](../../../docs/02-tech-architecture-domain.md)와 [03-roadmap-qa-strategy.md](../../../docs/03-roadmap-qa-strategy.md)를 따른다.
+S25부터 각 설계·구현 단계에 [독립 두 안과 시각 판정](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)을 적용한다. AI가 서로 다른 가정으로 독립 제작하고 두 안을 가림 평가한 뒤 우마무스메 일반 경기와 시각 비교한다. 우세한 안이 없으면 두 안을 다시 만든다. 사람 입력·승인을 요구하거나 기다리지 않는다.
+
+선수와 전신 동작은 Blender를 주 제작 도구로 사용한다. Bob은 정적 프롭, 스플라인 에디터는 트랙에 쓴다. 도구 역할과 리스크 대응은 [02-tech-architecture-domain.md](../../../docs/02-tech-architecture-domain.md)와 [03-roadmap-qa-strategy.md](../../../docs/03-roadmap-qa-strategy.md)를 따른다.
+
+## Blender 제작 순서
+
+1. [전달 계약](../../../docs/02-tech-architecture-domain.md#13-blender-제작과-게임-전달-계약)에 따라 원본과 게임 출력을 나눈다. Blender 실행 파일을 찾아 직접 제작한다. macOS에서 PATH에 없으면 `/Applications/Blender.app/Contents/MacOS/Blender`를 확인한다. 반복 추출과 회전 렌더에는 Blender 백그라운드 실행과 내장 bpy를 쓴다.
+2. 후방 3/4 원화와 경기 크기 실루엣을 먼저 맞춘다. 쇄골·골반·무릎의 에지 흐름과 웨이트를 조정하고 스타트·최대 팔치기·린에서 교정 키를 만든다. 홍채·눈꺼풀·입, 모발 체인, 신발 소켓과 접점은 독립 제어한다.
+3. Action마다 좌우 접촉에서 다음 접촉까지 전신 포즈를 직접 키잉한다. Graph Editor로 발목 회수·어깨 반발의 가속과 루프 접선을 점검한다. 리타게팅 원본이나 절차 포즈만으로 완료하지 않는다.
+4. 변형 본에 베이크한 출력을 다시 열어 축·단위·바인드·표정·위상을 비교한다. 게임에 로드해 Blender와 동일 각도에서 변형 누락을 찾는다. 최종 판정은 브라우저의 실제 경기로 한다.
 
 ## 1. 제작물 인수
 
@@ -19,13 +28,13 @@ description: Build or validate hybrid 3D assets (original VRM runners, shoes, mo
 
 | 영역 | 담당 도구 | 산출물 / 위치 |
 | --- | --- | --- |
-| 캐릭터 & 모션 | 전용 제작 및 VRoid·Mixamo 호환 | VRM 모델 + 리타게팅 달리기·전력 질주·턴 클립 (`public/assets/`) |
+| 캐릭터 & 모션 | Blender 전용 제작, VRoid·Mixamo는 비교·호환용 | 스킨 GLB + 제자리 전신 Action·위상 정보 (`public/assets/`) |
 | 정적 코스 구조물·프롭 | `Bndrwe/bob` (네이티브 / WSL·Docker) | `.pipe` 스크립트(`assets-pipeline/`) → Y-up GLB + UV 변환 + `bbox` JSON (`public/assets/`) |
 | 테크니컬 코스 레이아웃 | 브라우저 스플라인 에디터 | `CatmullRomCurve3` 트랙 JSON (고저차·뱅크각·5종 노면·지름길·프롭 앵커) |
 
 ## 2. Python 스크립트 도구 규칙
 
-- `glb_uv.py` 등 파이프라인의 Python 스크립트와 검증 도구는 반드시 **`uv`**로 실행·관리한다(`uv run`, `uv add`). 시스템 `python`/`pip`를 임의로 오염시키지 않는다.
+- `glb_uv.py` 등 Blender 외부 파이프라인의 Python 스크립트와 검증 도구는 반드시 **`uv`**로 실행·관리한다(`uv run`, `uv add`). 시스템 `python`/`pip`를 임의로 오염시키지 않는다.
 - 코드 포맷(2스페이스 들여쓰기 등)은 [coding-standards.md](../../../docs/engineering/coding-standards.md)와 [.editorconfig](../../../.editorconfig)를 따른다.
 
 ## 3. Tier 2 — `Bndrwe/bob` 프롭 검증 게이트

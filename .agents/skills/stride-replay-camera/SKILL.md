@@ -5,14 +5,16 @@ description: Implement or tune src/view rendering, 3rd-person chase/swing camera
 
 # Stride Replay & Camera
 
-`src/view/` 명령형 셸에서 초고속 질주감, "등짝 문제" 해결 카메라, 중계 하이라이트 리플레이, 그리고 GC 없는 60fps+ 렌더링 성능을 동시에 달성한다. 기획 의도는 [01-game-design-proposal.md](../../../docs/01-game-design-proposal.md), 셸 성능 원칙은 [02-tech-architecture-domain.md](../../../docs/02-tech-architecture-domain.md)를 따른다.
+S25부터 각 설계·구현 단계에 [독립 두 안과 시각 판정](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)을 적용한다. AI가 서로 다른 가정으로 독립 제작하고 두 안을 가림 평가한 뒤 우마무스메 일반 경기와 시각 비교한다. 우세한 안이 없으면 두 안을 다시 만든다. 사람 입력·승인을 요구하거나 기다리지 않는다.
+
+`src/view/` 명령형 셸에서 초고속 질주감, "등짝 문제" 해결 카메라, 중계 하이라이트 리플레이, 그리고 Blender 전신 연기의 자연스러움을 우선한다. 장시간 성능 검사는 별도 범위다. 기획 의도는 [01-game-design-proposal.md](../../../docs/01-game-design-proposal.md), 셸 성능 원칙은 [02-tech-architecture-domain.md](../../../docs/02-tech-architecture-domain.md)를 따른다.
 
 ## 0. 실시간 구도와 승인
 
 [화면 명세 V1~V6](../../../docs/04-visual-animation-spec.md)와 [검수표](../../../docs/06-review-guide.md)를 적용한다.
 
-1. 같은 입력으로 현재 프레임의 주자 기준점을 따라가고 상대 오프셋만 감쇠한다. 두 보폭의 화면 점유율과 코너 출구 가림을 프레임률별로 비교한다.
-2. 전신 클립과 위상·IK·풍압·표정의 순서를 확인한다. 후방 무HUD 판독과 최종 밑창 월드 궤적을 먼저 확인하고 필요한 관절만 수정한다.
+1. 같은 입력으로 현재 프레임의 주자 기준점을 따라가고 상대 오프셋만 감쇠한다. 두 보폭의 화면 점유율과 코너 출구 가림을 정속에서 확인한다. 프레임률별 비교는 추적 오류가 있을 때만 한다.
+2. Blender 제자리 클립을 sim 위상에 맞춘 뒤 상태 혼합·조향·월드 IK·교정 키·표정과 풍압을 적용한다. 중계 점프 때 이전 지지발과 모발 관성을 끊는다. 후방 무HUD 판독과 최종 밑창 월드 궤적을 먼저 확인하고 필요한 관절만 수정한다.
 3. 추월은 접근·교차·순서 변화를 두 주자로 보여준다. 발동 연출 중 입력을 막지 않는다. 판정 이후에만 슬로모션을 쓰고 재생 시 HUD·오디오·기록 저장을 분리한다.
 
 ## 1. 3인칭 추격 카메라 규칙

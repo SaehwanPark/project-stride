@@ -5,6 +5,8 @@ description: Design or modify src/ui overlays including the tuning garage, stat 
 
 # Stride UI Design
 
+S25부터 각 설계·구현 단계에 [독립 두 안과 시각 판정](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)을 적용한다. AI가 서로 다른 가정으로 독립 제작하고 두 안을 가림 평가한 뒤 우마무스메 일반 경기와 시각 비교한다. 우세한 안이 없으면 두 안을 다시 만든다. 사람 입력·승인을 요구하거나 기다리지 않는다.
+
 `src/ui/` 오버레이를 엔드유저 눈높이에서 인지부하가 낮고 단정하며 유용하게 설계한다. 게임 루프·조작·튜닝 기획은 [01-game-design-proposal.md](../../../docs/01-game-design-proposal.md)를 따른다.
 
 ## 0. 선수 중심 작업 순서
