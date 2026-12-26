@@ -158,7 +158,9 @@ class Surface:
     if self.shapes:
       obj.shape_key_add(name="Basis")
       for key, displacements in self.shapes.items():
-        shape = obj.shape_key_add(name=key)
+        # Each corrective is a delta from bind, never from previously authored keys.
+        shape = obj.shape_key_add(name=key, from_mix=False)
+        shape.value = 0
         for i, delta in displacements.items():
           shape.data[i].co += blender(delta)
     groups = {}
