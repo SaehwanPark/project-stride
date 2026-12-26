@@ -1,3 +1,4 @@
+import { stepDraft } from './drafting';
 import {
   asBranchId,
   asMeters,
@@ -9,7 +10,6 @@ import {
   MAIN_BRANCH_ID,
 } from '@shared/branded';
 import type {
-  AeroState,
   DomainEvent,
   InputFrame,
   LocomotionMode,
@@ -133,86 +133,10 @@ export const stepRunner = (
     effectiveMainS(track, runner.branchId, runner.s);
   const progress01 = clamp(currMainS / Math.max(1, totalCourseLen), 0, 1);
 
-  // Slipstream detection (find closest runner ahead in same corridor)
-  let draftTarget: RunnerState | null = null;
-  let draftDist = Infinity;
-  if (runner.draftCooldownTicks <= 0) {
-    for (const other of ctx.allRunners) {
-      if (other.id === runner.id || other.finishTick !== null) continue;
-      if (other.branchId !== runner.branchId) continue;
-      const otherMainS =
-        (other.lap - 1) * (track.totalLength as number) +
-        effectiveMainS(track, other.branchId, other.s);
-      const ds = otherMainS - currMainS;
-      const dd = Math.abs((other.d as number) - (runner.d as number));
-      if (ds > 2.0 && ds < 16.5 && dd < 2.6 && ds < draftDist) {
-        draftDist = ds;
-        draftTarget = other;
-      }
-    }
-  }
-
-  // Orthogonal AeroState transition
-  let aero: AeroState = runner.aero;
-  let draftCooldownTicks = Math.max(0, runner.draftCooldownTicks - 1);
-  let justTriggeredSlingshot = false;
-
-  if (aero.tag === 'slingshot_burst') {
-    const rem = (aero.remainingTicks as number) - 1;
-    aero =
-      rem > 0 ? { tag: 'slingshot_burst', remainingTicks: asTick(rem) } : { tag: 'clean_air' };
-  } else if (draftTarget !== null) {
-    const prevCharge =
-      aero.tag === 'drafting' && aero.targetId === draftTarget.id
-        ? (aero.charge as number)
-        : 0;
-    const chargeRate = rawInput.leanOrDraft ? 0.62 : 0.42;
-    const nextCharge = clamp(prevCharge + chargeRate * SIM_DT, 0, 1);
-
-    if (aero.tag !== 'drafting' || aero.targetId !== draftTarget.id) {
-      events.push({
-        tag: 'slipstream_locked',
-        runnerId: runner.id,
-        targetId: draftTarget.id,
-        tick,
-      });
-    }
-
-    // Pull out sideways with full charge to trigger Slingshot Burst!
-    const lateralPull = Math.abs(steerSmoothed) > 0.32;
-    if (nextCharge >= 0.72 && lateralPull) {
-      aero = { tag: 'slingshot_burst', remainingTicks: asTick(105) };
-      draftCooldownTicks = 150;
-      justTriggeredSlingshot = true;
-      events.push({
-        tag: 'slingshot_triggered',
-        runnerId: runner.id,
-        targetId: draftTarget.id,
-        tick,
-      });
-    } else {
-      aero = {
-        tag: 'drafting',
-        targetId: draftTarget.id,
-        charge: clampRatio01(nextCharge),
-      };
-    }
-  } else if (aero.tag === 'drafting') {
-    if ((aero.charge as number) >= 0.68) {
-      const targetId = aero.targetId;
-      aero = { tag: 'slingshot_burst', remainingTicks: asTick(105) };
-      draftCooldownTicks = 150;
-      justTriggeredSlingshot = true;
-      events.push({
-        tag: 'slingshot_triggered',
-        runnerId: runner.id,
-        targetId,
-        tick,
-      });
-    } else {
-      aero = { tag: 'clean_air' };
-    }
-  }
+  const draft = stepDraft(runner, ctx.allRunners, rawInput, steerSmoothed, sample.width, tick);
+  const { aero, cooldown: draftCooldownTicks } = draft;
+  if (draft.event) events.push(draft.event);
+  const justTriggeredSlingshot = draft.event?.tag === 'slingshot_triggered';
 
   // Orthogonal LocomotionMode transition
   let locomotion: LocomotionMode = runner.locomotion;
@@ -224,7 +148,7 @@ export const stepRunner = (
   let justExitedCornerLean = false;
 
   const isInCorner = Math.abs(sample.curvature) > 0.004 || Math.abs(steerSmoothed) > 0.25;
-  const wantsLean = rawInput.leanOrDraft && isInCorner && !draftTarget;
+  const wantsLean = rawInput.leanOrDraft && isInCorner && aero.tag === 'clean_air' && draft.event?.tag !== 'draft_lost';
 
   if (locomotion.tag === 'bonk') {
     const rem = (locomotion.recoveryTicks as number) - 1;
