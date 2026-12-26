@@ -689,14 +689,16 @@ const bootstrap = async (): Promise<void> => {
                   // A new lap or a branch transition resets the spline coordinate.
                   s: cr.branchId === pr.branchId && Math.abs(cr.s - pr.s) < 6
                     ? asMeters(lerpNum(pr.s, cr.s, alpha)) : cr.s,
-                  d: cr.branchId === pr.branchId ? asMeters(lerpNum(pr.d, cr.d, alpha)) : cr.d,
+                  // Use the occupied line on both sides of an interpolated frame.
+                  pathOffset: asMeters(lerpNum(pr.avoidance?.offset ?? 0, cr.pathOffset ?? 0, alpha)),
+                  d: asMeters(lerpNum(pr.avoidance?.d ?? pr.d, cr.d, alpha)),
                   worldPos: {
                     x: lerpNum(pr.worldPos.x, cr.worldPos.x, alpha),
                     y: lerpNum(pr.worldPos.y, cr.worldPos.y, alpha),
                     z: lerpNum(pr.worldPos.z, cr.worldPos.z, alpha),
                   },
                   speed: lerpNum(pr.speed as number, cr.speed as number, alpha) as typeof cr.speed,
-                  lateralVel: lerpNum(pr.lateralVel, cr.lateralVel, alpha) as typeof cr.lateralVel,
+                  lateralVel: asMps(lerpNum(pr.avoidance?.velocity ?? pr.lateralVel, cr.lateralVel, alpha)),
                   stridePhase: lerpNum(
                     pr.stridePhase as number,
                     cr.stridePhase as number,

@@ -557,6 +557,7 @@ export const stepRunner = (
       locomotion,
       aero,
       finishTick,
+      finishEntry: finishTick === null ? undefined : { pace: asMps(speed), stridePhase: asRadians(stridePhase) },
       stridePhase: asRadians(stridePhase),
       breathCount: runner.breathCount + breathRate * SIM_DT,
       recovery,

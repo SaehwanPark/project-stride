@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Vec3 } from '@shared/index';
 import { floorContact, type GroundIndex } from '@sim/ground';
 import { stairLanding, treadPoint } from '@sim/tread';
-import { sampleTrackAt } from '@sim/track-math';
+import { pathSample } from '@sim/physics/passing-path';
 import type { AthleteFrame } from './athlete-cue';
 
 const { smoothstep } = THREE.MathUtils;
@@ -24,7 +24,11 @@ export const toeSupport = (
 export const stairPath = (frame: AthleteFrame, length: number, t: number) => {
   const { track, runner: r } = frame;
   const lane = track.branches.get(r.branchId)?.samples ?? track.samples;
-  const target = sampleTrackAt(track, r.branchId, r.s + lead(length) - t * length);
+  const target = pathSample(
+    track,
+    r.branchId,
+    r.s + (r.pathOffset ?? 0) + lead(length) - t * length,
+  );
   const landing = stairLanding(lane, target);
   return { landing, lane, advance: landing.s - target.s, target };
 };

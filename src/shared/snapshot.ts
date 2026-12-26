@@ -21,6 +21,11 @@ import type {
   Vec3,
 } from './types';
 
+export interface FinishEntry {
+  readonly pace: MetersPerSec;
+  readonly stridePhase: Radians;
+}
+
 export interface RunnerSnapshot {
   readonly shoeId: ShoeId;
   readonly style: TuningLoadout['style'];
@@ -31,6 +36,8 @@ export interface RunnerSnapshot {
   readonly colorHex: number;
   readonly accentHex: number;
   readonly s: Meters;
+  /** Additional distance along a separating branch for the displayed stride. */
+  readonly pathOffset?: Meters;
   readonly d: Meters;
   readonly branchId: BranchId;
   readonly progress01: Ratio01;
@@ -53,6 +60,7 @@ export interface RunnerSnapshot {
   readonly rank: number;
   readonly lap: number;
   readonly finishTick: Tick | null;
+  readonly finishEntry?: FinishEntry;
   readonly stridePhase: Radians;
   /** Continuous breath count. The whole part marks a new exhale. */
   readonly breathCount: number;

@@ -18,6 +18,7 @@ import type {
   SurfaceType,
   Vec3,
 } from '@shared/index';
+import type { FinishEntry } from '@shared/snapshot';
 import type { PrngState } from './prng';
 
 export interface OccupiedLine {
@@ -62,6 +63,7 @@ export interface RunnerState {
   readonly aero: AeroState;
   readonly rank: number;
   readonly finishTick: Tick | null;
+  readonly finishEntry?: FinishEntry;
   readonly stridePhase: Radians;
   /** Continuous breath count. The whole part marks a new exhale. */
   readonly breathCount: number;
