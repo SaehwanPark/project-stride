@@ -253,6 +253,7 @@ export const createBasicScene = (
           sampleTrackAt(track, focus.branchId, focus.s).width,
           options?.rivalId ? snapshot.runners.find(r => r.id === options.rivalId) : undefined,
           options?.reducedMotion,
+          snapshot.runners,
         );
       }
 

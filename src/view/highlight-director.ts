@@ -1,233 +1,183 @@
 import { asRunnerId, asTick } from '@shared/branded';
 import type { CameraCut, CameraCutAngle, DomainEvent, ReplayTape, RunnerId } from '@shared/index';
 
-interface ScoredEvent {
-  readonly tick: number;
-  readonly priority: number;
-  readonly angle: CameraCutAngle;
-  readonly focusRunnerId: RunnerId;
-  readonly rivalId?: RunnerId;
-  readonly reason: string;
-  readonly leadTicks: number;
-  readonly trailTicks: number;
+const player = asRunnerId('player');
+const shot = (
+  start: number,
+  end: number,
+  angle: CameraCutAngle,
+  reason: string,
+  priority: number,
+  rivalId?: RunnerId,
+): CameraCut => ({
+  startTick: asTick(start),
+  endTick: asTick(end),
+  angle,
+  reason,
+  priority,
+  focusRunnerId: player,
+  rivalId,
+});
+
+interface Sequence {
+  readonly kind: DomainEvent['tag'] | 'combination';
+  readonly weight: number;
+  readonly shots: CameraCut[];
 }
 
-const scoreEvent = (ev: DomainEvent, playerId: RunnerId): ScoredEvent | null => {
-  switch (ev.tag) {
-    case 'runner_finished':
-      if (ev.runnerId !== playerId) return null;
-      return {
-        tick: ev.finishTick as number,
-        priority: 10,
-        angle: 'finish_photo',
-        focusRunnerId: ev.runnerId,
-        reason: '피니시 포토',
-        leadTicks: 90,
-        trailTicks: 150,
-      };
+// Score complete sequences. A reaction never displaces the approach that explains it.
+const combinations = (events: readonly DomainEvent[]): Sequence[] => {
+  const sequences: Sequence[] = [];
+  for (const move of events) {
+    if (move.tag !== 'slingshot_triggered' || move.runnerId !== player) continue;
+    const pass = events.find(
+      (e) =>
+        e.tag === 'overtake' &&
+        e.passerId === player &&
+        e.passedId === move.targetId &&
+        e.tick > move.tick &&
+        e.tick - move.tick <= 128,
+    );
+    if (pass?.tag !== 'overtake') continue;
+    const zone = events.find(
+      (e) =>
+        e.tag === 'zone_activated' &&
+        e.runnerId === player &&
+        e.tick >= pass.tick &&
+        e.tick - pass.tick < 90,
+    );
+    if (zone?.tag !== 'zone_activated') continue;
+    const approach = move.tick - 45;
+    const reaction = Math.max(pass.tick + 16, zone.tick + 9);
+    sequences.push({
+      kind: 'combination',
+      weight: 20 - pass.newRank / 100,
+      shots: [
+        shot(move.tick - 138, approach, 'chase', '바람막이 추종', 9, move.targetId),
+        shot(approach, reaction, 'side_track', '슬링샷', 9, move.targetId),
+        shot(reaction, reaction + 126, 'low_hero', 'ZONE', 9),
+      ],
+    });
+  }
+  return sequences;
+};
+
+const candidate = (event: DomainEvent): Sequence | null => {
+  const kind = event.tag;
+  if (event.tag === 'overtake') {
+    const gaining = event.passerId === player;
+    if (!gaining && (event.passedId !== player || event.newRank !== 1)) return null;
+    const rival = gaining ? event.passedId : event.passerId;
+    const t = event.tick;
+    return {
+      kind,
+      weight: event.newRank === 1 ? 12 : 8 - event.newRank / 10,
+      shots: [
+        shot(t - 102, t - 39, 'chase', '거리 좁히기', 7, rival),
+        shot(
+          t - 39,
+          t + 46,
+          'side_track',
+          event.newRank === 1 ? '선두 경합' : '순위 경합',
+          7,
+          rival,
+        ),
+        shot(t + 46, t + 125, 'chase', gaining ? '추월 성공' : '선두 내줌', 7, rival),
+      ],
+    };
+  }
+  if (!('runnerId' in event) || event.runnerId !== player) return null;
+  switch (event.tag) {
     case 'zone_activated':
-      if (ev.runnerId !== playerId) return null;
       return {
-        tick: ev.tick as number,
-        priority: 9,
-        angle: 'low_hero',
-        focusRunnerId: ev.runnerId,
-        reason: 'ZONE 각성',
-        leadTicks: 45,
-        trailTicks: 165,
+        kind,
+        weight: 9,
+        shots: [
+          shot(event.tick - 69, event.tick, 'chase', '가속 준비', 9),
+          shot(event.tick, event.tick + 135, 'low_hero', 'ZONE', 9),
+        ],
       };
     case 'slingshot_triggered':
-      if (ev.runnerId !== playerId) return null;
       return {
-        tick: ev.tick as number,
-        priority: 8,
-        angle: 'side_track',
-        focusRunnerId: ev.runnerId,
-        rivalId: ev.targetId,
-        reason: '슬링샷',
-        leadTicks: 50,
-        trailTicks: 130,
-      };
-    case 'overtake':
-      if (ev.passerId !== playerId) return null;
-      return {
-        tick: ev.tick as number,
-        priority: 7,
-        angle: 'side_track',
-        focusRunnerId: ev.passerId,
-        rivalId: ev.passedId,
-        reason: `${ev.newRank}위 추월`,
-        leadTicks: 55,
-        trailTicks: 120,
+        kind,
+        weight: 6,
+        shots: [shot(event.tick - 80, event.tick + 135, 'side_track', '슬링샷', 6, event.targetId)],
       };
     case 'shortcut_entered':
-      if (ev.runnerId !== playerId) return null;
       return {
-        tick: ev.tick as number,
-        priority: 7,
-        angle: 'helicopter',
-        focusRunnerId: ev.runnerId,
-        reason: '지름길 공략',
-        leadTicks: 40,
-        trailTicks: 160,
+        kind,
+        weight: 10,
+        shots: [shot(event.tick - 65, event.tick + 155, 'helicopter', '지름길 진입', 8)],
       };
     case 'bonk_triggered':
-      if (ev.runnerId !== playerId) return null;
       return {
-        tick: ev.tick as number,
-        priority: 6,
-        angle: 'low_hero',
-        focusRunnerId: ev.runnerId,
-        reason: '탈진 위기',
-        leadTicks: 30,
-        trailTicks: 110,
+        kind,
+        weight: 11,
+        shots: [shot(event.tick - 63, event.tick + 137, 'low_hero', '체력 고갈', 8)],
       };
     case 'corner_exit_boost':
-      if (ev.runnerId !== playerId) return null;
       return {
-        tick: ev.tick as number,
-        priority: 4,
-        angle: 'side_track',
-        focusRunnerId: ev.runnerId,
-        reason: '코너 탈출 가속',
-        leadTicks: 35,
-        trailTicks: 95,
+        kind,
+        weight: 5 + event.intensity,
+        shots: [shot(event.tick - 94, event.tick + 85, 'chase', '코너 탈출', 5)],
       };
     default:
       return null;
   }
 };
 
-// Keep the approached rival in frame through the actual crossing. A nearby
-// ZONE reaction must not evict the manoeuvre that made it possible.
-const passSequence = (tape: ReplayTape, player: RunnerId): CameraCut[] => {
-  const cuts: CameraCut[] = [];
-  let available = 0;
-  for (const event of tape.eventTimeline) {
-    if (event.tag !== 'slingshot_triggered' || event.runnerId !== player) continue;
-    const cross = tape.eventTimeline.find(
-      (e) =>
-        e.tag === 'overtake' &&
-        e.passerId === player &&
-        e.passedId === event.targetId &&
-        e.tick > event.tick &&
-        e.tick - event.tick <= 128,
-    );
-    if (cross?.tag !== 'overtake') continue;
-    const zone = tape.eventTimeline.find(
-      (e) =>
-        e.tag === 'zone_activated' &&
-        e.runnerId === player &&
-        e.tick >= cross.tick &&
-        e.tick - cross.tick < 90,
-    );
-    if (zone?.tag !== 'zone_activated') continue;
-    const begin = event.tick - 138;
-    const approach = event.tick - 45;
-    const reaction = Math.max(cross.tick + 16, zone.tick + 9);
-    const end = Math.min(tape.totalTicks - 90, reaction + 124);
-    if (begin < available || end < reaction + 60) continue;
-    const shot = (a: number, b: number, angle: CameraCutAngle, reason: string): CameraCut => ({
-      startTick: asTick(a),
-      endTick: asTick(b),
-      angle,
-      reason,
-      focusRunnerId: player,
-      rivalId: event.targetId,
-      priority: 9,
-    });
-    cuts.push(
-      shot(begin, approach, 'chase', '바람막이 추종'),
-      shot(approach, reaction, 'side_track', '슬링샷 · ' + cross.newRank + '위'),
-      shot(reaction, end, 'low_hero', 'ZONE 각성'),
-    );
-    available = end;
+/** Omitted intervals remain explicit. Only the full broadcast plays them. */
+export const buildHighlightCuts = (tape: ReplayTape, full = false): CameraCut[] => {
+  const total = Math.max(1, tape.totalTicks);
+  const photo = Math.max(0, total - 64);
+  const runIn = Math.max(0, total - 254);
+  const start = Math.min(runIn, 146);
+  const cuts = [
+    shot(0, start, 'chase', '출발', 1),
+    shot(runIn, photo, 'chase', '결승 직선', 9),
+    shot(photo, total, 'finish_photo', '결승 판정', 10),
+  ].filter((c) => c.endTick > c.startTick);
+  const events = tape.eventTimeline;
+  const candidates = combinations(events);
+  for (const event of events) {
+    const sequence = candidate(event);
+    if (sequence) candidates.push(sequence);
   }
-  return cuts;
-};
-
-/**
- * Deterministically builds a non-overlapping broadcast camera cut schedule
- * by scoring the ReplayTape's DomainEvent timeline.
- */
-export const buildHighlightCuts = (tape: ReplayTape): CameraCut[] => {
-  const playerId = asRunnerId('player');
-  const totalTicks = Math.max(1, tape.totalTicks as number);
-
-  const candidates: ScoredEvent[] = [];
-  for (const ev of tape.eventTimeline) {
-    const scored = scoreEvent(ev, playerId);
-    if (scored) candidates.push(scored);
-  }
-
-  // Pick highest-priority non-overlapping highlight windows first
-  candidates.sort((a, b) => b.priority - a.priority || a.tick - b.tick);
-  const picked = passSequence(tape, playerId);
-
-  for (const c of candidates) {
-    const start = Math.max(0, c.tick - c.leadTicks);
-    const end = Math.min(totalTicks, c.tick + c.trailTicks);
-    if (end - start < 40) continue;
-    const overlaps = picked.some(
-      (p) => start < (p.endTick as number) && end > (p.startTick as number),
-    );
-    if (!overlaps) {
-      picked.push({
-        startTick: asTick(start),
-        endTick: asTick(end),
-        angle: c.angle,
-        focusRunnerId: c.focusRunnerId,
-        ...(c.rivalId ? { rivalId: c.rivalId } : {}),
-        reason: c.reason,
-        priority: c.priority,
-      });
+  candidates.sort((a, b) => b.weight - a.weight || b.shots[0]!.startTick - a.shots[0]!.startTick);
+  const used = new Set<Sequence['kind']>();
+  let selected = 0;
+  for (const { kind, shots } of candidates) {
+    if (selected >= 4) break;
+    if (used.has(kind)) continue;
+    const a = shots[0]!.startTick;
+    const b = shots[shots.length - 1]!.endTick;
+    if (a < start || b > runIn || cuts.some((c) => a < c.endTick && b > c.startTick)) continue;
+    cuts.push(...shots);
+    selected++;
+    used.add(kind);
+    if (kind === 'combination') {
+      used.add('zone_activated');
+      used.add('slingshot_triggered');
     }
   }
+  cuts.sort((a, b) => a.startTick - b.startTick);
 
-  picked.sort((a, b) => (a.startTick as number) - (b.startTick as number));
-
-  // Fill remaining gaps with alternating broadcast angles for smooth television pacing
-  const filled: CameraCut[] = [];
-  const fillerAngles: readonly CameraCutAngle[] = ['helicopter', 'chase', 'low_hero', 'side_track'];
-  let cursor = 0;
-  let fillerIdx = 0;
-
-  for (const cut of picked) {
-    const start = cut.startTick as number;
-    if (start > cursor) {
-      filled.push({
-        startTick: asTick(cursor),
-        endTick: asTick(start),
-        angle: fillerAngles[fillerIdx % fillerAngles.length]!,
-        focusRunnerId: playerId,
-        reason: '중계 카메라',
-        priority: 1,
-      });
-      fillerIdx += 1;
+  const program: CameraCut[] = [];
+  for (const cut of cuts) {
+    const previous = program[program.length - 1];
+    if (previous && previous.endTick < cut.startTick) {
+      // Keep a few extra strides instead of a barely perceptible time jump.
+      if (cut.startTick - previous.endTick < 60)
+        program[program.length - 1] = { ...previous, endTick: cut.startTick };
+      else if (full) program.push(shot(previous.endTick, cut.startTick, 'chase', '레이스', 1));
     }
-    filled.push(cut);
-    cursor = cut.endTick as number;
+    program.push(cut);
   }
-
-  if (cursor < totalTicks) {
-    filled.push({
-      startTick: asTick(cursor),
-      endTick: asTick(totalTicks),
-      angle: 'chase',
-      focusRunnerId: playerId,
-      reason: '중계 카메라',
-      priority: 1,
-    });
-  }
-
-  return filled;
+  return program;
 };
 
 export const findActiveCut = (cuts: readonly CameraCut[], tick: number): CameraCut | null => {
-  for (const cut of cuts) {
-    if (tick >= (cut.startTick as number) && tick < (cut.endTick as number)) {
-      return cut;
-    }
-  }
-  return cuts[cuts.length - 1] ?? null;
+  const last = cuts[cuts.length - 1];
+  if (last && tick === last.endTick) return last;
+  return cuts.find((c) => tick >= c.startTick && tick < c.endTick) ?? null;
 };

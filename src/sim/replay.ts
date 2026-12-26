@@ -10,6 +10,7 @@ import type {
 import { SIM_DT } from './constants';
 import { generateAiInput } from './ai/strategy-ai';
 import type { CompiledTrack } from './track-math';
+import type { SimState } from './state';
 import { createInitialSimState, stepWorld } from './world';
 
 export const buildReplayTape = (
@@ -47,6 +48,18 @@ export interface ReplayPlaybackResult {
   readonly events: readonly DomainEvent[];
 }
 
+/** The same input expansion drives the original race, replay seeks and headless verification. */
+export const stepRaceFrame = (state: SimState, input: InputFrame, track: CompiledTrack) => {
+  const inputs = new Map<RunnerId, InputFrame>();
+  for (const runner of state.runners) {
+    inputs.set(
+      runner.id,
+      runner.isPlayer ? input : generateAiInput(runner, state.runners, track, state.tick),
+    );
+  }
+  return stepWorld(state, inputs, track);
+};
+
 export const replayTapeHeadless = (
   tape: ReplayTape,
   track: CompiledTrack,
@@ -60,16 +73,7 @@ export const replayTapeHeadless = (
 
   const events: DomainEvent[] = [];
   for (let i = 0; i < tape.playerFrames.length; i++) {
-    const inputs = new Map<RunnerId, InputFrame>();
-    const playerInput = tape.playerFrames[i]!;
-    for (const r of state.runners) {
-      if (r.isPlayer) {
-        inputs.set(r.id, playerInput);
-      } else {
-        inputs.set(r.id, generateAiInput(r, state.runners, track, state.tick));
-      }
-    }
-    const outcome = stepWorld(state, inputs, track);
+    const outcome = stepRaceFrame(state, tape.playerFrames[i]!, track);
     state = outcome.nextState;
     events.push(...outcome.events);
   }

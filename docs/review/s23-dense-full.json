@@ -1,0 +1,537 @@
+{
+  "org": {
+    "phase": "finished",
+    "rank": 1,
+    "tick": 4035,
+    "pos": {
+      "x": -8.003365772636387,
+      "y": 4,
+      "z": 88.19977520634083
+    },
+    "elapsedSec": 67.25,
+    "record": 67.25,
+    "samples": 673,
+    "head": "FINISH · 2위와 45.4m 차\n1위 우승\n01:07.25\n개인 최고와 같은 기록",
+    "stats": "20\n추월\n1\nZONE 발동\n0\n지름길 돌파\n0\n탈진"
+  },
+  "result": {
+    "rank": 1,
+    "tick": 4035,
+    "pos": {
+      "x": -8.003365772636387,
+      "y": 4,
+      "z": 88.19977520634083
+    },
+    "freeze": {
+      "x": -8.003365772636387,
+      "y": 4,
+      "z": 88.19977520634083
+    },
+    "elapsedSec": 67.25,
+    "same": true,
+    "head": "FINISH · 2위와 45.4m 차\n1위 우승\n01:07.25\n개인 최고와 같은 기록",
+    "audio": 0
+  },
+  "jumps": [],
+  "changes": [
+    [
+      696.3,
+      0,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 출발",
+      ""
+    ],
+    [
+      724,
+      1,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 출발 · 8위",
+      ""
+    ],
+    [
+      1003.9,
+      19,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 출발 · 8위",
+      "출발합니다!"
+    ],
+    [
+      1653.1,
+      57,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 출발 · 7위",
+      "출발합니다!"
+    ],
+    [
+      1803.4,
+      66,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 출발 · 6위",
+      "출발합니다!"
+    ],
+    [
+      2303,
+      96,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 출발 · 5위",
+      "출발합니다!"
+    ],
+    [
+      2369.4,
+      100,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 출발 · 3위",
+      "출발합니다!"
+    ],
+    [
+      2468.9,
+      106,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 출발 · 3위",
+      ""
+    ],
+    [
+      2585.2,
+      114,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 출발 · 2위",
+      ""
+    ],
+    [
+      3136.3,
+      146,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 2위",
+      ""
+    ],
+    [
+      4883.8,
+      251,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 3위",
+      ""
+    ],
+    [
+      4968.5,
+      256,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 5위",
+      ""
+    ],
+    [
+      6118.6,
+      325,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 4위",
+      ""
+    ],
+    [
+      6168.8,
+      328,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 4위",
+      "파고듭니다!"
+    ],
+    [
+      6468.7,
+      346,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 3위",
+      "파고듭니다!"
+    ],
+    [
+      6802.4,
+      366,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 2위",
+      "파고듭니다!"
+    ],
+    [
+      6951.2,
+      375,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 1위",
+      "파고듭니다!"
+    ],
+    [
+      7252,
+      393,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 2위",
+      "파고듭니다!"
+    ],
+    [
+      7617.9,
+      415,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 2위",
+      ""
+    ],
+    [
+      11951.7,
+      675,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 1위",
+      ""
+    ],
+    [
+      12035.3,
+      680,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 1위",
+      "선두가 바뀝니다!"
+    ],
+    [
+      12285.9,
+      695,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 2위",
+      "선두가 바뀝니다!"
+    ],
+    [
+      12901.9,
+      732,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 3위",
+      "선두가 바뀝니다!"
+    ],
+    [
+      13385.2,
+      761,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 4위",
+      "선두가 바뀝니다!"
+    ],
+    [
+      13485.1,
+      767,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 4위",
+      ""
+    ],
+    [
+      14468.6,
+      826,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 5위",
+      ""
+    ],
+    [
+      15602.9,
+      894,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 6위",
+      ""
+    ],
+    [
+      16336.5,
+      938,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 7위",
+      ""
+    ],
+    [
+      17400.5,
+      1002,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 6위",
+      ""
+    ],
+    [
+      18717.1,
+      1081,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 7위",
+      ""
+    ],
+    [
+      21602.6,
+      1254,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 8위",
+      ""
+    ],
+    [
+      23268,
+      1354,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 바람막이 추종 · 8위",
+      ""
+    ],
+    [
+      23719.1,
+      1381,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 바람막이 추종 · 7위",
+      ""
+    ],
+    [
+      24350.7,
+      1419,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 바람막이 추종 · 8위",
+      ""
+    ],
+    [
+      24817.2,
+      1447,
+      "broadcast_replay",
+      "side_track",
+      "전체 중계 · 슬링샷 · 8위",
+      ""
+    ],
+    [
+      26234.2,
+      1532,
+      "broadcast_replay",
+      "side_track",
+      "전체 중계 · 슬링샷 · 7위",
+      ""
+    ],
+    [
+      26614.9,
+      1555,
+      "broadcast_replay",
+      "side_track",
+      "전체 중계 · 슬링샷 · 6위",
+      ""
+    ],
+    [
+      26967.6,
+      1576,
+      "broadcast_replay",
+      "low_hero",
+      "전체 중계 · ZONE · 6위",
+      ""
+    ],
+    [
+      27184.6,
+      1589,
+      "broadcast_replay",
+      "low_hero",
+      "전체 중계 · ZONE · 5위",
+      ""
+    ],
+    [
+      27335.5,
+      1598,
+      "broadcast_replay",
+      "low_hero",
+      "전체 중계 · ZONE · 4위",
+      ""
+    ],
+    [
+      27684,
+      1619,
+      "broadcast_replay",
+      "low_hero",
+      "전체 중계 · ZONE · 3위",
+      ""
+    ],
+    [
+      27702.6,
+      1620,
+      "broadcast_replay",
+      "low_hero",
+      "전체 중계 · ZONE · 2위",
+      ""
+    ],
+    [
+      27934.6,
+      1634,
+      "broadcast_replay",
+      "low_hero",
+      "전체 중계 · ZONE · 1위",
+      ""
+    ],
+    [
+      29067.4,
+      1702,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 1위",
+      ""
+    ],
+    [
+      30416.5,
+      1783,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 2위",
+      ""
+    ],
+    [
+      36999.9,
+      2178,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 거리 좁히기 · 2위",
+      ""
+    ],
+    [
+      38047.8,
+      2241,
+      "broadcast_replay",
+      "side_track",
+      "전체 중계 · 선두 경합 · 2위",
+      ""
+    ],
+    [
+      38699.1,
+      2280,
+      "broadcast_replay",
+      "side_track",
+      "전체 중계 · 선두 경합 · 1위",
+      ""
+    ],
+    [
+      39466.9,
+      2326,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 추월 성공 · 1위",
+      ""
+    ],
+    [
+      40781.3,
+      2405,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 1위",
+      ""
+    ],
+    [
+      59597.2,
+      3534,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 코너 탈출 · 1위",
+      ""
+    ],
+    [
+      62580.2,
+      3713,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 1위",
+      ""
+    ],
+    [
+      63380.6,
+      3761,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 레이스 · 1위",
+      "마지막 100m!"
+    ],
+    [
+      63713.6,
+      3781,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 결승 직선 · 1위",
+      "마지막 100m!"
+    ],
+    [
+      64880.3,
+      3851,
+      "broadcast_replay",
+      "chase",
+      "전체 중계 · 결승 직선 · 1위",
+      ""
+    ],
+    [
+      66879.8,
+      3971,
+      "broadcast_replay",
+      "finish_photo",
+      "전체 중계 · 결승 판정 · 1위",
+      ""
+    ],
+    [
+      68782.2,
+      4035,
+      "finished",
+      "reaction",
+      "전체 중계 · 결승 판정 · 1위",
+      ""
+    ]
+  ],
+  "tape": [
+    {
+      "until": 110,
+      "spurt": true,
+      "throttle": 1,
+      "leanOrDraft": true
+    },
+    {
+      "until": 1050,
+      "throttle": 1,
+      "leanOrDraft": true
+    },
+    {
+      "until": 1058,
+      "throttle": 1,
+      "leanOrDraft": true,
+      "steer": -1
+    },
+    {
+      "until": 1488,
+      "throttle": 1,
+      "leanOrDraft": true
+    },
+    {
+      "until": 1502,
+      "throttle": 1,
+      "steer": -1
+    },
+    {
+      "until": 1566,
+      "throttle": 1
+    },
+    {
+      "until": 1574,
+      "throttle": 1,
+      "spurt": true
+    },
+    {
+      "until": 6100,
+      "throttle": 1,
+      "leanOrDraft": true
+    }
+  ]
+}

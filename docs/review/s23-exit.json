@@ -1,0 +1,353 @@
+{
+  "info": [
+    "finished",
+    1,
+    4035,
+    {
+      "x": -8.003365772636387,
+      "y": 4,
+      "z": 88.19977520634083
+    },
+    [
+      {
+        "id": "rival_1",
+        "name": "아오이 스칼렛",
+        "strategy": "front_runner",
+        "rank": 6
+      },
+      {
+        "id": "rival_2",
+        "name": "카제노 미나",
+        "strategy": "pace_chaser",
+        "rank": 4
+      },
+      {
+        "id": "rival_3",
+        "name": "시라유키 렌",
+        "strategy": "late_surger",
+        "rank": 3
+      },
+      {
+        "id": "rival_4",
+        "name": "쿠로사키 카이",
+        "strategy": "end_closer",
+        "rank": 2
+      },
+      {
+        "id": "rival_5",
+        "name": "하야세 소라",
+        "strategy": "front_runner",
+        "rank": 8
+      },
+      {
+        "id": "rival_6",
+        "name": "타카네 유즈",
+        "strategy": "pace_chaser",
+        "rank": 5
+      },
+      {
+        "id": "rival_7",
+        "name": "히노모토 아키",
+        "strategy": "late_surger",
+        "rank": 7
+      }
+    ],
+    "FINISH · 2위와 45.4m 차\n1위 우승\n01:07.25\n첫 완주 기록"
+  ],
+  "rows": [
+    {
+      "w": 1280,
+      "h": 720,
+      "act": "replay",
+      "tick": 1385,
+      "action": "Escape",
+      "overflow": [
+        -78.515625,
+        0,
+        0
+      ],
+      "result": {
+        "a": [
+          "finished",
+          1,
+          4035,
+          {
+            "x": -8.003365772636387,
+            "y": 4,
+            "z": 88.19977520634083
+          },
+          [
+            {
+              "id": "rival_1",
+              "name": "아오이 스칼렛",
+              "strategy": "front_runner",
+              "rank": 6
+            },
+            {
+              "id": "rival_2",
+              "name": "카제노 미나",
+              "strategy": "pace_chaser",
+              "rank": 4
+            },
+            {
+              "id": "rival_3",
+              "name": "시라유키 렌",
+              "strategy": "late_surger",
+              "rank": 3
+            },
+            {
+              "id": "rival_4",
+              "name": "쿠로사키 카이",
+              "strategy": "end_closer",
+              "rank": 2
+            },
+            {
+              "id": "rival_5",
+              "name": "하야세 소라",
+              "strategy": "front_runner",
+              "rank": 8
+            },
+            {
+              "id": "rival_6",
+              "name": "타카네 유즈",
+              "strategy": "pace_chaser",
+              "rank": 5
+            },
+            {
+              "id": "rival_7",
+              "name": "히노모토 아키",
+              "strategy": "late_surger",
+              "rank": 7
+            }
+          ],
+          "FINISH · 2위와 45.4m 차\n1위 우승\n01:07.25\n첫 완주 기록"
+        ],
+        "same": true,
+        "audio": 0,
+        "music": 3
+      }
+    },
+    {
+      "w": 840,
+      "h": 560,
+      "act": "full-replay",
+      "tick": 177,
+      "action": "exit-replay",
+      "overflow": [
+        -50.953125,
+        0,
+        0
+      ],
+      "result": {
+        "a": [
+          "finished",
+          1,
+          4035,
+          {
+            "x": -8.003365772636387,
+            "y": 4,
+            "z": 88.19977520634083
+          },
+          [
+            {
+              "id": "rival_1",
+              "name": "아오이 스칼렛",
+              "strategy": "front_runner",
+              "rank": 6
+            },
+            {
+              "id": "rival_2",
+              "name": "카제노 미나",
+              "strategy": "pace_chaser",
+              "rank": 4
+            },
+            {
+              "id": "rival_3",
+              "name": "시라유키 렌",
+              "strategy": "late_surger",
+              "rank": 3
+            },
+            {
+              "id": "rival_4",
+              "name": "쿠로사키 카이",
+              "strategy": "end_closer",
+              "rank": 2
+            },
+            {
+              "id": "rival_5",
+              "name": "하야세 소라",
+              "strategy": "front_runner",
+              "rank": 8
+            },
+            {
+              "id": "rival_6",
+              "name": "타카네 유즈",
+              "strategy": "pace_chaser",
+              "rank": 5
+            },
+            {
+              "id": "rival_7",
+              "name": "히노모토 아키",
+              "strategy": "late_surger",
+              "rank": 7
+            }
+          ],
+          "FINISH · 2위와 45.4m 차\n1위 우승\n01:07.25\n첫 완주 기록"
+        ],
+        "same": true,
+        "audio": 0,
+        "music": 3
+      }
+    },
+    {
+      "w": 390,
+      "h": 760,
+      "act": "replay",
+      "tick": 1385,
+      "action": "finish",
+      "overflow": [
+        -145.75,
+        0,
+        0
+      ],
+      "result": {
+        "a": [
+          "finished",
+          1,
+          4035,
+          {
+            "x": -8.003365772636387,
+            "y": 4,
+            "z": 88.19977520634083
+          },
+          [
+            {
+              "id": "rival_1",
+              "name": "아오이 스칼렛",
+              "strategy": "front_runner",
+              "rank": 6
+            },
+            {
+              "id": "rival_2",
+              "name": "카제노 미나",
+              "strategy": "pace_chaser",
+              "rank": 4
+            },
+            {
+              "id": "rival_3",
+              "name": "시라유키 렌",
+              "strategy": "late_surger",
+              "rank": 3
+            },
+            {
+              "id": "rival_4",
+              "name": "쿠로사키 카이",
+              "strategy": "end_closer",
+              "rank": 2
+            },
+            {
+              "id": "rival_5",
+              "name": "하야세 소라",
+              "strategy": "front_runner",
+              "rank": 8
+            },
+            {
+              "id": "rival_6",
+              "name": "타카네 유즈",
+              "strategy": "pace_chaser",
+              "rank": 5
+            },
+            {
+              "id": "rival_7",
+              "name": "히노모토 아키",
+              "strategy": "late_surger",
+              "rank": 7
+            }
+          ],
+          "FINISH · 2위와 45.4m 차\n1위 우승\n01:07.25\n첫 완주 기록"
+        ],
+        "same": true,
+        "audio": 0,
+        "music": 3
+      }
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "act": "replay",
+      "tick": 1385,
+      "action": "replay-retry",
+      "overflow": [
+        -78.515625,
+        0,
+        0
+      ],
+      "result": {
+        "a": [
+          "running",
+          1,
+          0,
+          {
+            "x": 0.057704953661047054,
+            "y": 4.075479783402967,
+            "z": -4.498951477940853
+          },
+          [
+            {
+              "id": "rival_1",
+              "name": "아오이 스칼렛",
+              "strategy": "front_runner",
+              "rank": 2
+            },
+            {
+              "id": "rival_2",
+              "name": "카제노 미나",
+              "strategy": "pace_chaser",
+              "rank": 3
+            },
+            {
+              "id": "rival_3",
+              "name": "시라유키 렌",
+              "strategy": "late_surger",
+              "rank": 4
+            },
+            {
+              "id": "rival_4",
+              "name": "쿠로사키 카이",
+              "strategy": "end_closer",
+              "rank": 5
+            },
+            {
+              "id": "rival_5",
+              "name": "하야세 소라",
+              "strategy": "front_runner",
+              "rank": 6
+            },
+            {
+              "id": "rival_6",
+              "name": "타카네 유즈",
+              "strategy": "pace_chaser",
+              "rank": 7
+            },
+            {
+              "id": "rival_7",
+              "name": "히노모토 아키",
+              "strategy": "late_surger",
+              "rank": 8
+            }
+          ],
+          "\n            \n              FINISH · 2위와 45.4m 차\n              1위 우승\n            \n            01:07.25첫 완주 기록\n          "
+        ],
+        "same": true,
+        "audio": 0,
+        "music": 3,
+        "retry": [
+          66,
+          0.0002606206947022894,
+          "cruising",
+          "rear"
+        ]
+      }
+    }
+  ]
+}

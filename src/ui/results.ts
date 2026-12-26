@@ -10,14 +10,14 @@ const STRATEGY_KO: Record<RivalStrategy, string> = {
 };
 
 export interface ResultsCallbacks {
-  readonly onWatchReplay: () => void;
+  readonly onWatchReplay: (full: boolean) => void;
   readonly onBackToGarage: () => void;
   readonly onRetry: () => void;
 }
 
 export interface ResultsHandle {
   readonly element: HTMLElement;
-  show(summary: RaceSummary): void;
+  show(summary: RaceSummary, highlightSeconds: number): void;
   hide(): void;
   dispose(): void;
 }
@@ -33,7 +33,7 @@ export const createResultsOverlay = (
 
   return {
     element: root,
-    show(summary) {
+    show(summary, highlightSeconds) {
       const { kind, place, record, detail, margin } = verdict(summary);
       const dnf = kind === 'dnf';
       const rows = summary.standings
@@ -81,14 +81,20 @@ export const createResultsOverlay = (
           </table>
 
           <div class="results-actions">
-            <button type="button" class="btn-primary" data-act="replay" ${dnf ? 'hidden' : ''}>하이라이트 보기</button>
+            <button type="button" class="btn-primary" data-act="replay" ${dnf ? 'hidden' : ''}>하이라이트 · ${highlightSeconds}초</button>
+            <button type="button" class="btn-secondary" data-act="full-replay" ${dnf ? 'hidden' : ''}>전체 중계</button>
             <button type="button" class="btn-secondary" data-act="retry">즉시 재도전</button>
             <button type="button" class="btn-secondary" data-act="garage">개러지로</button>
           </div>
         </div>
       `;
 
-      root.querySelector('[data-act="replay"]')?.addEventListener('click', callbacks.onWatchReplay);
+      root
+        .querySelector('[data-act="replay"]')
+        ?.addEventListener('click', () => callbacks.onWatchReplay(false));
+      root
+        .querySelector('[data-act="full-replay"]')
+        ?.addEventListener('click', () => callbacks.onWatchReplay(true));
       root.querySelector('[data-act="retry"]')?.addEventListener('click', callbacks.onRetry);
       root
         .querySelector('[data-act="garage"]')

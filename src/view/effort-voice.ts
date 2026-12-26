@@ -81,11 +81,11 @@ export const createEffortVoice = (ctx: AudioContext) => {
       nextBreath = at + 0.96;
       available = at + 0.6;
     },
-    shout(bus: AudioNode, at: number) {
+    shout(bus: AudioNode, at: number, proximity = 1) {
       fade(at);
-      play([15.135, 0.61], 0.25, bus, at);
+      play([15.135, 0.61], 0.25 * proximity, bus, at);
     },
-    update(runner: RunnerSnapshot, bus: AudioNode, speaking = false) {
+    update(runner: RunnerSnapshot, bus: AudioNode, speaking = false, proximity = 1) {
       const cycle = Math.floor(runner.breathCount);
       if (cycle === previous) return;
       previous = cycle;
@@ -93,12 +93,18 @@ export const createEffortVoice = (ctx: AudioContext) => {
       const mode = runner.locomotion.tag;
       const fatigue = 1 - runner.stamina / Math.max(1, runner.staminaMax);
       const at = ctx.currentTime + 0.009;
-      const level = speaking ? 0.52 : 1;
+      const level = (speaking ? 0.52 : 1) * proximity;
       const rate = 0.965 + (cycle % 4) * 0.022;
       if (mode === 'bonk') {
         play(gasp[cycle % gasp.length]!, 0.145 * level, bus, at, rate);
       } else if (mode === 'last_spurt' || mode === 'zone' || runner.recovery > 0) {
-        play(effort[cycle % effort.length]!, (0.12 - runner.recovery * 0.025) * level, bus, at, rate);
+        play(
+          effort[cycle % effort.length]!,
+          (0.12 - runner.recovery * 0.025) * level,
+          bus,
+          at,
+          rate,
+        );
       } else {
         play(
           soft[cycle % 2]!,

@@ -7,7 +7,7 @@ import {
   type InputFrame,
   type RaceSummary,
   type ReplayTape,
-  type RunnerId,
+  type CameraCut,
   type StageDefinition,
   type TuningLoadout,
 } from '@shared/index';
@@ -19,10 +19,10 @@ import {
   createInitialSimState,
   DEFAULT_LOADOUT,
   ensureRapierInit,
-  generateAiInput,
+  type SimState,
   SIM_DT,
   SHOE_CATALOG,
-  stepWorld,
+  stepRaceFrame,
   TEST_OVAL_STAGE,
   TrackPhysicsWorld,
 } from '@sim/index';
@@ -34,6 +34,7 @@ import { createHud } from '@ui/hud';
 import { createResultsOverlay } from '@ui/results';
 import { createStageEditor } from '@ui/stage-editor';
 import { calls, createCommentary, type RaceCall } from '@view/race-calls';
+import { createReplayCalls } from '@view/replay-calls';
 import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 import { createBasicScene } from '@view/scene';
@@ -45,6 +46,7 @@ import {
   type GhostRecord,
   type GhostSample,
 } from './ghost-store';
+import { createReplayIndex } from './replay-index';
 import './debug-bridge';
 
 const isTestMode = (): boolean =>
@@ -106,9 +108,15 @@ const bootstrap = async (): Promise<void> => {
   };
   let recordedGhostSamples: GhostSample[] = [startSample()];
   let latestTape: ReplayTape | null = null;
-  let replayCuts = [] as ReturnType<typeof buildHighlightCuts>;
-  let replayTick = 0;
-  let lastCut: (typeof replayCuts)[number] | null = null;
+  let replayIndex = createReplayIndex(simState);
+  let raceResult: SimState | null = null;
+  let replayCuts: CameraCut[] = [];
+  let lastCut: CameraCut | null = null;
+  let replayHold = 0;
+  let highlightSeconds = 0;
+  let replayLength = 0;
+  let playedFrames = 0;
+  let fullBroadcast = false;
   let lastSummary: RaceSummary | null = null;
   let frameCount = 0;
   let lastFrameMs = 0;
@@ -210,22 +218,16 @@ const bootstrap = async (): Promise<void> => {
   const replayBar = document.createElement('div');
   replayBar.className = 'replay-bar hidden';
   replayBar.innerHTML = `
-    <span class="replay-live-dot"></span>
+    <span class="replay-symbol" aria-hidden="true"></span>
     <span class="replay-title" data-el="replay-label">하이라이트 리플레이</span>
-    <button type="button" class="btn-secondary small" data-act="exit-replay">결과로</button>
+    <button type="button" class="btn-secondary small" data-act="exit-replay" title="결과로 (Esc)">결과로</button>
     <button type="button" class="btn-secondary small" data-act="replay-retry">재도전</button>
+    <span class="replay-progress" aria-hidden="true"><i></i></span>
   `;
   uiRoot.appendChild(replayBar);
+  const progressFill = replayBar.querySelector('.replay-progress i') as HTMLElement;
   const replayLabelEl = replayBar.querySelector('[data-el="replay-label"]') as HTMLElement;
-  replayBar.querySelector('[data-act="exit-replay"]')?.addEventListener('click', () => {
-    if (lastSummary) {
-      mode = 'finished';
-      syncOverlays();
-      results.show(lastSummary);
-    } else {
-      openGarage();
-    }
-  });
+  replayBar.querySelector('[data-act="exit-replay"]')?.addEventListener('click', () => showResults());
   replayBar.querySelector('[data-act="replay-retry"]')?.addEventListener('click', () => startRace());
 
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
@@ -241,10 +243,17 @@ const bootstrap = async (): Promise<void> => {
     },
   });
 
-  const startBroadcastReplay = (): void => {
+  const durationFrames = (cuts: readonly CameraCut[]) =>
+    cuts.reduce((sum, cut) => sum + cut.endTick - cut.startTick, 0) + Math.round(PHOTO_SECONDS / SIM_DT);
+
+  const startBroadcastReplay = (full = false): void => {
     if (!latestTape || latestTape.finalPlayerTimeSec === null || mode !== 'finished') return;
-    replayCuts = buildHighlightCuts(latestTape);
-    replayTick = 0;
+    fullBroadcast = full;
+    replayCuts = buildHighlightCuts(latestTape, full);
+    replayLength = durationFrames(replayCuts);
+    playedFrames = 0;
+    lastCut = null;
+    replayHold = 0;
     simState = createInitialSimState({
       track,
       seed: latestTape.seed,
@@ -257,11 +266,12 @@ const bootstrap = async (): Promise<void> => {
     mode = 'broadcast_replay';
     sceneHandle.setCameraAngle('rear');
     syncOverlays();
+    commentary = createReplayCalls(latestTape, replayCuts);
     renderOnce(SIM_DT, true);
   };
 
   const results = createResultsOverlay(uiRoot, {
-    onWatchReplay: () => startBroadcastReplay(),
+    onWatchReplay: startBroadcastReplay,
     onRetry: () => startRace(activeLoadout),
     onBackToGarage: () => openGarage(),
   });
@@ -335,11 +345,16 @@ const bootstrap = async (): Promise<void> => {
   const grid = createStartGrid(uiRoot, skipGrid);
   const showResults = (): void => {
     if (!lastSummary) return;
+    // A mid-replay exit restores the official snapshot, including all seven rivals.
+    if (mode === 'broadcast_replay' && raceResult) {
+      simState = prevSimState = raceResult;
+      sceneHandle.setCameraAngle('reaction');
+    }
     mode = 'finished';
     pendingEvents.length = 0;
     sceneHandle.resetEffects();
     syncOverlays();
-    results.show(lastSummary);
+    results.show(lastSummary, highlightSeconds);
   };
   const finish = createFinishBanner(uiRoot, showResults);
   const syncOverlays = (): void => {
@@ -365,8 +380,12 @@ const bootstrap = async (): Promise<void> => {
     pendingEvents.length = 0;
     sceneHandle.resetEffects();
     mode = 'garage';
+    latestTape = null;
+    raceResult = null;
+    lastSummary = null;
     simState = createInitialSimState({ track, seed: activeSeed, playerLoadout: activeLoadout, rivalCount: 7 });
     prevSimState = simState;
+    replayIndex = createReplayIndex(simState);
     sceneHandle.setCameraAngle('showcase');
     garage.updateTrack(track, ghostRecord?.bestTimeSec ?? null);
     syncOverlays();
@@ -384,7 +403,7 @@ const bootstrap = async (): Promise<void> => {
   };
   window.addEventListener('keydown', (event) => {
     if (event.code !== 'Escape' || event.repeat) return;
-    if (mode === 'finish_review') showResults();
+    if (mode === 'finish_review' || mode === 'broadcast_replay') showResults();
     else skipGrid();
   });
 
@@ -412,6 +431,8 @@ const bootstrap = async (): Promise<void> => {
     sceneHandle.resetEffects();
     recentEvents = [];
     recordedPlayerFrames = [];
+    raceResult = null;
+    replayIndex = createReplayIndex(simState);
     recordedEvents = [];
     recordedGhostSamples = [startSample()];
     latestTape = null;
@@ -523,10 +544,12 @@ const bootstrap = async (): Promise<void> => {
     };
 
     lastSummary = summary;
+    raceResult = simState;
     if (playerTimeSec === null) {
       showResults();
       return;
     }
+    highlightSeconds = Math.round(durationFrames(buildHighlightCuts(latestTape)) * SIM_DT);
     mode = 'finish_review';
     finishTime = 0;
     syncOverlays();
@@ -547,19 +570,12 @@ const bootstrap = async (): Promise<void> => {
   };
 
   const stepOnce = (): void => {
-    const inputs = new Map<RunnerId, InputFrame>();
     const playerInput = readPlayerInput();
-    for (const r of simState.runners) {
-      if (r.isPlayer) {
-        inputs.set(r.id, playerInput);
-      } else {
-        inputs.set(r.id, generateAiInput(r, simState.runners, track, simState.tick));
-      }
-    }
     recordedPlayerFrames.push(playerInput);
     prevSimState = simState;
-    const outcome = stepWorld(simState, inputs, track);
+    const outcome = stepRaceFrame(simState, playerInput, track);
     simState = outcome.nextState;
+    replayIndex.record(simState);
     for (const r of simState.runners) {
       physicsWorld.syncRunner(r.id, r.worldPos);
     }
@@ -588,30 +604,33 @@ const bootstrap = async (): Promise<void> => {
     }
   };
 
-  const stepReplayOnce = (): void => {
-    if (!latestTape || replayTick >= latestTape.playerFrames.length) {
-      if (lastSummary) {
-        mode = 'finished';
-        syncOverlays();
-        results.show(lastSummary);
-      } else {
-        openGarage();
-      }
-      return;
+  const stepReplayOnce = (flushBeforeJump = false): boolean => {
+    if (!latestTape || simState.tick >= latestTape.playerFrames.length) {
+      if (++replayHold >= Math.round(PHOTO_SECONDS / SIM_DT)) showResults();
+      return true;
     }
-    const inputs = new Map<RunnerId, InputFrame>();
-    const playerInput = latestTape.playerFrames[replayTick]!;
-    for (const r of simState.runners) {
-      inputs.set(
-        r.id,
-        r.isPlayer ? playerInput : generateAiInput(r, simState.runners, track, simState.tick),
-      );
+    const next = simState.tick + 1;
+    if (!findActiveCut(replayCuts, next)) {
+      const cut = replayCuts.find(c => c.startTick > next);
+      if (!cut) {
+        showResults();
+        return true;
+      }
+      // At 30 Hz the outgoing shot can still own an unpainted contact.
+      if (flushBeforeJump && pendingEvents.length) return false;
+      pendingEvents.length = 0;
+      announce(null);
+      audio.reset();
+      audio.setScene(document.hidden ? 'silent' : mode);
+      sceneHandle.resetEffects();
+      simState = replayIndex.before(cut.startTick, latestTape, track);
     }
     prevSimState = simState;
-    const out = stepWorld(simState, inputs, track);
+    const out = stepRaceFrame(simState, latestTape.playerFrames[simState.tick]!, track);
     simState = out.nextState;
+    playedFrames++;
     pendingEvents.push(...out.events);
-    replayTick += 1;
+    return true;
   };
 
   const lerpNum = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -707,11 +726,16 @@ const bootstrap = async (): Promise<void> => {
             };
           })();
     const activeCut =
-      mode === 'broadcast_replay' ? findActiveCut(replayCuts, replayTick) : null;
+      mode === 'broadcast_replay' ? findActiveCut(replayCuts, simState.tick) : null;
     const cutChanged = activeCut !== lastCut;
     lastCut = activeCut;
-    if (activeCut && cutChanged) {
-      replayLabelEl.textContent = `하이라이트 리플레이 · ${activeCut.reason}`;
+    if (activeCut) {
+      const fraction = Math.min(1, (playedFrames + replayHold) / replayLength);
+      progressFill.style.transform = `scaleX(${fraction})`;
+      const rank = snapshot.runners.find(r => r.isPlayer)?.rank;
+      const label = `${fullBroadcast ? '전체 중계' : '하이라이트'} · ${activeCut.reason}` +
+        (snapshot.tick > 0 ? ` · ${rank}위` : '');
+      if (label !== replayLabelEl.textContent) replayLabelEl.textContent = label;
     }
 
     const ghostPose =
@@ -719,7 +743,7 @@ const bootstrap = async (): Promise<void> => {
     const judging = mode === 'finish_review';
     const photo = judging && finishTime < PHOTO_SECONDS;
     const keepFinish = judging || (mode === 'finished' && finishTime > 0 && simState.raceFinished);
-    const opponent = photo
+    const opponent = photo || activeCut?.angle === 'finish_photo'
       ? snapshot.runners.find(r => r.rank === (lastSummary?.playerRank === 1 ? 2 : (lastSummary?.playerRank ?? 2) - 1))
       : undefined;
     sceneHandle.render(snapshot, dt, {
@@ -758,8 +782,8 @@ const bootstrap = async (): Promise<void> => {
     // The finish tick may change the overlay before the next paint.
     if (pendingEvents.length || mode === 'running' || mode === 'broadcast_replay') {
       if (!document.hidden) {
-        if (mode === 'running') announce(commentary(snapshot));
-        audio.update(snapshot, pendingEvents, track);
+        if (mode === 'running' || activeCut) announce(commentary(snapshot));
+        audio.update(snapshot, pendingEvents, track, activeCut ? sceneHandle.camera : undefined);
       }
       if (mode === 'finished') audio.reset();
     }
@@ -824,11 +848,16 @@ const bootstrap = async (): Promise<void> => {
       for (let i = 0; i < count; i++) {
         if (mode === 'running') stepOnce();
         else if (mode === 'finish_review') advanceFinish(SIM_DT);
-        else if (mode === 'broadcast_replay') stepReplayOnce();
+        else if (mode === 'broadcast_replay' && !stepReplayOnce(count <= 6)) {
+          // A manual multi-step frame can straddle the exact edit point too.
+          renderOnce(SIM_DT);
+          stepReplayOnce();
+        }
       }
       // Debug seeks must not play the skipped interval as a single burst.
       if (count > 6) {
-        resetCalls();
+        if (mode === 'broadcast_replay') announce(null);
+        else resetCalls();
         audio.reset();
         pendingEvents.length = 0;
         sceneHandle.resetEffects();
@@ -878,8 +907,8 @@ const bootstrap = async (): Promise<void> => {
     openGarage() {
       openGarage();
     },
-    startReplay() {
-      startBroadcastReplay();
+    startReplay(full) {
+      startBroadcastReplay(full);
     },
     setForcedInput(input) {
       forcedInput = input;
@@ -928,7 +957,7 @@ const bootstrap = async (): Promise<void> => {
       } else if (mode === 'broadcast_replay') {
         accum += dt;
         while (accum >= SIM_DT) {
-          stepReplayOnce();
+          if (!stepReplayOnce(true)) break;
           accum -= SIM_DT;
           if (mode !== 'broadcast_replay') {
             accum = 0;
@@ -938,7 +967,8 @@ const bootstrap = async (): Promise<void> => {
       } else {
         accum = 0;
       }
-      const alpha = mode === 'running' || mode === 'broadcast_replay' ? accum / SIM_DT : 1;
+      const alpha = mode === 'running' || (mode === 'broadcast_replay' && !simState.raceFinished)
+        ? Math.min(1, accum / SIM_DT) : 1;
       renderOnce(dt || SIM_DT, launched, launched ? 1 : alpha);
       if (launched) audio.signal('go');
       requestAnimationFrame(loop);
