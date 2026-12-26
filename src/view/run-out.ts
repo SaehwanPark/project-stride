@@ -46,6 +46,7 @@ export const createRunOut = (track: CompiledTrack) => {
       headingYaw: headingYawFromForward(sample.forward),
       groundHeight: asMeters(worldPos.y),
       speed: asMps(speed),
+      lateralVel: asMps(0),
       stridePhase: asRadians(r.stridePhase + cycles * Math.PI * 2),
       afterLineSec: onCourse ? undefined : coastSec,
       breathCount: r.breathCount + seconds * 1.7,

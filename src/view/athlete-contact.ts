@@ -150,8 +150,21 @@ const makeFoot = (root: THREE.Group, pelvis: THREE.Bone, shoes: Rack, sign: 'L' 
         const wide = outside ? 0.11 + 0.12 * Math.abs(r.leanAngle) : 0.11;
         const cross = event ? point.copy(event.contact).sub(r.worldPos).dot(side) : wide * x;
         const advance = meta.jog * 0.164 + toe - 0.53;
-        aim.addScaledVector(side, (cross - x * 0.081) * weight);
+        aim.addScaledVector(side, (cross - point.copy(aim).sub(r.worldPos).dot(side)) * weight);
         aim.addScaledVector(front, ((t > 0 ? -1 : 1) * advance + 0.13 * shift) * weight);
+        if (r.surface !== 'stairs' && cue === 'run') {
+          const gap = Math.max(-t, t - end);
+          const smooth = 1 - smoothstep(gap, 0, 0.058);
+          const anchor = sole.pivot(rot, flex);
+          // Bridge the free ankle and the loaded rubber after a change in torso pitch.
+          const offset = delta.copy(aim).add(anchor).sub(r.worldPos);
+          const toeZ =
+            t < 0
+              ? toe + Math.min(meta.strideLen, 5.5) * gap
+              : toe - end * meta.strideLen - 3.7 * gap;
+          aim.addScaledVector(front, (toeZ - offset.dot(front)) * smooth);
+          aim.addScaledVector(up, (gap * (t < 0 ? 3.1 : 3.47) + 0.002 - offset.dot(up)) * smooth);
+        }
         if (r.surface === 'stairs' && r.slope > 0.01) {
           const next = step && step.foot === (left ? 'left' : 'right') ? step : undefined;
           arc(frame, meta, t, end, sole, next, wide, pitch);
@@ -168,7 +181,14 @@ const makeFoot = (root: THREE.Group, pelvis: THREE.Bone, shoes: Rack, sign: 'L' 
     }
     if (aim.distanceToSquared(at) < 1e-12 && weight === 0) return;
     limit(plant);
-    leg.bend(aim, basis, rot);
+    // Keep the inside knee clear when the pelvis travels across a fixed step.
+    const lateral = delta.subVectors(aim, hip).dot(side);
+    const pole =
+      x *
+      Math.min(0.41, Math.max(0, -x * lateral - 0.011) * 2.94) *
+      smoothstep(t, -0.053, 0.045) *
+      (1 - smoothstep(t, 0.121, end + 0.13));
+    leg.bend(aim, basis, rot, pole);
   };
 };
 
@@ -181,6 +201,13 @@ export const soleController = (root: THREE.Group, shoes: Rack) => {
     root.position.y = DECK_LIFT;
     const gait = computeBlendedStrideMeta(frame.speed, frame.runner.style);
     const shift = transfer(frame, gait.strideLen, pelvis);
+    // Move the mass over the approaching shoe before the heel descends.
+    if (frame.cue === 'run' && frame.runner.surface !== 'stairs') {
+      const t = ((frame.phase + 0.25) % 0.5) - 0.25;
+      const k = smoothstep(t, -0.112, -0.024) * (1 - smoothstep(t, 0.001, 0.101));
+      pelvis.position.z += 0.058 * k;
+      pelvis.position.y -= 0.026 * k;
+    }
     if (frame.runner.lastContact?.foot === 'right') {
       right(frame, gait, shift);
       left(frame, gait, shift);

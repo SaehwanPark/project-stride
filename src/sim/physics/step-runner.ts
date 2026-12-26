@@ -551,6 +551,9 @@ export const stepRunner = (
       activeSkillLabel,
       usedSkillIds,
       cornerExitBoostTicks,
+      cornerExitStep: justExitedCornerLean
+        ? runner.lastFootstepHalfCycle + 1
+        : cornerExitBoostTicks > 0 ? runner.cornerExitStep : null,
       cornerLeanHeldTicks,
       draftCooldownTicks,
       lastFootstepHalfCycle: footstepHalfCycle,

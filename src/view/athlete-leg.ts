@@ -55,7 +55,7 @@ export const createLeg = (root: THREE.Group, side: 'L' | 'R') => {
     foot,
     toe,
     reach: a + b,
-    bend(ankle: THREE.Vector3, basis: THREE.Quaternion, shoe: THREE.Quaternion) {
+    bend(ankle: THREE.Vector3, basis: THREE.Quaternion, shoe: THREE.Quaternion, pole: number) {
       thigh.locate(hip);
       axis.subVectors(ankle, hip);
       const d = Math.max(0.01, axis.length());
@@ -63,7 +63,7 @@ export const createLeg = (root: THREE.Group, side: 'L' | 'R') => {
       // Solve the triangle in the track-facing plane. Keep the knee
       // on the forward side when the ankle crosses behind the hip.
       const along = (a * a - b * b + d * d) / (2 * d);
-      knee.set(0, 0, 1).applyQuaternion(basis);
+      knee.set(pole, 0, 1).applyQuaternion(basis);
       knee
         .addScaledVector(axis, -knee.dot(axis))
         .normalize()

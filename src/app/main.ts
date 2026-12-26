@@ -696,6 +696,7 @@ const bootstrap = async (): Promise<void> => {
                     z: lerpNum(pr.worldPos.z, cr.worldPos.z, alpha),
                   },
                   speed: lerpNum(pr.speed as number, cr.speed as number, alpha) as typeof cr.speed,
+                  lateralVel: lerpNum(pr.lateralVel, cr.lateralVel, alpha) as typeof cr.lateralVel,
                   stridePhase: lerpNum(
                     pr.stridePhase as number,
                     cr.stridePhase as number,

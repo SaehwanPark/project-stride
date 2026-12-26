@@ -35,6 +35,7 @@ export interface RunnerSnapshot {
   readonly branchId: BranchId;
   readonly progress01: Ratio01;
   readonly speed: MetersPerSec;
+  readonly lateralVel: MetersPerSec;
   readonly headingYaw: Radians;
   readonly leanAngle: Radians;
   readonly worldPos: Vec3;
@@ -57,6 +58,7 @@ export interface RunnerSnapshot {
   readonly breathCount: number;
   readonly recovery: Ratio01;
   readonly cornerExitBoostTicks: number;
+  readonly cornerExitStep: number | null;
   readonly lastContact?: Extract<DomainEvent, { tag: 'footstep' }>;
   readonly activeSkillTicks: Tick;
   readonly activeSkillLabel: string | null;
