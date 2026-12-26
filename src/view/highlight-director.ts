@@ -1,3 +1,4 @@
+import { duels, type Duel } from './duel-cuts';
 import { asRunnerId, asTick } from '@shared/branded';
 import type { CameraCut, CameraCutAngle, DomainEvent, ReplayTape, RunnerId } from '@shared/index';
 
@@ -26,41 +27,33 @@ interface Sequence {
 }
 
 // Score complete sequences. A reaction never displaces the approach that explains it.
-const combinations = (events: readonly DomainEvent[]): Sequence[] => {
-  const sequences: Sequence[] = [];
-  for (const move of events) {
-    if (move.tag !== 'slingshot_triggered' || move.runnerId !== player) continue;
-    const pass = events.find(
-      (e) =>
-        e.tag === 'overtake' &&
-        e.passerId === player &&
-        e.passedId === move.targetId &&
-        e.tick > move.tick &&
-        e.tick - move.tick <= 128,
-    );
-    if (pass?.tag !== 'overtake') continue;
-    const zone = events.find(
-      (e) =>
-        e.tag === 'zone_activated' &&
-        e.runnerId === player &&
-        e.tick >= pass.tick &&
-        e.tick - pass.tick < 90,
-    );
-    if (zone?.tag !== 'zone_activated') continue;
-    const approach = move.tick - 45;
-    const reaction = Math.max(pass.tick + 16, zone.tick + 9);
-    sequences.push({
-      kind: 'combination',
-      weight: 20 - pass.newRank / 100,
-      shots: [
-        shot(move.tick - 138, approach, 'chase', '바람막이 추종', 9, move.targetId),
-        shot(approach, reaction, 'side_track', '슬링샷', 9, move.targetId),
-        shot(reaction, reaction + 126, 'low_hero', 'ZONE', 9),
-      ],
-    });
+const programDuel = ({ id, lock, trigger, pass, rank, zone, late }: Duel): Sequence => {
+  const approach = Math.max(trigger - 108, Math.min(trigger - 50, lock));
+  const from = approach - 121;
+  const ahead = Math.max(zone + 21, pass + 35);
+  const meet = Math.max(pass - 38, trigger);
+  const title = late ? 'ZONE 재추격' : '슬링샷';
+  const shots = [shot(from, approach, 'chase', '추격', 9, id)];
+  // A title may change during one camera move. Do not reset the lens mid-stride.
+  const hold = (a: number, b: number, reason: string, angle: CameraCutAngle, origin: number) => {
+    if (a < b) shots.push({ ...shot(a, b, angle, reason, 9, id), lensStartTick: asTick(origin) });
+  };
+  hold(approach, trigger, '바람막이', 'draft_track', approach);
+  if (late) {
+    hold(trigger, Math.min(zone, meet), '추종 이탈', 'draft_track', approach);
+    hold(zone, meet, title, 'draft_track', approach);
+    hold(meet, zone, '추종 이탈', 'side_track', meet);
+  } else {
+    hold(trigger, meet, title, 'draft_track', approach);
   }
-  return sequences;
+  hold(late ? Math.max(zone, meet) : meet, ahead, title, 'side_track', meet);
+  shots.push(
+    shot(ahead, ahead + 95, 'low_hero', late ? '추월 성공' : 'ZONE', 9, id),
+    shot(ahead + 95, Math.max(from + 632, ahead + 173), 'chase', '대열', 9),
+  );
+  return { kind: 'combination', weight: 20 - rank / 100, shots };
 };
+const combinations = (events: readonly DomainEvent[]) => duels(events, player).map(programDuel);
 
 const candidate = (event: DomainEvent): Sequence | null => {
   const kind = event.tag;

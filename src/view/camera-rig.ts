@@ -39,6 +39,7 @@ export interface CameraRig {
     reducedMotion?: boolean,
     field?: readonly RunnerSnapshot[],
     underCanopy?: boolean,
+    shotAge?: number,
   ): void;
   resize(width: number, height: number): void;
 }
@@ -296,6 +297,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
           targetFov = 46;
           break;
         }
+        case 'draft_track':
         case 'side_track': {
           if (rival) {
             // A high trailing diagonal exposes lane separation at the crossing.
