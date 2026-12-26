@@ -250,7 +250,9 @@ export const createBasicScene = (
         focus,
       );
       vfx.consume(snapshot, snapshot.events, dt, options?.reducedMotion);
-      if (options?.ghostPos) {
+      if (options?.ghostPos && focus &&
+          scratchFocusPos.copy(options.ghostPos).distanceTo(focus.worldPos) > 1.25 &&
+          scratchFocusPos.distanceTo(cameraRig.camera.position) > 2.8) {
         runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
       } else {
         runners.updateGhost(null, 0, 0);

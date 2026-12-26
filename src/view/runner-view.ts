@@ -1,4 +1,5 @@
 import { applyEffort, zoneMotion } from './effort-motion';
+import { createGhostLabel } from './ghost-label';
 import { bindPonytail } from './ponytail';
 import { clearSwing, plantShoe } from './plant';
 import { shoeRack } from './shoes';
@@ -847,8 +848,9 @@ const buildArticulatedRig = (
   const hairMc = getSharedHairMatCap();
 
   const baseColor = new THREE.Color(colorHex);
-  const athlete = bibNumber === 1;
-  const hairHex = athlete ? 0x273467 : HAIR_PALETTES[archetypeIndex % HAIR_PALETTES.length]!;
+  const athlete = bibNumber <= 2;
+  const hairHex = bibNumber === 2 ? 0x702135 : athlete
+    ? 0x273467 : HAIR_PALETTES[archetypeIndex % HAIR_PALETTES.length]!;
   const sockHex = 0x202742;
   const goldHex = 0xfbbf24;
 
@@ -1402,7 +1404,7 @@ const buildArticulatedRig = (
   const legRPair = makeLeg(athlete ? -1 : 1);
   let equip: ReturnType<typeof shoeRack> | undefined;
   if (athlete) {
-    // Isol's track kit uses the articulated rig, with a high ponytail and fitted split shorts.
+    // The lead pair use team-coloured track kits and different hair silhouettes.
     for (const part of [earLeft, earRight, tailRoot, backBow, frontRibbon, skirtMesh, petticoatMesh,
       beltBuckle, beltTrim, frontPlacket, collarTrim, ribbonLeft, ribbonRight, ribbonKnot]) {
       part.visible = false;
@@ -1412,7 +1414,7 @@ const buildArticulatedRig = (
       lock.pivot.scale.set(0.72, 0.54, 0.76);
     }
     const tie = hairPivots[0]?.pivot;
-    if (tie) {
+    if (tie && bibNumber !== 2) {
       for (const strip of [ribbonLeft, ribbonRight]) {
         strip.visible = true;
         strip.scale.set(0.7, 0.68, 0.49);
@@ -1470,7 +1472,7 @@ const buildArticulatedRig = (
     root,
     bodyPivot,
     ...(equip ? { equip } : {}),
-    ...(athlete && hairPivots[0] ? { flexHair: bindPonytail(hairPivots[0].pivot) } : {}),
+    ...(bibNumber === 1 && hairPivots[0] ? { flexHair: bindPonytail(hairPivots[0].pivot) } : {}),
     hips,
     chest,
     head,
@@ -1565,6 +1567,8 @@ export const createRunnerViewPool = (
 ): RunnerViewPool => {
   const rigs = new Map<string, ArticulatedRig>();
   const ghostRig = buildArticulatedRig(0xe0f2fe, 0x38bdf8, 0, 0, true);
+  const ghostLabel = createGhostLabel();
+  ghostRig.root.add(ghostLabel);
   ghostRig.root.visible = false;
   scene.add(ghostRig.root);
   let loadedVrmCount = 0;
@@ -1610,7 +1614,7 @@ export const createRunnerViewPool = (
     const rig = buildArticulatedRig(r.colorHex, r.accentHex, bib, archetypeIdx, false);
     scene.add(rig.root);
     rigs.set(r.id, rig);
-    if (!r.isPlayer) attachBundledVrm(rig);
+    if (bib > 2) attachBundledVrm(rig);
     return rig;
   };
 
@@ -1663,7 +1667,7 @@ export const createRunnerViewPool = (
     const isSpurt = modeTag === 'last_spurt' || isZone;
 
     const stride = runner?.style === 'pitch' ? -1 : runner?.style === 'stride' ? 1 : 0;
-    if (runner?.isPlayer && !isIdle) {
+    if (runner && !rig.vrmHandle && !isIdle) {
       const drive = Math.max(0, 1 - elapsedSec / 2.1);
       pose.bodyForwardPitch += drive * 0.21;
       pose.armLPitch *= 1 + drive * 0.14 + stride * 0.07;
@@ -1975,8 +1979,8 @@ export const createRunnerViewPool = (
         rig.toeR.getWorldPosition(scratchToeR);
       }
     } else {
-      const planted = !!runner?.isPlayer && plantShoe(rig, runner, phase01);
-      if (runner?.isPlayer) clearSwing(rig, runner, planted);
+      const planted = !!runner && plantShoe(rig, runner, phase01);
+      if (runner) clearSwing(rig, runner, planted);
       rig.root.updateMatrixWorld(true);
       rig.toeL.getWorldPosition(scratchToeL);
       rig.toeR.getWorldPosition(scratchToeR);
@@ -1988,7 +1992,7 @@ export const createRunnerViewPool = (
         const normal = scratchGroundUp.copy(runner.lastContact.up);
         pose.footSlideErrorCm = delta.addScaledVector(normal, -delta.dot(normal)).length() * 100;
         pose.isFlight = false;
-      } else if (!runner?.isPlayer && minToeRelY < 0.03) {
+      } else if (!runner && minToeRelY < 0.03) {
         rig.bodyPivot.position.y += 0.03 - minToeRelY;
         rig.root.updateMatrixWorld(true);
         rig.toeL.getWorldPosition(scratchToeL);
@@ -2283,6 +2287,8 @@ export const createRunnerViewPool = (
       for (const tex of ghostRig.ownedTextures) tex.dispose();
       ghostRig.skirtData.geometry.dispose();
       ghostRig.petticoatData.geometry.dispose();
+      ghostLabel.material.map?.dispose();
+      ghostLabel.material.dispose();
       scene.remove(ghostRig.root);
     },
   };

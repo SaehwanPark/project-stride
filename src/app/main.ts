@@ -38,6 +38,7 @@ import {
   sampleGhostPoseAtTime,
   saveGhostRecord,
   type GhostRecord,
+  type GhostSample,
 } from './ghost-store';
 import './debug-bridge';
 
@@ -92,7 +93,11 @@ const bootstrap = async (): Promise<void> => {
   let recentEvents: string[] = [];
   let recordedPlayerFrames: InputFrame[] = [];
   let recordedEvents: DomainEvent[] = [];
-  let recordedGhostSamples: { x: number; y: number; z: number; yaw: number }[] = [];
+  const startSample = (): GhostSample => {
+    const player = simState.runners[0]!;
+    return { ...player.worldPos, yaw: player.headingYaw, phase: player.stridePhase };
+  };
+  let recordedGhostSamples: GhostSample[] = [startSample()];
   let latestTape: ReplayTape | null = null;
   let replayCuts = [] as ReturnType<typeof buildHighlightCuts>;
   let replayTick = 0;
@@ -322,7 +327,7 @@ const bootstrap = async (): Promise<void> => {
     recentEvents = [];
     recordedPlayerFrames = [];
     recordedEvents = [];
-    recordedGhostSamples = [];
+    recordedGhostSamples = [startSample()];
     latestTape = null;
     mode = 'running';
     sceneHandle.setCameraAngle('rear');
@@ -465,6 +470,7 @@ const bootstrap = async (): Promise<void> => {
           y: p.worldPos.y,
           z: p.worldPos.z,
           yaw: p.headingYaw as number,
+          phase: p.stridePhase,
         });
       }
     }
