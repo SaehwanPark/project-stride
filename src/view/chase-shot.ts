@@ -99,16 +99,10 @@ export const createFraming = () => {
     const pace = 4.22 - 0.81 * smoothstep(speed, 0.8, 16);
     const pull = beat * 0.575 + cross * 0.188;
     const height = 1.6 + Math.abs(turn) * 0.56 + stack * 1.3 - 0.53 * cross;
+    const tall = 1 - smoothstep(aspect, 0.5, 1.22);
     const wide = 1 - smoothstep(aspect, 0.56, 1.41);
-    const range = pace - pull + wide * live * (Math.abs(lane) * 0.84 + 0.73);
-    const angle = clamp(
-      yaw + theta + turn * (1 - cross),
-      Math.asin(clamp((-rail - r.d) / range, -1, 1)),
-      Math.asin(clamp((rail - r.d) / range, -1, 1)),
-    );
-    const back = Math.cos(angle) * range,
-      side = Math.sin(angle) * range;
-    const eye = height + 0.5 * wide * live;
+    const regular = pace - pull + wide * live * (Math.abs(lane) * 0.84 + 0.73);
+    const regularYaw = yaw + theta + turn * (1 - cross);
     const at = 1.076 + 0.15 * stack - 0.35 * cross;
     const lead = (1.73 - 1.24 * stack) * Math.max(0, Math.cos(yaw));
     const f = reduced ? fov : lerp(fov, 65.79 + 5.48 * cross * (1 - beat) - 2.33 * beat, live);
@@ -116,11 +110,37 @@ export const createFraming = () => {
     const pad = clamp(0.35 * lane, -1.76, 1.76) * lock * (1 - free);
     const offset = pad + cut * free * 0.76 - 1.53 * Math.sin(theta);
     const fit = sideBySide * live * (1 - smoothstep(-gap, 1.19, 1.79));
-    const lateral = lerp(
-      offset,
-      coverStep(back, side, lead, offset, ahead, stride, aspect, f),
-      fit,
+
+    // A portrait display can carry only one lane until the runners are level.
+    // Ease out for the crossing, leaving the player's steering axis in view.
+    const approach = live * smoothstep(-gap, -1.71, 0.04) * (1 - smoothstep(-gap, 1.3, 2.5));
+    const span = Math.abs(stride);
+    const margin = clamp(
+      1.6 * span + 1.6 + 0.81 * smoothstep(-gap, -0.3, 1.14) + 0.42 * sideBySide,
+      3.86,
+      9.46,
     );
+    const length = lerp(3.49, margin, approach);
+    const range = lerp(regular, length, tall);
+    const away = smoothstep(-gap, 0.99, 2.26);
+    const motion = turn + 0.235 * theta + theta * away * 0.7;
+    const path = lerp(regularYaw, yaw + motion, tall);
+    const angle = clamp(
+      path,
+      Math.asin(clamp((-rail - r.d) / range, -1, 1)),
+      Math.asin(clamp((rail - r.d) / range, -1, 1)),
+    );
+    const back = range * Math.cos(angle),
+      side = range * Math.sin(angle);
+    const eye = height + 0.29 * wide * live;
+    const goal = lerp(offset, coverStep(back, side, lead, offset, ahead, stride, aspect, f), fit);
+    // Reserve space in front of the outward wrist with the same preview
+    // horizon used for the sole, then release the other lane.
+    const space = (0.37 + 0.197 * approach) * clamp(stride, -4.46, 4.46) * (1 - away);
+    const steer = clamp(space / Math.max(2.62, back + 0.57 * ahead), -0.207, 0.207);
+    const middle = side + Math.tan(clamp(-angle + steer, -1.03, 1.03)) * (back + lead);
+    const lateral = lerp(goal, middle, tall * live);
+
     return { back, side, eye, lead, lateral, at, fov: f };
   };
 };
