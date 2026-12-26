@@ -675,6 +675,7 @@ const bootstrap = async (): Promise<void> => {
         angle === 'front' ||
         angle === 'chase' ||
         angle === 'showcase' ||
+        angle === 'portrait' ||
         angle === 'front_closeup' ||
         angle === 'side_profile' ||
         angle === 'foot_closeup' ||

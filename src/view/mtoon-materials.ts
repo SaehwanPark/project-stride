@@ -1,3 +1,4 @@
+import { faceExpressionShader } from './face-shader';
 import * as THREE from 'three';
 import { type VRM, MToonMaterial } from '@pixiv/three-vrm';
 import { createViewRng } from './toon-utils';
@@ -183,6 +184,9 @@ const MTOON_VERT = /* glsl */ `
 `;
 
 const MTOON_FRAG = /* glsl */ `
+  #ifdef ANIMATED_FACE
+    ${faceExpressionShader}
+  #endif
   uniform vec3 uBaseColor;
   uniform vec3 uShadeColor;
   uniform vec3 uRimColor;
@@ -214,6 +218,9 @@ const MTOON_FRAG = /* glsl */ `
 
   void main() {
     vec4 texCol = uHasMap > 0.5 ? texture2D(uMap, vUv) : vec4(1.0);
+    #ifdef ANIMATED_FACE
+      texCol.rgb = animateFace(texCol.rgb, vUv);
+    #endif
     vec3 baseCol = uBaseColor * texCol.rgb;
     float alpha = texCol.a * uOpacity;
     if (alpha < 0.05) discard;
@@ -294,6 +301,7 @@ export interface AnimeMToonOptions {
   readonly rimColor?: THREE.Color;
   readonly angelRingColor?: THREE.Color;
   readonly faceNormalMix?: number;
+  readonly expression?: THREE.Vector4;
   readonly faceCenterLocal?: THREE.Vector3;
   readonly transparent?: boolean;
   readonly opacity?: number;
@@ -319,6 +327,7 @@ export const createAnimeMToonMaterial = (
     baseColor.clone().lerp(new THREE.Color(0xffffff), 0.72);
 
   return new THREE.ShaderMaterial({
+    defines: options?.expression ? { ANIMATED_FACE: 1 } : {},
     vertexShader: MTOON_VERT,
     fragmentShader: MTOON_FRAG,
     uniforms: {
@@ -341,6 +350,7 @@ export const createAnimeMToonMaterial = (
       uMatcapFactor: { value: preset.matcapFactor },
       uAngelRingFactor: { value: preset.angelRingFactor },
       uAngelRingColor: { value: angelRingColor },
+      uExpression: { value: options?.expression },
       uFaceNormalMix: { value: options?.faceNormalMix ?? 0.0 },
       uFaceCenterLocal: { value: options?.faceCenterLocal ?? new THREE.Vector3(0, 0, 0) },
       uOpacity: { value: options?.opacity ?? 1.0 },
@@ -519,7 +529,7 @@ export const createAnimeFaceAtlas1024 = (eyeHex: number): THREE.CanvasTexture =>
   const irisBright = eyeCol.clone().lerp(new THREE.Color(0xffffff), 0.62).getStyle();
   const irisGlowBottom = eyeCol.clone().lerp(new THREE.Color(0xfff1f9), 0.8).getStyle();
 
-  // Large sparkling lower-set Uma Musume eyes
+  // Eye centers also drive the lid masks in face-shader.
   for (const side of [-1, 1]) {
     const ex = cx + side * 130;
     const ey = cy + 20;
@@ -650,20 +660,6 @@ export const createAnimeFaceAtlas1024 = (eyeHex: number): THREE.CanvasTexture =>
   ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
   ctx.beginPath();
   ctx.arc(cx - 2, cy + 116, 3.8, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Sweet expressive curved smile nestled gracefully near chin
-  ctx.strokeStyle = '#c25264';
-  ctx.lineWidth = 7.2;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx - 32, cy + 190);
-  ctx.quadraticCurveTo(cx, cy + 214, cx + 32, cy + 190);
-  ctx.stroke();
-  // Soft lower lip blush shine
-  ctx.fillStyle = 'rgba(255, 166, 178, 0.42)';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 218, 18, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 
   const tex = new THREE.CanvasTexture(canvas);

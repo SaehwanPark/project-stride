@@ -89,6 +89,18 @@ describe('Tier 1 — Headless Simulation Contracts', () => {
       }
     }
     expect(sawBonk).toBe(true);
+    let startedRecovery = false;
+    for (let i = 0; i < 6 * SIM_HZ; i++) {
+      const player = state.runners[0]!;
+      const coast = { ...spurtInput, spurt: false, throttle: 0.5 };
+      const out = stepWorld(state, new Map([[player.id, coast]]), track);
+      state = out.nextState;
+      const next = state.runners[0]!;
+      expect(next.breathCount).toBeGreaterThan(player.breathCount);
+      if (next.recovery > 0) startedRecovery = true;
+    }
+    expect(startedRecovery).toBe(true);
+    expect(state.runners[0]?.recovery).toBe(0);
   });
 
   it('replays ReplayTape with zero coordinate and rank drift', () => {

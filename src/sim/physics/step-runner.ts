@@ -552,6 +552,17 @@ export const stepRunner = (
     events.push(lastContact);
   }
 
+  // Keep breathing phase continuous through repeated effort changes and replay seeks.
+  const recovery = clampRatio01(
+    runner.locomotion.tag === 'bonk' && locomotion.tag !== 'bonk'
+      ? 1
+      : runner.recovery - SIM_DT / 2.6,
+  );
+  const breathRate = locomotion.tag === 'bonk'
+    ? 1.61 + Math.sin(runner.breathCount * 3.8) * 0.26
+    : locomotion.tag === 'last_spurt' || locomotion.tag === 'zone'
+      ? 1.24
+      : 0.49 + (1 - stamina / staminaMax) * 0.43 + recovery * 0.32;
   const targetYaw = headingYawFromForward(nextSample.forward) as number;
   const smoothedYaw = lerpAngle(runner.headingYaw as number, targetYaw, clamp(16 * SIM_DT, 0, 1));
 
@@ -583,6 +594,8 @@ export const stepRunner = (
       aero,
       finishTick,
       stridePhase: asRadians(stridePhase),
+      breathCount: runner.breathCount + breathRate * SIM_DT,
+      recovery,
       activeSkillTicks: asTick(activeSkillTicks),
       activeSkillSpeedBonus,
       activeSkillStaminaSave,

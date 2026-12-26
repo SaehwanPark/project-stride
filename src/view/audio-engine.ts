@@ -1,3 +1,4 @@
+import { createEffortVoice } from './effort-voice';
 import { createFieldAudio } from './field-audio';
 import { RaceMix } from './race-mix';
 import { SIM_DT } from '@sim/constants';
@@ -17,13 +18,14 @@ export interface AudioEngine {
 
 /**
  * Procedural Web Audio synthesizer triggered by DomainEvents and runner snapshot.
- * Requires zero external sound files and degrades silently when AudioContext is unavailable.
+ * Uses optional voice clips and degrades silently when AudioContext is unavailable.
  */
 export const createAudioEngine = (): AudioEngine => {
   let ctx: AudioContext | null = null;
   let mix: RaceMix | null = null;
   let playFootstep: ReturnType<typeof createFootfalls> | null = null;
   let field: ReturnType<typeof createFieldAudio> | null = null;
+  let voice: ReturnType<typeof createEffortVoice> | null = null;
   let muted = false;
   try {
     muted = localStorage.getItem('stride.muted') === '1';
@@ -40,6 +42,7 @@ export const createAudioEngine = (): AudioEngine => {
       mix = new RaceMix(ctx);
       playFootstep = createFootfalls(ctx);
       field = createFieldAudio(playFootstep);
+      voice = createEffortVoice(ctx);
       mix.master.gain.value = muted ? 0 : 1;
     } catch {
       void ctx?.close();
@@ -71,7 +74,7 @@ export const createAudioEngine = (): AudioEngine => {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(64, now + offset);
       osc.frequency.exponentialRampToValueAtTime(36, now + offset + 0.12);
-      gain.gain.setValueAtTime(0.11, now + offset);
+      gain.gain.setValueAtTime(0.062, now + offset);
       gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
       osc.connect(gain);
       gain.connect(mix.effects);
@@ -90,6 +93,7 @@ export const createAudioEngine = (): AudioEngine => {
     reset() {
       clockOrigin = null;
       lastHeartAt = 0;
+      voice?.reset();
       field?.reset();
       mix?.reset();
     },
@@ -97,6 +101,7 @@ export const createAudioEngine = (): AudioEngine => {
       if (muted === nextMuted) return;
       muted = nextMuted;
       if (muted) {
+        voice?.reset();
         field?.reset();
         mix?.reset();
       }
@@ -119,6 +124,8 @@ export const createAudioEngine = (): AudioEngine => {
       if (!player) return;
 
       mix.rush(player.speed, player.aero.tag === 'drafting');
+
+      voice?.update(player, mix.effects);
 
       // Low stamina / bonk heartbeat cue
       const stamRatio = (player.stamina as number) / Math.max(1, player.staminaMax as number);

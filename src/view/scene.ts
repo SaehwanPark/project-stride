@@ -271,6 +271,7 @@ export const createBasicScene = (
       let dofStrength = 0.003;
       if (
         activeAngle === 'showcase' ||
+        activeAngle === 'portrait' ||
         activeAngle === 'front_closeup' ||
         activeAngle === 'side_profile' ||
         activeAngle === 'corner_front45' ||

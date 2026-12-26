@@ -53,6 +53,9 @@ export interface RunnerSnapshot {
   readonly lap: number;
   readonly finishTick: Tick | null;
   readonly stridePhase: Radians;
+  /** Continuous breath count. The whole part marks a new exhale. */
+  readonly breathCount: number;
+  readonly recovery: Ratio01;
   readonly cornerExitBoostTicks: number;
   readonly lastContact?: Extract<DomainEvent, { tag: 'footstep' }>;
   readonly activeSkillTicks: Tick;

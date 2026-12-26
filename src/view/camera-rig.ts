@@ -7,6 +7,7 @@ export type DebugCameraMode =
   | 'side'
   | 'front'
   | 'showcase'
+  | 'portrait'
   | 'front_closeup'
   | 'side_profile'
   | 'foot_closeup'
@@ -169,6 +170,15 @@ export const createCameraRig = (aspect: number): CameraRig => {
             focus.worldPos.z - right.z * 0.96,
           );
           targetFov = 45;
+          break;
+        }
+        case 'portrait': {
+          desiredPos.copy(focus.worldPos).addScaledVector(forward, 2.35).addScaledVector(right, 0.48);
+          const sag = modeTag === 'bonk' ? 1 : focus.recovery;
+          desiredPos.y += 1.32 - sag * 0.28;
+          desiredTarget.copy(focus.worldPos).addScaledVector(forward, 0.25);
+          desiredTarget.y += 1.46 - sag * 0.14;
+          targetFov = 21;
           break;
         }
         case 'front_closeup': {
