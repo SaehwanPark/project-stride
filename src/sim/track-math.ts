@@ -447,6 +447,37 @@ const rebuildSamplesFromGeometry = (
   return { samples, totalLength: accumS };
 };
 
+// Share a contact plane while the fork overlaps the banked main deck. Preserve the
+// measured racing line, distances, curvature and grade used by the pacing model.
+const joinBank = (
+  sample: SplineSample,
+  main: readonly SplineSample[],
+  origin: SplineSample,
+): SplineSample => {
+  let near = origin;
+  for (let i = 0; i < 3; i++) {
+    const delta = vecSub(sample.position, near.position);
+    const advance = delta.x * near.forward.x + delta.z * near.forward.z;
+    near = interpolateSampleAtS(main, near.s + advance);
+  }
+  const delta = vecSub(sample.position, near.position);
+  const side = Math.abs(delta.x * near.right.x + delta.z * near.right.z);
+  const gap = side - 0.5 * (near.width + sample.width);
+  if (gap >= 14 || near.up.y < 0.5) return sample;
+  const blend = 1 - smoothstep01(gap / 14);
+  const rise = (v: Vec3) => -(near.up.x * v.x + near.up.z * v.z) / near.up.y;
+  const onBank = (v: Vec3) => vecNormalize({ ...v, y: lerp(v.y, rise(v), blend) }, v);
+  const forward = onBank(sample.forward);
+  const right = onBank(sample.right);
+  return {
+    ...sample,
+    position: { ...sample.position, y: lerp(sample.position.y, near.position.y + rise(delta), blend) },
+    forward,
+    right,
+    up: vecNormalize(vecCross(right, forward), sample.up),
+  };
+};
+
 const compileBranch = (
   spec: BranchSpec,
   mainSamples: readonly SplineSample[],
@@ -539,6 +570,8 @@ const compileBranch = (
         slope: mergeSample.slope,
       };
     }
+    if (item.s < 52) return joinBank(item, mainSamples, forkSample);
+    if (rebuilt.totalLength - item.s < 52) return joinBank(item, mainSamples, mergeSample);
     return item;
   });
 

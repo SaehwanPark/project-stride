@@ -1,3 +1,4 @@
+import { canopy, coastalMarkers, seaStacks } from './coast-course';
 import { addSupports, serviceRoad } from './course-supports';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -473,7 +474,7 @@ const buildSurfaceSubRibbon = (
     if (taperEndsMeters > 0 && totalLength > 0) {
       const distStart = s.s as number;
       const distEnd = totalLength - (s.s as number);
-      const edgeFade = Math.min(1, Math.min(distStart, distEnd) / taperEndsMeters);
+      const edgeFade = THREE.MathUtils.smoothstep(Math.min(distStart, distEnd), 11, taperEndsMeters);
       // Taper branch endpoints smoothly flush underneath the main deck (-0.015m -> yOffset)
       localY = -0.015 + (yOffset + 0.015) * edgeFade;
     }
@@ -1299,7 +1300,7 @@ export const buildTrackWorld = (
         branch.samples,
         surfaceMaterials,
         group,
-        14.0,
+        28.0,
         branch.length as number,
       );
       group.add(
@@ -1330,6 +1331,26 @@ export const buildTrackWorld = (
 
   const foliage = createFoliageCardAssets();
   buildLushForestTunnel(track, group, foliage);
+  const shade = canopy();
+  const shadows: THREE.Mesh[] = [];
+  for (const tunnel of track.tunnels) {
+    if (tunnel.style !== 'forest_canopy') continue;
+    const lane = track.samples.filter(s => s.t >= tunnel.startT && s.t <= tunnel.endT);
+    if (lane.length < 2) continue;
+    const strip = buildSurfaceSubRibbon(lane, shade.material, 1/48, 0.021);
+    const colors: number[] = [];
+    for (const s of lane) {
+      const edge = Math.min(s.t-tunnel.startT, tunnel.endT-s.t);
+      const a = THREE.MathUtils.smoothstep(edge, 0, 0.023);
+      colors.push(1,1,1,a,1,1,1,a);
+    }
+    strip.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
+    strip.renderOrder = -2;
+    group.add(strip);
+    shadows.push(strip);
+  }
+  const stacks = track.biome === 'coastal_shrine' ? seaStacks(group) : null;
+  const markers = track.biome === 'coastal_shrine' ? coastalMarkers(group, track) : null;
 
   if (track.biome === 'coastal_shrine') {
     buildSculptedIslands(group, foliage);
@@ -1714,6 +1735,13 @@ export const buildTrackWorld = (
       jumbotronTex.dispose();
       distanceDiscTextures.forEach((t) => t.dispose());
       transitionTextures.forEach((t) => t.dispose());
+      for (const shadow of shadows) shadow.geometry.dispose();
+      shade.dispose();
+      stacks?.geometry.dispose();
+      stacks?.material.dispose();
+      markers?.geometry.dispose();
+      markers?.material.dispose();
+      markers?.dispose();
       foliage.dispose();
       festival.dispose();
       skirtMat.dispose();
