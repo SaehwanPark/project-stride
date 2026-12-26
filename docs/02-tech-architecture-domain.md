@@ -28,7 +28,7 @@ paradigm: Functional Core (ADT / Type-Safe) + Imperative Shell
 
 ### 1.3 Blender 제작과 게임 전달 계약
 
-v0.37.0의 기본 01은 [Blender 원본과 전달 절차](../assets-pipeline/characters/README.md)로 만든 [한이솔](../src/view/athlete.ts)을 사용한다. 가속·순항·전력질주 [세 동작](../src/view/athlete-stride.ts)은 물리의 보폭 위상에서 지지와 체공을 따로 맞춘다. 신발은 같은 발목·발끝의 바인드 좌표로 연결한다. 피부와 옷은 실제 각도에 맞춰 보정하며 시선과 모발은 자세 뒤에 적용한다. 02~08과 영구 로드 실패는 [조립식 공통 리그](../src/view/runner-view.ts)와 [절차 보행](../src/view/gait-solver.ts)을 유지한다. 번들 VRM은 개발 옵션에서 03~08번에 적용한다. 아래는 S25 이후 전체 목표다.
+v0.38.0의 기본 01은 [Blender 원본과 전달 절차](../assets-pipeline/characters/README.md)로 만든 [한이솔](../src/view/athlete.ts)을 사용한다. 가속·순항·전력질주 [세 동작](../src/view/athlete-stride.ts)은 물리의 보폭 위상에서 지지와 체공을 따로 맞춘다. 신발은 같은 발목·발끝의 바인드 좌표로 연결한다. 코너 지지·추종·가속·탈진·결승은 [게임 좌표의 전신 보정](../src/view/athlete-body.ts) 뒤 [고무 접지](../src/view/athlete-contact.ts)를 푼다. 감속로는 [거리와 지지점](../src/view/run-out.ts)만 복원하고 새 사건을 내지 않는다. 피부와 옷은 실제 각도에 맞춰 보정하며 시선과 모발은 자세 뒤에 적용한다. 02~08과 영구 로드 실패는 [조립식 공통 리그](../src/view/runner-view.ts)와 [절차 보행](../src/view/gait-solver.ts)을 유지한다. 번들 VRM은 개발 옵션에서 03~08번에 적용한다. 아래는 S25 이후 전체 목표다.
 
 - 원본은 `assets-pipeline/characters/<id>/`에 .blend, 원화·텍스처, 제작자·사용 조건, Blender 버전, 내보내기 설정과 재현 절차를 관리한다. 큰 원본은 접근 가능한 버전 고정 링크를 남긴다. 게임은 `public/assets/characters/`와 `public/assets/motions/`의 출력만 읽는다.
 - 미터·Y-up, 전방 축과 좌우, 바인드 자세, 본 이름·축, 신발 소켓, 밑창 표본 좌표, 표정·관절 보정 키 이름을 기록한다. 클립별 길이·반복 경계·좌우 접촉과 이탈 위상·기준 보폭·루트 처리·가산 기준 자세를 동봉한다. 제어 리그의 제약은 변형 본에 베이크하고 드라이버 기반 교정은 런타임 가중치 규칙으로 재현한다.

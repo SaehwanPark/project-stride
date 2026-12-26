@@ -2188,7 +2188,7 @@ export const createRunnerViewPool = (
             launching ? 'launch' : speed < 0.25 ? 'idle' : 'run');
           playerView.pose({
             runner: poseOverride?.phase01 !== undefined ? { ...r, lastContact: undefined } : r,
-            track: course(), cue, phase: phase01, speed, time: effElapsed, dt,
+            track: course(), field: runners, cue, phase: phase01, speed, time: effElapsed, dt,
             lean: leanAngle, mode: modeTag, reduced: reducedMotion,
           });
         }

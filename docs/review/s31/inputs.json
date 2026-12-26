@@ -1,0 +1,331 @@
+[
+  {
+    "name": "win18",
+    "seed": 20261362,
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "stage": "coastal-shrine",
+    "tape": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1488,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1502,
+        "throttle": 1,
+        "steer": -1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ]
+  },
+  {
+    "name": "loss18",
+    "seed": 20261362,
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "stage": "coastal-shrine",
+    "tape": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1440,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1454,
+        "throttle": 1,
+        "steer": -1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ]
+  },
+  {
+    "name": "opposite",
+    "seed": 20261362,
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "stage": "coastal-shrine",
+    "tape": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1488,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1502,
+        "throttle": 1,
+        "steer": 1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ]
+  },
+  {
+    "name": "turn",
+    "seed": 20261362,
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "stage": "coastal-shrine",
+    "tape": [
+      {
+        "until": 263,
+        "throttle": 1
+      },
+      {
+        "until": 300,
+        "throttle": 1,
+        "steer": -1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 357,
+        "throttle": 1
+      },
+      {
+        "until": 408,
+        "throttle": 1,
+        "steer": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 520,
+        "throttle": 1
+      },
+      {
+        "until": 621,
+        "throttle": 1,
+        "steer": -1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 641,
+        "throttle": 1
+      },
+      {
+        "until": 730,
+        "throttle": 1,
+        "steer": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 6700,
+        "throttle": 1
+      }
+    ]
+  },
+  {
+    "name": "burn",
+    "seed": 20261362,
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "stage": "coastal-shrine",
+    "tape": [
+      {
+        "until": 215,
+        "throttle": 1
+      },
+      {
+        "until": 1700,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 6500,
+        "throttle": 1
+      }
+    ]
+  },
+  {
+    "name": "surge",
+    "seed": 20261362,
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "stage": "coastal-shrine",
+    "tape": [
+      {
+        "until": 3350,
+        "throttle": 1
+      },
+      {
+        "until": 4090,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 6700,
+        "throttle": 1
+      }
+    ]
+  },
+  {
+    "name": "cruise",
+    "seed": 20261362,
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "stage": "coastal-shrine",
+    "tape": [
+      {
+        "until": 6300,
+        "throttle": 1
+      }
+    ]
+  },
+  {
+    "name": "coast",
+    "seed": 20261362,
+    "load": {
+      "style": "balanced",
+      "shoeId": "tempo_hybrid",
+      "skillIds": [
+        "hill_grit",
+        "apex_snap",
+        "water_cleave"
+      ]
+    },
+    "stage": "coastal-shrine",
+    "tape": [
+      {
+        "until": 6500,
+        "throttle": 0.88
+      }
+    ]
+  }
+]

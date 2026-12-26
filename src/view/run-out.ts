@@ -4,9 +4,57 @@ import { headingYawFromForward, type CompiledTrack } from '@sim/track-math';
 import { interpolateSampleAtS, trackToWorldPos } from '@sim/track-sampling';
 import { computeBlendedStrideMeta, SIM_DT } from '@sim/index';
 
-export type PresentedRunner = RunnerSnapshot & { readonly afterLineSec?: number };
+import { lead } from './athlete-stairs';
+export type PresentedRunner = RunnerSnapshot & {
+  readonly afterLineSec?: number;
+  readonly runOut?: { readonly entryPace: number; readonly s: number };
+};
+const DECELERATION = 7.5;
 export const PHOTO_SECONDS = 0.84;
 export const FINISH_SECONDS = 3.85;
+
+export type Support = Pick<
+  NonNullable<RunnerSnapshot['lastContact']>,
+  'contact' | 'forward' | 'up' | 'stance' | 'surface' | 'foot'
+>;
+
+// A post-race step is visual only. It must never emit a gameplay event.
+export const coastStep = (
+  track: CompiledTrack,
+  r: PresentedRunner,
+  phase: number,
+  length: number,
+): Support | undefined => {
+  const roadPoint = r.runOut;
+  if (!roadPoint) return;
+  const step = phase % 0.5;
+  // Midpoint distance in cycle coordinates, split the step as the
+  // stride contracts. Evaluate the departing shoe at the sample's tempo.
+  const backward = (meters: number) => {
+    const speed = Math.min(
+      roadPoint.entryPace,
+      Math.sqrt(r.speed * r.speed + 2 * DECELERATION * meters),
+    );
+    return computeBlendedStrideMeta(speed, r.style).strideLen;
+  };
+  let back = 0;
+  for (let i = 0; i < 4; i++) {
+    const h = step * 0.25;
+    back += h * backward(back + backward(back) * h * 0.5);
+  }
+  const mark = roadPoint.s + lead(backward(back)) - back;
+  const road = track.serviceRoad.length && mark >= 0 ? track.serviceRoad : track.samples;
+  const target = interpolateSampleAtS(road, mark < 0 ? track.totalLength + mark : mark);
+  const left = phase < 0.5;
+  return {
+    contact: trackToWorldPos(target, r.d + (left ? -0.11 : 0.11)),
+    up: target.up,
+    forward: target.forward,
+    foot: left ? 'left' : 'right',
+    stance: Math.min(0.16, 0.84 / length),
+    surface: target.surface,
+  };
+};
 
 /** After the photo, only the render clock advances. Preserve all official ticks and ranks. */
 export const createRunOut = (track: CompiledTrack) => {
@@ -15,12 +63,12 @@ export const createRunOut = (track: CompiledTrack) => {
     const age = r.finishTick === null ? 0 : (race.tick - r.finishTick) * SIM_DT;
     const left = r.finishTick === null ? (1 - r.progress01) * race.totalLength : 0;
     if (r.finishTick === null && (seconds <= 0 || left > 100)) return r;
-    const pace = Math.min(28, r.speed + 7.5 * age);
+    const pace = Math.min(28, r.speed + DECELERATION * age);
     const approachSec = Math.min(seconds, left / Math.max(0.01, pace));
     const coastSec = age + seconds - approachSec;
     const floor = Math.min(3.2, pace);
-    const braking = Math.min(coastSec, (pace - floor) / 7.5);
-    const speed = Math.max(floor, pace - 7.5 * coastSec);
+    const braking = Math.min(coastSec, (pace - floor) / DECELERATION);
+    const speed = Math.max(floor, pace - DECELERATION * coastSec);
     const distance = (braking * (pace + speed)) / 2 + floor * (coastSec - braking);
     const onCourse = left > approachSec * pace + 0.001;
     const road = onCourse || !runoff.length ? track.samples : runoff;
@@ -34,7 +82,7 @@ export const createRunOut = (track: CompiledTrack) => {
     for (let i = 0; i < seconds; i += 1 / 30) {
       const dt = Math.min(seconds - i, 1 / 30);
       const elapsed = Math.max(0, i + dt / 2 - approachSec);
-      const current = Math.max(floor, r.speed - 7.5 * elapsed);
+      const current = Math.max(floor, r.speed - DECELERATION * elapsed);
       cycles += dt * computeBlendedStrideMeta(current, r.style).cyclesPerSec;
     }
     return {
@@ -46,7 +94,9 @@ export const createRunOut = (track: CompiledTrack) => {
       headingYaw: headingYawFromForward(sample.forward),
       groundHeight: asMeters(worldPos.y),
       speed: asMps(speed),
+      lateralVel: asMps(0),
       stridePhase: asRadians(r.stridePhase + cycles * Math.PI * 2),
+      runOut: onCourse ? undefined : { entryPace: pace, s: location },
       afterLineSec: onCourse ? undefined : coastSec,
       breathCount: r.breathCount + seconds * 1.7,
       lastContact: undefined,

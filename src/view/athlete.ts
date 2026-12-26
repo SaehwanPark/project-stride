@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AthleteFrame } from './athlete-cue';
+import { createBody } from './athlete-body';
+import { createFinishMotion } from './athlete-finish';
+import { createHandSwing } from './athlete-hand';
+import { createFatigue } from './athlete-fatigue';
+import { createEffort } from './athlete-effort';
+import { createDraft } from './athlete-draft';
+import { createCorner } from './athlete-corner';
 import { soleController } from './athlete-contact';
 import { createStride } from './athlete-stride';
 import { createMuscleKeys } from './athlete-muscle';
@@ -114,6 +121,13 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
     const expression = createExpression(root);
     const correct = createMuscleKeys(root);
     const hair = createHair(root);
+    const body = createBody(root);
+    const corner = createCorner(body);
+    const draft = createDraft(root, body);
+    const effort = createEffort(body);
+    const fatigue = createFatigue(body);
+    const finish = createFinishMotion(body);
+    const swing = createHandSwing(root, body);
     const contact = soleController(root, shoes);
     const probe = createProbe(root, shoes);
     let current: THREE.SkinnedMesh | undefined;
@@ -128,9 +142,15 @@ export const loadAthlete = async (): Promise<Athlete | null> => {
           if (current) current.visible = true;
         }
         const fade = sample(frame);
+        corner(frame);
+        const wind = draft(frame);
+        const force = effort(frame);
+        const load = fatigue(frame);
+        const reaction = finish(frame);
+        swing(frame, fade);
         contact(frame);
-        correct(expression(frame));
-        hair(frame);
+        correct(expression(frame, wind, force, load, reaction));
+        hair(frame, wind.shelter, force, load.drag);
         probe.update(frame, fade);
       },
       dispose() {

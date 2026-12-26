@@ -62,6 +62,8 @@ export interface RunnerState {
   readonly activeSkillLabel: string | null;
   readonly usedSkillIds: readonly SkillId[];
   readonly cornerExitBoostTicks: number;
+  /** Half-cycle of the first push after a corner, including a footfall on the exit tick. */
+  readonly cornerExitStep: number | null;
   readonly cornerLeanHeldTicks: number;
   readonly draftCooldownTicks: number;
   readonly lastFootstepHalfCycle: number;

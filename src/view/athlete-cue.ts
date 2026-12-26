@@ -1,3 +1,4 @@
+import type { RunnerSnapshot } from '@shared/index';
 import type { CompiledTrack } from '@sim/track-math';
 import type { PresentedRunner } from './run-out';
 
@@ -5,6 +6,7 @@ export type AthleteCue = 'idle' | 'grid' | 'launch' | 'run';
 
 export interface AthleteFrame {
   readonly track: CompiledTrack;
+  readonly field: readonly RunnerSnapshot[];
   readonly runner: PresentedRunner;
   readonly cue: AthleteCue;
   readonly phase: number;
