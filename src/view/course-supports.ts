@@ -9,7 +9,7 @@ export const serviceRoad = (track: CompiledTrack): SplineSample[] => {
   const start = track.samples[0]!;
   const a = new THREE.Vector3().copy(end.position);
   const b = new THREE.Vector3().copy(start.position);
-  if (a.distanceTo(b) < 4 || track.biome !== 'coastal_shrine') return [];
+  if (a.distanceTo(b) < 4 || track.biome === 'test_oval') return [];
   const reach = a.distanceTo(b) * 0.47;
   const curve = new THREE.CubicBezierCurve3(
     a,
@@ -72,9 +72,11 @@ export const addSupports = (group: THREE.Group, track: CompiledTrack) => {
       base(s.position.x, s.position.y - 1.5, s.position.z, Math.min(2.8, s.width / 4));
     }
   };
-  if (track.biome === 'coastal_shrine') {
+  if (track.biome !== 'test_oval') {
     for (const branch of track.branchList) piers(branch.samples);
-    piers(track.samples.filter((s) => s.t < 0.12 || s.t > 0.69));
+    piers(track.biome === 'sunset_harbor'
+      ? track.samples
+      : track.samples.filter((s) => s.t < 0.12 || s.t > 0.69));
   }
   return { base, piers, planter };
 };

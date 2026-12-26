@@ -1,4 +1,3 @@
-import { deckStrip, surfaceBands } from './tread';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { asMeters, type Meters } from '@shared/branded';
 import type { Vec3 } from '@shared/types';
@@ -33,16 +32,13 @@ export class TrackPhysicsWorld {
     this.world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
     this.world.integrationParameters.dt = SIM_DT;
 
-    for (const samples of [track.samples, ...track.branchList.map((b) => b.samples)]) {
-      for (const lane of surfaceBands(samples)) {
-        const strip = deckStrip(samples, lane, samples !== track.samples);
-        this.world.createCollider(
-          RAPIER.ColliderDesc.trimesh(
-            new Float32Array(strip.vertices),
-            new Uint32Array(strip.indices),
-          ),
-        );
-      }
+    for (const strip of track.decks) {
+      this.world.createCollider(
+        RAPIER.ColliderDesc.trimesh(
+          new Float32Array(strip.vertices),
+          new Uint32Array(strip.indices),
+        ),
+      );
     }
     // Populate Rapier's query pipeline so raycasts work before the first simulation step.
     this.world.step();

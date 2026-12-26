@@ -35,6 +35,13 @@
   font-size: 26px;
 }
 
+.results-header h2 small {
+  display: inline-block;
+  color: #82f3ff;
+  font-size: 0.5em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
 .results-time {
   font-size: 32px;
   font-weight: 900;

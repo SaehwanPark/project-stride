@@ -253,11 +253,6 @@ export const createFoliageCardAssets = (): FoliageCardAssets => {
     dispose() {
       leafTex.dispose();
       sakuraTex.dispose();
-      clusterGeo.dispose();
-      forestMat.dispose();
-      forestDeepMat.dispose();
-      sakuraMat.dispose();
-      sakuraBrightMat.dispose();
     },
   };
 };

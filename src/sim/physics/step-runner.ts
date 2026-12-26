@@ -1,5 +1,5 @@
 import { floorPoint } from '../ground';
-import { stairLanding, treadPoint } from '../tread';
+import { FORK_FRACTION, stairLanding, treadPoint } from '../tread';
 import { SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared/index';
 import { stepDraft } from './drafting';
 import {
@@ -391,10 +391,7 @@ export const stepRunner = (
       const prevS = runner.s as number;
       const forkS = branch.forkS as number;
       if (prevS < forkS && nextS >= forkS) {
-        const enteredOnSide =
-          branch.side > 0
-            ? nextD > (sample.width as number) * 0.16
-            : nextD < -(sample.width as number) * 0.16;
+        const enteredOnSide = nextD * branch.side > sample.width * FORK_FRACTION;
         if (enteredOnSide) {
           const branchStart = sampleTrackAt(track, branch.id, 0);
           const mainFork = sampleTrackAt(track, MAIN_BRANCH_ID, forkS);

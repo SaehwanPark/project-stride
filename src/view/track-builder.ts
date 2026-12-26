@@ -1,8 +1,10 @@
+import { disposeScenery } from './dispose-scenery';
+import { buildHarbor } from './harbor';
 import { createScoreboard } from './scoreboard';
 import { metersLeft } from './race-calls';
 import type { WorldSnapshot } from '@shared/index';
 import { buildRoadEdges } from './road-edges';
-import { deckStrip, surfaceBands } from '@sim/tread';
+import { courseDecks, type Deck } from '@sim/junctions';
 import { floodFilm, roadMesh } from './road-materials';
 import { canopy, coastalMarkers, seaStacks } from './coast-course';
 import { addSupports, serviceRoad } from './course-supports';
@@ -436,16 +438,14 @@ const buildSurfaceSubRibbon = (
 };
 
 const buildTexturedTrackRibbons = (
-  samples: readonly SplineSample[],
+  decks: readonly Deck[],
   materials: Record<SurfaceType, THREE.Material>,
   group: THREE.Group,
   water: THREE.Material,
-  branch = false,
 ): void => {
-  for (const lane of surfaceBands(samples)) {
-    const surface = lane[0]!.surface;
-    const strip = deckStrip(samples, lane, branch);
-    group.add(roadMesh(strip,materials[surface]));
+  for (const strip of decks) {
+    const { surface } = strip;
+    group.add(roadMesh(strip, materials[surface]));
     if (surface === 'shallow_water') {
       const film = roadMesh(strip, water);
       film.position.y = 0.051;
@@ -456,15 +456,14 @@ const buildTexturedTrackRibbons = (
 };
 
 const buildDeckSkirt = (
-  samples: readonly SplineSample[],
+  decks: readonly Deck[],
   material: THREE.Material,
 ): THREE.Mesh => {
   const positions: number[] = [];
   const indices: number[] = [];
   // Build only the shoulders, sides and underside. A second full-width
   // cap can poke through twisted, banked strips and descending steps.
-  for (const lane of surfaceBands(samples)) {
-    const { vertices } = deckStrip(samples, lane, false);
+  for (const { vertices, seamSide } of decks) {
     for (let k = 0; k < vertices.length; k += 6) {
       const x = vertices[k]!, y = vertices[k+1]!, z = vertices[k+2]!;
       const rx = vertices[k+3]!, ry = vertices[k+4]!, rz = vertices[k+5]!;
@@ -477,6 +476,7 @@ const buildDeckSkirt = (
       );
       if (k === 0) continue;
       for (let i=0;i<5;i++) {
+        if ((seamSide === -1 && i < 2) || (seamSide === 1 && i > 2)) continue;
         const a=n+i-6;
         indices.push(a,a+1,a+6,a+1,a+7,a+6);
       }
@@ -835,7 +835,6 @@ const buildFestivalDetails = (
   supports: ReturnType<typeof addSupports>,
 ): {
   update: (elapsedSec: number, excitement: number) => void;
-  dispose: () => void;
 } => {
   const rng = createViewRng(2026);
   const poleMat = createAnimeToonMaterial(0xf8fafc);
@@ -854,7 +853,8 @@ const buildFestivalDetails = (
 
   for (let i = 0; i < track.samples.length - 1; i += 10) {
     const s = track.samples[i]!;
-    if (s.t > 0.14 && s.t < 0.31) continue;
+    if (track.tunnels.some((tunnel) => s.t > tunnel.startT && s.t < tunnel.endT)) continue;
+    if (track.biome === 'sunset_harbor' && s.t > 0.24 && s.t < 0.405) continue;
     const hw = (s.width as number) * 0.5 + 0.72;
     for (const side of [-1, 1]) {
       const nearFork = track.branchList.some(
@@ -1013,7 +1013,7 @@ const buildFestivalDetails = (
     ctx.font = 'bold 34px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('SHORTCUT ▸', 128, 48);
+    ctx.fillText(branch.side < 0 ? '◀ 지름길' : '지름길 ▶', 128, 48);
 
     const signTex = configureCanvasTex(signCanvas, false);
     const signMesh = new THREE.Mesh(
@@ -1074,10 +1074,6 @@ const buildFestivalDetails = (
         crowdMesh.instanceMatrix.needsUpdate = true;
       }
     },
-    dispose() {
-      flagTextures.forEach((t) => t.dispose());
-      flagMaterials.forEach((m) => m.dispose());
-    },
   };
 };
 
@@ -1118,8 +1114,10 @@ export const buildTrackWorld = (
   scene.add(group);
 
   const surfaceTextures = createSurfaceTextures();
-  const water = floodFilm();
-  const disposeEdges = buildRoadEdges(track, group);
+  let disposed = false;
+  const harbor = track.biome === 'sunset_harbor';
+  const water = floodFilm(harbor);
+  buildRoadEdges(track, group);
   const surfaceMaterials: Record<SurfaceType, THREE.Material> = {
     asphalt: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.asphalt, side: THREE.DoubleSide }),
     turf: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.turf, side: THREE.DoubleSide }),
@@ -1131,32 +1129,10 @@ export const buildTrackWorld = (
   const skirtMat = createAnimeToonMaterial(0xdbe3ec, { side: THREE.DoubleSide });
 
   const service = serviceRoad(track);
-  if (service.length) {
-    buildTexturedTrackRibbons(service, surfaceMaterials, group, water.material);
-    group.add(buildDeckSkirt(service, skirtMat));
-  }
-  buildTexturedTrackRibbons(track.samples, surfaceMaterials, group, water.material);
-  group.add(buildDeckSkirt(track.samples, skirtMat));
-  // Render every branch seamlessly down to its snapped fork/merge endpoints (zero cut gaps!)
-  for (const branch of track.branchList) {
-    if (branch.samples.length >= 2) {
-      buildTexturedTrackRibbons(
-        branch.samples,
-        surfaceMaterials,
-        group,
-        water.material,
-        true,
-      );
-      group.add(
-        buildDeckSkirt(
-          branch.samples,
-          skirtMat,
-        ),
-      );
-    }
-  }
+  const decks = service.length ? [...track.decks, ...courseDecks(service, [])] : track.decks;
+  buildTexturedTrackRibbons(decks, surfaceMaterials, group, water.material);
+  group.add(buildDeckSkirt(decks, skirtMat));
 
-  // Crisp checkered Start / Finish line decals
   const checkerTex = createCheckeredLineTexture();
   const checkerMat = new THREE.MeshBasicMaterial({ map: checkerTex, side: THREE.DoubleSide });
   for (const tLine of [0.0085, 1]) {
@@ -1175,12 +1151,11 @@ export const buildTrackWorld = (
   const foliage = createFoliageCardAssets();
   buildLushForestTunnel(track, group, foliage);
   const shade = canopy();
-  const shadows: THREE.Mesh[] = [];
   for (const tunnel of track.tunnels) {
     if (tunnel.style !== 'forest_canopy') continue;
     const lane = track.samples.filter(s => s.t >= tunnel.startT && s.t <= tunnel.endT);
     if (lane.length < 2) continue;
-    const strip = buildSurfaceSubRibbon(lane, shade.material, 1/48, 0.021);
+    const strip = buildSurfaceSubRibbon(lane, shade, 1/48, 0.021);
     const colors: number[] = [];
     for (const s of lane) {
       const edge = Math.min(s.t-tunnel.startT, tunnel.endT-s.t);
@@ -1190,13 +1165,13 @@ export const buildTrackWorld = (
     strip.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
     strip.renderOrder = -2;
     group.add(strip);
-    shadows.push(strip);
   }
-  const stacks = track.biome === 'coastal_shrine' ? seaStacks(group) : null;
-  const markers = track.biome === 'coastal_shrine' ? coastalMarkers(group, track) : null;
-
   if (track.biome === 'coastal_shrine') {
+    seaStacks(group);
+    coastalMarkers(group, track);
     buildSculptedIslands(group, foliage);
+  } else if (harbor) {
+    buildHarbor(group, track);
   } else {
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(1800, 1800),
@@ -1216,10 +1191,11 @@ export const buildTrackWorld = (
 
   const bannerTex = createStartBannerTexture();
   const standBannerA = createGrandstandBannerTexture('STRIDE GRAND PRIX', '#025ea8', '#facc15');
-  const standBannerB = createGrandstandBannerTexture('COASTAL SHRINE CUP', '#b91c1c', '#fde047');
+  const standBannerB = createGrandstandBannerTexture(
+    harbor ? 'SUNSET HARBOR CUP' : 'COASTAL SHRINE CUP', '#b91c1c', '#fde047',
+  );
   const board = createScoreboard();
   const jumbotronTex = board.texture;
-  const distanceDiscTextures: THREE.CanvasTexture[] = [];
   let loadedPropKinds = 0;
   const loader = new GLTFLoader();
   const propKinds: readonly StadiumPropKind[] = [
@@ -1273,6 +1249,8 @@ export const buildTrackWorld = (
       }),
     );
 
+    // A player can switch again before all GLBs arrive. Never install the stale scene.
+    if (disposed) return;
     let standIdx = 0;
     for (const anchor of track.props) {
       const tpl = templates.get(anchor.kind);
@@ -1542,7 +1520,6 @@ export const buildTrackWorld = (
         holder.add(poleTpl.clone(true));
 
         const discTex = createDistanceDiscTexture(String(Math.round(distRem / 100)));
-        distanceDiscTextures.push(discTex);
         const discMat = new THREE.MeshBasicMaterial({ map: discTex, side: THREE.FrontSide });
         // Bob _disc spans local z ∈ [-0.09, +0.09] after Y-up export; mount faces strictly outside
         const frontDisc = new THREE.Mesh(new THREE.CircleGeometry(0.54, 20), discMat);
@@ -1585,28 +1562,11 @@ export const buildTrackWorld = (
       festival.update(elapsedSec, distant ? -1 : Math.max(0, 1 - left / 100));
     },
     dispose() {
+      disposed = true;
       scene.remove(group);
-      Object.values(surfaceTextures).forEach((t) => t.dispose());
-      checkerTex.dispose();
-      bannerTex.dispose();
-      standBannerA.dispose();
-      standBannerB.dispose();
-      jumbotronTex.dispose();
-      distanceDiscTextures.forEach((t) => t.dispose());
-      disposeEdges();
+      disposeScenery(group);
       water.mirror.dispose();
-      water.material.dispose();
-      for (const shadow of shadows) shadow.geometry.dispose();
-      shade.dispose();
-      stacks?.geometry.dispose();
-      stacks?.material.dispose();
-      markers?.geometry.dispose();
-      markers?.material.dispose();
-      markers?.dispose();
       foliage.dispose();
-      festival.dispose();
-      skirtMat.dispose();
-      checkerMat.dispose();
     },
   };
 };

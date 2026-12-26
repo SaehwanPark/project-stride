@@ -1,10 +1,13 @@
 import { waterReflection } from './water-reflection';
 import * as THREE from 'three';
-import type { deckStrip } from '@sim/tread';
+import type { Deck } from '@sim/junctions';
 
-export const roadMesh = (strip: ReturnType<typeof deckStrip>, material: THREE.Material) => {
+export const roadMesh = (strip: Deck, material: THREE.Material) => {
   const { vertices: positions, indices, rows } = strip;
-  const uvs = rows.flatMap((v) => [0, v, 1, v]);
+  const uvs = rows.flatMap((v, i) => [
+    strip.seamSide === -1 ? strip.seamU![i]! : 0, v,
+    strip.seamSide === 1 ? strip.seamU![i]! : 1, v,
+  ]);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
@@ -16,10 +19,11 @@ export const roadMesh = (strip: ReturnType<typeof deckStrip>, material: THREE.Ma
 };
 
 /** Shallow running water over a separate pebble bed. Waves stay fixed in world space. */
-export const floodFilm = () => {
+export const floodFilm = (dusk: boolean) => {
   const mirror = waterReflection();
   const clock = { value: 0 };
   const material = new THREE.ShaderMaterial({
+    defines: dusk ? { DUSK: 1 } : {},
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -52,7 +56,12 @@ export const floodFilm = () => {
         float f=pow(1.-clamp(dot(n,v),0.,1.),3.);
         vec3 r=reflect(-v,n);
         vec3 horizon=mix(vec3(.27,.52,.65),vec3(.066,.29,.59),smoothstep(.1,.82,r.y));
-        float glint=pow(max(dot(r,normalize(vec3(.51,.63,-.57))),0.),110.);
+        #ifdef DUSK
+          horizon=mix(vec3(1.,.42,.17),vec3(.28,.20,.58),smoothstep(.03,.58,r.y));
+          float glint=pow(max(dot(r,normalize(vec3(-1.,.14,-.1))),0.),110.);
+        #else
+          float glint=pow(max(dot(r,normalize(vec3(.51,.63,-.57))),0.),110.);
+        #endif
         vec3 water=mix(vec3(.028,.185,.196),horizon,.25+.7*f);
         float foam=smoothstep(.93,.992,abs(edge)+wave*.45);
         vec4 local=reflected*vec4(point,1.);

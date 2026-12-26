@@ -1,0 +1,175 @@
+import type { SurfaceType, Vec3 } from '@shared/index';
+import type { CompiledBranch } from './track-math';
+import { interpolateSampleAtS, lerp, trackToWorldPos, type SplineSample } from './track-sampling';
+import { DECK_LIFT, FORK_FRACTION, deckStrip, surfaceBands } from './tread';
+
+type Lane = readonly SplineSample[];
+type Side = -1 | 1;
+export type Deck = ReturnType<typeof deckStrip> & {
+  readonly surface: SurfaceType;
+  readonly seamSide?: Side;
+  readonly seamU?: readonly number[];
+};
+
+interface Join {
+  readonly start: number;
+  readonly end: number;
+  readonly side: Side;
+  readonly divider: readonly Vec3[];
+  readonly nose: 'start' | 'end';
+}
+
+const edge = (point: SplineSample, side: number) =>
+  trackToWorldPos(point, point.width * side * 0.5);
+const along = (a: Vec3, b: Vec3, t: number): Vec3 => ({
+  x: lerp(a.x, b.x, t),
+  y: lerp(a.y, b.y, t),
+  z: lerp(a.z, b.z, t),
+});
+
+// Find the nose of the fork where the two inside shoulders meet in plan.
+// Sample locally so a nearby overpass or a later turn cannot become the join.
+const nose = (main: (s: number) => Vec3, branch: (s: number) => Vec3, limit: number) => {
+  const rim = Array.from({ length: limit + 1 }, (_, i) => main(i));
+  const inner = Array.from({ length: limit + 1 }, (_, i) => branch(i));
+  for (let i = 1; i <= limit; i++) {
+    const a = rim[i - 1]!,
+      b = rim[i]!;
+    const ux = b.x - a.x,
+      uz = b.z - a.z;
+    for (let j = 1; j <= limit; j++) {
+      const c = inner[j - 1]!,
+        d = inner[j]!;
+      const vx = d.x - c.x,
+        vz = d.z - c.z;
+      const det = ux * vz - uz * vx;
+      if (Math.abs(det) < 1e-6) continue;
+      const t = ((c.x - a.x) * vz - (c.z - a.z) * vx) / det;
+      const u = ((c.x - a.x) * uz - (c.z - a.z) * ux) / det;
+      if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return [i - 1 + t, j - 1 + u] as const;
+    }
+  }
+  return null;
+};
+
+const junction = (path: Lane, branch: CompiledBranch, direction: Side) => {
+  const start = direction > 0 ? branch.forkS : branch.mergeS;
+  const local = direction > 0 ? 0 : branch.length;
+  const side = branch.side;
+  const main = (s: number) => interpolateSampleAtS(path, start + s * direction);
+  const cut = (s: number) => interpolateSampleAtS(branch.samples, local + s * direction);
+  const meeting = nose(
+    (s) => edge(main(s), side),
+    (s) => edge(cut(s), -side),
+    Math.floor(Math.min(48, branch.length * 0.45, (branch.mergeS - branch.forkS) * 0.45)),
+  );
+  if (!meeting) return null;
+  const [a, b] = meeting;
+  const steps = Math.ceil(Math.max(a, b) * 2);
+  if (steps < 2) return null;
+  const divider: Vec3[] = [];
+  const mainSurface = main(0).surface;
+  const branchSurface = cut(0).surface;
+  // Keep the full, indexed stair faces at stepped or mixed-material editor junctions.
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps,
+      m = main(a * t),
+      s = cut(b * t);
+    if (
+      m.surface === 'stairs' ||
+      s.surface === 'stairs' ||
+      m.surface !== mainSurface ||
+      s.surface !== branchSurface
+    )
+      return null;
+    divider.push(along(edge(m, side), edge(s, -side), 0.5 - FORK_FRACTION));
+  }
+  if (direction < 0) divider.reverse();
+  const join = (s: number, span: number, side: Side): Join => ({
+    start: Math.min(s, s + direction * span),
+    end: Math.max(s, s + direction * span),
+    side,
+    divider,
+    nose: direction === 1 ? 'end' : 'start',
+  });
+  return { main: join(start, a, side), branch: join(local, b, side === 1 ? -1 : 1) };
+};
+
+const halfDeck = (path: Lane, join: Join): Deck => {
+  const vertices: number[] = [],
+    indices: number[] = [],
+    rows: number[] = [],
+    seamU: number[] = [];
+  const surface = interpolateSampleAtS(path, (join.start + join.end) / 2).surface;
+  join.divider.forEach((shared, i) => {
+    const s = lerp(join.start, join.end, i / (join.divider.length - 1));
+    const lane = interpolateSampleAtS(path, s);
+    const outer = edge(lane, -join.side);
+    const span = Math.hypot(shared.x - outer.x, shared.z - outer.z) / lane.width;
+    seamU.push(join.side === 1 ? span : 1 - span);
+    for (const p of join.side === 1 ? [outer, shared] : [shared, outer]) {
+      vertices.push(p.x, p.y + DECK_LIFT, p.z);
+    }
+    rows.push(s * (surface === 'turf' ? 0.065 : 0.085));
+    const k = i * 2;
+    if (i) indices.push(k - 2, k - 1, k, k - 1, k + 1, k);
+  });
+  return { vertices, indices, rows, seamU, surface, seamSide: join.side };
+};
+
+const sections = (path: Lane, joins: Join[], branch: boolean): Deck[] => {
+  const decks: Deck[] = [];
+  const ordered = joins.sort((a, b) => a.start - b.start);
+  for (const lane of surfaceBands(path)) {
+    const surface = lane[0]!.surface;
+    let start = lane[0]!.s as number;
+    const end = lane.at(-1)!.s;
+    const regular = (at: number) => {
+      if (at - start < 1e-6) return;
+      const interval = [
+        { ...interpolateSampleAtS(path, start), surface },
+        ...lane.filter((p) => p.s > start && p.s < at),
+        { ...interpolateSampleAtS(path, at), surface },
+      ];
+      const strip = deckStrip(path, interval, branch);
+      // Both continuing shoulders must meet the exact same 3D point, even on a bank.
+      for (const join of ordered) {
+        const entering = join.nose === 'start';
+        if (entering ? at !== join.start : start !== join.end) continue;
+        const p = join.divider.at(entering ? 0 : -1)!;
+        const row = entering ? strip.vertices.length - 6 : 0;
+        const k = row + (join.side === 1 ? 3 : 0);
+        strip.vertices.splice(k, 3, p.x, p.y + DECK_LIFT, p.z);
+        const outer = edge(interpolateSampleAtS(path, entering ? at : start), -join.side);
+        strip.vertices[row + (join.side === 1 ? 1 : 4)] = outer.y + DECK_LIFT;
+      }
+      decks.push({ surface, ...strip });
+    };
+    for (const join of ordered) {
+      if (join.start < start || join.end > end) continue;
+      regular(join.start);
+      decks.push(halfDeck(path, join));
+      start = join.end;
+    }
+    regular(end);
+  }
+  return decks;
+};
+
+/** A common partition for display, contact queries and Rapier. Racing lines stay unchanged. */
+export const courseDecks = (main: Lane, branches: readonly CompiledBranch[]): Deck[] => {
+  const joins: Join[] = [];
+  const others: Deck[] = [];
+  for (const branch of branches) {
+    const local: Join[] = [];
+    for (const direction of [1, -1] as const) {
+      const joint = junction(main, branch, direction);
+      if (!joint || joins.some((j) => j.start < joint.main.end && j.end > joint.main.start))
+        continue;
+      joins.push(joint.main);
+      local.push(joint.branch);
+    }
+    others.push(...sections(branch.samples, local, true));
+  }
+  return [...sections(main, joins, false), ...others];
+};

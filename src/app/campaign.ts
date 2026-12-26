@@ -22,10 +22,13 @@ const parseKit = (raw: string | null): TuningLoadout => {
   try {
     const { style, shoeId, skillIds } = JSON.parse(raw) as Partial<TuningLoadout>;
     if (
-      typeof style !== 'string' || !Object.hasOwn(STYLE_CATALOG, style) ||
-      typeof shoeId !== 'string' || !Array.isArray(skillIds) ||
+      typeof style !== 'string' ||
+      !Object.hasOwn(STYLE_CATALOG, style) ||
+      typeof shoeId !== 'string' ||
+      !Array.isArray(skillIds) ||
       !skillIds.every((id) => typeof id === 'string')
-    ) return DEFAULT_LOADOUT;
+    )
+      return DEFAULT_LOADOUT;
     const kit = { style, shoeId: asShoeId(shoeId), skillIds: skillIds.map(asSkillId) };
     return resolveTuning(kit).ok ? kit : DEFAULT_LOADOUT;
   } catch {
@@ -66,14 +69,21 @@ export const createCampaign = (
   });
   const first = coast && enter(coast, 1);
   const second = harbor && enter(harbor, 2);
-  const practice = (stage: StageDefinition, loadout: TuningLoadout): Entry =>
-    ({ stage, round: null, loadout, ghost: null });
-  let active = second && first?.ghost && read(stageKey) === second.stage.id
-    ? second
-    : first ?? practice(TEST_OVAL_STAGE, DEFAULT_LOADOUT);
+  const practice = (stage: StageDefinition, loadout: TuningLoadout): Entry => ({
+    stage,
+    round: null,
+    loadout,
+    ghost: null,
+  });
+  let active =
+    second && first?.ghost && read(stageKey) === second.stage.id
+      ? second
+      : (first ?? practice(TEST_OVAL_STAGE, DEFAULT_LOADOUT));
 
   return {
-    get current(): Readonly<Entry> { return active; },
+    get current(): Readonly<Entry> {
+      return active;
+    },
     status() {
       return {
         round: active.round,
@@ -125,7 +135,10 @@ const fetchStage = async (id: string): Promise<StageDefinition | null> => {
 };
 
 export const loadCampaign = async () => {
-  const [coast, harbor] = await Promise.all([fetchStage('coastal-shrine'), fetchStage('sunset-harbor')]);
+  const [coast, harbor] = await Promise.all([
+    fetchStage('coastal-shrine'),
+    fetchStage('sunset-harbor'),
+  ]);
   return createCampaign(coast, harbor, {
     getItem: (key) => localStorage.getItem(key),
     setItem: (key, value) => localStorage.setItem(key, value),

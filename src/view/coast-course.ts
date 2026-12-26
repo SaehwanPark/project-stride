@@ -42,13 +42,7 @@ export const canopy = () => {
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
-  return {
-    material,
-    dispose() {
-      map.dispose();
-      material.dispose();
-    },
-  };
+  return material;
 };
 
 export const coastalMarkers = (group: THREE.Group, track: CompiledTrack) => {

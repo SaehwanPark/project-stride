@@ -77,9 +77,5 @@ export const buildRoadEdges = (track: CompiledTrack, group: THREE.Group) => {
     wall.setColorAt(i, tint.setHex(colors[i]!));
   });
   if (blocks.length) group.add(wall);
-  return () => {
-    wall.dispose();
-    geometry.dispose();
-    rock.dispose();
-  };
+
 };

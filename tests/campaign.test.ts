@@ -10,12 +10,16 @@ const memory = () => {
   const data = new Map<string, string>();
   return {
     getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => { data.set(key, value); },
+    setItem: (key: string, value: string) => {
+      data.set(key, value);
+    },
   };
 };
 
 it('only a ranked course finish unlocks the next round, even when storage is denied', () => {
-  const denied = () => { throw new Error('storage denied'); };
+  const denied = () => {
+    throw new Error('storage denied');
+  };
   const tour = createCampaign(coast, harbor, { getItem: denied, setItem: denied });
   tour.finish(null, samples);
   expect(tour.select(2)).toBe(false);
@@ -43,11 +47,15 @@ it('resumes the last eligible stage and keeps legacy samples, PB and gear local 
   tour.finish(76, samples);
   const resumed = createCampaign(coast, harbor, storage);
   expect(resumed.current).toMatchObject({
-    round: 2, ghost: { bestTimeSec: 73, startAt: 0 }, loadout: { style: 'stride' },
+    round: 2,
+    ghost: { bestTimeSec: 73, startAt: 0 },
+    loadout: { style: 'stride' },
   });
   resumed.select(1);
   expect(resumed.current).toMatchObject({
-    round: 1, ghost: { bestTimeSec: 65, startAt: 0.1 }, loadout: { style: 'pitch' },
+    round: 1,
+    ghost: { bestTimeSec: 65, startAt: 0.1 },
+    loadout: { style: 'pitch' },
   });
 });
 
@@ -55,7 +63,10 @@ it('rejects foreign or damaged saves and a stale selection without overwriting s
   const storage = memory();
   storage.setItem('project-stride:stage', harbor.id);
   const key = 'project-stride:pb:coastal-shrine';
-  storage.setItem('project-stride:loadout:coastal-shrine', JSON.stringify({ ...DEFAULT_LOADOUT, style: 'constructor' }));
+  storage.setItem(
+    'project-stride:loadout:coastal-shrine',
+    JSON.stringify({ ...DEFAULT_LOADOUT, style: 'constructor' }),
+  );
   for (const raw of [
     '{',
     JSON.stringify({ bestTimeSec: 1, samples, stageId: harbor.id }),

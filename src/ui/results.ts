@@ -38,6 +38,7 @@ export const createResultsOverlay = (
       const { kind, place, record, detail, margin } = verdict(summary);
       const dnf = kind === 'dnf';
       const next = !dnf && campaign.round === 1 && campaign.unlocked && campaign.harborAvailable;
+      const tourComplete = !dnf && campaign.round === 2 && campaign.unlocked;
       const note = !campaign.round ? '연습' : campaign.sessionOnly ? '이 탭에만 저장' : '';
       const rows = summary.standings
         .slice(0, 8)
@@ -64,7 +65,7 @@ export const createResultsOverlay = (
           <div class="results-header">
             <div>
               <div class="brand-kicker"><span data-race></span> · ${margin}${note ? ' · ' + note : ''}</div>
-              <h2>${place}</h2>
+              <h2>${place}${tourComplete ? ' <small>두 대회 완주</small>' : ''}</h2>
             </div>
             <div class="results-time" data-record="${kind}">${record}<small>${detail}</small></div>
           </div>

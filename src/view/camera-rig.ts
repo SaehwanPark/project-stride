@@ -36,6 +36,7 @@ export interface CameraRig {
     rival?: RunnerSnapshot,
     reducedMotion?: boolean,
     field?: readonly RunnerSnapshot[],
+    underCanopy?: boolean,
   ): void;
   resize(width: number, height: number): void;
 }
@@ -124,6 +125,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
       rival,
       reducedMotion = false,
       field,
+      underCanopy = false,
     ) {
       const safeDt = Math.min(0.1, Math.max(0.001, dt));
       const speed = overrideSpeedMps !== null ? overrideSpeedMps : (focus.speed as number);
@@ -335,8 +337,7 @@ export const createCameraRig = (aspect: number): CameraRig => {
           break;
         }
         case 'helicopter': {
-          const inTunnelBand = focus.progress01 > 0.13 && focus.progress01 < 0.32;
-          if (inTunnelBand) {
+          if (underCanopy) {
             desiredPos.set(
               focus.worldPos.x - forward.x * 6.8 + right.x * 2.2,
               focus.worldPos.y + 3.1,
