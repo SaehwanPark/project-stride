@@ -1,0 +1,343 @@
+{
+  "hold116": {
+    "seed": 20261362,
+    "tape": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1488,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1502,
+        "throttle": 1,
+        "steer": -1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 3519,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 3635,
+        "throttle": 0.25
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ],
+    "rank": 1,
+    "tick": 4142,
+    "runner": "rival_4",
+    "distance": 0.33376877657156,
+    "otherTick": null,
+    "pose": {
+      "x": -8.00350163973717,
+      "y": 4,
+      "z": 88.20783958888428
+    },
+    "ghostSamples": 691
+  },
+  "hold118": {
+    "seed": 20261362,
+    "tape": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1488,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1502,
+        "throttle": 1,
+        "steer": -1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 3519,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 3637,
+        "throttle": 0.25
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ],
+    "rank": 1,
+    "tick": 4143,
+    "runner": "rival_4",
+    "distance": 0.00862918121219991,
+    "otherTick": null,
+    "pose": {
+      "x": -8.0035024212404,
+      "y": 4,
+      "z": 88.20788597495537
+    },
+    "ghostSamples": 691
+  },
+  "hold120": {
+    "seed": 20261362,
+    "tape": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1488,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1502,
+        "throttle": 1,
+        "steer": -1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 3519,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 3639,
+        "throttle": 0.25
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ],
+    "rank": 2,
+    "tick": 4144,
+    "runner": "rival_4",
+    "distance": 0,
+    "otherTick": 4144,
+    "pose": {
+      "x": -8.003503096408513,
+      "y": 4,
+      "z": 88.20792604951289
+    },
+    "ghostSamples": 691
+  },
+  "hold122": {
+    "seed": 20261362,
+    "tape": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1488,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1502,
+        "throttle": 1,
+        "steer": -1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 3519,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 3641,
+        "throttle": 0.25
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ],
+    "rank": 2,
+    "tick": 4145,
+    "runner": "rival_4",
+    "distance": 0,
+    "otherTick": 4144,
+    "pose": {
+      "x": -8.003502815755548,
+      "y": 4,
+      "z": 88.20790939137518
+    },
+    "ghostSamples": 691
+  },
+  "win18": {
+    "seed": 20261362,
+    "tape": [
+      {
+        "until": 110,
+        "spurt": true,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1050,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1058,
+        "throttle": 1,
+        "leanOrDraft": true,
+        "steer": -1
+      },
+      {
+        "until": 1488,
+        "throttle": 1,
+        "leanOrDraft": true
+      },
+      {
+        "until": 1502,
+        "throttle": 1,
+        "steer": -1
+      },
+      {
+        "until": 1566,
+        "throttle": 1
+      },
+      {
+        "until": 1574,
+        "throttle": 1,
+        "spurt": true
+      },
+      {
+        "until": 6100,
+        "throttle": 1,
+        "leanOrDraft": true
+      }
+    ],
+    "rank": 1,
+    "tick": 4035,
+    "runner": "rival_4",
+    "distance": 45.42163039040793,
+    "otherTick": null,
+    "pose": {
+      "x": -8.003365772636387,
+      "y": 4,
+      "z": 88.19977520634083
+    },
+    "ghostSamples": 673
+  },
+  "swift": {
+    "seed": 20261362,
+    "tape": [
+      {
+        "until": 6000,
+        "throttle": 1
+      }
+    ],
+    "rank": 8,
+    "tick": 4440,
+    "runner": "rival_5",
+    "distance": 0,
+    "otherTick": 4430,
+    "pose": {
+      "x": -7.9566079744181355,
+      "y": 4,
+      "z": 85.42446926733876
+    },
+    "ghostSamples": 741
+  }
+}
