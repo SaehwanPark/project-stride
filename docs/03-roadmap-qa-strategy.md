@@ -2,7 +2,7 @@
 
 v0.14.3에서 출발해 v0.49.0까지 42개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
-**P9 제작 완료** · [S35 · #80](https://github.com/SaehwanPark/project-stride/issues/80)에서 [해안 신사](review/s35/coast-tour.mp4)와 [노을항](review/s35/harbor-tour.mp4)의 8인 주행을 확인했다. [일반 레이스 비교와 남은 반례](review/S35.md#p9-통합-판정)는 제작 중 AI 자체 판정이다.
+**P9 제작 완료** · [S35 · #80](https://github.com/SaehwanPark/project-stride/issues/80)에서 [해안 신사](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4)와 [노을항](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4)의 8인 주행을 확인했다. [일반 레이스 비교와 남은 반례](review/S35.md#p9-통합-판정)는 제작 중 AI 자체 판정이다.
 
 **Pass Gate** — PC Chrome 1280×720, DPR 1, WebGL2, 게임 기본 그래픽·효과와 기본 스테레오 믹스에서 변경된 기능의 정상 작동과 화면·소리 품질만 판정한다. 메모리·FPS·프레임 시간·드로콜 수치는 승인과 분리한다. 모든 단계에서 [최우선 지침](../AGENTS.md#s25-이후-최우선-지침)을 따른다. P1~P5의 증거는 완료 이력으로 보존한다. 사람 검수는 전체 제작이 끝난 뒤 비동기로 진행한다.
 
