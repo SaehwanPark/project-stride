@@ -4,6 +4,7 @@ import { isRaceShoe } from './shoes';
 import { canopyLight, sunBeneathLeaves } from './grove/leaf-light';
 import { petalLight, colorUnderBlossom } from './grove/petal-shadow';
 import { palette } from './athlete-light';
+import { figureShading, figureTint, type FigureLight } from './figure-light';
 
 // Shadow density, open coast, low sun and harbor tint for this frame.
 export const athleteSky = new THREE.Vector4();
@@ -97,6 +98,9 @@ const fragmentShader = /* glsl */ `
       return (1.-smoothstep(radius-slope,radius+slope,lateral))*cover;
     }
   #endif
+  #ifdef FORM_LIGHT
+    ${figureShading}
+  #endif
   uniform float lid;
   uniform sampler2D atlas;
   void main() {
@@ -137,6 +141,9 @@ const fragmentShader = /* glsl */ `
       shade=mix(shade,shade*diffuseTint+.118*base*bounce+.03*glimmer*silhouette,dyed*weight);
     #endif
     #endif
+    #ifdef FORM_LIGHT
+    ${figureTint}
+    #endif
     // Opaque pass. Alpha marks the silhouette for postfx-pass.
     #ifdef PERSONAL_BEST
     gl_FragColor = vec4(shade, .35);
@@ -151,6 +158,7 @@ const fragmentShader = /* glsl */ `
 export const paintAthlete = (
   source: THREE.MeshStandardMaterial,
   crownOffset: number,
+  light?: FigureLight,
 ): THREE.ShaderMaterial => {
   const { sunDir, rimDir } = getSharedMToonLighting();
   const name = source.name;
@@ -176,6 +184,7 @@ export const paintAthlete = (
       channel === 'SHOE',
     defines: {
       [channel]: 1,
+      ...(light && channel !== 'DETAIL' ? { FORM_LIGHT: 1 } : {}),
       ...(name === 'Eyes' ? { IRIS: 1 } : {}),
       ...(source.map ? { PRINT: 1 } : {}),
     },
@@ -186,6 +195,7 @@ export const paintAthlete = (
       lid: { value: 0 },
       rim: rimDir,
       ...canopyLight,
+      ...light?.uniforms,
       ...petalLight,
       sky: { value: athleteSky },
       pigment: { value: source.color.clone() },

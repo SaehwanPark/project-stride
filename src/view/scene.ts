@@ -304,7 +304,8 @@ export const createBasicScene = (
         if (frustum.intersectsSphere(pbBounds)) {
           const gap = scratchFocusPos.copy(origin).distanceTo(focus.worldPos);
           const distance = scratchFocusPos.distanceTo(cameraRig.camera.position);
-          fade = THREE.MathUtils.smoothstep(gap, 1.25, 1.94) *
+          fade =
+            THREE.MathUtils.smoothstep(gap, 1.25, 1.94) *
             THREE.MathUtils.smoothstep(distance, 2.8, 3.42);
         }
       }
@@ -359,6 +360,7 @@ export const createBasicScene = (
             (isZone ? 0.65 : isSpurt ? 0.44 : activeAngle === 'side_profile' ? 0.24 : 0.28);
       const vignette = isZone ? 0.26 : activeAngle === 'showcase' ? 0.15 : 0.12;
 
+      if (focus) performers?.light.update(renderer, scene, focus.worldPos, sunDirection);
       pb?.draw(renderer, cameraRig.camera);
       envFx.reflect(renderer, scene, cameraRig.camera);
       trackHandle.reflect(renderer, scene, cameraRig.camera, focus);

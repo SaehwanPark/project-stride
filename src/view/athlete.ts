@@ -18,6 +18,7 @@ import { createHair } from './athlete-hair';
 import { createExpression } from './athlete-expression';
 import { shoeModels } from './shoes';
 import { paintAthlete } from './athlete-paint';
+import { createFigureLight, FIGURE_LAYER, type FigureLight } from './figure-light';
 import { WATER_LAYER } from './water-reflection';
 
 interface Athlete {
@@ -88,7 +89,12 @@ const mountShoes = (root: THREE.Group, library: THREE.Group) => {
   return rack;
 };
 
-const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | null => {
+const dress = (
+  glb: GLTF,
+  library: THREE.Group,
+  model: AthleteModel,
+  light?: FigureLight,
+): Athlete | null => {
   const root = glb.scene;
   try {
     const shoes = mountShoes(root, library);
@@ -103,11 +109,12 @@ const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | 
     root.traverse((part) => {
       part.layers.enable(WATER_LAYER);
       if (!(part instanceof THREE.SkinnedMesh)) return;
+      if (light) part.layers.enable(FIGURE_LAYER);
       part.castShadow = true;
       part.frustumCulled = false;
       const material = part.material;
       if (material instanceof THREE.MeshStandardMaterial) {
-        part.material = paintAthlete(material, crownOffset);
+        part.material = paintAthlete(material, crownOffset, light);
         material.dispose();
       }
     });
@@ -165,6 +172,7 @@ const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | 
 const numbers = castModels.map((_, i) => String(i + 1).padStart(2, '0'));
 
 export interface Cast {
+  readonly light: FigureLight;
   readonly personalBest: Athlete | null;
   get(id: string): Athlete | undefined;
   remove(id: string): void;
@@ -200,6 +208,7 @@ export const loadCast = async (): Promise<Cast | null> => {
     return null;
   }
   const cast = new Map<string, Athlete>();
+  const light = createFigureLight();
   runners.forEach((result, index) => {
     if (result.status !== 'fulfilled') return;
     const model = castModels[index];
@@ -207,13 +216,14 @@ export const loadCast = async (): Promise<Cast | null> => {
       release(result.value.scene);
       return;
     }
-    const athlete = dress(result.value, library.value.scene, model);
+    const athlete = dress(result.value, library.value.scene, model, light);
     if (athlete) cast.set(index ? 'rival_' + index : 'player', athlete);
   });
   const personalBest = previous && dress(previous, library.value.scene, castModels[0]);
   release(library.value.scene);
   return {
     personalBest,
+    light,
     get(id) {
       return cast.get(id);
     },
@@ -225,6 +235,7 @@ export const loadCast = async (): Promise<Cast | null> => {
       personalBest?.dispose();
       for (const athlete of cast.values()) athlete.dispose();
       cast.clear();
+      light.dispose();
     },
   };
 };
