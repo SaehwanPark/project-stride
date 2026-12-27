@@ -1,6 +1,6 @@
 ---
 
-01 전용 GLB·표정·보조 본 계약은 [제작 경로와 결정](review/isol-rebuild.md)을 따른다. 02–08의 로더·자산·동작은 보존한다.
+01 신규 제작/전달은 [S58–S69 전면 리빌드](review/isol-from-scratch.md)를 우선한다. 기존 01용 GLB·표정·보조 본 구현은 실패 모델의 역사이며 새 모델의 조형/모션 베이스가 아니다. S67 정적 인수 뒤 현재 게임 로더·장비·축·단위·리그 계약에 맞게 별도 신규 리비전·캐시·스키닝을 연결한다. 02–08의 로더·자산·동작은 보존한다.
 title: 기술 아키텍처 및 함수형 도메인 설계서
 stack: TypeScript, Vite, Three.js (WebGL2), @pixiv/three-vrm, Rapier WASM
 paradigm: Functional Core (ADT / Type-Safe) + Imperative Shell
