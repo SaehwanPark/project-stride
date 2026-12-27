@@ -57,7 +57,7 @@ pnpm dev
 pnpm typecheck     # TypeScript 엄격 타입 검사
 pnpm lint          # ESLint 검사 (계층 단절·금지 API 포함)
 pnpm format:check  # Prettier 포맷 확인 (수정은 pnpm format)
-pnpm test          # Tier 1 Headless 시뮬레이션·밸런스·리플레이 계약 테스트 (Vitest)
+pnpm test          # Tier 1 Headless 시뮬레이션·리플레이 계약 테스트 (Vitest, 대량 밸런스 조사 제외)
 pnpm build         # 타입 검사 + 프로덕션 빌드 (dist/)
 pnpm preview       # 빌드 결과 미리보기 (http://localhost:4173)
 ```

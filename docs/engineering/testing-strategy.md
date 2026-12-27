@@ -26,12 +26,13 @@
 | 변경 영역 | 권장 검증 계층 |
 | --- | --- |
 | 문서·하네스·설정만 변경(런타임 무변화) | 실행 생략 (링크·포맷 정합성만 점검) |
-| `src/shared/`, `src/sim/` 로직 변경 | Tier 1: Vitest Headless 계약·결정론·밸런스 |
+| `src/shared/`, `src/sim/` 로직 변경 | Tier 1: Vitest Headless 계약·결정론 |
 | Blender 선수·스킨 GLB·Action 변경 | 리그와 내보내기 정합성, 게임에서 실제 변형·접지·장비·중계 확인 |
 | 정적 프롭 `.pipe`·GLB·`bbox` 변경 | Tier 2: `Bndrwe/bob` MCP 솔리드/규격 점검 |
 | `src/view/`, `src/ui/`, `src/app/` 시각·입력 변경 | Tier 3: Playwright MCP (`?testMode=1`) + 텔레메트리 대조 |
 
+[시청각 Pass Gate](../06-review-guide.md#pass-gate)를 최우선으로 적용한다. 표준 환경에서 정상 작동과 최종 화면·소리만 판정한다. 메모리·FPS·프레임 시간·드로콜은 측정하거나 차단 조건으로 쓰지 않는다. 실제 멈춤이나 입력 손실은 재현 구간만 좁혀 바로 고친다.
 
-S25 이후 기본 검증 외에는 변경된 장면의 정상 동작과 시각 비교에 집중한다. 장시간 부하·성능 최적화는 별도 과제다. 실제 멈춤이나 입력 손실은 재현 구간만 좁혀 바로 고친다.
+기본 `pnpm test`에는 기능 계약을 유지한다. [520경기 밸런스 조사](../../tests/balance-montecarlo.test.ts)는 과거의 편중 기준을 보존하되 일반 검증에서 제외한다. 별도 밸런스 과제에서만 `STRIDE_BALANCE_STUDY=1 pnpm test tests/balance-montecarlo.test.ts`로 선택한다.
 
 코드 변경 시 [공통 검증 명령](../../AGENTS.md)을 먼저 적용한다. 위 표는 추가 검증을 고르는 기준이다. 시청각 변경은 [검수표](../06-review-guide.md)에 고정 틱과 실시간 출력의 차이를 기록한다.
