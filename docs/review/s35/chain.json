@@ -1,0 +1,183 @@
+{
+  "course": "coastal-shrine",
+  "input": "s24-runs.json win18",
+  "seed": 20261362,
+  "finishTick": 4035,
+  "replayCuts": [
+    {
+      "startTick": 1280,
+      "endTick": 1401,
+      "angle": "chase",
+      "reason": "추격",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "rivalId": "rival_1",
+      "lensStartTick": 1280
+    },
+    {
+      "startTick": 1401,
+      "endTick": 1492,
+      "angle": "draft_track",
+      "reason": "바람막이",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "rivalId": "rival_1",
+      "lensStartTick": 1401
+    },
+    {
+      "startTick": 1492,
+      "endTick": 1517,
+      "angle": "draft_track",
+      "reason": "슬링샷",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "rivalId": "rival_1",
+      "lensStartTick": 1401
+    },
+    {
+      "startTick": 1517,
+      "endTick": 1590,
+      "angle": "side_track",
+      "reason": "슬링샷",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "rivalId": "rival_1",
+      "lensStartTick": 1517
+    },
+    {
+      "startTick": 1590,
+      "endTick": 1685,
+      "angle": "low_hero",
+      "reason": "ZONE",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "rivalId": "rival_1",
+      "lensStartTick": 1590
+    },
+    {
+      "startTick": 1685,
+      "endTick": 1757,
+      "angle": "side_track",
+      "reason": "질주",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "lensStartTick": 1685
+    },
+    {
+      "startTick": 1757,
+      "endTick": 1912,
+      "angle": "chase",
+      "reason": "대열",
+      "priority": 9,
+      "focusRunnerId": "player"
+    }
+  ],
+  "coastTour": [
+    {
+      "sec": 13.668,
+      "tick": 1381,
+      "label": "하이라이트 · 추격 · 7위",
+      "shot": "chase",
+      "rank": 7
+    },
+    {
+      "sec": 14.002,
+      "tick": 1401,
+      "label": "하이라이트 · 바람막이 · 7위",
+      "shot": "draft_track",
+      "rank": 7
+    },
+    {
+      "sec": 14.302,
+      "tick": 1419,
+      "label": "하이라이트 · 바람막이 · 8위",
+      "shot": "draft_track",
+      "rank": 8
+    },
+    {
+      "sec": 15.518,
+      "tick": 1492,
+      "label": "하이라이트 · 슬링샷 · 8위",
+      "shot": "draft_track",
+      "rank": 8
+    },
+    {
+      "sec": 16.185,
+      "tick": 1532,
+      "label": "하이라이트 · 슬링샷 · 7위",
+      "shot": "side_track",
+      "rank": 7
+    },
+    {
+      "sec": 16.568,
+      "tick": 1555,
+      "label": "하이라이트 · 슬링샷 · 6위",
+      "shot": "side_track",
+      "rank": 6
+    },
+    {
+      "sec": 17.134,
+      "tick": 1589,
+      "label": "하이라이트 · 슬링샷 · 5위",
+      "shot": "side_track",
+      "rank": 5
+    },
+    {
+      "sec": 17.151,
+      "tick": 1590,
+      "label": "하이라이트 · ZONE · 5위",
+      "shot": "low_hero",
+      "rank": 5
+    },
+    {
+      "sec": 17.285,
+      "tick": 1598,
+      "label": "하이라이트 · ZONE · 4위",
+      "shot": "low_hero",
+      "rank": 4
+    },
+    {
+      "sec": 17.634,
+      "tick": 1619,
+      "label": "하이라이트 · ZONE · 3위",
+      "shot": "low_hero",
+      "rank": 3
+    },
+    {
+      "sec": 17.651,
+      "tick": 1620,
+      "label": "하이라이트 · ZONE · 2위",
+      "shot": "low_hero",
+      "rank": 2
+    },
+    {
+      "sec": 17.883,
+      "tick": 1634,
+      "label": "하이라이트 · ZONE · 1위",
+      "shot": "low_hero",
+      "rank": 1
+    },
+    {
+      "sec": 18.735,
+      "tick": 1685,
+      "label": "하이라이트 · 질주 · 1위",
+      "shot": "side_track",
+      "rank": 1
+    },
+    {
+      "sec": 19.935,
+      "tick": 1757,
+      "label": "하이라이트 · 대열 · 1위",
+      "shot": "chase",
+      "rank": 1
+    },
+    {
+      "sec": 20.368,
+      "tick": 1783,
+      "label": "하이라이트 · 대열 · 2위",
+      "shot": "chase",
+      "rank": 2
+    }
+  ],
+  "captureErrors": []
+}

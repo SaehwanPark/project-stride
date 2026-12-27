@@ -1,3 +1,4 @@
+import { createStrideShot } from './stride-shot';
 import { createDuelShot } from './duel-shot';
 import { createFraming } from './chase-shot';
 import { assembly, frameStart, fromBlocks, handoffTime } from './start-shot';
@@ -72,6 +73,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
   let currentAngleName = 'rear';
   const framing = createFraming();
   const duelShot = createDuelShot();
+  const strideShot = createStrideShot();
   let initialized = false;
   let opening = false;
 
@@ -150,6 +152,9 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
       forward.set(focus.forward.x, focus.forward.y, focus.forward.z).normalize();
       right.set(focus.right.x, focus.right.y, focus.right.z).normalize();
 
+      const profile = broadcastOverride === 'side_track' && !rival ? shotAge : undefined;
+      const stride = strideShot(profile, focus, field, right, forward, reducedMotion);
+      if (profile !== undefined && !stride) broadcastOverride = 'chase';
       const activeAngle: DebugCameraMode = broadcastOverride ?? (mode === 'auto' ? 'rear' : mode);
       currentAngleName = activeAngle;
 
@@ -201,7 +206,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
         targetFov = 2 * RAD2DEG * Math.atan(Math.tan(fov * DEG2RAD / 2) * lerp(fit, 1, fade));
       } else if (rival && broadcastOverride && broadcastOverride !== 'finish_photo') {
         const pair = duelShot({
-          focus, rival, right, forward, age: shotAge, aspect: camera.aspect,
+          focus, rival, right, forward, field, age: shotAge, aspect: camera.aspect,
           mode: broadcastOverride, reduced: reducedMotion,
         });
         desiredTarget.copy(focus.worldPos).addScaledVector(right, pair.x).addScaledVector(forward, pair.z);
@@ -314,6 +319,17 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
         }
         case 'draft_track':
         case 'side_track': {
+          if (stride) {
+            desiredTarget.copy(focus.worldPos).addScaledVector(forward, 0.251);
+            desiredTarget.y += 0.801;
+            desiredPos.copy(desiredTarget)
+              .addScaledVector(right, stride.side)
+              .addScaledVector(forward, stride.advance);
+            desiredPos.y -= 0.154;
+            targetFov = 37.84;
+            snapImmediate = true;
+            break;
+          }
           desiredPos.set(
             focus.worldPos.x + right.x * 7.8 + forward.x * 3.8,
             focus.worldPos.y + 1.85,

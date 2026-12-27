@@ -1,3 +1,4 @@
+import { framePack } from './pack-shot';
 import { MathUtils, Vector3 } from 'three';
 import type { CameraCutAngle, RunnerSnapshot } from '@shared/index';
 
@@ -6,6 +7,7 @@ interface CameraPair {
   readonly rival: RunnerSnapshot;
   readonly right: Vector3;
   readonly forward: Vector3;
+  readonly field?: readonly RunnerSnapshot[];
   readonly mode: CameraCutAngle;
   /** Defined for the continuous follow → pass → reaction, including caption changes. */
   readonly age?: number;
@@ -86,7 +88,7 @@ const fitPair = (
 
 export const createDuelShot = () => {
   const offset = new Vector3();
-  return ({ focus, rival, mode, age, aspect, reduced, forward, right }: CameraPair) => {
+  return ({ focus, rival, field, mode, age, aspect, reduced, forward, right }: CameraPair) => {
     offset.subVectors(rival.worldPos, focus.worldPos);
     // Gradually follow the winner once the runners separate, even at a fork.
     offset.multiplyScalar(1 - smoothstep(offset.length(), 8.6, 16));
@@ -100,8 +102,9 @@ export const createDuelShot = () => {
       lift: number,
       range: number,
       degrees: number,
+      sideTarget = 0,
     ) => {
-      const x = weight * across,
+      const x = sideTarget + weight * across,
         z = lead + weight * along;
       const back = Math.cos(angle) * range,
         side = Math.sin(angle) * range;
@@ -138,7 +141,8 @@ export const createDuelShot = () => {
       return aim(-0.347 * flank, 0.49, 0.106, 1.04 + rise + 0.225 * gap, 4.18 + 0.641 * gap, 36.84);
     }
     const pan = reduced ? 0.43 : smoothstep(age, 0.06, 1.21);
-    if (mode === 'low_hero') return aim(1.267 + 0.16 * pan, 0, 0.194, 0.312, 4.1, 38.5);
+    if (mode === 'low_hero')
+      return framePack({ focus, rival, field, reduced, forward, right }, pan, age, aim, offset);
     if (mode === 'chase') return aim(-2.802, 0.412, 0.633, 2.09, 5.02 + 0.64 * gap, 39.3);
     if (mode === 'draft_track') {
       const theta = 1.644 + 0.552 * Math.tanh(0.58 * across);
