@@ -1,0 +1,419 @@
+{
+  "source": "241c88fe1774042d84a9fa8ca2c41156d543eef4",
+  "host": "Sae-Hwans-Mac-Studio-M1Max.local · Apple M1 Max",
+  "browser": "159.0.8154.113",
+  "assets": [
+    "shoes.glb",
+    "01.glb",
+    "02.glb",
+    "03.glb",
+    "04.glb",
+    "05.glb",
+    "06.glb",
+    "07.glb",
+    "08.glb",
+    "supporters.glb"
+  ],
+  "errors": [],
+  "rendererBackend": "webgl2 (webgpu-ready)",
+  "webgl2": true,
+  "runnerCount": 8,
+  "playerLoadout": {
+    "style": "balanced",
+    "shoeId": "tempo_hybrid",
+    "skillIds": [
+      "hill_grit",
+      "apex_snap",
+      "water_cleave"
+    ]
+  },
+  "stageId": "coastal-shrine",
+  "phase": "garage",
+  "width": 1280,
+  "height": 720,
+  "DPR": 1,
+  "reduced": false,
+  "audio": {
+    "rate": 48000,
+    "channels": 2,
+    "errors": []
+  },
+  "input": "../s24-runs.json · win18 · 20261362",
+  "clock": "Seconds from the first recorded image per file. Sample times are game callbacks. Cue times are scheduled Web Audio starts.",
+  "clips": {
+    "start.mp4": {
+      "duration": 0.747,
+      "cues": [],
+      "marks": [
+        {
+          "tick": 19,
+          "at": 0.263,
+          "kmh": 13.1,
+          "rank": 8,
+          "locomotion": "last_spurt",
+          "aero": "clean_air",
+          "draftActive": false,
+          "draftText": "⇄ 슬립스트림",
+          "effortActive": true,
+          "effortText": "≫ 스퍼트",
+          "caption": "출발합니다!"
+        },
+        {
+          "tick": 35,
+          "at": 0.53,
+          "kmh": 24.2,
+          "rank": 8,
+          "locomotion": "last_spurt",
+          "aero": "drafting",
+          "draftActive": true,
+          "draftText": "추종 18% · 왼쪽 앞 2.8m",
+          "effortActive": true,
+          "effortText": "≫ 스퍼트",
+          "caption": "출발합니다!"
+        },
+        {
+          "tick": 46,
+          "at": 0.714,
+          "kmh": 31.8,
+          "rank": 8,
+          "locomotion": "last_spurt",
+          "aero": "drafting",
+          "draftActive": true,
+          "draftText": "추종 34% · 왼쪽 앞 2.4m",
+          "effortActive": true,
+          "effortText": "≫ 스퍼트",
+          "caption": "출발합니다!"
+        }
+      ]
+    },
+    "coast.mp4": {
+      "duration": 5.641,
+      "cues": [
+        {
+          "call": "zone",
+          "tick": 1583,
+          "at": 1.981,
+          "duration": 0.61
+        },
+        {
+          "call": "lead",
+          "tick": 1658,
+          "at": 3.224,
+          "duration": 1.28
+        }
+      ],
+      "marks": [
+        {
+          "tick": 1472,
+          "at": 0.112,
+          "kmh": 80.3,
+          "rank": 8,
+          "locomotion": "cruising",
+          "aero": "drafting",
+          "draftActive": true,
+          "draftText": "100% · A / D · 오른쪽 앞 2.3m",
+          "effortActive": true,
+          "effortText": "★ ZONE · Space",
+          "caption": ""
+        },
+        {
+          "tick": 1493,
+          "at": 0.462,
+          "kmh": 81.4,
+          "rank": 8,
+          "locomotion": "cruising",
+          "aero": "slingshot_burst",
+          "draftActive": true,
+          "draftText": "← 돌파 · 오른쪽 앞 3.5m",
+          "effortActive": true,
+          "effortText": "★ ZONE · Space",
+          "caption": ""
+        },
+        {
+          "tick": 1555,
+          "at": 1.51,
+          "kmh": 89.5,
+          "rank": 6,
+          "locomotion": "cruising",
+          "aero": "slingshot_burst",
+          "draftActive": true,
+          "draftText": "← 돌파 · 오른쪽 2.2m",
+          "effortActive": true,
+          "effortText": "★ ZONE · Space",
+          "caption": ""
+        },
+        {
+          "tick": 1567,
+          "at": 1.709,
+          "kmh": 90.3,
+          "rank": 6,
+          "locomotion": "zone",
+          "aero": "slingshot_burst",
+          "draftActive": true,
+          "draftText": "← 돌파 · 오른쪽 1.5m",
+          "effortActive": true,
+          "effortText": "★ ZONE · Space",
+          "caption": ""
+        },
+        {
+          "tick": 1568,
+          "at": 1.725,
+          "kmh": 91.2,
+          "rank": 6,
+          "locomotion": "zone",
+          "aero": "slingshot_burst",
+          "draftActive": true,
+          "draftText": "← 돌파 · 오른쪽 1.4m",
+          "effortActive": true,
+          "effortText": "★ ZONE",
+          "caption": ""
+        },
+        {
+          "tick": 1583,
+          "at": 1.975,
+          "kmh": 103.5,
+          "rank": 6,
+          "locomotion": "zone",
+          "aero": "slingshot_burst",
+          "draftActive": true,
+          "draftText": "← 돌파 · 오른쪽 뒤 1.5m",
+          "effortActive": true,
+          "effortText": "★ ZONE",
+          "caption": ""
+        },
+        {
+          "tick": 1596,
+          "at": 2.192,
+          "kmh": 112.6,
+          "rank": 5,
+          "locomotion": "zone",
+          "aero": "slingshot_burst",
+          "draftActive": true,
+          "draftText": "← 돌파 · 왼쪽 뒤 3.2m",
+          "effortActive": true,
+          "effortText": "★ ZONE",
+          "caption": ""
+        },
+        {
+          "tick": 1597,
+          "at": 2.208,
+          "kmh": 111.9,
+          "rank": 5,
+          "locomotion": "zone",
+          "aero": "clean_air",
+          "draftActive": false,
+          "draftText": "⇄ 슬립스트림",
+          "effortActive": true,
+          "effortText": "★ ZONE",
+          "caption": ""
+        },
+        {
+          "tick": 1634,
+          "at": 2.825,
+          "kmh": 99.8,
+          "rank": 1,
+          "locomotion": "zone",
+          "aero": "clean_air",
+          "draftActive": false,
+          "draftText": "⇄ 슬립스트림",
+          "effortActive": true,
+          "effortText": "★ ZONE",
+          "caption": ""
+        },
+        {
+          "tick": 1658,
+          "at": 3.224,
+          "kmh": 99.9,
+          "rank": 1,
+          "locomotion": "zone",
+          "aero": "clean_air",
+          "draftActive": false,
+          "draftText": "⇄ 슬립스트림",
+          "effortActive": true,
+          "effortText": "★ ZONE",
+          "caption": "한이솔, 선두로!"
+        },
+        {
+          "tick": 1745,
+          "at": 4.672,
+          "kmh": 100,
+          "rank": 1,
+          "locomotion": "zone",
+          "aero": "clean_air",
+          "draftActive": false,
+          "draftText": "⇄ 슬립스트림",
+          "effortActive": true,
+          "effortText": "★ ZONE",
+          "caption": "한이솔, 선두로!"
+        },
+        {
+          "tick": 1750,
+          "at": 4.756,
+          "kmh": 100,
+          "rank": 1,
+          "locomotion": "zone",
+          "aero": "clean_air",
+          "draftActive": false,
+          "draftText": "⇄ 슬립스트림",
+          "effortActive": true,
+          "effortText": "★ ZONE",
+          "caption": "한이솔, 선두로!"
+        },
+        {
+          "tick": 1753,
+          "at": 4.807,
+          "kmh": 100,
+          "rank": 1,
+          "locomotion": "zone",
+          "aero": "clean_air",
+          "draftActive": false,
+          "draftText": "⇄ 슬립스트림",
+          "effortActive": true,
+          "effortText": "★ ZONE",
+          "caption": ""
+        },
+        {
+          "tick": 1756,
+          "at": 4.857,
+          "kmh": 100,
+          "rank": 1,
+          "locomotion": "zone",
+          "aero": "clean_air",
+          "draftActive": false,
+          "draftText": "⇄ 슬립스트림",
+          "effortActive": true,
+          "effortText": "★ ZONE",
+          "caption": ""
+        },
+        {
+          "tick": 1757,
+          "at": 4.873,
+          "kmh": 99.3,
+          "rank": 1,
+          "locomotion": "cruising",
+          "aero": "clean_air",
+          "draftActive": false,
+          "draftText": "⇄ 슬립스트림",
+          "effortActive": false,
+          "effortText": "★ ZONE",
+          "caption": ""
+        },
+        {
+          "tick": 1783,
+          "at": 5.307,
+          "kmh": 83.1,
+          "rank": 2,
+          "locomotion": "corner_lean",
+          "aero": "clean_air",
+          "draftActive": false,
+          "draftText": "⇄ 슬립스트림",
+          "effortActive": false,
+          "effortText": "★ ZONE",
+          "caption": ""
+        },
+        {
+          "tick": 1787,
+          "at": 5.373,
+          "kmh": 83.7,
+          "rank": 2,
+          "locomotion": "cruising",
+          "aero": "drafting",
+          "draftActive": true,
+          "draftText": "추종 1% · 왼쪽 2.0m",
+          "effortActive": false,
+          "effortText": "★ ZONE",
+          "caption": ""
+        },
+        {
+          "tick": 1803,
+          "at": 5.641,
+          "kmh": 88.8,
+          "rank": 2,
+          "locomotion": "cruising",
+          "aero": "drafting",
+          "draftActive": true,
+          "draftText": "추종 23% · 왼쪽 앞 3.4m",
+          "effortActive": false,
+          "effortText": "★ ZONE",
+          "caption": ""
+        }
+      ]
+    },
+    "side.mp4": {
+      "duration": 1.255,
+      "cues": [],
+      "marks": [
+        {
+          "tick": 1688,
+          "at": 0.023,
+          "rank": 1,
+          "locomotion": "zone",
+          "cameraAngle": "side_track"
+        },
+        {
+          "tick": 1696,
+          "at": 0.156,
+          "rank": 1,
+          "locomotion": "zone",
+          "cameraAngle": "side_track"
+        },
+        {
+          "tick": 1712,
+          "at": 0.423,
+          "rank": 1,
+          "locomotion": "zone",
+          "cameraAngle": "side_track"
+        },
+        {
+          "tick": 1720,
+          "at": 0.557,
+          "rank": 1,
+          "locomotion": "zone",
+          "cameraAngle": "side_track"
+        },
+        {
+          "tick": 1744,
+          "at": 0.956,
+          "rank": 1,
+          "locomotion": "zone",
+          "cameraAngle": "side_track"
+        },
+        {
+          "tick": 1750,
+          "at": 1.056,
+          "rank": 1,
+          "locomotion": "zone",
+          "cameraAngle": "side_track"
+        },
+        {
+          "tick": 1753,
+          "at": 1.106,
+          "rank": 1,
+          "locomotion": "zone",
+          "cameraAngle": "side_track"
+        },
+        {
+          "tick": 1756,
+          "at": 1.156,
+          "rank": 1,
+          "locomotion": "zone",
+          "cameraAngle": "side_track"
+        },
+        {
+          "tick": 1758,
+          "at": 1.19,
+          "rank": 1,
+          "locomotion": "corner_lean",
+          "cameraAngle": "chase"
+        },
+        {
+          "tick": 1762,
+          "at": 1.255,
+          "rank": 1,
+          "locomotion": "corner_lean",
+          "cameraAngle": "chase"
+        }
+      ]
+    }
+  }
+}
