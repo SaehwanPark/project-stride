@@ -3,6 +3,7 @@
 from cloth import tan
 from expression import act, trace
 from face import ear, form, lid, material, panel, ridge
+from lips import sculpt_lips
 from mathutils import Vector
 from model import Surface, spline, unit
 
@@ -39,7 +40,7 @@ def warp(surface, model, centre):
       surface.uv[i] = (0.5 + (q.x - (x if q.x > 0 else -x)) / 10, 0.5 + (q.y - y) / 4.83)
 
 
-def sculpt(arm, frame, model, marks, iris, tone, centre, ink, adjust=None):
+def sculpt(arm, frame, model, marks, iris, tone, centre, ink, mouth, adjust=None):
   head, ears, pen = map(Surface, ["Complexion", "Auricle", "Ink"])
   polygons, palette = form(head)
   palette.update(ink)
@@ -54,6 +55,7 @@ def sculpt(arm, frame, model, marks, iris, tone, centre, ink, adjust=None):
       tan(part, tone)
     warp(part, model, centre)
     frame.raise_head(part)
+  sculpt_lips(head, panel(), polygons, palette, mouth)
   material(head.build(arm), polygons, palette, iris)
   ears.build(arm)
   pen.build(arm)

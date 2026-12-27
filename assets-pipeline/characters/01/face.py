@@ -314,7 +314,7 @@ def iseol(x, y, z):
 def sculpt(arm):
   from expression import act
   from features import Features
-  from lips import sculpt_lips
+  from lips import Mouth, sculpt_lips
   from portraiture import warp
 
   face, ear_mesh, pen = map(Surface, ["Complexion", "Auricle", "Ink"])
@@ -338,7 +338,9 @@ def sculpt(arm):
   cx, cy, _ = model(4.14, 149.16, 11)
   for part in (face, pen):
     warp(part, model, (cx, cy))
-  sculpt_lips(face, rows, polygons, palette)
+  palette.update(lip="702d39", inside="431929")
+  mouth = Mouth(1.04, 1.34, 0.78, 0.03, 0.032, 0.046, 1.19, "ec8070")
+  sculpt_lips(face, rows, polygons, palette, mouth)
   material(face.build(arm), polygons, palette)
   ear_mesh.build(arm)
   pen.build(arm)

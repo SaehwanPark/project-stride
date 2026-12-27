@@ -96,7 +96,9 @@ def act(mesh, rows, lid, ridge):
     d = row - lip
     lower = smooth(142.608, 141.44, y) * smooth(-1, 7, z)
     fade = smooth(139.56, 142.14, y) * smooth(145.44, 143.44, y)
-    scale = {-2: -0.89, -1: -1.152, 0: -1.106, 1: -0.112, 2: 0.125, 3: 0.154, 4: 0.05}.get(d, 0)
+    # Inhale follows the chin. The five seam rows travel together even
+    # when OpenLips is zero and the runner fills her chest before a push.
+    scale = 0.125 if -2 <= d <= 3 else 0.05 if d == 4 else 0
     mesh.morph(
       "Inhale",
       i,

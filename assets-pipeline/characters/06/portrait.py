@@ -1,4 +1,5 @@
 from features import Features
+from lips import Mouth
 from mask import Mask
 
 face = Mask(
@@ -9,7 +10,7 @@ face = Mask(
   eye=0.138,
   rise=-0.012,
   bow=0.21,
-  corners=0.651,
+  corners=0.165,
 )
 brow = [
   (1.66, 151.97, 0.196),
@@ -55,6 +56,7 @@ def paint(arm, frame):
     frame,
     __file__,
     features,
+    Mouth(0.96, 1.22, 1.35, 0.031, 0.049, 0.093, 1.22, "f88772"),
     ["ffddbf", "153125", "0a1113", "783331", "a3522a", "582132"],
     brow,
     lash,

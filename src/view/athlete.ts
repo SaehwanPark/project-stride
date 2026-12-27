@@ -120,7 +120,7 @@ const dress = (
     });
 
     const rhythm = rhythmFor(model);
-    const expression = createExpression(root, model === 'Aoi', rhythm?.face);
+    const expression = createExpression(root, model, rhythm?.face);
     const correct = createMuscleKeys(root, model);
     const hair = createHair(root, model);
     const body = createBody(root);

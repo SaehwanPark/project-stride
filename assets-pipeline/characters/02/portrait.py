@@ -4,6 +4,7 @@ from pathlib import Path
 
 from face import shape
 from features import Features
+from lips import Mouth
 from model import smooth
 from portraiture import line, sculpt
 
@@ -61,7 +62,6 @@ def marks(p, d):
   if d == 1:
     stroke([(-0.41, 146.05, 0.02), (-0.21, 146.19, 0.09), (0.19, 146.33, 0.011)], "fff2bc")
     stroke([(-0.01, 145.38, 0.012), (0.29, 145.32, 0.11), (0.67, 145.47, 0.008)], "ad5242")
-    stroke([(-1.15, 142.23, 0.01), (-0.6, 142.18, 0.124), (0.07, 142.12, 0.04)], "ffa994")
 
 
 def tension(head, pen):
@@ -94,5 +94,6 @@ def paint(arm, frame):
     "ffe2c9",
     (cx, cy),
     {"lip": "813d35", "line": "250f1e", "rim": "953f35", "inside": "501420"},
+    Mouth(1.10, 1.16, 0.91, 0.145, -0.089, 0.052, 0.96, "ff846a"),
     tension,
   )
