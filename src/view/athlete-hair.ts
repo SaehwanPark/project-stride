@@ -1,3 +1,4 @@
+import { createIsolHair } from './isol-hair';
 import { haircuts, type HairRig } from './athlete-haircuts';
 import type { AthleteModel } from './athlete-cue';
 import type { Effort } from './athlete-effort';
@@ -31,7 +32,8 @@ export const createHair = (root: THREE.Group, model: AthleteModel) => {
     left: swivel(joint('BowL')),
     right: swivel(joint('BowR')),
   };
-  const shape = haircuts[model];
+  const shape = model === 'Iseol' ? undefined : haircuts[model];
+  const braid = model === 'Iseol' ? createIsolHair(rig, (name) => swivel(joint(name))) : undefined;
   const pos = new THREE.Vector3(),
     turn = new THREE.Quaternion(),
     undo = new THREE.Quaternion();
@@ -100,7 +102,7 @@ export const createHair = (root: THREE.Group, model: AthleteModel) => {
     const pressure = amt * (burst * 9 - 8 * crush + hold * 4 + sprint * 2);
     const roll = amt * flow * (1 - 0.61 * cover) * (1 + 0.27 * hold - 0.18 * sprint);
     const wind = (offset: number) => Math.cos(2 * p - offset) * roll;
-    shape(rig, {
+    const motion = {
       lift,
       yaw,
       lean,
@@ -114,8 +116,11 @@ export const createHair = (root: THREE.Group, model: AthleteModel) => {
       phase: p,
       roll,
       wind,
-    });
-    return { dt, reset, flow, shelter: cover, lift, amt };
+    };
+    const air = { dt, reset, flow, shelter: cover, lift, amt };
+    shape?.(rig, motion);
+    braid?.(motion, air, frame.speed, aim.x / DEG2RAD);
+    return air;
   };
 };
 

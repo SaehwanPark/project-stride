@@ -1,29 +1,9 @@
+import { hingeSpring } from './isol-spring';
 import { Bone, SkinnedMesh, MathUtils, Quaternion, Vector3, type Group } from 'three';
 import { type AthleteFrame } from './athlete-cue';
 import { swivel, type GarmentWind } from './athlete-hair';
 
 const { clamp, RAD2DEG, smoothstep } = MathUtils;
-
-// Frequency in radians/s. Integrate each link separately so a stopped replay
-// never advances the lining, and a seek has no history from the previous pose.
-export const hingeSpring = (frequency: number, damping: number) => {
-  let angle = 0,
-    velocity = 0;
-  return (target: number, { dt, reset }: Pick<GarmentWind, 'dt' | 'reset'>) => {
-    if (reset) {
-      angle = target;
-      velocity = 0;
-    } else if (dt > 0) {
-      const count = Math.ceil(dt * 180);
-      const h = dt / count;
-      for (let i = 0; i < count; i++) {
-        velocity += h * frequency * (frequency * (target - angle) - 2 * damping * velocity);
-        angle += h * velocity;
-      }
-    }
-    return angle;
-  };
-};
 
 export const createIsolKit = (root: Group) => {
   const joint = (name: string) => {

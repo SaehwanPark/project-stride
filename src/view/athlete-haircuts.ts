@@ -8,7 +8,7 @@ export interface HairRig {
   readonly right: Turn;
 }
 
-interface Motion {
+export interface Motion {
   readonly lift: number;
   readonly yaw: number;
   readonly lean: number;
@@ -27,39 +27,7 @@ interface Motion {
 type Style = (rig: HairRig, motion: Motion) => void;
 
 // The same wind reaches different pivots. Each angle is local to its link.
-export const haircuts: Readonly<Record<AthleteModel, Style>> = {
-  Iseol: (
-    { tail, left, right },
-    { lift, flow, pressure, cover, sag, drift, swing, kick, phase, roll, wind },
-  ) => {
-    // The arm rises behind the head on a deep drive. Hold the arch above
-    // that corridor. On an upright, spent torso the ends should drop again.
-    const wake = flow * (1 - 0.86 * sag) * (0.74 + 0.26 * lift);
-    const arch = wake * (17.6 + 8.9 * cover);
-    tail[0](
-      arch - 23 + 17 * lift + flow * 2 - 11 * cover + pressure + sag * 19 + swing * 0.34,
-      -18 - 2.5 * wake + drift * 0.63 - 4 * roll * Math.sin(phase),
-      7,
-    );
-    tail[1](
-      -21 + 15 * lift + wake * 3.2 + kick * 0.48 + swing * 0.87 + 4.6 * wind(0.77),
-      -12 + drift * 0.23 - 4 * roll * Math.sin(phase - 1.13),
-      3,
-    );
-    tail[2](
-      -12 + 11 * lift + swing * 1.42 + 8.3 * wind(2.21),
-      -7 + 5.3 * roll * Math.cos(phase - 1.33),
-      -7,
-    );
-    tail[3](
-      -6 + 17 * lift + swing * 0.96 - kick * 1.82 + 12.4 * wind(3.86),
-      11 + 8.5 * roll * Math.cos(phase - 2.27),
-      2,
-    );
-    const base = -22 + 19 * lift + sag * 11 + swing * 1.66;
-    left(base - 5 + 10 * wind(2.01), -14 - 7 * wake + drift * 0.36, 7);
-    right(base + 4 + kick + 12 * wind(1.39), 17 + 7 * wake + 0.55 * drift, -4);
-  },
+export const haircuts: Readonly<Record<Exclude<AthleteModel, 'Iseol'>, Style>> = {
   Aoi: (
     { tail, left, right },
     { flow, pressure, cover, drift, swing, kick, phase, roll, wind },

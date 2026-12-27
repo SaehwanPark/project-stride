@@ -196,6 +196,17 @@ const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
   const joints = ['Head', 'Tail3', 'BowL', 'BowR', 'HemL', 'HemR', 'EdgeL', 'EdgeR'];
   if (model === 'Iseol')
     joints.push(
+      'Lock0',
+      'Lock1',
+      'Lock2',
+      'Fly0',
+      'Fly1',
+      'LoopL',
+      'LoopR',
+      'RibbonL',
+      'RibbonR',
+      'WispL',
+      'WispR',
       'HoodRoll',
       'Charm',
       'Pouch',
@@ -209,7 +220,16 @@ const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
   if (!joints.every((name) => scene.getObjectByName(name) instanceof THREE.Bone)) return false;
   const layers = new Set(['Complexion', 'Eyes', 'InkPalate', 'Fringe', 'Suit', 'Yoke', 'Flaps']);
   if (model === 'Iseol')
-    for (const name of ['InkTeeth', 'Shorts', 'Bolero', 'Hood', 'Belt', 'Satchel', 'TempoWings'])
+    for (const name of [
+      'Sunray',
+      'InkTeeth',
+      'Shorts',
+      'Bolero',
+      'Hood',
+      'Belt',
+      'Satchel',
+      'TempoWings',
+    ])
       layers.add(name);
   const keys = model === 'Iseol' ? [...expressionKeys, ...isolKeys] : expressionKeys;
   scene.traverse((part) => {
@@ -259,7 +279,7 @@ export const loadCast = async (): Promise<Cast | null> => {
   const load = async (slot: CastSlot | 'shoes') => {
     const key = slot === 'shoes' ? slot : slot.asset;
     const get = async (cache: RequestCache) => {
-      const revision = key === '01' ? '?isol=54' : '';
+      const revision = key === '01' ? '?isol=55' : '';
       const response = await fetch('/assets/characters/' + key + '.glb' + revision, {
         cache,
         // All eight models share the same connection during the opening.
