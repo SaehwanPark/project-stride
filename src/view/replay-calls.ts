@@ -1,5 +1,5 @@
 import type { CameraCut, ReplayTape, WorldSnapshot } from '@shared/index';
-import { calls, metersLeft, type RaceCall } from './race-calls';
+import { calls, metersLeft, START_CALL_TICK, type RaceCall } from './race-calls';
 
 interface CallWindow {
   readonly cue: RaceCall;
@@ -31,7 +31,7 @@ export const createReplayCalls = (tape: ReplayTape, cuts: readonly CameraCut[]) 
       used.add(cue);
       available = at + 205;
     };
-    if (begin === 0) add('start', 19);
+    if (begin === 0) add('start', START_CALL_TICK);
     for (const e of tape.eventTimeline) {
       if (e.tag !== 'overtake' || e.tick < Math.max(begin, 165) || e.tick >= end) continue;
       if (e.newRank === 1 && (e.passerId === 'player' || e.passedId === 'player'))

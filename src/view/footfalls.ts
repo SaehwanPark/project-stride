@@ -85,13 +85,11 @@ export const createFootfalls = (ctx: BaseAudioContext) => {
   for (const surface of ALL_SURFACES) {
     const dry = Array.from({ length: 8 }, (_, i) => renderSample(ctx, surface, i));
     bank.set(surface, dry);
-    if (surface !== 'shallow_water') {
-      void hydrateSurface(ctx, surface, dry)
-        .then((takes) => bank.set(surface, takes))
-        .catch(() => {
-          /* The dry bank remains available offline. */
-        });
-    }
+    void hydrateSurface(ctx, surface, dry)
+      .then((takes) => bank.set(surface, takes))
+      .catch(() => {
+        /* The dry bank remains available offline. */
+      });
   }
   return (step: Step, output: AudioNode, when: number, volume = 1, pan = 0) => {
     const offset = step.runnerId === 'player' ? 0 : Number(step.runnerId?.slice(-1)) || 0;

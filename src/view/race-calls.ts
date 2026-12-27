@@ -1,5 +1,8 @@
 import type { RunnerId, WorldSnapshot } from '@shared/index';
 
+// The first live subtitle takes the green lamps’ place at the same tick.
+export const START_CALL_TICK = 19;
+
 export const calls = {
   start: ['출발합니다!', 0.32, 0.94],
   pass: ['파고듭니다!', 2.5, 1.05],
@@ -60,7 +63,7 @@ export const createCommentary = () => {
       available = tick + (cue === 'final' ? 148 : 220);
       return cue;
     };
-    if (tick >= 19 && tick <= 35 && !spoken.has('start')) return say('start');
+    if (tick >= START_CALL_TICK && tick <= 35 && !spoken.has('start')) return say('start');
     if (remaining <= 100) {
       if (remaining > 60 && !spoken.has('final')) return say('final');
       const second = runners.find((r) => r.rank === 2);

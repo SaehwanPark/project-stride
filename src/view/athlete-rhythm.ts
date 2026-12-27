@@ -31,6 +31,7 @@ export interface PassTiming {
 interface Rhythm {
   readonly face: FaceTiming;
   readonly pass: PassTiming;
+  readonly grip: readonly [left: number, right: number, runningBias: number];
 }
 
 type Rival = Exclude<AthleteModel, 'Iseol' | 'Aoi'>;
@@ -38,6 +39,7 @@ type Rival = Exclude<AthleteModel, 'Iseol' | 'Aoi'>;
 // Keep the two original performances intact, including the side-by-side replay.
 const rhythms: Readonly<Record<Rival, Rhythm>> = {
   Mina: {
+    grip: [-0.743, 0.72, -0.143],
     face: {
       check: 1.33,
       firstBlink: 0.76,
@@ -64,6 +66,7 @@ const rhythms: Readonly<Record<Rival, Rhythm>> = {
     },
   },
   Ren: {
+    grip: [0.958, 0.93, 0.1],
     face: {
       check: 1.65,
       firstBlink: 0.572,
@@ -90,6 +93,7 @@ const rhythms: Readonly<Record<Rival, Rhythm>> = {
     },
   },
   Kai: {
+    grip: [0.961, 0.963, 0.175],
     face: {
       check: 1.94,
       firstBlink: 0.62,
@@ -116,6 +120,7 @@ const rhythms: Readonly<Record<Rival, Rhythm>> = {
     },
   },
   Sora: {
+    grip: [-0.654, 0.45, 0.052],
     face: {
       check: 1.12,
       firstBlink: 0.63,
@@ -142,6 +147,7 @@ const rhythms: Readonly<Record<Rival, Rhythm>> = {
     },
   },
   Yuzu: {
+    grip: [-0.94, -0.82, -0.258],
     face: {
       check: 1.46,
       firstBlink: 1.045,
@@ -168,6 +174,7 @@ const rhythms: Readonly<Record<Rival, Rhythm>> = {
     },
   },
   Aki: {
+    grip: [0.98, 0.909, 0.265],
     face: {
       check: 1.03,
       firstBlink: 0.55,

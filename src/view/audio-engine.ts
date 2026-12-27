@@ -3,6 +3,7 @@ import { atMicrophone } from './broadcast-mic';
 import type { CompiledTrack } from '@sim/track-math';
 import { sceneryAt } from './scenery';
 import { createStadium } from './stadium-audio';
+import { createSendOff } from './send-off';
 import type { RaceCall } from './race-calls';
 import { createEffortVoice } from './effort-voice';
 import { createFieldAudio } from './field-audio';
@@ -51,6 +52,7 @@ export const createAudioEngine = (): AudioEngine => {
   let mix: RaceMix | null = null;
   let playFootstep: ReturnType<typeof createFootfalls> | null = null;
   let field: ReturnType<typeof createFieldAudio> | null = null;
+  let sendOff: ReturnType<typeof createSendOff> | null = null;
   let stadium: ReturnType<typeof createStadium> | null = null;
   let voice: ReturnType<typeof createEffortVoice> | null = null;
   let muted = false;
@@ -78,6 +80,7 @@ export const createAudioEngine = (): AudioEngine => {
       field = createFieldAudio(playFootstep);
       voice = createEffortVoice(ctx);
       stadium = createStadium(ctx);
+      sendOff = createSendOff(ctx);
       mix.setLevels(levels, muted, true);
       mix.score.setScene(scene);
     } catch {
@@ -147,6 +150,7 @@ export const createAudioEngine = (): AudioEngine => {
       clockOrigin = null;
       lastHeartAt = 0;
       stadium?.reset();
+      sendOff?.reset();
       voice?.reset();
       field?.reset();
       mix?.reset();
@@ -179,6 +183,7 @@ export const createAudioEngine = (): AudioEngine => {
       muted = nextMuted;
       if (muted) {
         stadium?.reset();
+        sendOff?.reset();
         voice?.reset();
         field?.reset();
         mix?.reset();
@@ -219,6 +224,7 @@ export const createAudioEngine = (): AudioEngine => {
 
       voice?.update(player, mix.voice, stadium?.speaking, proximity);
       if (!camera) voice?.nearby(snapshot.runners, player, mix.voice);
+      if (track) sendOff?.update(mix.effects, track, player, camera);
       stadium?.update(snapshot, mix.stands);
 
       // Low stamina / bonk heartbeat cue
@@ -247,6 +253,7 @@ export const createAudioEngine = (): AudioEngine => {
           } else field?.strike(ev, snapshot, player, mix.effects, when, camera);
         } else if (ev.tag === 'zone_activated' && ev.runnerId === player.id) {
           stadium?.focus(when);
+          sendOff?.reset(when);
           mix.focus(when);
           voice?.focus(when);
         } else if (!camera && ev.tag === 'shortcut_entered' && ev.runnerId === player.id) {

@@ -60,6 +60,10 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_cast.py -- 03
 ```
 
+## 손가락
+
+01~08의 손은 [손가락 곡선](01/digits.py)에서 손목 뼈에 연결한다. `Figure`의 기본 자세에서 `GripL/R`은 엄지를 검지 바깥으로 감싸고 `FreeL/R`은 마디별로 길이를 유지하며 펼친다. 한쪽 손에는 한 번에 한 방향의 키만 더한다. 손 모양은 [현재 자세](../../src/view/athlete-muscle.ts)의 흉곽과 손목 간격, 출발 때의 [시선 시점과 손별 강도](../../src/view/athlete-rhythm.ts), 감속 때의 남은 힘으로 결정한다. 원본과 GLB를 갱신할 때는 위 각 번호의 빌드 명령을 쓴다.
+
 ## 머리와 장비
 
 [fringe.py](01/fringe.py)의 앞머리·옆머리·긴 묶음, [hair_bind.py](01/hair_bind.py)의 네 구간과 두 리본은 같은 Head 아래 변형된다. [kit.svg](01/kit.svg)에서 앞뒤 패널, 번호, 소매와 종아리 압박 밴드를 수정한다.

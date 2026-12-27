@@ -4,7 +4,7 @@ from math import atan2, pi, sin
 from pathlib import Path
 
 import bpy
-from model import Surface, linear, mix, smooth, tint
+from model import Surface, linear, mix, smooth
 
 
 class Body(Surface):
@@ -113,41 +113,3 @@ def skin(p):
     + 0.5 * band(74, 4)
   )
   return tuple(mix(a, b, pink) for a, b in zip(linear("ffdbb7"), linear("f69f84")))
-
-
-def fingers(body, d, side):
-  hand = "Hand" + side
-  for j, length in enumerate([5.7, 6.96, 7.55, 6.87]):
-    z = -2.34 + j * 1.72
-    k = (j - 1.5) * 0.172
-    body.sweep(
-      [
-        (d * 22.05, 74.6, z, 1.13, 1.07),
-        (d * 22.05, 73.31, z + k * 0.13, 1.0, 0.92),
-        (d * 21.34, 73.33 - length * 0.38, z + k * 0.35, 0.864, 0.882),
-        (d * 19.52, 73.31 - length * 0.64, z + k, 0.82, 0.798),
-        (d * 17.74, 73.21 - length * 0.687, z + k, 0.77, 0.794),
-        (d * 16.55, 73.15 - length * 0.559, z + k, 0.69, 0.693),
-        (d * 16.28, 73.42 - length * 0.495, z + k, 0.23, 0.22),
-      ],
-      lambda t, a, p: tint("ffc3a5", 1.03 - 0.26 * t),
-      "Hand" + side,
-      (0, 0, 1),
-      steps=3,
-      n=10,
-    )
-  body.sweep(
-    [
-      (d * 21.23, 78.97, 1.54, 1.21, 1.41),
-      (d * 20.53, 76.27, 3.05, 1.64, 1.47),
-      (d * 19.36, 74.9, 4.02, 1.19, 1.15),
-      (d * 18.36, 72.83, 4.31, 1.09, 1.06),
-      (d * 18.27, 71.65, 4.08, 0.64, 0.7),
-      (d * 18.18, 71.46, 4.02, 0.21, 0.18),
-    ],
-    "ffcaad",
-    hand,
-    (0, 0, 1),
-    steps=3,
-    n=12,
-  )

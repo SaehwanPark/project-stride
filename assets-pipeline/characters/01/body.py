@@ -4,8 +4,9 @@ from math import cos, exp, pi, sin, sqrt
 
 from mathutils import Vector
 from model import mix, smooth, weights
+from digits import fingers
 from rig import SIDES
-from tailoring import Body, fingers, skin
+from tailoring import Body, skin
 from tissue import correct
 
 

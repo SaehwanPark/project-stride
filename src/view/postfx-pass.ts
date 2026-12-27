@@ -140,6 +140,36 @@ const POST_FRAG = /* glsl */ `
       ink=mix(ink,ink*.29+vec3(.012,.009,.028),.481*smoothstep(.5,2.72,line));
     }
     col=mix(sheet,ink,focus);
+    // Integrate the silhouette over the width of the brush. The opaque
+    // target tags the athletes with zero alpha, including hair and hands.
+    // The dark centre is slightly inside the contour; its tip crosses the
+    // edge to prevent a dashed line through the evening sky.
+    float change=fwidth(focus);
+    if(focus>.001 || change>.02){
+      float scale=1.-smoothstep(1.8,7.,depth);
+      vec2 radius=vec2(1.82+1.67*scale)/uResolution;
+      float edge=0.;
+      float overlap=0.;
+      float gap=clamp(.024*depth,.060,.29);
+      for(int i=0;i<12;i++){
+        float theta=float(i)*.52359878;
+        vec2 axis=vec2(cos(theta),sin(theta));
+        vec2 tap=vUv+radius*axis;
+        float paper=texture2D(tColor,tap).a;
+        edge+=paper;
+        float level=linearViewDepth(tap)-depth;
+        overlap+=(1.-paper)*smoothstep(gap,gap*1.84,level);
+      }
+      float coverage=edge/12.;
+      float bleed=1.-smoothstep(.57,.89,coverage);
+      float width=smoothstep(.035,.338,coverage);
+      float strength=width*bleed*(.55+.388*scale);
+      vec3 tint=clamp(ink*ink*vec3(.169,.238,.36),vec3(.012,.007,.024),vec3(.155,.054,.091));
+      // The near limb owns the crease. A receding arm should only get
+      // a line on its outside; never draw two dark edges around a wrist.
+      float seam=smoothstep(1.13,4.37,overlap)*(.583+.196*scale)*focus;
+      col=mix(col,min(col,tint),max(seam,strength));
+    }
 
     if(pbStrength>.001){
       float front=texture2D(pbDepth,vUv).x;

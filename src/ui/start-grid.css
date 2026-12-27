@@ -78,9 +78,6 @@
   background: #c9ff3f;
   box-shadow: 0 0 15px #bfff32;
 }
-.start-grid.go .grid-light strong {
-  font-size: 28px;
-}
 @media (max-width: 560px) {
   .grid-light {
     top: 13%;
@@ -94,7 +91,44 @@
 .start-grid:not(.counting):not(.go) .grid-light {
   visibility: hidden;
 }
+
+/* Keep the call in the signal's slot while the launch camera crosses the runner. */
+.race-caption.start-call,
 .start-grid.go .grid-light {
-  top: max(19%, 65px);
-  left: clamp(76px, 16%, 218px);
+  left: 25%;
+  top: 15px;
+}
+.start-grid.go .grid-light {
+  display: flex;
+  align-items: center;
+  background: #07152cf0;
+  border-radius: 16px;
+  padding: 8px 14px 8px 10px;
+  gap: 8px;
+}
+.start-grid.go .grid-light strong {
+  font-size: 18px;
+  margin: 0;
+}
+.start-grid.go .grid-light div {
+  border: 0;
+  padding: 0;
+  gap: 5px;
+}
+.start-grid.go .grid-light i {
+  width: 11px;
+  height: 11px;
+}
+.race-caption.start-call {
+  background: #07152cf0;
+  color: #ddff43;
+  border-left-color: #ddff43;
+  padding: 8px 14px;
+}
+@media (max-width: 900px) {
+  .race-caption.start-call,
+  .start-grid.go .grid-light {
+    left: 19%;
+    top: max(19%, 65px);
+  }
 }

@@ -9,6 +9,7 @@ export type DebugCameraMode =
   | 'auto'
   | 'grid'
   | 'reaction'
+  | 'result'
   | 'rear'
   | 'side'
   | 'front'
@@ -178,7 +179,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
         focus.worldPos.z + forward.z * 0.65,
       );
 
-      if (activeAngle !== 'showcase' && camera.view?.enabled) camera.clearViewOffset();
+      if (activeAngle !== 'showcase' && activeAngle !== 'result' && camera.view?.enabled) camera.clearViewOffset();
       if (activeAngle === 'grid') opening = !reducedMotion && elapsedSec > 5.068;
       else if (activeAngle !== 'rear' || elapsedSec >= handoffTime || reducedMotion ||
           Math.abs(freeLookYaw) > 0.0002 || broadcastOverride) opening = false;
@@ -361,6 +362,21 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
             .addScaledVector(forward, close ? -1.28 : 1.3);
           desiredPos.y += close ? 3.63 : 1.24;
           targetFov = close ? 33 : 42;
+          break;
+        }
+        case 'result': {
+          const smile = focus.rank === 1;
+          const settle = shotAge ?? 1;
+          const front = smile ? 0.618 : 0.399;
+          const shift = screenWidth < 840 ? 0 : screenWidth * 0.269;
+          camera.setViewOffset(screenWidth, screenHeight, shift, 0, screenWidth, screenHeight);
+          desiredTarget.copy(focus.worldPos).addScaledVector(forward, 0.1);
+          desiredTarget.y += smile ? 0.972 : 0.867;
+          desiredPos.copy(desiredTarget)
+            .addScaledVector(right, Math.sin(front) * 3.42)
+            .addScaledVector(forward, Math.cos(front) * 3.42);
+          desiredPos.y += smile ? -0.213 : 0.762;
+          targetFov = lerp(33.6, smile ? 36.4 : 34.13, settle);
           break;
         }
         case 'reaction': {

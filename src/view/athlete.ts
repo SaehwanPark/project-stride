@@ -114,7 +114,7 @@ const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | 
 
     const rhythm = rhythmFor(model);
     const expression = createExpression(root, model === 'Aoi', rhythm?.face);
-    const correct = createMuscleKeys(root);
+    const correct = createMuscleKeys(root, model);
     const hair = createHair(root, model);
     const body = createBody(root);
     const corner = createCorner(body);
@@ -146,7 +146,7 @@ const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | 
         const reaction = finish(frame);
         swing(frame, fade);
         contact(frame);
-        correct(expression(frame, wind, force, load, reaction, reply));
+        correct(expression(frame, wind, force, load, reaction, reply), frame, force);
         hair(frame, wind.shelter, force, load.drag);
         probe.update(frame, fade);
       },

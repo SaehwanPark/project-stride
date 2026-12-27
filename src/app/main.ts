@@ -29,7 +29,7 @@ import { FINISH_SECONDS, PHOTO_SECONDS } from '@view/run-out';
 import { createHud } from '@ui/hud';
 import { createResultsOverlay } from '@ui/results';
 import { createStageEditor } from '@ui/stage-editor';
-import { calls, createCommentary, type RaceCall } from '@view/race-calls';
+import { calls, createCommentary, START_CALL_TICK, type RaceCall } from '@view/race-calls';
 import { createReplayCalls } from '@view/replay-calls';
 import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
@@ -67,6 +67,7 @@ const bootstrap = async (): Promise<void> => {
   let activeLoadout = campaign.current.loadout;
   let activeSeed = 20261225;
   let finishTime = 0;
+  let resultAge = 0;
   let gridTime = 0;
   let previewTime = 0;
   let previewPhase = 0;
@@ -178,6 +179,7 @@ const bootstrap = async (): Promise<void> => {
     if (speaking === cue) return;
     speaking = cue;
     caption.textContent = cue ? calls[cue][0] : '';
+    caption.classList.toggle('start-call', cue === 'start' && mode === 'running');
     audio.announce(cue);
   };
   const resetCalls = () => {
@@ -355,15 +357,23 @@ const bootstrap = async (): Promise<void> => {
   const showResults = (): void => {
     if (!lastSummary) return;
     // A mid-replay exit restores the official snapshot, including all seven rivals.
+    const returnTo = mode !== 'broadcast_replay' ? undefined : fullBroadcast ? 'full-replay' : 'replay';
     if (mode === 'broadcast_replay' && raceResult) {
       simState = prevSimState = raceResult;
-      sceneHandle.setCameraAngle('reaction');
     }
     mode = 'finished';
+    resultAge = 0;
     pendingEvents.length = 0;
     sceneHandle.resetEffects();
     syncOverlays();
-    results.show(lastSummary, highlightSeconds, campaign.status(), track.nameKo);
+    results.show(
+      lastSummary,
+      highlightSeconds,
+      campaign.status(),
+      track.nameKo,
+      latestTape?.playerLoadout ?? activeLoadout,
+      returnTo,
+    );
   };
   const finish = createFinishBanner(uiRoot, showResults);
   const syncOverlays = (): void => {
@@ -680,19 +690,26 @@ const bootstrap = async (): Promise<void> => {
       mode === 'running' ? sampleGhostPoseAtTime(campaign.current.ghost, snapshot.elapsedSec) : null;
     const judging = mode === 'finish_review';
     const photo = judging && finishTime < PHOTO_SECONDS;
-    const keepFinish = judging || (mode === 'finished' && finishTime > 0 && simState.raceFinished);
+    const result = mode === 'finished' && simState.raceFinished;
+    // Both replay exits and the live finish lead to the same short moving
+    // portrait. Its clock never changes standings or the recorded race.
+    if (result && !document.hidden) resultAge = Math.min(0.83, resultAge + dt);
+    const settle = reducedMotion ? 1 : resultAge / 0.83;
+    const held = 1 - (1 - settle) ** 3;
+    const portraitTime = (lastSummary?.playerRank === 1 ? 1.028 : 1.365) + held * 0.29;
     const opponent = photo || activeCut?.angle === 'finish_photo'
       ? snapshot.runners.find(r => r.rank === (lastSummary?.playerRank === 1 ? 2 : (lastSummary?.playerRank ?? 2) - 1))
       : undefined;
     sceneHandle.render(snapshot, dt, {
-      coastSeconds: keepFinish ? Math.max(0, finishTime - PHOTO_SECONDS) : 0,
+      coastSeconds: result ? portraitTime : judging ? Math.max(0, finishTime - PHOTO_SECONDS) : 0,
       reducedMotion,
       preparing: mode === 'countdown',
-      snapCamera: snapCamera || cutChanged || mode === 'countdown' || judging,
+      snapCamera: snapCamera || cutChanged || mode === 'countdown' || judging || result,
       rivalId: opponent?.id ?? activeCut?.rivalId ?? null,
-      overrideCameraMode: mode === 'garage' ? 'showcase' : judging ? photo ? 'finish_photo' : 'reaction' : null,
+      overrideCameraMode: result ? 'result' : mode === 'garage' ? 'showcase'
+        : judging ? photo ? 'finish_photo' : 'reaction' : null,
       broadcastAngle: activeCut?.angle ?? null,
-      shotAge: activeCut?.lensStartTick === undefined ? undefined
+      shotAge: result ? held : activeCut?.lensStartTick === undefined ? undefined
         : Math.max(0, snapshot.elapsedSec - activeCut.lensStartTick * SIM_DT),
       focusRunnerId: activeCut?.focusRunnerId ?? null,
       previousRun: ghostPose
@@ -706,7 +723,7 @@ const bootstrap = async (): Promise<void> => {
 
     const player = snapshot.runners.find((r) => r.isPlayer);
     if (mode === 'running') {
-      if (snapshot.tick >= 38) grid.hide();
+      if (snapshot.tick >= START_CALL_TICK) grid.hide();
       hud.update(snapshot, pendingEvents, isTestMode());
       if (player) {
         const sp = poseOverride?.speedMps ?? (player.speed as number);
