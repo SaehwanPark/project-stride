@@ -35,12 +35,25 @@ export const across = (a: SplineSample, b: SplineSample) =>
   project(a, b, a.position, b.position, 'right');
 
 // A shoe can reach past the junction one step before its owner's hips.
-export function pathSample(track: CompiledTrack, id: BranchId, s: number) {
+function roadStation(track: CompiledTrack, id: BranchId, s: number) {
   const branch = track.branches.get(id);
-  if (branch && s < 0) return sampleTrackAt(track, MAIN_BRANCH_ID, branch.forkS + s);
+  if (branch && s < 0) return { id: MAIN_BRANCH_ID, s: branch.forkS + s };
   if (branch && s > branch.length)
-    return sampleTrackAt(track, MAIN_BRANCH_ID, s - branch.length + branch.mergeS);
-  return sampleTrackAt(track, id, s);
+    return { id: MAIN_BRANCH_ID, s: s - branch.length + branch.mergeS };
+  return { id, s };
+}
+
+export function pathSample(track: CompiledTrack, id: BranchId, s: number) {
+  const road = roadStation(track, id, s);
+  return sampleTrackAt(track, road.id, road.s);
+}
+
+// Stair distances are local to the road the foot is about to touch.
+export function footPath(track: CompiledTrack, id: BranchId, s: number) {
+  const road = roadStation(track, id, s);
+  const lane = track.branches.get(road.id)?.samples ?? track.samples;
+  const target = sampleTrackAt(track, road.id, road.s);
+  return { lane, target, branchId: road.id };
 }
 
 export function predict(track: CompiledTrack, r: RunnerState, time: number, d: number) {

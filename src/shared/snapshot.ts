@@ -26,6 +26,13 @@ export interface FinishEntry {
   readonly stridePhase: Radians;
 }
 
+/** A landing station belongs to the road under the foot, which may be past a merge. */
+export interface TreadGoal {
+  readonly branchId: BranchId;
+  readonly halfCycle: number;
+  readonly s: Meters;
+}
+
 export interface RunnerSnapshot {
   readonly shoeId: ShoeId;
   readonly style: TuningLoadout['style'];
@@ -38,6 +45,7 @@ export interface RunnerSnapshot {
   readonly s: Meters;
   /** Additional distance along a separating branch for the displayed stride. */
   readonly pathOffset?: Meters;
+  readonly treadGoal?: TreadGoal;
   readonly d: Meters;
   readonly branchId: BranchId;
   readonly progress01: Ratio01;

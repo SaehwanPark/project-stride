@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { placement } from '@sim/physics/foot-placement';
+import { MAIN_BRANCH_ID } from '@shared/branded';
 import { parseStageDefinition, type InputFrame, type RunnerId } from '@shared/index';
 import {
   compileTrack,
@@ -33,6 +35,24 @@ describe.each(['coastal-shrine', 'sunset-harbor'])('Tier 1 — %s routes', (id) 
     expect(track.surfaceBreakdown.turf).toBeGreaterThan(0);
     expect(track.surfaceBreakdown.shallow_water).toBeGreaterThan(0);
     expect(track.surfaceBreakdown.stairs).toBeGreaterThan(0);
+  });
+
+  it('keeps a straddling stride on the same landing before and after a junction', () => {
+    if (!parsed.ok) throw new Error(parsed.error.message);
+    const track = compileTrack(parsed.value);
+    for (const branch of track.branchList) {
+      for (const [local, main] of [
+        [-0.42, branch.forkS - 0.42],
+        [branch.length + 0.36, branch.mergeS + 0.36],
+      ] as const) {
+        const foot = placement(track, branch.id, local);
+        const road = placement(track, MAIN_BRANCH_ID, main);
+        expect(foot.landing.position.x).toBeCloseTo(road.landing.position.x, 6);
+        expect(foot.landing.position.y).toBeCloseTo(road.landing.position.y, 6);
+        expect(foot.landing.position.z).toBeCloseTo(road.landing.position.z, 6);
+        expect(Math.abs(foot.advance)).toBeLessThan(0.24);
+      }
+    }
   });
 
   it('completes main route and every shortcut branch with zero stuck/NaN states', async () => {

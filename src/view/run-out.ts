@@ -4,7 +4,7 @@ import { headingYawFromForward, type CompiledTrack } from '@sim/track-math';
 import { interpolateSampleAtS, trackToWorldPos } from '@sim/track-sampling';
 import { computeBlendedStrideMeta, SIM_DT } from '@sim/index';
 
-import { lead } from './athlete-stairs';
+import { lead } from '@sim/physics/foot-placement';
 import {
   acrossAt,
   coastPaths,
@@ -126,6 +126,7 @@ function advance(
     afterLineSec: s < 0 ? undefined : Math.max(0, age),
     breathCount: r.breathCount + seconds * 1.7,
     lastContact: undefined,
+    treadGoal: undefined,
     locomotion: { tag: 'cruising' },
     aero: { tag: 'clean_air' },
   };

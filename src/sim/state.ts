@@ -18,7 +18,7 @@ import type {
   SurfaceType,
   Vec3,
 } from '@shared/index';
-import type { FinishEntry } from '@shared/snapshot';
+import type { FinishEntry, TreadGoal } from '@shared/snapshot';
 import type { PrngState } from './prng';
 
 export interface OccupiedLine {
@@ -42,6 +42,7 @@ export interface RunnerState {
   readonly d: Meters;
   /** Actual path while making room for a nearby runner. */
   readonly avoidance?: OccupiedLine;
+  readonly treadGoal?: TreadGoal;
   readonly branchId: BranchId;
   readonly lap: number;
   readonly speed: MetersPerSec;

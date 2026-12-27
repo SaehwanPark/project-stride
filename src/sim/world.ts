@@ -372,6 +372,7 @@ export const buildWorldSnapshot = (
       accentHex: r.accentHex,
       s: r.s,
       pathOffset: r.avoidance?.offset,
+      treadGoal: r.treadGoal,
       d: r.avoidance?.d ?? r.d,
       branchId: r.branchId,
       progress01: clampRatio01(currMainS / Math.max(1, totalCourseLen)),

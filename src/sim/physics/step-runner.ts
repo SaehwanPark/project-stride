@@ -1,8 +1,9 @@
 import { floorContact, floorSurface } from '../ground';
-import { FORK_FRACTION, stairLanding, treadPoint } from '../tread';
+import { FORK_FRACTION, treadPoint } from '../tread';
 import { BONK_TICKS, SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared/index';
 import type { PassingLine } from './passing-line';
-import { pathSample } from './passing-path';
+import { footPath } from './passing-path';
+import { placement, planTread } from './foot-placement';
 import { stepDraft } from './drafting';
 import {
   asBranchId,
@@ -443,7 +444,7 @@ export const stepRunner = (
 
   const avoidance = ctx.lane?.tag === 'yield' ? ctx.lane.line : undefined;
   const placed = nextS + (avoidance?.offset ?? 0);
-  const nextSample = pathSample(track, nextBranchId, placed);
+  const { lane: bodyLane, target: nextSample } = footPath(track, nextBranchId, placed);
   const occupied = avoidance?.d ?? nextD;
   const worldPos = trackToWorldPos(nextSample, occupied);
 
@@ -459,6 +460,9 @@ export const stepRunner = (
   const stridePhase =
     (runner.stridePhase as number) + strideMeta.cyclesPerSec * Math.PI * 2 * SIM_DT;
   const footstepHalfCycle = Math.floor(stridePhase / Math.PI);
+  const treadGoal = planTread(
+    track, nextBranchId, placed, stridePhase, strideMeta.strideLen, runner.treadGoal,
+  );
   let lastContact = runner.lastContact;
   // Phase zero is the leading foot pushing against the starting line.
   const launch = tick === 1 && speed > 0;
@@ -475,11 +479,9 @@ export const stepRunner = (
     const beyond = placed + reach - track.totalLength;
     const onRunOut = nextBranchId === MAIN_BRANCH_ID && track.laps === 1 &&
       track.serviceRoad.length > 0 && beyond > 0;
-    const lane = onRunOut ? track.serviceRoad : track.branches.get(nextBranchId)?.samples ?? track.samples;
-    const target = onRunOut
-      ? interpolateSampleAtS(lane, beyond)
-      : pathSample(track, nextBranchId, placed + reach);
-    const landing = target.surface === 'stairs' ? stairLanding(lane, target) : target;
+    const { lane, landing } = onRunOut
+      ? { lane: track.serviceRoad, landing: interpolateSampleAtS(track.serviceRoad, beyond) }
+      : placement(track, nextBranchId, placed + reach, treadGoal);
     const lateral = occupied + side * width;
     const toe = landing.surface === 'stairs'
       ? treadPoint(lane, landing, lateral)
@@ -528,7 +530,7 @@ export const stepRunner = (
 
   const groundHeight =
     ctx.groundHeightOverride ?? (nextSample.surface === 'stairs'
-      ? treadPoint(track.branches.get(nextBranchId)?.samples ?? track.samples, nextSample, occupied).y
+      ? treadPoint(bodyLane, nextSample, occupied).y
       : worldPos.y);
 
   return {
@@ -537,6 +539,7 @@ export const stepRunner = (
       s: asMeters(nextS),
       d: asMeters(nextD),
       avoidance,
+      treadGoal,
       branchId: nextBranchId,
       lap: nextLap,
       speed: asMps(speed),

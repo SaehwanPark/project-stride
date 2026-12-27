@@ -1,0 +1,661 @@
+{
+  "description": "Games from S33 and S31, 60 Hz each. Maxima [cm, tick, number]. Minimum clearance uses both shoes and all rendered actors. Occlusion in 512 × 288 player masks only.",
+  "runs": {
+    "win": {
+      "raceTicks": 4035,
+      "preFinishActorFrames": 32279,
+      "plants": 8157,
+      "drift": [
+        0.9548,
+        3714,
+        8
+      ],
+      "supportClearance": [
+        0.1803,
+        2164,
+        6
+      ],
+      "minClearance": [
+        0.1797,
+        2097,
+        7
+      ],
+      "missing": 0,
+      "buried": 0,
+      "closePairs": 8136,
+      "afterFinish": 0,
+      "contacts": 0
+    },
+    "turn": {
+      "raceTicks": 4566,
+      "preFinishActorFrames": 35085,
+      "plants": 8880,
+      "drift": [
+        0.5463,
+        1571,
+        5
+      ],
+      "supportClearance": [
+        0.1803,
+        2081,
+        3
+      ],
+      "minClearance": [
+        0.1787,
+        2133,
+        2
+      ],
+      "missing": 0,
+      "buried": 0,
+      "closePairs": 8654,
+      "afterFinish": 65,
+      "contacts": 0
+    },
+    "sky24": {
+      "raceTicks": 3877,
+      "preFinishActorFrames": 31015,
+      "plants": 7769,
+      "drift": [
+        1.4915,
+        1201,
+        6
+      ],
+      "supportClearance": [
+        0.1802,
+        2013,
+        3
+      ],
+      "minClearance": [
+        0.177,
+        3132,
+        2
+      ],
+      "missing": 0,
+      "buried": 0,
+      "closePairs": 6690,
+      "afterFinish": 0,
+      "contacts": 0
+    }
+  },
+  "cycles": {
+    "01": {
+      "front": 4.5562,
+      "side": 5.905,
+      "back": 4.6877
+    },
+    "02": {
+      "front": 5.2111,
+      "side": 5.6624,
+      "back": 5.2218
+    },
+    "03": {
+      "front": 4.6838,
+      "side": 5.0643,
+      "back": 4.8925
+    },
+    "04": {
+      "front": 3.9949,
+      "side": 4.8042,
+      "back": 4.6298
+    },
+    "05": {
+      "front": 4.0195,
+      "side": 4.0942,
+      "back": 4.0854
+    },
+    "06": {
+      "front": 5.1398,
+      "side": 6.1316,
+      "back": 5.188
+    },
+    "07": {
+      "front": 4.8305,
+      "side": 4.6902,
+      "back": 4.7492
+    },
+    "08": {
+      "front": 5.3009,
+      "side": 6.1785,
+      "back": 5.4384
+    }
+  },
+  "resample": {
+    "sky24-2625-up": {
+      "changes": 2211,
+      "supports": 666,
+      "ankle": [
+        15.6575,
+        2903.25,
+        8
+      ],
+      "knee": [
+        9.731,
+        3091.75,
+        8
+      ],
+      "hip": [
+        3.606,
+        3073.25,
+        8
+      ],
+      "rise": [
+        3.5973,
+        3073.25,
+        8
+      ],
+      "drift": [
+        1.4742,
+        2707,
+        1
+      ],
+      "failures": 0
+    },
+    "sky24-2625-else": {
+      "changes": 13501,
+      "supports": 3801,
+      "ankle": [
+        17.3843,
+        2670.5,
+        8
+      ],
+      "knee": [
+        12.6137,
+        2674,
+        8
+      ],
+      "hip": [
+        2.3373,
+        3000.25,
+        5
+      ],
+      "rise": [
+        1.9761,
+        2657.5,
+        2
+      ],
+      "drift": [
+        0.5109,
+        2980,
+        5
+      ],
+      "failures": 0
+    },
+    "sky24-767-up": {
+      "changes": 15480,
+      "supports": 4222,
+      "ankle": [
+        16.3486,
+        885.5,
+        5
+      ],
+      "knee": [
+        14.4383,
+        885.75,
+        5
+      ],
+      "hip": [
+        3.5742,
+        886.75,
+        5
+      ],
+      "rise": [
+        3.4896,
+        907.5,
+        7
+      ],
+      "drift": [
+        1.5328,
+        1055.75,
+        6
+      ],
+      "failures": 0
+    },
+    "sky24-767-else": {
+      "changes": 3432,
+      "supports": 819,
+      "ankle": [
+        11.6721,
+        1355.25,
+        2
+      ],
+      "knee": [
+        9.6399,
+        829.75,
+        7
+      ],
+      "hip": [
+        2.5206,
+        853.25,
+        5
+      ],
+      "rise": [
+        2.0124,
+        782.25,
+        2
+      ],
+      "drift": [
+        0.5015,
+        846.25,
+        5
+      ],
+      "failures": 0
+    },
+    "turn-3221-down": {
+      "changes": 18616,
+      "supports": 4827,
+      "ankle": [
+        12.6168,
+        3596.25,
+        7
+      ],
+      "knee": [
+        13.8272,
+        3858.25,
+        2
+      ],
+      "hip": [
+        3.4048,
+        3735,
+        6
+      ],
+      "rise": [
+        2.7641,
+        3735,
+        6
+      ],
+      "drift": [
+        0.283,
+        3447.25,
+        5
+      ],
+      "failures": 0
+    },
+    "turn-3221-else": {
+      "changes": 10472,
+      "supports": 2710,
+      "ankle": [
+        16.3959,
+        3269.25,
+        6
+      ],
+      "knee": [
+        12.2189,
+        3226,
+        2
+      ],
+      "hip": [
+        2.2605,
+        3999.25,
+        8
+      ],
+      "rise": [
+        1.9631,
+        4071.5,
+        5
+      ],
+      "drift": [
+        0.3312,
+        3273.75,
+        5
+      ],
+      "failures": 0
+    },
+    "win-3142-down": {
+      "changes": 17260,
+      "supports": 4386,
+      "ankle": [
+        13.4827,
+        3640.25,
+        7
+      ],
+      "knee": [
+        13.0563,
+        3726,
+        6
+      ],
+      "hip": [
+        3.2882,
+        3723.5,
+        6
+      ],
+      "rise": [
+        2.7646,
+        3653.25,
+        6
+      ],
+      "drift": [
+        1.4887,
+        3714.5,
+        8
+      ],
+      "failures": 0
+    },
+    "win-3142-else": {
+      "changes": 10580,
+      "supports": 2696,
+      "ankle": [
+        16.3812,
+        3277.25,
+        8
+      ],
+      "knee": [
+        11.1834,
+        3183.75,
+        8
+      ],
+      "hip": [
+        2.2657,
+        3931.25,
+        2
+      ],
+      "rise": [
+        1.9982,
+        3990.5,
+        4
+      ],
+      "drift": [
+        0.4412,
+        3157.5,
+        7
+      ],
+      "failures": 0
+    }
+  },
+  "visibility": {
+    "press34-sky24": {
+      "frames": 134,
+      "ticks": [
+        1465,
+        1598
+      ],
+      "playerMin": [
+        1,
+        1,
+        1
+      ],
+      "allEight": 0
+    },
+    "press34-turn": {
+      "frames": 134,
+      "ticks": [
+        631,
+        764
+      ],
+      "playerMin": [
+        1,
+        1,
+        1
+      ],
+      "allEight": 0
+    },
+    "press34-win": {
+      "frames": 118,
+      "ticks": [
+        2,
+        119
+      ],
+      "playerMin": [
+        1,
+        1,
+        1
+      ],
+      "allEight": 59
+    },
+    "bound34-airloss": {
+      "frames": 44,
+      "ticks": [
+        1622,
+        1665
+      ],
+      "playerMin": [
+        1,
+        1,
+        1
+      ],
+      "aoiMin": [
+        1,
+        1,
+        1
+      ]
+    },
+    "bound34-airmirror": {
+      "frames": 44,
+      "ticks": [
+        1535,
+        1578
+      ],
+      "playerMin": [
+        1,
+        1,
+        1
+      ],
+      "aoiMin": [
+        1,
+        1,
+        1
+      ]
+    },
+    "bound34-airwin": {
+      "frames": 44,
+      "ticks": [
+        1535,
+        1578
+      ],
+      "playerMin": [
+        1,
+        1,
+        1
+      ],
+      "aoiMin": [
+        1,
+        1,
+        1
+      ]
+    },
+    "bound34-loss": {
+      "frames": 44,
+      "ticks": [
+        1622,
+        1665
+      ],
+      "playerMin": [
+        1,
+        1,
+        1
+      ],
+      "aoiMin": [
+        1,
+        1,
+        1
+      ]
+    },
+    "bound34-mirror": {
+      "frames": 44,
+      "ticks": [
+        1535,
+        1578
+      ],
+      "playerMin": [
+        1,
+        1,
+        1
+      ],
+      "aoiMin": [
+        1,
+        1,
+        1
+      ]
+    },
+    "bound34-win": {
+      "frames": 44,
+      "ticks": [
+        1535,
+        1578
+      ],
+      "playerMin": [
+        1,
+        1,
+        1
+      ],
+      "aoiMin": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "selfContact": {
+    "grid-0-1": 0,
+    "win-0-1": 0,
+    "win-1491-1": 0,
+    "win-340-1": 0
+  },
+  "hair": {
+    "grid-0": {
+      "frames": 53,
+      "parts": [
+        37,
+        29,
+        22,
+        24,
+        84,
+        27,
+        40,
+        32
+      ],
+      "loose": 0
+    },
+    "turn-632": {
+      "frames": 44,
+      "parts": [
+        37,
+        29,
+        22,
+        24,
+        84,
+        27,
+        40,
+        32
+      ],
+      "loose": 0
+    },
+    "win-0": {
+      "frames": 51,
+      "parts": [
+        37,
+        29,
+        22,
+        24,
+        84,
+        27,
+        40,
+        32
+      ],
+      "loose": 0
+    },
+    "win-1495": {
+      "frames": 87,
+      "parts": [
+        37,
+        29,
+        22,
+        24,
+        84,
+        27,
+        40,
+        32
+      ],
+      "loose": 0
+    }
+  },
+  "unlabelled": [
+    {
+      "guess": "last_spurt",
+      "source": "burn",
+      "goal": "last_spurt",
+      "from": 392,
+      "camera": "across"
+    },
+    {
+      "guess": "cruising",
+      "source": "cruise",
+      "goal": "cruising",
+      "from": 515,
+      "camera": "frontR"
+    },
+    {
+      "guess": "bonk",
+      "source": "burn",
+      "goal": "bonk",
+      "from": 681,
+      "camera": "back"
+    },
+    {
+      "guess": "cruising",
+      "source": "cruise",
+      "goal": "cruising",
+      "from": 394,
+      "camera": "across"
+    },
+    {
+      "guess": "zone",
+      "source": "win",
+      "goal": "zone",
+      "from": 1645,
+      "camera": "across"
+    },
+    {
+      "guess": "cruising",
+      "source": "cruise",
+      "goal": "cruising",
+      "from": 260,
+      "camera": "back"
+    },
+    {
+      "guess": "zone",
+      "source": "win",
+      "goal": "zone",
+      "from": 1600,
+      "camera": "back"
+    },
+    {
+      "guess": "last_spurt",
+      "source": "burn",
+      "goal": "last_spurt",
+      "from": 274,
+      "camera": "back"
+    },
+    {
+      "guess": "zone",
+      "source": "win",
+      "goal": "zone",
+      "from": 1693,
+      "camera": "frontR"
+    },
+    {
+      "guess": "bonk",
+      "source": "burn",
+      "goal": "bonk",
+      "from": 731,
+      "camera": "across"
+    },
+    {
+      "guess": "bonk",
+      "source": "burn",
+      "goal": "bonk",
+      "from": 768,
+      "camera": "frontR"
+    },
+    {
+      "guess": "last_spurt",
+      "source": "burn",
+      "goal": "last_spurt",
+      "from": 483,
+      "camera": "frontR"
+    }
+  ],
+  "regression": {
+    "runs": 25,
+    "sameAsBeforeStepSeven": true
+  }
+}

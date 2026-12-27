@@ -689,8 +689,12 @@ const bootstrap = async (): Promise<void> => {
                   // A new lap or a branch transition resets the spline coordinate.
                   s: cr.branchId === pr.branchId && Math.abs(cr.s - pr.s) < 6
                     ? asMeters(lerpNum(pr.s, cr.s, alpha)) : cr.s,
-                  // Use the occupied line on both sides of an interpolated frame.
-                  pathOffset: asMeters(lerpNum(pr.avoidance?.offset ?? 0, cr.pathOffset ?? 0, alpha)),
+                  // At a merge the new station is already a full tick ahead. Subtract
+                  // the untravelled fraction before predicting the landing tread.
+                  pathOffset: asMeters(
+                    lerpNum(pr.avoidance?.offset ?? 0, cr.pathOffset ?? 0, alpha) -
+                    (cr.branchId !== pr.branchId || cr.lap !== pr.lap ? cr.speed * SIM_DT * (1 - alpha) : 0),
+                  ),
                   d: asMeters(lerpNum(pr.avoidance?.d ?? pr.d, cr.d, alpha)),
                   worldPos: {
                     x: lerpNum(pr.worldPos.x, cr.worldPos.x, alpha),
