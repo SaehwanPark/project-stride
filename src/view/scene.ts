@@ -9,6 +9,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import type { CameraCutAngle, WorldSnapshot } from '@shared/index';
 import { sampleTrackAt, type CompiledTrack } from '@sim/track-math';
 import { createCameraRig, type DebugCameraMode } from './camera-rig';
+import { BAY_LAYER } from './bay-reflection';
 import { createEnvironmentFx, type EnvironmentFxHandle } from './environment-fx';
 import { athleteSky } from './athlete-paint';
 import { updateSharedMToonLighting } from './mtoon-materials';
@@ -124,6 +125,7 @@ export const createBasicScene = (
   rimLight.position.set(-120, 80, 140);
   scene.add(rimLight);
   scene.add(rimLight.target);
+  for (const light of [hemi, sun, rimLight]) light.layers.enable(BAY_LAYER);
 
   // Resolve thin lashes and facial line work before the depth-of-field pass.
   // Native high-DPI views already have enough coverage.
@@ -336,6 +338,7 @@ export const createBasicScene = (
             (isZone ? 0.65 : isSpurt ? 0.44 : activeAngle === 'side_profile' ? 0.24 : 0.28);
       const vignette = isZone ? 0.26 : activeAngle === 'showcase' ? 0.15 : 0.12;
 
+      envFx.reflect(renderer, scene, cameraRig.camera);
       trackHandle.reflect(renderer, scene, cameraRig.camera, focus);
       postFx.renderSceneAndFx(renderer, scene, cameraRig.camera, composer.readBuffer, {
         focusDist,

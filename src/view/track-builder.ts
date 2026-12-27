@@ -1,4 +1,5 @@
 import { batchScenery, disposeScenery } from './static-scenery';
+import { includeInBay, SEA_LEVEL } from './bay-reflection';
 import { buildHarbor } from './harbor';
 import { createScoreboard } from './scoreboard';
 import { metersLeft } from './race-calls';
@@ -636,12 +637,6 @@ const buildLushForestTunnel = (
 const buildSculptedIslands = (group: THREE.Group, foliage: FoliageCardAssets): void => {
   const rng = createViewRng(5512);
   const sandMat = createAnimeToonMaterial(0xf5dfad);
-  const foamMat = new THREE.MeshBasicMaterial({
-    color: 0xe6f8ff,
-    transparent: true,
-    opacity: 0.78,
-    depthWrite: false,
-  });
   const cedarMat = createFoliageMaterial(0x88e662, 0x329e4c, 0x1d5f42);
   const trunkMat = createAnimeToonMaterial(0x593d2e);
   const cliffMat = createAnimeToonMaterial(0x7e8899);
@@ -701,14 +696,6 @@ const buildSculptedIslands = (group: THREE.Group, foliage: FoliageCardAssets): v
     );
     shore.position.set(cx, -3.5, cz);
     group.add(shore);
-
-    const foam = new THREE.Mesh(
-      new THREE.RingGeometry(radius * 0.98, radius * 1.14, 36),
-      foamMat,
-    );
-    foam.rotation.x = -Math.PI / 2;
-    foam.position.set(cx, -3.62, cz);
-    group.add(foam);
 
     // Painterly alpha-cutout card cluster trees
     const treeCount = Math.min(28, Math.floor(radius * 0.36));
@@ -819,11 +806,6 @@ const buildSculptedIslands = (group: THREE.Group, foliage: FoliageCardAssets): v
     moss.position.set(x, h * 0.45 - 2.0, z);
     moss.scale.set(1.12, 0.35, 1.0);
     group.add(moss);
-
-    const foam = new THREE.Mesh(new THREE.RingGeometry(r * 0.9, r * 1.24, 28), foamMat);
-    foam.rotation.x = -Math.PI / 2;
-    foam.position.set(x, -3.62, z);
-    group.add(foam);
   }
 };
 
@@ -1257,11 +1239,10 @@ export const buildTrackWorld = (
       const sample = sampleTrackAtNormalizedT(track, anchor.branchId, anchor.t);
       const clone = tpl.clone(true);
 
-      let sinkY = 0;
-      if (anchor.kind === 'bridge_pillar') {
-        const maxY = templateMaxY.get('bridge_pillar') ?? 26.0;
-        sinkY = -maxY * anchor.scale - 1.65;
-      }
+      const pillarHeight = anchor.kind === 'bridge_pillar'
+        ? (templateMaxY.get('bridge_pillar') ?? 26.0) * anchor.scale
+        : 0;
+      const sinkY = pillarHeight > 0 ? -pillarHeight - 1.65 : 0;
 
       const mat = createPropPlacementMatrix(
         sample,
@@ -1271,6 +1252,12 @@ export const buildTrackWorld = (
         sinkY,
       );
       clone.applyMatrix4(mat);
+      if (pillarHeight > 0) {
+        // Stretch down only. The crown must stay inside the deck even at low tide.
+        const lift = Math.max(0, clone.position.y - SEA_LEVEL + 1.4);
+        clone.position.y -= lift;
+        clone.scale.y *= (pillarHeight + lift) / pillarHeight;
+      }
       propGroup.add(clone);
 
       const yaw = Math.atan2(sample.forward.x, sample.forward.z) + (anchor.yawOffset as number);
@@ -1536,6 +1523,7 @@ export const buildTrackWorld = (
     batchScenery(group, foliage.clusterGeo);
     group.traverse((part) => {
       if (part.userData.baseRotY !== undefined) return;
+      if (track.biome !== 'test_oval') includeInBay(part);
       part.matrixAutoUpdate = false;
       part.matrixWorldAutoUpdate = false;
     });

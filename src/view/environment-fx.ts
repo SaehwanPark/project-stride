@@ -1,4 +1,6 @@
 import type { StageDefinition } from '@shared/index';
+import { createSea } from './sea';
+import { BAY_LAYER } from './bay-reflection';
 import { createSky } from './sky';
 import { buildDriftingPetals } from './petals';
 import { disposeScenery } from './static-scenery';
@@ -7,107 +9,9 @@ import * as THREE from 'three';
 export interface EnvironmentFxHandle {
   readonly group: THREE.Group;
   update(elapsedSec: number, cameraPos: THREE.Vector3): void;
+  reflect(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void;
   dispose(): void;
 }
-
-const OCEAN_VERT = /* glsl */ `
-  uniform float uTime;
-  varying vec3 vWorldPos;
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    vec3 p = position;
-    float w1 = sin(p.x * 0.025 + uTime * 1.2) * 0.42;
-    float w2 = cos(p.y * 0.031 - uTime * 0.92) * 0.34;
-    p.z += w1 + w2;
-    vec4 wp = modelMatrix * vec4(p, 1.0);
-    vWorldPos = wp.xyz;
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`;
-
-// True linear-space tropical coastal ocean with elongated crisp sun sparkle glints (NO polka dots!)
-const OCEAN_FRAG = /* glsl */ `
-  uniform float uTime;
-  uniform vec3 uSunDir;
-  varying vec3 vWorldPos;
-  varying vec2 vUv;
-
-  vec3 toLin(vec3 srgb) {
-    return pow(max(srgb, vec3(0.0)), vec3(2.2));
-  }
-
-  float waveStripes(vec2 p, float t) {
-    float a = sin(p.y * 0.22 + t * 1.6 + sin(p.x * 0.07 + t * 0.5) * 1.4) * 0.5 + 0.5;
-    float b = sin((p.y * 0.48 - p.x * 0.11) - t * 2.1 + cos(p.x * 0.14)) * 0.5 + 0.5;
-    float c = sin(p.x * 0.16 + p.y * 0.35 + t * 1.3) * 0.5 + 0.5;
-    return a * 0.46 + b * 0.36 + c * 0.18;
-  }
-
-  void main() {
-    vec2 wp = vWorldPos.xz;
-    vec3 viewDir = normalize(cameraPosition - vWorldPos);
-    float dist = length(cameraPosition - vWorldPos);
-
-    float wave = waveStripes(wp, uTime);
-    float fineWave = waveStripes(wp * 2.7 + vec2(11.4, 5.7), -uTime * 1.35);
-
-    vec3 deepSea = toLin(vec3(0.02, 0.28, 0.62));
-    vec3 midSapphire = toLin(vec3(0.04, 0.52, 0.80));
-    vec3 shallowTurquoise = toLin(vec3(0.08, 0.74, 0.84));
-    vec3 crestFoam = toLin(vec3(0.84, 0.96, 1.00));
-
-    #ifdef DUSK
-      deepSea = toLin(vec3(.09,.11,.32));
-      midSapphire = toLin(vec3(.13,.28,.52));
-      shallowTurquoise = toLin(vec3(.35,.47,.69));
-      crestFoam = toLin(vec3(1.,.80,.65));
-    #endif
-    float coastal = 1. - smoothstep(75.0, 560.0, dist);
-    vec3 baseCol = mix(deepSea, midSapphire, coastal * 0.65 + wave * 0.35);
-    baseCol = mix(baseCol, shallowTurquoise, smoothstep(0.38, 0.82, coastal * 0.7 + fineWave * 0.3) * 0.52);
-
-    // Subtle crisp stylized wave crest lines (never giant blurry dots!)
-    float foamLine = smoothstep(0.84, 0.93, wave * 0.65 + fineWave * 0.35);
-    baseCol = mix(baseCol, crestFoam, foamLine * 0.42);
-
-    vec3 n = normalize(vec3(
-      sin(wp.x * 0.32 + uTime * 2.2) * 0.08,
-      1.0,
-      cos(wp.y * 0.42 - uTime * 2.0) * 0.14
-    ));
-
-    // Sky reflection fresnel
-    float fresnel = pow(1.0 - max(dot(viewDir, n), 0.0), 3.4);
-    #ifdef DUSK
-      vec3 horizon = toLin(vec3(.98,.47,.47));
-      baseCol = mix(baseCol, horizon, fresnel * (.31 + .28 * wave));
-    #else
-      vec3 horizon = toLin(vec3(.72,.91,1.));
-      baseCol = mix(baseCol, toLin(vec3(0.58, 0.84, 1.00)), fresnel * 0.46);
-    #endif
-
-    // Delicate elongated anime sun sparkle path
-    vec3 halfVec = normalize(normalize(uSunDir) + viewDir);
-    float ndh = max(dot(n, halfVec), 0.0);
-    float glintMask = smoothstep(0.68, 0.92, sin(wp.x * 0.72 + wp.y * 1.9 + uTime * 3.8) * 0.5 + 0.5);
-    float specPath = pow(ndh, 52.0) * 0.65 + smoothstep(0.975, 0.996, ndh) * glintMask * 1.35;
-    #ifdef DUSK
-      float blaze = max(dot(normalize(-viewDir.xz), normalize(uSunDir.xz)), 0.);
-      float stripe = smoothstep(.45,.77, wave * .6 + fineWave * .4);
-      baseCol += vec3(1.,.39,.09) * (pow(blaze, 28.) * .23 + pow(blaze, 135.) * stripe * 1.6);
-      baseCol += vec3(1.,.73,.34) * specPath;
-    #else
-      baseCol += toLin(vec3(1.0, 0.97, 0.86)) * specPath;
-    #endif
-
-    // Atmospheric horizon blend matching the sky gradient
-    float fogFactor = smoothstep(460.0, 1280.0, dist);
-    baseCol = mix(baseCol, horizon, fogFactor * 0.86);
-
-    gl_FragColor = vec4(baseCol, 0.98);
-  }
-`;
 
 const buildCoastalSailboats = (): {
   group: THREE.Group;
@@ -121,16 +25,16 @@ const buildCoastalSailboats = (): {
   const boats: { pivot: THREE.Group; baseY: number; phase: number }[] = [];
   const placements: readonly [number, number, number, number][] = [
     [-210, -280, 1.4, 0.8],
-    [130, -340, 1.3, 2.2],
+    [120, -324, 1.3, 2.2],
     [410, -140, 1.6, 3.8],
-    [420, -380, 1.5, 1.4],
+    [382, -438, 1.5, 1.4],
     [-160, 20, 1.25, 0.4],
     [220, 240, 1.5, 2.9],
   ];
 
   placements.forEach(([x, z, scale, yaw], idx) => {
     const boat = new THREE.Group();
-    boat.position.set(x, -3.1, z);
+    boat.position.set(x, -4.04, z);
     boat.rotation.y = yaw;
     boat.scale.setScalar(scale);
 
@@ -155,7 +59,7 @@ const buildCoastalSailboats = (): {
 
     boat.add(hull, stripe, mast, mainSail, jibSail);
     group.add(boat);
-    boats.push({ pivot: boat, baseY: -3.1, phase: idx * 1.3 });
+    boats.push({ pivot: boat, baseY: -4.04, phase: idx * 1.3 });
   });
 
   return {
@@ -180,30 +84,12 @@ export const createEnvironmentFx = (
   const sky = createSky(sunDirNorm, dusk);
   group.add(sky.mesh);
 
-  let oceanMesh: THREE.Mesh | null = null;
-  let oceanMat: THREE.ShaderMaterial | null = null;
-  let oceanGeo: THREE.PlaneGeometry | null = null;
-  let sailboats: ReturnType<typeof buildCoastalSailboats> | null = null;
-  if (biome !== 'test_oval') {
-    oceanGeo = new THREE.PlaneGeometry(2600, 2600, 72, 72);
-    oceanMat = new THREE.ShaderMaterial({
-      vertexShader: OCEAN_VERT,
-      fragmentShader: OCEAN_FRAG,
-      defines: dusk ? { DUSK: 1 } : {},
-      uniforms: {
-        uTime: { value: 0 },
-        uSunDir: { value: sunDirNorm },
-      },
-      transparent: true,
-    });
-    oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
-    oceanMesh.rotation.x = -Math.PI / 2;
-    oceanMesh.position.y = -3.8;
-    group.add(oceanMesh);
-  }
-  if (!dusk && oceanMesh) {
-    sailboats = buildCoastalSailboats();
+  const sea = biome === 'test_oval' ? null : createSea(sunDirNorm, dusk);
+  if (sea) group.add(sea.mesh);
+  const sailboats = sea && !dusk ? buildCoastalSailboats() : null;
+  if (sailboats) {
     group.add(sailboats.group);
+    sailboats.group.traverse((item) => item.layers.enable(BAY_LAYER));
   }
 
   const petals = dusk ? null : buildDriftingPetals();
@@ -211,15 +97,17 @@ export const createEnvironmentFx = (
 
   return {
     group,
+    reflect(renderer, scene, camera) {
+      sea?.reflect(renderer, scene, camera);
+    },
     update(elapsedSec, cameraPos) {
       sky.update(elapsedSec, cameraPos);
-      if (oceanMat) {
-        oceanMat.uniforms.uTime!.value = elapsedSec;
-      }
+      sea?.update(elapsedSec);
       sailboats?.update(elapsedSec);
       petals?.update(elapsedSec, cameraPos);
     },
     dispose() {
+      sea?.dispose();
       sky.dispose();
       disposeScenery(group);
     },
