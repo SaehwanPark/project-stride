@@ -13,6 +13,8 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 
 ## 01 한이솔
 
+- [S53](../../docs/review/S53.md) 01의 [눈꺼풀](01/eyes.py)과 [구강](01/smile.py)을 [표정 제어](../../src/view/isol-expression.ts)에 연결한다. Ease·Set·Drain은 휴식·집중·탈진, Inhale은 호흡, Win은 입꼬리, OpenLips는 턱축, MouthDepth는 구강 안쪽이다. Blink는 Blender에서 양쪽을 함께 볼 때만 사용한다. 게임에서는 BlinkL/R·CheekL/R의 곱으로 SquintL/R를 걸고 열린 웃음에서 Grin과 Teeth를 올린다. 셋을 같이 확인할 때 Blink를 0으로 둔다.
+
 [runner.blend](01/runner.blend)에서 원본 크기, 표정과 스키닝을 수정한다. 아래 명령은 해당 파일과 [배포 GLB](../../public/assets/characters/01.glb)를 다시 만든다. Blender에서 직접 편집한 부분은 재생성 전에 별도 저장한다. Blender 5.3.1, 프로젝트 루트 기준이다.
 
 ```sh
