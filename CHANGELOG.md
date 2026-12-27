@@ -43,15 +43,15 @@
 
 ## [0.44.0] - 2026-12-27
 
-- **S37 · 단독 결승 직선의 마지막 질주** (#93) [해안 하이라이트](docs/review/s37/last-drive.mp4)에서 결승선을 앞둔 한이솔의 시선과 팔을 1.6초 동안 앞에서 보여준다. 접전이면 기존 후방과 측면 판정 구도를 유지한다. 중계 길이와 조작 카메라는 그대로다. [구도·연기 비교와 검증](docs/review/S37.md)
+- **S37 · 단독 결승 직선의 마지막 질주** (#93) [해안 하이라이트](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s37/last-drive.mp4)에서 결승선을 앞둔 한이솔의 시선과 팔을 1.6초 동안 앞에서 보여준다. 접전이면 기존 후방과 측면 판정 구도를 유지한다. 중계 길이와 조작 카메라는 그대로다. [구도·연기 비교와 검증](docs/review/S37.md)
 
 ## [0.43.0] - 2026-12-27
 
-- **S36 · 연속 추월과 재역전 중계** (#94) [해안 하이라이트](docs/review/s36/breakthrough.mp4)에서 여러 명을 연달아 제치면 시작 순위와 현재 순위가 함께 보인다. 같은 상대가 곧바로 되받으면 등번호와 내 순위를 따로 표시한다. [중계 바 비교와 검증](docs/review/S36.md)
+- **S36 · 연속 추월과 재역전 중계** (#94) [해안 하이라이트](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s36/breakthrough.mp4)에서 여러 명을 연달아 제치면 시작 순위와 현재 순위가 함께 보인다. 같은 상대가 곧바로 되받으면 등번호와 내 순위를 따로 표시한다. [중계 바 비교와 검증](docs/review/S36.md)
 
 ## [0.42.0] - 2026-12-27
 
-- **S35 · 두 대회의 빛과 노면, 고스트와 중계** (#80) [해안 신사](docs/review/s35/coast-tour.mp4)의 낮과 [노을항](docs/review/s35/harbor-tour.mp4)의 역광에서 손·머리·옷의 그늘과 밑창 아래 그림자를 조정했다. 계단 합류부와 지름길 표식을 고치고 얕은 물의 물보라와 발소리, 관중석의 방향별 응원을 더했다.
+- **S35 · 두 대회의 빛과 노면, 고스트와 중계** (#80) [해안 신사](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4)의 낮과 [노을항](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4)의 역광에서 손·머리·옷의 그늘과 밑창 아래 그림자를 조정했다. 계단 합류부와 지름길 표식을 고치고 얕은 물의 물보라와 발소리, 관중석의 방향별 응원을 더했다.
 - 네 러닝화를 개러지에서 비교하고, 출전 장비와 완주 동작을 결과에서 다시 본다. 새 PB 고스트는 당시의 주법과 신발을 착용한다. [추월 하이라이트](docs/review/S35.md#zone에서-따라잡은-주자들의-순서)는 8인 대열의 선후와 옆에서 본 전체 보폭을 이어 보여준다.
 
 ## [0.41.0] - 2026-12-26

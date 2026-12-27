@@ -10,11 +10,11 @@ Sae-Hwans-Mac-Studio-M1Max.local · Apple M1 Max · SaehwanPark/project-stride�
 
 | 화면 | 주행 | 도움말 |
 | --- | --- | --- |
-| [3.08초](audit047/close.jpg) | 7위, 75km/h, 07이 오른쪽 앞 | 닫힘 |
-| [4.02초](audit047/held.jpg) | 6위, 90km/h, 주황 후류 | 닫힘 |
-| [4.62초](audit047/released.jpg) | 6위, 73km/h, ‘파고듭니다!’ | 키를 놓자 조작표와 기권 버튼 노출 |
-| [5.95초](audit047/turn.jpg) | 6위, 91km/h, 02 왼쪽에서 다시 스퍼트 | 계속 열림 |
-| [6.35초](audit047/again.jpg) | 6위, 76km/h, 02와 06이 오른쪽 | 다시 놓자 닫힘 |
+| [3.08초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/audit047/close.jpg) | 7위, 75km/h, 07이 오른쪽 앞 | 닫힘 |
+| [4.02초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/audit047/held.jpg) | 6위, 90km/h, 주황 후류 | 닫힘 |
+| [4.62초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/audit047/released.jpg) | 6위, 73km/h, ‘파고듭니다!’ | 키를 놓자 조작표와 기권 버튼 노출 |
+| [5.95초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/audit047/turn.jpg) | 6위, 91km/h, 02 왼쪽에서 다시 스퍼트 | 계속 열림 |
+| [6.35초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/audit047/again.jpg) | 6위, 76km/h, 02와 06이 오른쪽 | 다시 놓자 닫힘 |
 
 다섯 화면 직전 모두 초점은 ? 버튼이었다. aria-expanded는 false → false → true → true → false로 변했다. [창의 키 입력](../../src/app/main.ts#L132-L135)이 Space를 받고 [스퍼트](../../src/app/main.ts#L501)에 쓰는 동안 초점 버튼의 기본 키 활성화도 살아 있다. [도움말 클릭 처리](../../src/ui/hud.ts#L146-L155)는 열림을 뒤집는다. 이 경로에서 실제 기권은 없었다. #100의 추종 정보나 #97의 해설 대상 문제와 구분한다.
 

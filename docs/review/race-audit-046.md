@@ -5,8 +5,8 @@
 ## 무엇을 보았나
 
 - Sae-Hwans-Mac-Studio-M1Max.local · Apple M1 Max · SaehwanPark/project-stride main과 origin/main [fb9236f](https://github.com/SaehwanPark/project-stride/tree/fb9236f). 격리된 PC Chrome 159.0.8154.113 헤드리스에서 1280×720 DPR 1 WebGL2, 기본 그래픽·효과·스테레오를 유지했다.
-- [신규 후방 영상](race-audit-046.webm)은 일반 모드 / 개러지에서 해안 레이스 출발을 눌러 한 번 기록했다. 01 템포, 기본 8인. W를 누르고 Esc, 약 3.4초 뒤 D를 0.32초 겹치고 0.68초 후 W에서 S로 바꿨다. 0.8초 뒤 W와 Space를 2.3초 유지했다. 브라우저 키 입력이며 시드는 고정하지 않았다. 아래는 경기 시계와 다른 파일 시각이다.
-- [S39 조작](s39/live.mp4)의 28b6879 이후 기준점까지 src 변경이 없다. [S35 중계](s35/coast-tour.mp4)는 63d5193 이후 달라진 결승 연기·중계 컷·순위 문구를 제외하고 같은 질주·머리·후류를 측면에서 보충한다. 각 정속 녹화에서 연속 표본으로 판독했다. 서로 다른 경기를 같은 걸음으로 맞추지 않았다.
+- [신규 후방 영상](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/race-audit-046.webm)은 일반 모드 / 개러지에서 해안 레이스 출발을 눌러 한 번 기록했다. 01 템포, 기본 8인. W를 누르고 Esc, 약 3.4초 뒤 D를 0.32초 겹치고 0.68초 후 W에서 S로 바꿨다. 0.8초 뒤 W와 Space를 2.3초 유지했다. 브라우저 키 입력이며 시드는 고정하지 않았다. 아래는 경기 시계와 다른 파일 시각이다.
+- [S39 조작](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s39/live.mp4)의 28b6879 이후 기준점까지 src 변경이 없다. [S35 중계](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4)는 63d5193 이후 달라진 결승 연기·중계 컷·순위 문구를 제외하고 같은 질주·머리·후류를 측면에서 보충한다. 각 정속 녹화에서 연속 표본으로 판독했다. 서로 다른 경기를 같은 걸음으로 맞추지 않았다.
 - [공식 일본 더비](https://www.youtube.com/watch?v=PaSSfSN5daw&t=53s)와 [후방 실기 비교 영상 왼쪽](https://www.youtube.com/watch?v=NzJ8tN79CNg&t=134s)을 Chrome에서 음소거 재생하며 연속 화면을 직접 대조했다. 시각은 캡처 직전 재생 위치의 근삿값이다. 세로 화면의 잔디와 STRIDE 아스팔트의 차이, 후방 영상의 편집과 작은 화면을 고려했다. 특수 연출·외부 음원·자산은 사용하지 않았다.
 
 ## 네 가지 동작 판독

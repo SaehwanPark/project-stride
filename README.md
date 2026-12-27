@@ -5,7 +5,7 @@
 웹 브라우저에서 즐기는 **초고속 달리기 3D 아케이드 레이싱 게임**(PC 키보드 + 마우스, 싱글플레이 & 고스트 타임어택)입니다.  
 차량 레이싱의 코너링·슬립스트림·튜닝 문법을 인간형 캐릭터의 보폭, 기울기, 체력 배분, 바람 물리로 재해석했습니다.
 
-[변경 이력](CHANGELOG.md) · [해안 신사 33초](docs/review/s35/coast-tour.mp4) · [노을항 30초](docs/review/s35/harbor-tour.mp4) · [추월 중계와 저장 검수](docs/review/S35.md) · [S25 이후 Blender 캐릭터·질주 로드맵](docs/03-roadmap-qa-strategy.md#s25-이후-제작-순서)
+[변경 이력](CHANGELOG.md) · [해안 신사 33초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4) · [노을항 30초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4) · [추월 중계와 저장 검수](docs/review/S35.md) · [S25 이후 Blender 캐릭터·질주 로드맵](docs/03-roadmap-qa-strategy.md#s25-이후-제작-순서)
 
 ![해안 신사 하이라이트에서 한이솔이 두 선수를 앞지르는 순간](docs/review/s35/breakaway.jpg)
 
@@ -17,7 +17,7 @@
 - ZONE 막대가 금색으로 차도 [탈진 중에는 회복을 기다리세요](docs/review/S42.md). ‘떼고 다시 누르기’가 보이면 스퍼트 키를 놓고 **★ ZONE · Space**가 뜰 때 다시 누르세요. [해안 추월 장면](docs/review/s40/coast.mp4)에서 금빛 돌파에 이어 청록빛이 발걸음에 맞춰 뒤로 흐르고, ZONE이 끝날 때 발 주변부터 걷힙니다.
 - 노을항에서는 돌계단을 오른 뒤 현수교 끝에서 왼편의 서쪽 부두, 물길에서 오른편의 화물 야적장으로 갈 수 있습니다. 바닥마다 속도와 체력 소모, 발소리가 바뀝니다.
 - 주법 3종과 러닝화 4종을 고르고 8포인트 안에서 스킬 7종을 조합합니다. 선택에 따라 최고속·가속력·코너링·체력 효율이 얼마나 바뀌는지 개러지에서 확인할 수 있습니다.
-- 완주 후 **하이라이트**와 **전체 중계**로 추월과 판정을 다시 볼 수 있습니다. [연속 추월](docs/review/s36/breakthrough.mp4) 때는 하단에 전후 순위가 함께 나오고, 앞지른 선수가 곧바로 되받으면 등번호가 뜹니다. 혼자 결승선에 다가갈 때는 [마지막 질주](docs/review/s37/last-drive.mp4)를 앞에서 보여 줍니다. 접전이면 두 선수와 결승선을 우선합니다.
+- 완주 후 **하이라이트**와 **전체 중계**로 추월과 판정을 다시 볼 수 있습니다. [연속 추월](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s36/breakthrough.mp4) 때는 하단에 전후 순위가 함께 나오고, 앞지른 선수가 곧바로 되받으면 등번호가 뜹니다. 혼자 결승선에 다가갈 때는 [마지막 질주](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s37/last-drive.mp4)를 앞에서 보여 줍니다. 접전이면 두 선수와 결승선을 우선합니다.
 - **즉시 재도전**을 누르면 같은 코스의 개인 최고 기록(PB) 고스트가 나란히 달립니다. 새 기록에는 달릴 때 쓴 신발과 주법도 남습니다. 장비가 저장되지 않은 옛 기록은 단색으로 보입니다. 고스트는 가까이 겹치면 잠시 숨고, 추종·충돌·발소리에 참여하지 않습니다.
 - 대회별 기록과 장비, 마지막으로 선택한 대회는 같은 브라우저의 같은 사이트에 저장됩니다. 저장을 차단하면 탭을 닫거나 새로고침할 때까지 유지됩니다. 기권과 에디터 연습은 대회 기록을 바꾸지 않습니다.
 
