@@ -488,6 +488,11 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
+.state-chip.recovering {
+  background: rgba(15, 23, 42, 0.86);
+  color: #fef3c7;
+}
+
 .state-chip.active {
   background: rgba(6, 182, 212, 0.88);
   color: #082f49;
@@ -563,7 +568,7 @@ kbd {
   --progress-fill: linear-gradient(90deg, #38bdf8, #818cf8);
 }
 
-.zone-bar.ready {
+.zone-bar.charged {
   --progress-fill: linear-gradient(90deg, #facc15, #38bdf8);
 }
 

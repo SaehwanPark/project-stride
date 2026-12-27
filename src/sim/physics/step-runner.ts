@@ -5,6 +5,7 @@ import type { PassingLine } from './passing-line';
 import { footPath } from './passing-path';
 import { placement, planTread } from './foot-placement';
 import { stepDraft } from './drafting';
+import { zoneStatus } from './zone';
 import {
   asBranchId,
   asMeters,
@@ -177,9 +178,7 @@ export const stepRunner = (
     }
     cornerLeanHeldTicks = 0;
   } else {
-    // Can trigger Zone when pressing spurt with full charge and healthy stamina
-    const pressed = rawInput.spurt && (!runner.isPlayer || !runner.spurtHeld);
-    if (pressed && zoneCharge >= 0.99 && stamina > 18) {
+    if (rawInput.spurt && zoneStatus(runner) === 'ready') {
       locomotion = { tag: 'zone', remainingTicks: asTick(ZONE_TICKS) };
       zoneCharge = 0.2;
       events.push({ tag: 'zone_activated', runnerId: runner.id, tick });
