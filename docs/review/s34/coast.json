@@ -1,0 +1,562 @@
+{
+  "method": "S34 / recovery / 2 / X. All eight athletes at 60 Hz from four ticks before first official finisher through 181 ticks after the player finish. Photo hold omitted from the virtual tick. Pair test as in formation.json. Drift [cm, runner, tick] for the active ball-of-foot vertices; finish, last, path and simulation clocks kept separate.",
+  "seek": {
+    "turn": {
+      "cases": 15,
+      "mismatched": 0,
+      "inputsUnchanged": true,
+      "finish": 4566
+    },
+    "sky24": {
+      "cases": 8,
+      "mismatched": 0,
+      "inputsUnchanged": true,
+      "finish": 3877
+    },
+    "burn": {
+      "cases": 13,
+      "mismatched": 0,
+      "inputsUnchanged": true,
+      "finish": 4494
+    },
+    "alt4": {
+      "cases": 23,
+      "mismatched": 0,
+      "inputsUnchanged": true,
+      "finish": 4869
+    },
+    "alt11": {
+      "cases": 14,
+      "mismatched": 0,
+      "inputsUnchanged": true,
+      "finish": 4515
+    }
+  },
+  "rows": {
+    "alt0": {
+      "first": 4068,
+      "finish": 4293,
+      "last": 4474,
+      "closePairs": 289,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 686,
+      "worstDrift": [
+        0.212,
+        5,
+        4082
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4706,
+      "distanceM": 60.4131,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt1": {
+      "first": 4208,
+      "finish": 4584,
+      "last": 4765,
+      "closePairs": 1540,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 1099,
+      "worstDrift": [
+        0.2129,
+        5,
+        4275
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4486,
+      "distanceM": 65.0446,
+      "runOutLengthM": 140.4363,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt10": {
+      "first": 4317,
+      "finish": 4684,
+      "last": 4865,
+      "closePairs": 583,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 1062,
+      "worstDrift": [
+        0.2164,
+        5,
+        4498
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4378,
+      "distanceM": 59.8341,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt11": {
+      "first": 4183,
+      "finish": 4515,
+      "last": 4696,
+      "closePairs": 713,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 1007,
+      "worstDrift": [
+        0.188,
+        5,
+        4482
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4504,
+      "distanceM": 62.2613,
+      "runOutLengthM": 140.4363,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt12": {
+      "first": 4148,
+      "finish": 4448,
+      "last": 4629,
+      "closePairs": 508,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 666,
+      "worstDrift": [
+        0.2072,
+        5,
+        4299
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4311,
+      "distanceM": 43.5826,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt13": {
+      "first": 4180,
+      "finish": 4744,
+      "last": 4925,
+      "closePairs": 1553,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 1400,
+      "worstDrift": [
+        0.2547,
+        5,
+        4415
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4494,
+      "distanceM": 76.2337,
+      "runOutLengthM": 140.4363,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt14": {
+      "first": 4047,
+      "finish": 4069,
+      "last": 4250,
+      "closePairs": 79,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 418,
+      "worstDrift": [
+        0.2157,
+        5,
+        4112
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4957,
+      "distanceM": 41.8446,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt15": {
+      "first": 3988,
+      "finish": 3992,
+      "last": 4173,
+      "closePairs": 404,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 364,
+      "worstDrift": [
+        0.2278,
+        5,
+        4089
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4298,
+      "distanceM": 34.8694,
+      "runOutLengthM": 140.4363,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt2": {
+      "first": 3986,
+      "finish": 4004,
+      "last": 4185,
+      "closePairs": 183,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 401,
+      "worstDrift": [
+        0.2122,
+        5,
+        4053
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4825,
+      "distanceM": 44.8418,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt3": {
+      "first": 3943,
+      "finish": 3947,
+      "last": 4128,
+      "closePairs": 236,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 297,
+      "worstDrift": [
+        0.1214,
+        7,
+        4058
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.3762,
+      "distanceM": 33.1531,
+      "runOutLengthM": 140.4363,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt4": {
+      "first": 4109,
+      "finish": 4869,
+      "last": 5050,
+      "closePairs": 109,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 1878,
+      "worstDrift": [
+        0.2036,
+        5,
+        4244
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.5792,
+      "distanceM": 103.9389,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt5": {
+      "first": 4144,
+      "finish": 4648,
+      "last": 4829,
+      "closePairs": 154,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 1414,
+      "worstDrift": [
+        0.2002,
+        5,
+        4166
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4343,
+      "distanceM": 68.9719,
+      "runOutLengthM": 140.4363,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt6": {
+      "first": 3985,
+      "finish": 3989,
+      "last": 4170,
+      "closePairs": 28,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 391,
+      "worstDrift": [
+        0.2341,
+        7,
+        4142
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4427,
+      "distanceM": 31.9647,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt7": {
+      "first": 4120,
+      "finish": 4283,
+      "last": 4464,
+      "closePairs": 193,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 598,
+      "worstDrift": [
+        0.1969,
+        5,
+        4271
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4429,
+      "distanceM": 50.635,
+      "runOutLengthM": 140.4363,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt8": {
+      "first": 4199,
+      "finish": 4465,
+      "last": 4646,
+      "closePairs": 159,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 684,
+      "worstDrift": [
+        0.1974,
+        5,
+        4315
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4756,
+      "distanceM": 62.3666,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "alt9": {
+      "first": 4223,
+      "finish": 4227,
+      "last": 4408,
+      "closePairs": 119,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 379,
+      "worstDrift": [
+        0.1862,
+        5,
+        4268
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.455,
+      "distanceM": 46.9849,
+      "runOutLengthM": 140.4363,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "burn": {
+      "first": 4217,
+      "finish": 4494,
+      "last": 4675,
+      "closePairs": 293,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 718,
+      "worstDrift": [
+        0.2157,
+        5,
+        4355
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.5163,
+      "distanceM": 54.2483,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "coast": {
+      "first": 4114,
+      "finish": 4833,
+      "last": 5014,
+      "closePairs": 78,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 1688,
+      "worstDrift": [
+        0.2046,
+        5,
+        4377
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4926,
+      "distanceM": 82.2449,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "cruise": {
+      "first": 4099,
+      "finish": 4440,
+      "last": 4621,
+      "closePairs": 297,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 809,
+      "worstDrift": [
+        0.2056,
+        5,
+        4273
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4821,
+      "distanceM": 65.1283,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "loss": {
+      "first": 4057,
+      "finish": 4061,
+      "last": 4242,
+      "closePairs": 0,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 309,
+      "worstDrift": [
+        0.2192,
+        5,
+        4151
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.3992,
+      "distanceM": 31.4144,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "mirror": {
+      "first": 3998,
+      "finish": 4002,
+      "last": 4183,
+      "closePairs": 0,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 244,
+      "worstDrift": [
+        0.2783,
+        5,
+        4043
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4449,
+      "distanceM": 31.4144,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "sky24": {
+      "first": 3873,
+      "finish": 3877,
+      "last": 4058,
+      "closePairs": 96,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 215,
+      "worstDrift": [
+        0.2575,
+        5,
+        3946
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.47,
+      "distanceM": 31.9647,
+      "runOutLengthM": 140.4363,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "surge": {
+      "first": 4099,
+      "finish": 4484,
+      "last": 4665,
+      "closePairs": 234,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 902,
+      "worstDrift": [
+        0.2056,
+        5,
+        4273
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4923,
+      "distanceM": 67.475,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "turn": {
+      "first": 4186,
+      "finish": 4566,
+      "last": 4747,
+      "closePairs": 336,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 878,
+      "worstDrift": [
+        0.2074,
+        5,
+        4352
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4624,
+      "distanceM": 60.915,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    },
+    "win": {
+      "first": 4031,
+      "finish": 4035,
+      "last": 4216,
+      "closePairs": 21,
+      "intersections": 0,
+      "contacts": [],
+      "plants": 293,
+      "worstDrift": [
+        0.219,
+        5,
+        4169
+      ],
+      "lowestRubberCm": 0.18,
+      "missedFloor": 0,
+      "biggestStepM": 0.4374,
+      "distanceM": 31.4144,
+      "runOutLengthM": 104.0105,
+      "reverse": 0,
+      "teleport": 0
+    }
+  }
+}

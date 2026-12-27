@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1024" viewBox="0 0 2048 1024">
+<defs>
+ <linearGradient id="body" x2="0" y2="1">
+  <stop stop-color="#210924"/><stop offset=".26" stop-color="#3c1534"/><stop offset=".45" stop-color="#4f1e40"/><stop offset=".77" stop-color="#3c1534"/><stop offset="1" stop-color="#210924"/>
+ </linearGradient>
+ <pattern id="jersey" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+  <path d="M0 2L3 4L6 2M3 4V7" stroke="#fff" stroke-width=".66" stroke-opacity=".21" fill="none"/>
+ </pattern>
+ <pattern id="vent" width="9" height="9" patternUnits="userSpaceOnUse">
+  <path d="M2 0H6L8 3L6 6H2L0 3Z" fill-opacity=".21"/>
+ </pattern>
+ <path id="no" fill-rule="evenodd" d="M0 15L15 0H55L70 15V85L55 100H15L0 85ZM22 22V78H48V22ZM84 15L99 0H139L153 14V40L143 50L153 60V85L138 100H98L84 86V60L94 50L84 40ZM106 21V40H131V21ZM106 59V79H131V59Z"/>
+ <g id="bib">
+  <use href="#no" x="1" y="3" fill="#270c1c" stroke="#270c1c" stroke-width="6"/>
+  <use href="#no" fill="#fff7ff"/>
+ </g>
+ <clipPath id="block"><rect width="640" height="630"/></clipPath>
+ <g id="top" clip-path="url(#block)">
+  <path d="M0 0H640V630H0Z" fill="url(#body)"/>
+  <g><path d="M0 0H247L258 82Q169 134 134 229C151 358 267 417 149 527L173 629H0Z" fill="#f6186a" opacity="1"/><path d="M0 171L120 215L128 519L173 432L112 267L178 308L123 163Z" fill="#ad0c50" opacity="1"/><path d="M255 84C141 180 148 204 170 312Q233 403 169 524L205 624" stroke="#fff4ec" fill="none" stroke-width="12" opacity="1"/><path d="M32 36L142 44L134 109L164 141L168 155L34 168Z" fill="#ff4188" opacity="1"/></g><g transform="translate(640 0) scale(-1 1)"><path d="M0 0H247L258 82Q169 134 134 229C151 358 267 417 149 527L173 629H0Z" fill="#f6186a" opacity="1"/><path d="M0 171L120 215L128 519L173 432L112 267L178 308L123 163Z" fill="#ad0c50" opacity="1"/><path d="M255 84C141 180 148 204 170 312Q233 403 169 524L205 624" stroke="#fff4ec" fill="none" stroke-width="12" opacity="1"/><path d="M32 36L142 44L134 109L164 141L168 155L34 168Z" fill="#ff4188" opacity="1"/></g><path d="M202 0H439L391 89Q320 110 249 89Z" fill="#25081d" opacity="1"/>
+  <rect width="640" height="616" fill="url(#jersey)"/>
+  <path d="M0 593H640M0 601H640" stroke="#210924" stroke-width="3" opacity=".85"/>
+ </g>
+ <clipPath id="hose"><rect width="384" height="512"/></clipPath>
+ <clipPath id="sleeve"><rect width="640" height="384"/></clipPath>
+ <g id="arms" clip-path="url(#sleeve)"><rect width="640" height="384" fill="#f81769"/><path d="M0 116H640M0 124H640" stroke="#8a1334" fill="none" stroke-width="5" opacity="1"/><path d="M0 295H640" stroke="#7d0a3c" fill="none" stroke-width="9" opacity="1"/><path d="M0 317H105L282 356L209 374H0ZM569 312H640V384H397Z" fill="#3a0929" opacity="1"/><path d="M0 0H640V384H0Z" fill="url(#jersey)" opacity="1"/></g>
+ <g id="socks" clip-path="url(#hose)"><rect width="384" height="512" fill="#f2e9ee"/><path d="M0 236Q192 170 384 76" stroke="#ff1e6b" fill="none" stroke-width="36" opacity="1"/><path d="M0 266Q192 200 384 106" stroke="#21bdcd" fill="none" stroke-width="15" opacity="1"/></g>
+</defs>
+<use href="#top"/>
+<use href="#top" x="640"/>
+<path d="M249 75Q320 129 391 75M889 75Q960 129 1031 75" stroke="#6b3059" fill="none" stroke-width="6" opacity="1"/><path d="M206 26H438M846 26H1078" stroke="#88093b" fill="none" stroke-width="6" opacity="1"/>
+
+<use href="#bib" transform="translate(236 175) scale(1.09) skewX(0)"/>
+<use href="#bib" transform="translate(876 190) scale(1.09) skewX(0)"/>
+<g transform="translate(1280 0)">
+ <rect width="768" height="512" fill="#f81769"/><path d="M313 27H397L444 377H386Z" fill="#5e0b32" opacity="1"/><path d="M404 22L465 342" stroke="#ff8da8" fill="none" stroke-width="7" opacity="1"/><path d="M0 316H768V512H0Z" fill="#320e25" opacity="1"/><path d="M0 299H768M0 308H768" stroke="#b00752" fill="none" stroke-width="4" opacity="1"/>
+ <rect width="768" height="510" fill="url(#jersey)"/>
+</g>
+<use href="#arms" y="640"/>
+<use href="#arms" x="640" y="640"/>
+<use href="#socks" x="1280" y="512"/>
+<g transform="translate(1664 512)" clip-path="url(#hose)"><rect width="384" height="512" fill="#400d2c"/><path d="M0 250Q192 162 384 78" stroke="#ff1c68" fill="none" stroke-width="42" opacity="1"/></g>
+</svg>

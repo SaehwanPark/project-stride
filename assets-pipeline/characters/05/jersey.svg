@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1024" viewBox="0 0 2048 1024">
+<defs>
+ <linearGradient id="body" x2="0" y2="1">
+  <stop stop-color="#a04806"/><stop offset=".26" stop-color="#eca017"/><stop offset=".45" stop-color="#ffca20"/><stop offset=".77" stop-color="#eca017"/><stop offset="1" stop-color="#a04806"/>
+ </linearGradient>
+ <pattern id="jersey" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+  <path d="M0 2L3 4L6 2M3 4V7" stroke="#fff" stroke-width=".66" stroke-opacity=".21" fill="none"/>
+ </pattern>
+ <pattern id="vent" width="9" height="9" patternUnits="userSpaceOnUse">
+  <path d="M2 0H6L8 3L6 6H2L0 3Z" fill-opacity=".21"/>
+ </pattern>
+ <path id="no" fill-rule="evenodd" d="M0 15L15 0H55L70 15V85L55 100H15L0 85ZM22 22V78H48V22ZM85 0H150V21H107V39H138L152 53V86L138 100H84V79H129V60H85Z"/>
+ <g id="bib">
+  <use href="#no" x="1" y="3" fill="#ffca20" stroke="#ffca20" stroke-width="6"/>
+  <use href="#no" fill="#1b121d"/>
+ </g>
+ <clipPath id="block"><rect width="640" height="630"/></clipPath>
+ <g id="top" clip-path="url(#block)">
+  <path d="M0 0H640V630H0Z" fill="url(#body)"/>
+  <g><path d="M0 0H231L170 150L271 412L184 619H0Z" fill="#191120" opacity="1"/><path d="M0 292L247 533L194 590L93 614Z" fill="#181420" opacity="1"/><path d="M15 594L243 435L216 530L319 508L220 593Z" fill="#216af1" opacity="1"/><path d="M0 113L154 175L191 228L169 201L223 308L0 202Z" fill="#47343c" opacity="1"/></g><g transform="translate(640 0) scale(-1 1)"><path d="M0 0H231L170 150L271 412L184 619H0Z" fill="#191120" opacity="1"/><path d="M0 292L247 533L194 590L93 614Z" fill="#181420" opacity="1"/><path d="M15 594L243 435L216 530L319 508L220 593Z" fill="#216af1" opacity="1"/><path d="M0 113L154 175L191 228L169 201L223 308L0 202Z" fill="#47343c" opacity="1"/></g><path d="M234 142L314 155L386 155L409 313L263 357Z" fill="url(#vent)" opacity="0.56"/>
+  <rect width="640" height="616" fill="url(#jersey)"/>
+  <path d="M0 593H640M0 601H640" stroke="#a04806" stroke-width="3" opacity=".85"/>
+ </g>
+ <clipPath id="hose"><rect width="384" height="512"/></clipPath>
+ <clipPath id="sleeve"><rect width="640" height="384"/></clipPath>
+ <g id="arms" clip-path="url(#sleeve)"><rect width="640" height="384" fill="#fba518"/><path d="M0 248L305 280L640 248M0 283L340 246L640 288M0 274L290 310L640 275" stroke="#a24b11" fill="none" stroke-width="5" opacity="1"/><path d="M0 232H640M0 301H640" stroke="#ffdb3a" fill="none" stroke-width="11" opacity="1"/><path d="M0 0H640V384H0Z" fill="url(#jersey)" opacity="1"/></g>
+ <g id="socks" clip-path="url(#hose)"><rect width="384" height="512" fill="#242131"/><path d="M0 381H384" stroke="#ffb614" fill="none" stroke-width="8" opacity="1"/></g>
+</defs>
+<use href="#top"/>
+<use href="#top" x="640"/>
+<path d="M183 11Q320 248 457 11" stroke="#1c1424" fill="none" stroke-width="28" opacity="1"/><path d="M772 24L1095 205L1105 148L853 18ZM1142 51L848 204L828 149L1043 19Z" fill="#1b121e" opacity="1"/>
+
+<use href="#bib" transform="translate(236 177) scale(1.23) skewX(-12)"/>
+<use href="#bib" transform="translate(876 218) scale(1.23) skewX(-12)"/>
+<g transform="translate(1280 0)">
+ <rect width="768" height="512" fill="#171320"/><path d="M235 41L338 81L448 43L518 215L429 148L294 425Z" fill="#2b2334" opacity="1"/><path d="M421 0L492 82L399 423L374 327L356 359Z" fill="#070712" opacity="1"/><path d="M0 451H768" stroke="#433440" fill="none" stroke-width="11" opacity="1"/><path d="M344 43L417 136L385 93L456 126L409 34Z" fill="#eabc34" opacity="1"/>
+ <rect width="768" height="510" fill="url(#jersey)"/>
+</g>
+<use href="#arms" y="640"/>
+<use href="#arms" x="640" y="640"/>
+<use href="#socks" x="1280" y="512"/>
+<use href="#socks" x="1664" y="512"/>
+</svg>

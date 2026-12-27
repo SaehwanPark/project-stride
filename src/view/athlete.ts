@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { AthleteFrame } from './athlete-cue';
+import { castModels, type AthleteFrame, type AthleteModel } from './athlete-cue';
 import { createBody } from './athlete-body';
 import { createFinishMotion } from './athlete-finish';
 import { createHandSwing } from './athlete-hand';
 import { createFatigue } from './athlete-fatigue';
 import { createEffort } from './athlete-effort';
+import { rhythmFor } from './athlete-rhythm';
 import { createAnswer } from './athlete-answer';
 import { createDraft } from './athlete-draft';
 import { createCorner } from './athlete-corner';
@@ -87,14 +88,14 @@ const mountShoes = (root: THREE.Group, library: THREE.Group) => {
   return rack;
 };
 
-const dress = (glb: GLTF, library: THREE.Group): Athlete | null => {
+const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | null => {
   const root = glb.scene;
   try {
     const shoes = mountShoes(root, library);
     const mixer = new THREE.AnimationMixer(root);
     const sample = createStride(root, mixer, glb.animations);
     const head = root.getObjectByName('Head');
-    if (!shoes || !sample || !head) {
+    if (!shoes || !sample || !head || root.getObjectByName('Pelvis')?.parent?.name !== model) {
       release(root);
       return null;
     }
@@ -111,13 +112,14 @@ const dress = (glb: GLTF, library: THREE.Group): Athlete | null => {
       }
     });
 
-    const expression = createExpression(root);
+    const rhythm = rhythmFor(model);
+    const expression = createExpression(root, model === 'Aoi', rhythm?.face);
     const correct = createMuscleKeys(root);
-    const hair = createHair(root);
+    const hair = createHair(root, model);
     const body = createBody(root);
     const corner = createCorner(body);
     const draft = createDraft(root, body);
-    const answer = createAnswer(body);
+    const answer = createAnswer(body, rhythm?.pass);
     const effort = createEffort(body);
     const fatigue = createFatigue(body);
     const finish = createFinishMotion(body);
@@ -160,7 +162,7 @@ const dress = (glb: GLTF, library: THREE.Group): Athlete | null => {
   }
 };
 
-const numbers = ['01', '02'];
+const numbers = castModels.map((_, i) => String(i + 1).padStart(2, '0'));
 
 export interface Cast {
   get(id: string): Athlete | undefined;
@@ -174,7 +176,8 @@ export const loadCast = async (): Promise<Cast | null> => {
     const get = async (cache: RequestCache) => {
       const response = await fetch('/assets/characters/' + key + '.glb', {
         cache,
-        signal: AbortSignal.timeout(3000),
+        // All eight models share the same connection during the opening.
+        signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) throw new Error('Runner asset unavailable');
       return loader.parseAsync(await response.arrayBuffer(), '/assets/characters/');
@@ -190,7 +193,12 @@ export const loadCast = async (): Promise<Cast | null> => {
   const cast = new Map<string, Athlete>();
   runners.forEach((result, index) => {
     if (result.status !== 'fulfilled') return;
-    const athlete = dress(result.value, library.value.scene);
+    const model = castModels[index];
+    if (!model) {
+      release(result.value.scene);
+      return;
+    }
+    const athlete = dress(result.value, library.value.scene, model);
     if (athlete) cast.set(index ? 'rival_' + index : 'player', athlete);
   });
   release(library.value.scene);

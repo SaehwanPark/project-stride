@@ -20,6 +20,7 @@ import type {
   WorldSnapshot,
 } from '@shared/index';
 import { SIM_DT } from './constants';
+import { formation } from './physics/passing-line';
 import { stepRunner } from './physics/step-runner';
 import { createPrng, nextRange } from './prng';
 import type { RunnerState, SimState } from './state';
@@ -273,6 +274,7 @@ export const stepWorld: StepWorld = (state, inputs, track) => {
   const events: DomainEvent[] = [];
   const nextRunners: RunnerState[] = [];
 
+  const lanes = formation(state.runners, track);
   for (const runner of state.runners) {
     const input = inputs.get(runner.id) ?? {
       steer: 0,
@@ -286,6 +288,7 @@ export const stepWorld: StepWorld = (state, inputs, track) => {
       tick: nextTick,
       track,
       allRunners: state.runners,
+      lane: lanes.get(runner.id),
     });
     nextRunners.push(outcome.runner);
     events.push(...outcome.events);
@@ -368,6 +371,8 @@ export const buildWorldSnapshot = (
       colorHex: r.colorHex,
       accentHex: r.accentHex,
       s: r.s,
+      pathOffset: r.avoidance?.offset,
+      treadGoal: r.treadGoal,
       d: r.avoidance?.d ?? r.d,
       branchId: r.branchId,
       progress01: clampRatio01(currMainS / Math.max(1, totalCourseLen)),
@@ -390,6 +395,7 @@ export const buildWorldSnapshot = (
       rank: r.rank,
       lap: r.lap,
       finishTick: r.finishTick,
+      finishEntry: r.finishEntry,
       stridePhase: r.stridePhase,
       breathCount: r.breathCount,
       recovery: r.recovery,

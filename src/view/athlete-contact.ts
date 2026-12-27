@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { computeBlendedStrideMeta } from '@sim/constants';
-import { lead, stairPath, toeSupport, transfer } from './athlete-stairs';
+import { lead } from '@sim/physics/foot-placement';
+import { stairPath, toeSupport, transfer } from './athlete-stairs';
 import { floorContact } from '@sim/ground';
 import { DECK_LIFT, treadPoint } from '@sim/tread';
 import type { AthleteFrame } from './athlete-cue';
@@ -95,11 +96,16 @@ const makeFoot = (root: THREE.Group, pelvis: THREE.Bone, shoes: Rack, sign: 'L' 
     rot.slerp(q, glide);
     probe.copy(point).sub(tip ? sole.end(rot, flex) : sole.pivot(rot, flex));
     probe.y += free * (t < 0 ? 1.62 : 2.42);
-    if (t < 0) probe.addScaledVector(front, free * (-meta.strideLen + 1.14));
-    else {
+    if (t < 0) {
+      const drop = Math.min(0.207, Math.max(0, r.worldPos.y - point.y));
+      if (r.slope <= 0.01) {
+        probe.y += drop * smoothstep(free, 0, 0.105);
+        probe.addScaledVector(front, Math.min(0.078, free * 0.62));
+      } else probe.addScaledVector(front, free * (-meta.strideLen + 1.14));
+    } else {
       const lift = tip ? 1 : Math.min(1, Math.max(0, (point.y - r.worldPos.y) * -5));
       const delay = lift * smoothstep(free, 0, 0.043);
-      probe.addScaledVector(front, -0.7 * free - 0.113 * delay);
+      probe.addScaledVector(front, (r.slope > 0.01 ? -0.7 : 0.56) * free - 0.113 * delay);
       probe.y += 0.121 * delay;
     }
     aim.lerp(probe, glide);
@@ -150,7 +156,7 @@ const makeFoot = (root: THREE.Group, pelvis: THREE.Bone, shoes: Rack, sign: 'L' 
         const advance = meta.jog * 0.164 + toe - 0.53;
         aim.addScaledVector(side, (cross - point.copy(aim).sub(r.worldPos).dot(side)) * weight);
         aim.addScaledVector(front, ((t > 0 ? -1 : 1) * advance + 0.13 * shift) * weight);
-        if (r.surface !== 'stairs' && cue === 'run') {
+        if (!r.treadGoal && cue === 'run') {
           const gap = Math.max(-t, t - end);
           const smooth = 1 - smoothstep(gap, 0, 0.058);
           const anchor = sole.pivot(rot, flex);
@@ -170,14 +176,20 @@ const makeFoot = (root: THREE.Group, pelvis: THREE.Bone, shoes: Rack, sign: 'L' 
           } else aim.addScaledVector(front, (toeZ - offset.dot(front)) * smooth);
           aim.addScaledVector(up, (gap * (t < 0 ? 3.1 : 3.47) + 0.002 - offset.dot(up)) * smooth);
         }
-        if (r.surface === 'stairs' && r.slope > 0.01) {
+        if (r.treadGoal) {
           const next = step && step.foot === (left ? 'left' : 'right') ? step : undefined;
           arc(frame, meta, t, end, sole, next, wide, pitch);
-          if (t > end)
+          if (t > end && r.slope > 0.01)
             aim.y +=
               smoothstep(t - end, 0, 0.076) * 0.098 * (1 - smoothstep(t - end, 0.076, 0.128));
         }
       }
+    }
+    // Shorten the airborne leg in the direction the athlete is reaching.
+    if (!plant && r.treadGoal && r.slope <= 0.01) {
+      delta.subVectors(aim, hip);
+      const length = delta.length();
+      if (length > reach - 0.001) aim.copy(hip).addScaledVector(delta, (reach - 0.001) / length);
     }
     const stairs = r.surface === 'stairs' || event?.surface === 'stairs';
     if (aim.y - r.worldPos.y < (stairs ? 0.536 : 0.392) || plant) {
@@ -207,7 +219,7 @@ export const soleController = (root: THREE.Group, shoes: Rack) => {
     const gait = computeBlendedStrideMeta(frame.speed, frame.runner.style);
     const shift = transfer(frame, gait.strideLen, pelvis);
     // Move the mass over the approaching shoe before the heel descends.
-    if (frame.cue === 'run' && frame.runner.surface !== 'stairs') {
+    if (frame.cue === 'run' && !frame.runner.treadGoal) {
       const t = ((frame.phase + 0.25) % 0.5) - 0.25;
       const k = smoothstep(t, -0.112, -0.024) * (1 - smoothstep(t, 0.001, 0.101));
       pelvis.position.z += 0.058 * k;

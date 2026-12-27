@@ -2,6 +2,10 @@ import type { RunnerSnapshot } from '@shared/index';
 import type { CompiledTrack } from '@sim/track-math';
 import type { PresentedRunner } from './run-out';
 
+// Slot zero belongs to the player. Rivals retain their race slots through all cuts.
+export const castModels = ['Iseol', 'Aoi', 'Mina', 'Ren', 'Kai', 'Sora', 'Yuzu', 'Aki'] as const;
+export type AthleteModel = (typeof castModels)[number];
+
 export type AthleteCue = 'idle' | 'grid' | 'launch' | 'run';
 
 export interface AthleteFrame {

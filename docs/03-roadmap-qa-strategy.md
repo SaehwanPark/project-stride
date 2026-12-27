@@ -1,8 +1,8 @@
 # 구현 순서와 품질 승인
 
-v0.14.3에서 출발해 v0.40.0까지 33개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
+v0.14.3에서 출발해 v0.41.0까지 34개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
-**다음 작업은 [S34 · #79](https://github.com/SaehwanPark/project-stride/issues/79)** 이다.
+**다음 작업은 [S35 · #80](https://github.com/SaehwanPark/project-stride/issues/80)** 이다.
 
 제작 중 P1~P5 승인은 [AI 검수 기준](06-review-guide.md#제작-중-ai-검수)을 적용한다. 사람 검수는 전체 제작이 끝난 뒤 비동기로 진행한다.
 
@@ -105,7 +105,7 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 
 | 슬라이스 | 직접 선행 | 명세 | 완료 증거 |
 |---|---|---|---|
-| [S34 · #79 03~08번까지 전용 외형과 달리기 개성 확장](https://github.com/SaehwanPark/project-stride/issues/79) | S33 | V2 V3 V4 | 8인 무채색·번호 제거 식별표, 선수별 두 보폭과 밀집 출발에서 복제·관통·가림 검수 |
+| [S34 · #79 03~08번까지 전용 외형과 달리기 개성 확장](https://github.com/SaehwanPark/project-stride/issues/79) | S33 | V2 V3 V4 | [3방향 24회 식별표, 밀집 출발과 양 코스의 고무 접지·교차, 실시간 추월](review/S34.md) |
 | [S35 · #80 두 대회에서 선수 중심의 조명·노면·중계 완성](https://github.com/SaehwanPark/project-stride/issues/80) | S34 | V1 V2 V5 V6 | 양 코스 8인 대표 영상과 일반 레이스 비교 판정, 분기·순위·PB·복귀 오류 확인 및 남은 반례 |
 
 ## 검증 계층

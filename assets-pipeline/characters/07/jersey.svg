@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1024" viewBox="0 0 2048 1024">
+<defs>
+ <linearGradient id="body" x2="0" y2="1">
+  <stop stop-color="#e49751"/><stop offset=".26" stop-color="#ffe8be"/><stop offset=".45" stop-color="#ffedd4"/><stop offset=".77" stop-color="#ffe8be"/><stop offset="1" stop-color="#e49751"/>
+ </linearGradient>
+ <pattern id="jersey" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+  <path d="M0 2L3 4L6 2M3 4V7" stroke="#fff" stroke-width=".66" stroke-opacity=".21" fill="none"/>
+ </pattern>
+ <pattern id="vent" width="9" height="9" patternUnits="userSpaceOnUse">
+  <path d="M2 0H6L8 3L6 6H2L0 3Z" fill-opacity=".21"/>
+ </pattern>
+ <path id="no" fill-rule="evenodd" d="M0 15L15 0H55L70 15V85L55 100H15L0 85ZM22 22V78H48V22ZM84 0H153V21L117 100H93L128 21H84Z"/>
+ <g id="bib">
+  <use href="#no" x="1" y="3" fill="#fff6ee" stroke="#fff6ee" stroke-width="6"/>
+  <use href="#no" fill="#512427"/>
+ </g>
+ <clipPath id="block"><rect width="640" height="630"/></clipPath>
+ <g id="top" clip-path="url(#block)">
+  <path d="M0 0H640V630H0Z" fill="url(#body)"/>
+  <g><path d="M23 17L234 94Q146 157 107 227" stroke="#763125" fill="none" stroke-width="6" opacity="1"/><path d="M39 0L151 190" stroke="#fb680c" fill="none" stroke-width="48" opacity="1"/></g><g transform="translate(640 0) scale(-1 1)"><path d="M23 17L234 94Q146 157 107 227" stroke="#763125" fill="none" stroke-width="6" opacity="1"/><path d="M39 0L151 190" stroke="#fb680c" fill="none" stroke-width="48" opacity="1"/></g><path d="M0 563L225 389L226 403L407 259L620 459V622H0Z" fill="#ff7814" opacity="1"/><path d="M100 425L334 366L292 394L384 357L336 397L426 337L590 433L661 573L162 618Z" fill="#e24b09" opacity="1"/><path d="M170 529L368 393L366 425L457 347L536 415L374 535L391 497L269 570Z" fill="#ff8b11" opacity="1"/><path d="M0 567Q320 533 640 567V625H0Z" fill="#5a241a" opacity="1"/><path d="M0 551Q320 525 640 551" stroke="#431a18" fill="none" stroke-width="7" opacity="1"/>
+  <rect width="640" height="616" fill="url(#jersey)"/>
+  <path d="M0 593H640M0 601H640" stroke="#e49751" stroke-width="3" opacity=".85"/>
+ </g>
+ <clipPath id="hose"><rect width="384" height="512"/></clipPath>
+ <clipPath id="sleeve"><rect width="640" height="384"/></clipPath>
+ <g id="arms" clip-path="url(#sleeve)"><rect width="640" height="384" fill="#431c16"/><rect width="640" height="152" fill="#ffddb4"/><path d="M218 0H374L412 138H248Z" fill="#ff7814" opacity="1"/><path d="M0 119H640M0 126H640" stroke="#f79639" fill="none" stroke-width="4" opacity="1"/><path d="M0 292H640" stroke="#a75121" fill="none" stroke-width="6" opacity="1"/><path d="M315 307L392 319L345 338L305 322Z" fill="#ff943e" opacity="1"/><path d="M0 0H640V384H0Z" fill="url(#jersey)" opacity="1"/></g>
+ <g id="socks" clip-path="url(#hose)"><rect width="384" height="512" fill="#fa6211"/><g><path d="M124 109L192 189V242L93 139ZM118 188L192 275V321L100 214Z" fill="#642221" opacity="1"/></g><g transform="translate(384 0) scale(-1 1)"><path d="M124 109L192 189V242L93 139ZM118 188L192 275V321L100 214Z" fill="#642221" opacity="1"/></g><path d="M0 65H384M0 81H384" stroke="#e24415" fill="none" stroke-width="7" opacity="1"/></g>
+</defs>
+<use href="#top"/>
+<use href="#top" x="640"/>
+<path d="M167 10Q320 231 473 10M807 12Q960 196 1113 12" stroke="#f75913" fill="none" stroke-width="23" opacity="1"/>
+
+<use href="#bib" transform="translate(251 181) scale(1.05) skewX(-13)"/>
+<use href="#bib" transform="translate(891 207) scale(1.05) skewX(-13)"/>
+<g transform="translate(1280 0)">
+ <rect width="768" height="512" fill="#301621"/><path d="M0 0H768V311Q421 273 384 86Q352 302 0 311Z" fill="#ff6410" opacity="1"/><path d="M0 311Q352 302 384 86Q421 273 768 311" stroke="#fff3d1" fill="none" stroke-width="15" opacity="1"/><path d="M0 0H768V62H0Z" fill="#58241a" opacity="1"/><path d="M83 78L246 139L160 124L298 173L249 179L334 201L190 191Z" fill="#dc5104" opacity="1"/><path d="M0 438H768" stroke="#4c2f29" fill="none" stroke-width="9" opacity="1"/>
+ <rect width="768" height="510" fill="url(#jersey)"/>
+</g>
+<use href="#arms" y="640"/>
+<use href="#arms" x="640" y="640"/>
+<use href="#socks" x="1280" y="512"/>
+<use href="#socks" x="1664" y="512"/>
+</svg>

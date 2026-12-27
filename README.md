@@ -5,7 +5,7 @@
 웹 브라우저에서 즐기는 **초고속 달리기 3D 아케이드 레이싱 게임**(PC 키보드 + 마우스, 싱글플레이 & 고스트 타임어택)입니다.  
 차량 레이싱의 코너링·슬립스트림·튜닝 문법을 인간형 캐릭터의 보폭, 기울기, 체력 배분, 바람 물리로 재해석했습니다.
 
-[변경 이력](CHANGELOG.md) · [두 대회 연속 주행과 검수 기록](docs/review/S24.md) · [S25 이후 Blender 캐릭터·질주 로드맵](docs/03-roadmap-qa-strategy.md#s25-이후-제작-순서)
+[변경 이력](CHANGELOG.md) · [8인 출발과 추월 영상](docs/review/s34/live34.mp4) · [두 대회 연속 주행과 검수 기록](docs/review/S24.md) · [S25 이후 Blender 캐릭터·질주 로드맵](docs/03-roadmap-qa-strategy.md#s25-이후-제작-순서)
 
 ## 첫 경기에서 다음 대회까지
 
@@ -34,7 +34,7 @@ pnpm dev
 | --- | --- |
 | 기본 (`/`) | 개러지(라이브 3D 캐릭터 쇼케이스) → 레이스 → 결과 & 하이라이트 리플레이 |
 | `?editor=1` | 개발용 스플라인 에디터 열기. 편집한 코스는 연습 전용입니다. 닫은 뒤 개러지의 개발 도구에서 VRM·모션을 교체할 수 있습니다. |
-| `?cast=vrm` | 개발 비교용으로 03~08번 라이벌의 번들 VRM을 불러옵니다. 기본 모드에서는 [한이솔의 Blender 모델](assets-pipeline/characters/README.md)과 선택한 러닝화가 준비 화면과 경기에서 이어집니다. |
+| `?cast=vrm` | 개발 비교용으로 03~08번 라이벌의 번들 VRM을 불러옵니다. 기본 모드에서는 [여덟 선수의 Blender 모델](assets-pipeline/characters/README.md)과 각자 착용한 러닝화로 출전합니다. |
 | `?testMode=1` | 자동 루프를 정지하고 `window.__GAME_DEBUG__`로 수동 스텝·텔레메트리를 제어하는 결정론 QA 모드 |
 
 ## 조작 방법

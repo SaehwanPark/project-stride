@@ -39,6 +39,27 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 - [얼굴](02/portrait.py), [양옆으로 뻗은 단발](02/crown.py)과 [머리 끝](02/garnet.py), [앞뒤 경기복](02/jersey.svg), [홍채](02/iris.svg)는 이 선수 전용이다. 두 SVG는 같은 이름의 PNG로 렌더한 뒤 내보낸다. 단발도 Tail0~3와 BowL·R로 풍압을 받는다.
 - [준비와 첫 두 걸음](02/ready.py) 및 [세 동작](02/strides.py)은 네 Action 이름과 프레임·접촉 위상을 공유한다. 몸통·팔·발목·뒤꿈치 곡선은 02가 따로 갖는다. [동작표](blocks.py)는 관절 회전으로 변환하기 전의 cm·도 단위 키다.
 
+## 03~08
+
+[선수별 원화 제작 지시문](../../docs/review/s34/prompts.md)과 [가림 비교 및 최종 검수](../../docs/review/S34.md)를 남겼다. 각 선수의 두 시안은 OpenAI 이미지 생성으로 제작했다. 그중 선택한 `turnaround.png`를 보고 Codex가 이 프로젝트용으로 체형과 얼굴, 경기복·홍채 인쇄, 모발 조형, 준비와 세 보폭의 키를 작성했다. 외부 게임의 모델이나 동작 데이터를 쓰지 않는다.
+
+| 번호와 원본 | 선수 | 팔·머리와 보폭 | 경기화 |
+|---|---|---|---|
+| [03](03/runner.blend) | 카제노 미나 | 한쪽 긴 소매와 낮은 묶음, 손목을 확인하고 낮게 밀기 | 템포 |
+| [04](04/runner.blend) | 시라유키 렌 | 세 갈래로 접힌 매듭, 반동에 이어 높게 무릎 들기 | 카본 |
+| [05](05/runner.blend) | 쿠로사키 카이 | 위로 말린 컬, 두 번 낮추고 큰 폭으로 펴기 | 트레일 |
+| [06](06/runner.blend) | 하야세 소라 | 귀 뒤의 두 매듭, 뒤꿈치 확인 뒤 짧게 교대 | 하이드로 |
+| [07](07/runner.blend) | 타카네 유즈 | 두 갈래 땋은 머리, 앞어깨로 체중을 싣고 차기 | 트레일 |
+| [08](08/runner.blend) | 히노모토 아키 | 끝이 안으로 말린 수평 단발, 옆줄을 보며 주먹 당기기 | 템포 |
+
+각 번호 폴더의 `plan.py`가 뼈와 표면을 함께 변형한다. `kit.py`가 경기복과 장갑·양말의 경계를, `jersey.svg`와 `iris.svg`에서 만든 동명 PNG가 인쇄면을 맡는다. `portrait.py`와 `crown.py`는 표정과 머리의 원본이다. `ready.py`와 `strides.py`는 02와 같은 접촉 규약을 쓰며 고유한 자세와 시간을 가진다. [시선과 반응](../../src/view/athlete-rhythm.ts) 및 [모발 뼈의 역할](../../src/view/athlete-haircuts.ts)을 각 리그 이름에 맞춘다.
+
+다음은 03의 재생성 명령이다. Blender 5.3.1에서 번호마다 새 프로세스로 실행한다. 마지막 인수를 04~08로 바꾸면 해당 번호의 원본과 배포 파일만 갱신한다. 원본을 직접 수정했다면 먼저 별도 보존한다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_cast.py -- 03
+```
+
 ## 머리와 장비
 
 [fringe.py](01/fringe.py)의 앞머리·옆머리·긴 묶음, [hair_bind.py](01/hair_bind.py)의 네 구간과 두 리본은 같은 Head 아래 변형된다. [kit.svg](01/kit.svg)에서 앞뒤 패널, 번호, 소매와 종아리 압박 밴드를 수정한다.
