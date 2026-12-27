@@ -1,7 +1,8 @@
-import type { RunnerId, WorldSnapshot } from '@shared/index';
+import type { WorldSnapshot } from '@shared/index';
 
 // The first live subtitle takes the green lamps’ place at the same tick.
 export const START_CALL_TICK = 19;
+const CLOSE_GAP_M = 1.6;
 
 export const calls = {
   start: ['출발합니다!', 0.32, 0.94],
@@ -25,8 +26,7 @@ export const createCommentary = () => {
   let current: RaceCall | null = null;
   let until = 0;
   let available = 0;
-  let leader: RunnerId | undefined;
-  let changedAt = -Infinity;
+  let leadAt = -Infinity;
   let previousRank = 0;
   let passAt = -Infinity;
   let fromRank = 0;
@@ -38,17 +38,19 @@ export const createCommentary = () => {
     const first = runners.find((r) => r.rank === 1);
     if (!player || !first || player.finishTick !== null) return null;
     const remaining = metersLeft(race, player.progress01);
-    if (leader !== first.id) {
-      changedAt = leader && tick > 165 ? tick : -Infinity;
-      leader = first.id;
-    }
-    if (events.some((e) => e.tag === 'overtake' && e.passerId === player.id)) {
+    for (const event of events) {
+      if (event.tag !== 'overtake' || event.passerId !== player.id) continue;
+      if (event.newRank === 1 && event.tick > 165) leadAt = event.tick;
       if (tick - passAt > 80) {
         passAt = tick;
         fromRank = previousRank;
       }
     }
     previousRank = player.rank;
+    if (player.rank !== 1) {
+      leadAt = -Infinity;
+      if (current === 'lead') current = null;
+    }
     if (tick >= until) current = null;
     if (events.some((e) => e.tag === 'zone_activated' && e.runnerId === player.id)) {
       available = tick + 63;
@@ -73,17 +75,22 @@ export const createCommentary = () => {
         second &&
         player.rank <= 2 &&
         first.finishTick === null &&
-        metersLeft(race, second.progress01) - metersLeft(race, first.progress01) < 1.6 &&
+        metersLeft(race, second.progress01) - metersLeft(race, first.progress01) < CLOSE_GAP_M &&
         !spoken.has('close')
       )
         return say('close');
       return current;
     }
     if (remaining < 190 || tick < 165 || first.finishTick !== null) return current;
-    if (tick - changedAt >= 14 && tick - changedAt <= 43 && !spoken.has('lead')) return say('lead');
     // A charged slingshot often ends with a manual ZONE press. Wait for the shout
     // instead of starting a sentence that would be cut off a few ticks later.
     if (player.aero.tag === 'slingshot_burst' && player.zoneCharge >= 0.99) return current;
+    // A pass call would occupy the mic just as the front pair trade places.
+    if (!spoken.has('lead') && player.rank <= 2) {
+      const held = tick - leadAt;
+      if (held >= 24 && held <= 43) return say('lead');
+      if (remaining - metersLeft(race, first.progress01) < CLOSE_GAP_M) return current;
+    }
     const gained = fromRank - player.rank;
     if (tick - passAt <= 80 && gained >= 2 && !spoken.has('double')) return say('double');
     if (tick - passAt >= 50 && tick - passAt <= 65 && gained === 1 && !spoken.has('pass'))
