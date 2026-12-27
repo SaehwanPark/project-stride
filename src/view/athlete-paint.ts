@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { getSharedMToonLighting } from './mtoon-materials';
 import { isRaceShoe } from './shoes';
+import { canopyLight, sunBeneathLeaves } from './grove/leaf-light';
 import { palette } from './athlete-light';
 
 // Shadow density, open coast, low sun and harbor tint for this frame.
@@ -56,6 +57,7 @@ const fragmentShader = /* glsl */ `
   uniform vec3 rim;
   uniform vec3 pigment;
   uniform vec4 sky;
+  ${sunBeneathLeaves}
   uniform float lid;
   uniform sampler2D atlas;
   void main() {
@@ -72,6 +74,19 @@ const fragmentShader = /* glsl */ `
     vec3 n = normalize(vNormalWorld);
     vec3 view = normalize(cameraPosition - vWorld);
     ${palette}
+    #ifndef DETAIL
+    vec2 st=beneath(vWorld);
+    float place=shelter(st);
+    float occluded=textureLod(veil,clamp(st,vec2(0.),vec2(1.)),2.88).a;
+    float entry=1.-smoothstep(.218,.764,occluded);
+    #ifdef FACE
+       float dyed=.276;
+    #else
+       float dyed=.756;
+    #endif
+    vec3 tintLeaf=mix(vec3(.762,.866,.99),vec3(1.249,1.162,1.062),entry);
+    shade=mix(shade,shade*tintLeaf+entry*vec3(.032,.017,.007)*north,place*dyed);
+    #endif
     // Opaque pass. Alpha marks the silhouette for postfx-pass.
     gl_FragColor = vec4(shade, 0.);
     #include <tonemapping_fragment>
@@ -116,6 +131,7 @@ export const paintAthlete = (
       gaze: { value: new THREE.Vector2() },
       lid: { value: 0 },
       rim: rimDir,
+      ...canopyLight,
       sky: { value: athleteSky },
       pigment: { value: source.color.clone() },
       atlas: { value: source.map },

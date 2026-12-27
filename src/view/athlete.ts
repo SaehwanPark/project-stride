@@ -40,9 +40,9 @@ const release = (root: THREE.Group): void => {
     const materials = Array.isArray(part.material) ? part.material : [part.material];
     for (const material of materials) {
       if (material instanceof THREE.ShaderMaterial) {
-        for (const uniform of Object.values(material.uniforms)) {
-          if (uniform.value instanceof THREE.Texture) textures.add(uniform.value);
-        }
+        // The print belongs to this athlete. The leaf map belongs to the course.
+        const atlas = material.uniforms.atlas?.value;
+        if (atlas instanceof THREE.Texture) textures.add(atlas);
       } else if (material instanceof THREE.MeshStandardMaterial && material.map) {
         textures.add(material.map);
       }

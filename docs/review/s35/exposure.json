@@ -1,0 +1,276 @@
+{
+  "basis": "Mean absolute change of mean 8-bit output luma per pixel. Pixel bounds and zero-based frame ranges exclusive at right and bottom. Span is max minus min of ROI frame means over the entire segment, including passing runners.",
+  "size": [
+    1280,
+    720
+  ],
+  "turfCam": {
+    "firstTick": 593,
+    "xyXY": [
+      339,
+      180,
+      454,
+      466
+    ],
+    "first": [
+      0,
+      14
+    ],
+    "second": [
+      76,
+      91
+    ]
+  },
+  "gateCam": {
+    "firstTick": 375,
+    "xyXY": [
+      233,
+      433,
+      337,
+      581
+    ],
+    "first": [
+      0,
+      14
+    ],
+    "second": [
+      68,
+      77
+    ]
+  },
+  "measurements": [
+    {
+      "stage": "casters35",
+      "asset": "final",
+      "shot": "turfCam",
+      "frames": 163,
+      "begin": 121.594,
+      "last": 100.102,
+      "difference": 22.497,
+      "span": 23.25
+    },
+    {
+      "stage": "aisle35",
+      "asset": "X",
+      "shot": "turfCam",
+      "frames": 163,
+      "begin": 166.287,
+      "last": 166.476,
+      "difference": 0.36,
+      "span": 0.195
+    },
+    {
+      "stage": "aisle35",
+      "asset": "Y",
+      "shot": "turfCam",
+      "frames": 163,
+      "begin": 157.803,
+      "last": 138.431,
+      "difference": 20.389,
+      "span": 20.32
+    },
+    {
+      "stage": "sunbreak35",
+      "asset": "X",
+      "shot": "turfCam",
+      "frames": 163,
+      "begin": 163.653,
+      "last": 163.893,
+      "difference": 0.355,
+      "span": 0.248
+    },
+    {
+      "stage": "sunbreak35",
+      "asset": "Y",
+      "shot": "turfCam",
+      "frames": 163,
+      "begin": 163.585,
+      "last": 163.841,
+      "difference": 0.377,
+      "span": 0.26
+    },
+    {
+      "stage": "pavilion35",
+      "asset": "X",
+      "shot": "turfCam",
+      "frames": 163,
+      "begin": 163.043,
+      "last": 163.303,
+      "difference": 0.395,
+      "span": 0.27
+    },
+    {
+      "stage": "pavilion35",
+      "asset": "Y",
+      "shot": "turfCam",
+      "frames": 163,
+      "begin": 167.24,
+      "last": 167.462,
+      "difference": 0.356,
+      "span": 0.229
+    },
+    {
+      "stage": "casters35",
+      "asset": "final",
+      "shot": "gateCam",
+      "frames": 139,
+      "begin": 86.957,
+      "last": 49.876,
+      "difference": 37.213,
+      "span": 40.114
+    },
+    {
+      "stage": "aisle35",
+      "asset": "X",
+      "shot": "gateCam",
+      "frames": 139,
+      "begin": 73.523,
+      "last": 71.914,
+      "difference": 2.472,
+      "span": 21.361
+    },
+    {
+      "stage": "aisle35",
+      "asset": "Y",
+      "shot": "gateCam",
+      "frames": 139,
+      "begin": 81.226,
+      "last": 53.823,
+      "difference": 27.556,
+      "span": 29.753
+    },
+    {
+      "stage": "sunbreak35",
+      "asset": "X",
+      "shot": "gateCam",
+      "frames": 139,
+      "begin": 76.998,
+      "last": 75.17,
+      "difference": 2.38,
+      "span": 24.557
+    },
+    {
+      "stage": "sunbreak35",
+      "asset": "Y",
+      "shot": "gateCam",
+      "frames": 139,
+      "begin": 70.12,
+      "last": 68.586,
+      "difference": 2.281,
+      "span": 22.088
+    },
+    {
+      "stage": "pavilion35",
+      "asset": "X",
+      "shot": "gateCam",
+      "frames": 139,
+      "begin": 70.96,
+      "last": 69.286,
+      "difference": 3.045,
+      "span": 23.888
+    },
+    {
+      "stage": "pavilion35",
+      "asset": "Y",
+      "shot": "gateCam",
+      "frames": 139,
+      "begin": 72.362,
+      "last": 70.764,
+      "difference": 2.347,
+      "span": 22.082
+    }
+  ],
+  "switches": {
+    "records": [
+      {
+        "casters": 97,
+        "overlaps": 0,
+        "shifted": 17,
+        "veil": "358857e0-7aff-4a16-9227-a5515a183082",
+        "span": [
+          15.049313359208238,
+          -277.1452443813596,
+          0.011393514460999123,
+          0.006602336211274758
+        ],
+        "stage": "sunset-harbor",
+        "id": "harbor:e04496a3-f0a5-4701-a222-80ecec2fd913",
+        "sky": "564821a7-44ac-420d-a3aa-a652daa774aa",
+        "mask": "e7a575a4-c877-4a19-b1a6-8e60b471f823",
+        "bodies": 306,
+        "duplicate": 0,
+        "structures": 350,
+        "wet": 5,
+        "oldDisposals": 0
+      },
+      {
+        "casters": 137,
+        "overlaps": 0,
+        "shifted": 17,
+        "veil": "e310d790-d665-493c-a053-ef39072fe409",
+        "span": [
+          -83.49670599152935,
+          -409.88595897405725,
+          0.010458567980691875,
+          0.0039015606242496998
+        ],
+        "stage": "coastal-shrine",
+        "id": "coast:4ca4cbde-50b0-491e-91d2-6857203a375d",
+        "sky": "f89b0f36-fbc8-497e-b1e5-0e434b243b48",
+        "mask": "1bf7ea75-86c7-4334-9f3c-9c4ca8b279f3",
+        "bodies": 306,
+        "duplicate": 0,
+        "structures": 480,
+        "wet": 3,
+        "oldDisposals": 5
+      },
+      {
+        "casters": 97,
+        "overlaps": 0,
+        "shifted": 17,
+        "veil": "02e32b50-5270-43a2-b742-60d3233dbd37",
+        "span": [
+          15.049313359208238,
+          -277.1452443813596,
+          0.011393514460999123,
+          0.006602336211274758
+        ],
+        "stage": "sunset-harbor",
+        "id": "harbor:1cb42452-6e16-4567-aa38-da47bbcb8739",
+        "sky": "988e9e5d-47b2-43e6-b73f-01ec84aedaa9",
+        "mask": "f0192ee9-5f96-46fb-8f3c-6d0b4e3962e0",
+        "bodies": 306,
+        "duplicate": 0,
+        "structures": 350,
+        "wet": 5,
+        "oldDisposals": 10
+      },
+      {
+        "casters": 137,
+        "overlaps": 0,
+        "shifted": 17,
+        "veil": "d2ba6cbb-678c-4a4a-8baa-2b058e65c086",
+        "span": [
+          -83.49670599152935,
+          -409.88595897405725,
+          0.010458567980691875,
+          0.0039015606242496998
+        ],
+        "stage": "coastal-shrine",
+        "id": "coast:7b4983b7-3a4b-42d0-b715-dbdacc941fad",
+        "sky": "5fd02830-22df-4e63-acc7-62e39fac67d5",
+        "mask": "ca81ca1b-ef37-4066-b774-1e389622a0c9",
+        "bodies": 306,
+        "duplicate": 0,
+        "structures": 480,
+        "wet": 3,
+        "oldDisposals": 15
+      }
+    ],
+    "errors": []
+  },
+  "integrated": {
+    "equals": "pavilion35 Y",
+    "pairs": 20
+  }
+}

@@ -4,6 +4,7 @@ import { paintedFaces } from '../coast/painted-faces';
 import { coastModels, type Point } from '../coast/coast-models';
 import { createViewRng } from '../toon-utils';
 import type { FoliageCardAssets } from '../foliage-cards';
+import type { Crown } from './leaf-light';
 import { plantTrees } from './orchard-tree';
 import { arches } from './vault';
 import { verge, orchardLimits } from './verge';
@@ -12,7 +13,8 @@ const mix = THREE.MathUtils.lerp;
 const tau = Math.PI * 2;
 
 export const growWood = (track: CompiledTrack, group: THREE.Group, assets: FoliageCardAssets) => {
-  if (!track.tunnels.length) return;
+  const canopy: Crown[] = [];
+  if (!track.tunnels.length) return canopy;
   const p = paintedFaces(),
     rail = coastModels(),
     trees = paintedFaces();
@@ -30,6 +32,7 @@ export const growWood = (track: CompiledTrack, group: THREE.Group, assets: Folia
     mesh.position.set(...pos);
     mesh.scale.set(w, h, w * (1.18 + 0.33 * roll()));
     mesh.rotation.set(0.236 * (roll() - 0.5), roll() * tau, 0.414 * (roll() - 0.5), 'YXZ');
+    if (w > 1.615) canopy.push({ position: mesh.position, radius: w });
     group.add(mesh);
   };
   const tree = plantTrees(trees, dusk, roll, crown);
@@ -74,4 +77,5 @@ export const growWood = (track: CompiledTrack, group: THREE.Group, assets: Folia
   p.install(group);
   trees.install(group);
   rail.install(group);
+  return canopy;
 };

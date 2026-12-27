@@ -1,50 +1,5 @@
 import * as THREE from 'three';
 import type { CompiledTrack, SplineSample } from '@sim/track-math';
-import { createViewRng } from './toon-utils';
-
-// Clumps of sunlight break through a cool canopy. One texture spans 48 metres of track.
-export const canopy = () => {
-  const random = createViewRng(418);
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 1536;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#0a2445';
-  ctx.fillRect(0, 0, 512, 1536);
-  ctx.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 43; i++) {
-    const x = 50 + random() * 412;
-    const y = random() * 1536;
-    for (let j = 0; j < 40; j++) {
-      const dx = (random() + random() - 1) * 136;
-      const dy = (random() + random() - 1) * 73 - dx * 0.43;
-      const size = 4 + random() * 22;
-      ctx.globalAlpha = 0.28 + random() * 0.57;
-      for (const wrap of [-1536, 0, 1536]) {
-        ctx.beginPath();
-        ctx.ellipse(x + dx, y + dy + wrap, size, size * 0.48, random() * 1.5 - 1, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
-  const map = new THREE.CanvasTexture(canvas);
-  map.wrapT = THREE.RepeatWrapping;
-  map.anisotropy = 4;
-  map.colorSpace = THREE.SRGBColorSpace;
-  const material = new THREE.MeshBasicMaterial({
-    map,
-    transparent: true,
-    opacity: 0.53,
-    depthWrite: false,
-    vertexColors: true,
-    side: THREE.DoubleSide,
-    forceSinglePass: true,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
-  });
-  return material;
-};
 
 export const coastalMarkers = (group: THREE.Group, track: CompiledTrack) => {
   const parts: { matrix: THREE.Matrix4; color: number }[] = [];

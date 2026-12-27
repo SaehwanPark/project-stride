@@ -7,7 +7,9 @@ import type { WorldSnapshot } from '@shared/index';
 import { buildRoadEdges } from './road-edges';
 import type { Deck } from '@sim/junctions';
 import { floodFilm, roadMesh } from './road-materials';
-import { canopy, coastalMarkers } from './coast-course';
+import { underTrees } from './grove/road-light';
+import { FURNITURE_LAYER } from './static-shade';
+import { coastalMarkers } from './coast-course';
 import { buildIslands } from './coast/islands';
 import { growWood } from './grove/wood';
 import { addSupports } from './course-supports';
@@ -391,55 +393,6 @@ const createGraphicFlagTexture = (baseHex: string, stripeHex: string, badge: str
   return configureCanvasTex(canvas, false);
 };
 
-const buildSurfaceSubRibbon = (
-  samples: readonly SplineSample[],
-  material: THREE.Material,
-  uvRepeatPerMeter = 0.085,
-  yOffset = 0.01,
-  taperEndsMeters = 0,
-  totalLength = 0,
-): THREE.Mesh => {
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
-
-  for (let i = 0; i < samples.length; i++) {
-    const s = samples[i]!;
-    const hw = (s.width as number) * 0.5;
-    let localY = yOffset;
-    if (taperEndsMeters > 0 && totalLength > 0) {
-      const distStart = s.s as number;
-      const distEnd = totalLength - (s.s as number);
-      const edgeFade = THREE.MathUtils.smoothstep(Math.min(distStart, distEnd), 11, taperEndsMeters);
-      // Taper branch endpoints smoothly flush underneath the main deck (-0.015m -> yOffset)
-      localY = -0.015 + (yOffset + 0.015) * edgeFade;
-    }
-    positions.push(
-      s.position.x - s.right.x * hw,
-      s.position.y - s.right.y * hw + localY,
-      s.position.z - s.right.z * hw,
-      s.position.x + s.right.x * hw,
-      s.position.y + s.right.y * hw + localY,
-      s.position.z + s.right.z * hw,
-    );
-    const v = (s.s as number) * uvRepeatPerMeter;
-    uvs.push(0, v, 1, v);
-    if (i < samples.length - 1) {
-      const b = i * 2;
-      indices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-    }
-  }
-
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geom.setIndex(indices);
-  geom.computeVertexNormals();
-  const mesh = new THREE.Mesh(geom, material);
-  mesh.receiveShadow = true;
-  return mesh;
-};
-
 const buildTexturedTrackRibbons = (
   decks: readonly Deck[],
   materials: Record<SurfaceType, THREE.Material>,
@@ -817,23 +770,8 @@ export const buildTrackWorld = (
   }
 
   const foliage = createFoliageCardAssets();
-  growWood(track, group, foliage);
-  const shade = canopy();
-  for (const tunnel of track.tunnels) {
-    if (tunnel.style !== 'forest_canopy') continue;
-    const lane = track.samples.filter(s => s.t >= tunnel.startT && s.t <= tunnel.endT);
-    if (lane.length < 2) continue;
-    const strip = buildSurfaceSubRibbon(lane, shade, 1/48, 0.021);
-    const colors: number[] = [];
-    for (const s of lane) {
-      const edge = Math.min(s.t-tunnel.startT, tunnel.endT-s.t);
-      const a = THREE.MathUtils.smoothstep(edge, 0, 0.023);
-      colors.push(1,1,1,a,1,1,1,a);
-    }
-    strip.geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
-    strip.renderOrder = -2;
-    group.add(strip);
-  }
+  const crowns = growWood(track, group, foliage);
+  const pattern = underTrees(track, crowns, surfaceMaterials);
   if (track.biome === 'coastal_shrine') {
     coastalMarkers(group, track);
     buildIslands(group);
@@ -888,7 +826,8 @@ export const buildTrackWorld = (
           const gltf = await loader.loadAsync(`/assets/props/${kind}.glb`);
           gltf.scene.traverse((obj) => {
             if (obj instanceof THREE.Mesh) {
-              obj.castShadow = true;
+              obj.castShadow = !pattern;
+              if (pattern) obj.layers.enable(FURNITURE_LAYER);
               obj.receiveShadow = true;
               const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
               for (const m of mats) {
@@ -1207,6 +1146,7 @@ export const buildTrackWorld = (
     // Only flags use animated object transforms. Crowd and foliage animate
     // via instances and shader uniforms, leaving the world matrices fixed.
     batchScenery(group, foliage.clusterGeo);
+    pattern?.finish();
     group.traverse((part) => {
       if (part.userData.baseRotY !== undefined) return;
       if (track.biome !== 'test_oval') includeInBay(part);
@@ -1220,7 +1160,10 @@ export const buildTrackWorld = (
 
   return {
     group,
-    reflect: water.mirror.draw,
+    reflect(renderer, stage, camera, focus) {
+      pattern?.paint(renderer, stage);
+      water.mirror.draw(renderer, stage, camera, focus);
+    },
     get loadedPropKinds() {
       return loadedPropKinds;
     },
@@ -1230,6 +1173,7 @@ export const buildTrackWorld = (
       board.update(race);
       water.update(elapsedSec);
       foliage.updateTime(elapsedSec);
+      pattern?.update(elapsedSec);
       const left = player ? metersLeft(race, player.progress01) : Infinity;
       const distant = player && player.progress01 > 0.18 && left > 280;
       festival.update(elapsedSec, distant ? -1 : Math.max(0, 1 - left / 100));
@@ -1240,6 +1184,7 @@ export const buildTrackWorld = (
       disposeScenery(group);
       water.mirror.dispose();
       foliage.dispose();
+      pattern?.dispose();
     },
   };
 };
