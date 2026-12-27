@@ -1,6 +1,6 @@
 # 구현 순서와 품질 승인
 
-v0.14.3에서 출발해 v0.47.0까지 40개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
+v0.14.3에서 출발해 v0.48.0까지 41개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
 **P9 제작 완료** · [S35 · #80](https://github.com/SaehwanPark/project-stride/issues/80)에서 [해안 신사](review/s35/coast-tour.mp4)와 [노을항](review/s35/harbor-tour.mp4)의 8인 주행을 확인했다. [일반 레이스 비교와 남은 반례](review/S35.md#p9-통합-판정)는 제작 중 AI 자체 판정이다.
 
@@ -117,6 +117,7 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 | [S38 · #97 조작 중 선두 진입 실황](https://github.com/SaehwanPark/project-stride/issues/97) | S35, S36 | A6, V6 | [두 잔디 구간과 해안 ZONE 뒤의 선두 교체](review/S38.md) |
 | [S39 · #100 추종과 돌파 종료 뒤의 안내](https://github.com/SaehwanPark/project-stride/issues/100) | S33, S38 | V1, V6 | [해안 재역전·이른 이탈·재시작과 노을항의 추종 해제](review/S39.md) |
 | [S40 · #103 발걸음을 따라 흐르는 ZONE 후류](https://github.com/SaehwanPark/project-stride/issues/103) | S31, S33, S39 | V1, V3 | [해안 조향·감속과 02 돌파, 04 재역전 전후의 소진](review/S40.md) |
+| [S41 · #106 도움말 버튼과 Space 주행 입력 분리](https://github.com/SaehwanPark/project-stride/issues/106) | S33, S39, S40 | V6 | [마우스로 닫은 뒤 스퍼트·ZONE과 키보드 버튼 조작](review/S41.md) |
 
 ## 검증 계층
 
