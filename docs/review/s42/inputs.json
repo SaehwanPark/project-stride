@@ -1,0 +1,329 @@
+{
+  "implementation": "2145e27",
+  "browser": "159.0.8154.113",
+  "seed": 20261362,
+  "viewport": [
+    1280,
+    720
+  ],
+  "dpr": 1,
+  "webgl2": true,
+  "renderer": "webgl2 (webgpu-ready)",
+  "stage": "coastal-shrine",
+  "loadout": {
+    "style": "balanced",
+    "shoeId": "tempo_hybrid",
+    "skillIds": [
+      "hill_grit",
+      "apex_snap",
+      "water_cleave"
+    ]
+  },
+  "runners": 8,
+  "reducedMotion": false,
+  "audio": {
+    "sampleRate": 48000,
+    "channels": 2,
+    "state": "running",
+    "recordedChannels": 2
+  },
+  "errors": [],
+  "inputs": [
+    {
+      "tick": 0,
+      "input": "KeyW keydown"
+    },
+    {
+      "tick": 0,
+      "input": "Space keydown"
+    },
+    {
+      "tick": 77,
+      "input": "ShiftLeft keydown"
+    },
+    {
+      "tick": 812,
+      "input": "Space keyup"
+    },
+    {
+      "tick": 819,
+      "input": "Space keydown"
+    },
+    {
+      "tick": 827,
+      "input": "Space keyup"
+    },
+    {
+      "tick": 990,
+      "input": "Space keydown"
+    },
+    {
+      "tick": 1078,
+      "input": "Space keyup"
+    },
+    {
+      "tick": 1088,
+      "input": "Space keydown"
+    }
+  ],
+  "recovery": [
+    {
+      "name": "change",
+      "tick": 904,
+      "clock": "00:15.07",
+      "rank": 7,
+      "mode": "bonk",
+      "stamina": 0.04,
+      "pct": 0,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · 회복 중",
+      "active": false,
+      "exhausted": true,
+      "speed": "68",
+      "pip": "STAMINA EMPTY",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": -403,
+      "events": [
+        "bonk_triggered@904"
+      ]
+    },
+    {
+      "name": "bonk",
+      "tick": 928,
+      "clock": "00:15.47",
+      "rank": 7,
+      "mode": "bonk",
+      "stamina": 5.64,
+      "pct": 6,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · 회복 중",
+      "active": false,
+      "exhausted": true,
+      "speed": "51",
+      "pip": "STAMINA EMPTY",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": -2
+    },
+    {
+      "name": "recovering",
+      "tick": 988,
+      "clock": "00:16.47",
+      "rank": 7,
+      "mode": "bonk",
+      "stamina": 19.64,
+      "pct": 19,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · 회복 중",
+      "active": false,
+      "exhausted": true,
+      "speed": "36",
+      "pip": "STAMINA EMPTY",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": 999
+    },
+    {
+      "name": "Space keydown",
+      "tick": 990,
+      "clock": "00:16.47",
+      "rank": 7,
+      "mode": "bonk",
+      "stamina": 20.1,
+      "pct": 19,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · 회복 중",
+      "active": false,
+      "exhausted": true,
+      "speed": "36",
+      "pip": "STAMINA EMPTY",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": 1038
+    },
+    {
+      "name": "pressed",
+      "tick": 1002,
+      "clock": "00:16.67",
+      "rank": 7,
+      "mode": "bonk",
+      "stamina": 22.9,
+      "pct": 22,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · 회복 중",
+      "active": false,
+      "exhausted": true,
+      "speed": "36",
+      "pip": "STAMINA EMPTY",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": 1234
+    },
+    {
+      "name": "change",
+      "tick": 1054,
+      "clock": "00:17.57",
+      "rank": 7,
+      "mode": "cruising",
+      "stamina": 35,
+      "pct": 34,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · 떼고 다시 누르기",
+      "active": true,
+      "exhausted": false,
+      "speed": "36",
+      "pip": "",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": 2098
+    },
+    {
+      "name": "held",
+      "tick": 1074,
+      "clock": "00:17.85",
+      "rank": 7,
+      "mode": "last_spurt",
+      "stamina": 30.32,
+      "pct": 30,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · 떼고 다시 누르기",
+      "active": true,
+      "exhausted": false,
+      "speed": "48",
+      "pip": "",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": 2435
+    },
+    {
+      "name": "Space keyup",
+      "tick": 1078,
+      "clock": "00:17.92",
+      "rank": 7,
+      "mode": "last_spurt",
+      "stamina": 29.37,
+      "pct": 29,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · 떼고 다시 누르기",
+      "active": true,
+      "exhausted": false,
+      "speed": "51",
+      "pip": "",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": 2500
+    },
+    {
+      "name": "change",
+      "tick": 1079,
+      "clock": "00:17.98",
+      "rank": 7,
+      "mode": "cruising",
+      "stamina": 29.32,
+      "pct": 29,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · Space",
+      "active": true,
+      "exhausted": false,
+      "speed": "53",
+      "pip": "",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": 2513
+    },
+    {
+      "name": "ready",
+      "tick": 1085,
+      "clock": "00:18.03",
+      "rank": 8,
+      "mode": "corner_lean",
+      "stamina": 29.08,
+      "pct": 29,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · Space",
+      "active": true,
+      "exhausted": false,
+      "speed": "55",
+      "pip": "",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": 2615
+    },
+    {
+      "name": "Space keydown",
+      "tick": 1088,
+      "clock": "00:18.10",
+      "rank": 8,
+      "mode": "corner_lean",
+      "stamina": 28.97,
+      "pct": 28,
+      "charge": 1,
+      "bar": 100,
+      "label": "★ ZONE · Space",
+      "active": true,
+      "exhausted": false,
+      "speed": "57",
+      "pip": "",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": 2664
+    },
+    {
+      "name": "change",
+      "tick": 1089,
+      "clock": "00:18.15",
+      "rank": 8,
+      "mode": "zone",
+      "stamina": 28.86,
+      "pct": 28,
+      "charge": 0.2,
+      "bar": 20,
+      "label": "★ ZONE",
+      "active": true,
+      "exhausted": false,
+      "speed": "59",
+      "pip": "ZONE ACTIVE",
+      "draft": "추종 1% · 오른쪽 1.3m",
+      "msFromRecordingStart": 2681,
+      "events": [
+        "zone_activated@1089"
+      ]
+    },
+    {
+      "name": "zone",
+      "tick": 1116,
+      "clock": "00:18.55",
+      "rank": 8,
+      "mode": "zone",
+      "stamina": 25.94,
+      "pct": 26,
+      "charge": 0.047,
+      "bar": 6,
+      "label": "★ ZONE",
+      "active": true,
+      "exhausted": false,
+      "speed": "79",
+      "pip": "ZONE ACTIVE",
+      "draft": "추종 34% · 왼쪽 앞 2.7m",
+      "msFromRecordingStart": 3132
+    },
+    {
+      "name": "after",
+      "tick": 1171,
+      "clock": "00:19.48",
+      "rank": 7,
+      "mode": "zone",
+      "stamina": 17.66,
+      "pct": 18,
+      "charge": 0,
+      "bar": 0,
+      "label": "★ ZONE",
+      "active": true,
+      "exhausted": false,
+      "speed": "86",
+      "pip": "ZONE ACTIVE",
+      "draft": "⇄ 슬립스트림",
+      "msFromRecordingStart": 4048
+    }
+  ]
+}

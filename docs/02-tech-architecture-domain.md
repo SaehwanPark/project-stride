@@ -41,6 +41,7 @@ v0.42.0의 기본 01~08은 [Blender 원본과 전달 절차](../assets-pipeline/
 
 ## 시청각 전달 계약 목표
 
+- [ZONE 발동 조건](../src/sim/physics/zone.ts)은 sim에서 판정한다. 주행과 `RunnerSnapshot.zoneStatus`가 같은 충전량·체력·탈진 상태와 직전 스퍼트 입력을 읽는다. HUD는 [회복과 재입력](review/S42.md)을 이 값으로 표시한다.
 - sim은 입력·시드·트랙에서 상태와 사건을 만든다. app은 연속 스냅샷을 보간하고 개별 사건은 경기 세션·틱·발행 순서대로 소비자에게 한 번씩 전달한다. 현재 lastEvents 교체 경로의 개선은 [S02](https://github.com/SaehwanPark/project-stride/issues/22)에서 추적한다.
 - view는 실제 접지·표정·카메라를 투영하고 Web Audio 시계로 발음을 예약한다. UI는 접근성 설정과 준비·중계·결과 전환을 app에 요청한다. 오디오 샘플 선택은 경기 난수와 분리한다.
 - 중계는 입력 테이프로 사건을 재생성한다. 구간 이동에서 지난 발소리를 재발행하지 않는다. 고스트와 기록 저장은 경기 판정과 분리한다. [오디오 계약](05-audio-spec.md)과 [화면 계약](04-visual-animation-spec.md)을 따른다.
