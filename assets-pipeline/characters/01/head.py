@@ -2,10 +2,11 @@
 
 from math import cos, exp, pi, sin
 
+from eyes import eye, strokes
 from face import ear, material
 from model import Surface, blender, linear, mix, smooth
 from sections import ROWS, depth, section
-from sockets import eye, mouth, strokes
+from smile import mouth
 
 # Patch bounds refer to the front chart, not vertex numbers in the exported GLB.
 ACROSS = 56
@@ -117,8 +118,12 @@ def sculpt(arm):
     ear(ears, side)
     strokes(ink, side)
   obj = head.build(arm)
-  material(obj, slots, {"Palate": "ffffff", "seam": "954958", "lid": "281a30", "rim": "995653"})
+  material(
+    obj,
+    slots,
+    {"Palate": "ffffff", "Teeth": "fff8ee", "seam": "a45359", "lid": "271829", "rim": "905659"},
+  )
   transfer(obj.data, head.points, slots)
-  obj["portrait"] = "Iseol52"
+  obj["portrait"] = "Iseol53"
   ears.build(arm)
   ink.build(arm)

@@ -1,3 +1,4 @@
+import { createIsolExpression } from './isol-expression';
 import type { FaceTiming } from './athlete-rhythm';
 import type { Answer } from './athlete-answer';
 import type { FinishMotion } from './athlete-finish';
@@ -41,6 +42,7 @@ const blink = (time: number, grid: boolean, aoi: boolean, face?: FaceTiming) => 
 
 export const createExpression = (root: THREE.Group, model: AthleteModel, face?: FaceTiming) => {
   const aoi = model === 'Aoi';
+  const isol = model === 'Iseol' ? createIsolExpression(root) : null;
   const channels: { key: Key; weights: number[]; index: number }[] = [];
   const gaze = new THREE.Vector2();
   const lid = { value: 0 };
@@ -189,13 +191,14 @@ export const createExpression = (root: THREE.Group, model: AthleteModel, face?: 
       // A raised chest does not hold the jaw open. Let the winner finish
       // breathing out before smiling, and keep the tired jaw slack.
       const recovery = THREE.MathUtils.lerp(0.28 + 0.42 * action.lips, 0.98, air);
-      const smile = 1 - joy * smooth(runner.afterLineSec ?? 0, 1.12, 2.18);
+      const smile = isol ? 1 : 1 - joy * smooth(runner.afterLineSec ?? 0, 1.12, 2.18);
       lips = THREE.MathUtils.lerp(lips, recovery * smile, relief);
       gaze.x += look;
       gaze.y += lift;
     }
     value.OpenLips = THREE.MathUtils.clamp(lips, 0, 1);
     value.MouthDepth = smooth(value.OpenLips, 0.54, 1);
+    isol?.(value, runner.afterLineSec ?? 0, lid);
     for (const binding of channels) binding.weights[binding.index] = value[binding.key];
     return value.Inhale;
   };
