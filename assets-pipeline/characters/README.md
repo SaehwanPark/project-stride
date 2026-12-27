@@ -60,6 +60,10 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_cast.py -- 03
 ```
 
+## 손가락
+
+01~08의 손은 [손가락 곡선](01/digits.py)에서 손목 뼈에 연결한다. `Figure`의 기본 자세에서 `GripL/R`은 엄지를 검지 바깥으로 감싸고 `FreeL/R`은 마디별로 길이를 유지하며 펼친다. 한쪽 손에는 한 번에 한 방향의 키만 더한다. 손 모양은 [현재 자세](../../src/view/athlete-muscle.ts)의 흉곽과 손목 간격, 출발 때의 [시선 시점과 손별 강도](../../src/view/athlete-rhythm.ts), 감속 때의 남은 힘으로 결정한다. 원본과 GLB를 갱신할 때는 위 각 번호의 빌드 명령을 쓴다.
+
 ## 머리와 장비
 
 [fringe.py](01/fringe.py)의 앞머리·옆머리·긴 묶음, [hair_bind.py](01/hair_bind.py)의 네 구간과 두 리본은 같은 Head 아래 변형된다. [kit.svg](01/kit.svg)에서 앞뒤 패널, 번호, 소매와 종아리 압박 밴드를 수정한다.
@@ -70,6 +74,20 @@ blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/chara
 blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_trainers.py
 ```
 
+러닝화 원본이 달라지면 [개러지 카드](shoe_cards.py)도 만든다. 위 명령으로 저장한 파일을 Blender에서 읽어 오른발에 조명을 비춘다. 좌우를 나누는 작업은 렌더링하는 동안에만 유효하며 원본에는 저장하지 않는다. [네 투명 PNG](../../public/assets/characters/shoes)는 게임용 메시와 같은 식별자를 쓴다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/shoe_cards.py
+```
+
 - 좌우의 Shin, Foot, Toe 여섯 뼈의 순서를 보존한다. 로드 후 선수의 실제 무릎 높이에 맞춰 바인드 역행렬을 다시 만들며 각 스킨과 신발을 독립적으로 해제한다. 뒤꿈치 지지대는 양말을 따라 휘고 앞코는 발끝을 따라 움직인다.
 - 각 신발 메시의 glTF extras에 Heel, Ball, Tip과 Medial, Lateral 및 L, R을 조합한 열두 좌표를 넣었다. 예를 들어 `BallMedialL`은 왼쪽 앞꿈치 안쪽 고무 정점의 바인드 위치다. 단위는 m이다. 경사와 코너에서 스키닝된 실제 바닥을 검사할 때 출발점으로 쓴다.
 - 신발의 인쇄가 없는 면은 내보낸 UV의 V가 0.96이다. U에 8을 곱하면 0 니트, 1 필름, 2 끈, 3 중창, 4 트레드, 5 판이다. 인쇄 영역은 V 0~0.823을 쓴다. UV가 같은 면 안에서 다른 재질로 넘어가지 않게 한다.
+
+## 관중석
+
+[여섯 관중](supporters.blend)은 [인체·의복](supporters.py)과 [손동작·소품](salute.py)을 Blender에서 함께 작성한다. 원점은 발바닥이다. 좌우 고개 두 키를 독립적으로 적용하고 나머지 네 동작 키는 이웃한 두 자세 사이에서 보간한다. [경기용 관중](../../public/assets/characters/supporters.glb)은 프리뷰 배열에서 메시만 꺼내 [관중석](../props/grandstand.pipe)의 네 줄과 계단에 맞춰 [배치](../../src/view/arena/cheering.ts)한다. 선수 리그와 기록·접촉·발소리는 공유하지 않는다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/supporters.py
+```

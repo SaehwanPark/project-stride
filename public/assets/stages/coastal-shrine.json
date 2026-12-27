@@ -84,7 +84,7 @@
     { "kind": "grandstand", "branchId": "main", "t": 0.973, "lateralOffset": 12.5, "scale": 1.05, "yawOffset": 1.5708 },
     { "kind": "grandstand", "branchId": "main", "t": 0.986, "lateralOffset": -12.5, "scale": 1.05, "yawOffset": -1.5708 },
     { "kind": "grandstand", "branchId": "main", "t": 0.986, "lateralOffset": 12.5, "scale": 1.05, "yawOffset": 1.5708 },
-    { "kind": "grandstand", "branchId": "main", "t": 0.999, "lateralOffset": -12.5, "scale": 1.05, "yawOffset": -1.5708 },
+    { "kind": "grandstand", "branchId": "main", "t": 0.999, "lateralOffset": -15.45, "scale": 1.05, "yawOffset": -1.5708 },
     { "kind": "bridge_pillar", "branchId": "main", "t": 0.36, "lateralOffset": 0, "scale": 1.15, "yawOffset": 0 },
     { "kind": "bridge_pillar", "branchId": "main", "t": 0.42, "lateralOffset": 0, "scale": 1.2, "yawOffset": 0 },
     { "kind": "bridge_pillar", "branchId": "main", "t": 0.48, "lateralOffset": 0, "scale": 1.15, "yawOffset": 0 },
@@ -96,9 +96,9 @@
     { "kind": "lantern", "branchId": "main", "t": 0.79, "lateralOffset": 7.8, "scale": 1.15, "yawOffset": 0 },
     { "kind": "lantern", "branchId": "main", "t": 0.825, "lateralOffset": -7.8, "scale": 1.15, "yawOffset": 0 },
     { "kind": "lantern", "branchId": "main", "t": 0.825, "lateralOffset": 7.8, "scale": 1.15, "yawOffset": 0 },
-    { "kind": "lantern", "branchId": "main", "t": 0.86, "lateralOffset": -7.8, "scale": 1.15, "yawOffset": 0 },
-    { "kind": "lantern", "branchId": "main", "t": 0.86, "lateralOffset": 7.8, "scale": 1.15, "yawOffset": 0 },
-    { "kind": "lantern", "branchId": "main", "t": 0.895, "lateralOffset": -7.8, "scale": 1.15, "yawOffset": 0 },
-    { "kind": "lantern", "branchId": "main", "t": 0.895, "lateralOffset": 7.8, "scale": 1.15, "yawOffset": 0 }
+    { "kind": "lantern", "branchId": "main", "t": 0.86, "lateralOffset": -8.18, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.86, "lateralOffset": 8.18, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.895, "lateralOffset": -8.56, "scale": 1.15, "yawOffset": 0 },
+    { "kind": "lantern", "branchId": "main", "t": 0.895, "lateralOffset": 8.56, "scale": 1.15, "yawOffset": 0 }
   ]
 }

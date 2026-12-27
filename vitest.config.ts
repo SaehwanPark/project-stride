@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
@@ -14,6 +14,11 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // The 520-race balance study is separate from the playability contracts.
+    exclude: [
+      ...configDefaults.exclude,
+      ...(process.env.STRIDE_BALANCE_STUDY === '1' ? [] : ['tests/balance-montecarlo.test.ts']),
+    ],
     testTimeout: 30000,
   },
 });

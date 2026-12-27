@@ -1,6 +1,7 @@
+import { litSignals } from '@shared/start-signal';
 import './start-grid.css';
 
-export const GRID_SECONDS = 5.2;
+export { GRID_SECONDS } from '@shared/start-signal';
 
 export const createStartGrid = (host: HTMLElement, onSkip: () => void) => {
   const grid = document.createElement('section');
@@ -37,7 +38,7 @@ export const createStartGrid = (host: HTMLElement, onSkip: () => void) => {
       count.textContent = '출발!';
     },
     update(elapsed: number) {
-      const stage = Math.max(0, 4 - Math.ceil(GRID_SECONDS - elapsed));
+      const stage = litSignals(elapsed);
       if (stage === previous) return false;
       previous = stage;
       grid.classList.toggle('counting', stage > 0);

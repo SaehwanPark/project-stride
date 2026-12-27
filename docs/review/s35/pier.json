@@ -1,0 +1,1001 @@
+{
+  "method": "Sky24 piers. Road clearance from +1 mm to 2.62m above the deck, contacts against marker and sign geometry, linkage of solids to water level within 0.1 mm. Play and full on-screen camera rays for runner 01 and nearby 02. Crates traced to their support at nine points at 0.1mm tolerance, check triangles crossing their interiors inset 2mm. Stay ends check proximity to other members for sloping rods up to 25 cm thick with a span over 4.7m and over 1.1 m height difference. Retakes use the same camera and warmup.",
+  "retakes": {
+    "anotherBay": "X = final = first final",
+    "yard": "X = final = first X",
+    "wheelHome": "X = final = first final"
+  },
+  "runs": {
+    "wharfBase35": {
+      "final": {
+        "sky24-cargo": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 136,
+            "triangles": 1632,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 2,
+          "example": [
+            {
+              "count": 41,
+              "names": [
+                "cargo"
+              ],
+              "min": [
+                -421.0001,
+                -5.0001,
+                -95.0001
+              ],
+              "max": [
+                -344.4999,
+                46.3251,
+                27.0001
+              ]
+            },
+            {
+              "count": 41,
+              "names": [
+                "cargo"
+              ],
+              "min": [
+                -233.5001,
+                -5.0001,
+                -282.0001
+              ],
+              "max": [
+                -156.9999,
+                46.3251,
+                -159.9999
+              ]
+            }
+          ],
+          "detached": 54,
+          "loose": [
+            {
+              "count": 1,
+              "names": [
+                "cargo"
+              ],
+              "min": [
+                -413.8001,
+                7.2299,
+                -88.4501
+              ],
+              "max": [
+                -396.1999,
+                10.9701,
+                -77.5499
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "cargo"
+              ],
+              "min": [
+                -413.8001,
+                11.1299,
+                -88.4501
+              ],
+              "max": [
+                -396.1999,
+                14.8701,
+                -77.5499
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "cargo"
+              ],
+              "min": [
+                -413.8001,
+                7.2299,
+                -76.4501
+              ],
+              "max": [
+                -396.1999,
+                10.9701,
+                -65.5499
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "cargo"
+              ],
+              "min": [
+                -413.8001,
+                11.1299,
+                -76.4501
+              ],
+              "max": [
+                -396.1999,
+                14.8701,
+                -65.5499
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "cargo"
+              ],
+              "min": [
+                -413.8001,
+                15.0299,
+                -76.4501
+              ],
+              "max": [
+                -396.1999,
+                18.7701,
+                -65.5499
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "cargo"
+              ],
+              "min": [
+                -413.8001,
+                7.2299,
+                -64.4501
+              ],
+              "max": [
+                -396.1999,
+                10.9701,
+                -53.5499
+              ]
+            }
+          ],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        }
+      }
+    },
+    "terminals35": {
+      "X": {
+        "sky24-cargo": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 1232,
+            "triangles": 20860,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 2,
+          "example": [
+            {
+              "count": 638,
+              "names": [
+                "Freight",
+                "Quay beam",
+                "Quay rod",
+                "Quay beam light",
+                "Quay rod light"
+              ],
+              "min": [
+                -237.6881,
+                -7.0001,
+                -282.7501
+              ],
+              "max": [
+                -156.1129,
+                40.1101,
+                -159.2499
+              ]
+            },
+            {
+              "count": 594,
+              "names": [
+                "Freight",
+                "Quay beam",
+                "Quay rod",
+                "Quay beam light",
+                "Quay rod light"
+              ],
+              "min": [
+                -421.8871,
+                -7.0001,
+                -95.7501
+              ],
+              "max": [
+                -343.9129,
+                55.1257,
+                27.7501
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-crates": {
+          "count": 109,
+          "overlaps": 0,
+          "first": null,
+          "misaligned": 0,
+          "supportedBy": {
+            "platform": 32,
+            "stack": 77
+          },
+          "gaps": 0,
+          "samples": 981,
+          "peakMetres": 7.152557373046875e-7
+        }
+      },
+      "Y": {
+        "sky24-cargo": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 1607,
+            "triangles": 25704,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 2,
+          "example": [
+            {
+              "count": 856,
+              "names": [
+                "BufferGeometry",
+                "Freight",
+                "Quay beam",
+                "Quay rod",
+                "Quay beam light",
+                "Quay rod light"
+              ],
+              "min": [
+                -421.8871,
+                -8.0001,
+                -95.7501
+              ],
+              "max": [
+                -340.7049,
+                47.4341,
+                27.7501
+              ]
+            },
+            {
+              "count": 751,
+              "names": [
+                "Freight",
+                "Quay beam",
+                "Quay rod",
+                "Quay beam light",
+                "Quay rod light"
+              ],
+              "min": [
+                -237.2951,
+                -7.0001,
+                -282.7501
+              ],
+              "max": [
+                -156.1129,
+                52.9739,
+                -159.2499
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-crates": {
+          "count": 469,
+          "overlaps": 40,
+          "first": {
+            "index": 459,
+            "label": "Quay beam",
+            "i": 606,
+            "at": [
+              -192.99000430107117,
+              3.1999999284744263,
+              -193.05999994277954
+            ]
+          },
+          "misaligned": 0,
+          "supportedBy": {
+            "platform": 127,
+            "stack": 342
+          },
+          "gaps": 0,
+          "samples": 4221,
+          "peakMetres": 7.152557373046875e-7
+        }
+      }
+    },
+    "dryPort35": {
+      "X": {
+        "sky24-cargo": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 1575,
+            "triangles": 27196,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 2,
+          "example": [
+            {
+              "count": 925,
+              "names": [
+                "BufferGeometry",
+                "Freight",
+                "Quay beam",
+                "Quay rod",
+                "Quay beam light",
+                "Quay rod light"
+              ],
+              "min": [
+                -421.8871,
+                -8.0001,
+                -95.7501
+              ],
+              "max": [
+                -337.6493,
+                47.4341,
+                27.7501
+              ]
+            },
+            {
+              "count": 650,
+              "names": [
+                "Freight",
+                "Quay beam",
+                "Quay rod",
+                "Quay beam light",
+                "Quay rod light"
+              ],
+              "min": [
+                -230.1851,
+                -7.0001,
+                -282.7501
+              ],
+              "max": [
+                -156.1129,
+                46.0148,
+                -159.2499
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-crates": {
+          "count": 242,
+          "overlaps": 0,
+          "first": null,
+          "misaligned": 0,
+          "supportedBy": {
+            "platform": 81,
+            "stack": 161
+          },
+          "gaps": 0,
+          "samples": 2178,
+          "peakMetres": 2.384185791015625e-7
+        },
+        "sky24-stays": {
+          "total": 60,
+          "loose": 0,
+          "first": []
+        }
+      },
+      "Y": {
+        "sky24-cargo": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 1560,
+            "triangles": 24692,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 2,
+          "example": [
+            {
+              "count": 811,
+              "names": [
+                "BufferGeometry",
+                "Freight",
+                "Quay beam",
+                "Quay rod",
+                "Quay beam light",
+                "Quay rod light"
+              ],
+              "min": [
+                -421.8871,
+                -8.0001,
+                -95.7501
+              ],
+              "max": [
+                -340.7049,
+                49.7341,
+                27.7501
+              ]
+            },
+            {
+              "count": 749,
+              "names": [
+                "Freight",
+                "Quay beam",
+                "Quay rod",
+                "Quay beam light",
+                "Quay rod light"
+              ],
+              "min": [
+                -237.2951,
+                -7.0001,
+                -282.7501
+              ],
+              "max": [
+                -156.1129,
+                55.6837,
+                -159.2499
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-crates": {
+          "count": 359,
+          "overlaps": 0,
+          "first": null,
+          "misaligned": 0,
+          "supportedBy": {
+            "platform": 99,
+            "stack": 260
+          },
+          "gaps": 0,
+          "samples": 3231,
+          "peakMetres": 7.152557373046875e-7
+        },
+        "sky24-stays": {
+          "total": 72,
+          "loose": 0,
+          "first": []
+        }
+      },
+      "final": {
+        "sky24-cargo": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 1575,
+            "triangles": 27196,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 2,
+          "example": [
+            {
+              "count": 925,
+              "names": [
+                "BufferGeometry",
+                "Freight",
+                "Quay beam",
+                "Quay rod",
+                "Quay beam light",
+                "Quay rod light"
+              ],
+              "min": [
+                -421.8871,
+                -8.0001,
+                -95.7501
+              ],
+              "max": [
+                -337.6493,
+                47.4341,
+                27.7501
+              ]
+            },
+            {
+              "count": 650,
+              "names": [
+                "Freight",
+                "Quay beam",
+                "Quay rod",
+                "Quay beam light",
+                "Quay rod light"
+              ],
+              "min": [
+                -230.1851,
+                -7.0001,
+                -282.7501
+              ],
+              "max": [
+                -156.1129,
+                46.0148,
+                -159.2499
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-crates": {
+          "count": 242,
+          "overlaps": 0,
+          "first": null,
+          "misaligned": 0,
+          "supportedBy": {
+            "platform": 81,
+            "stack": 161
+          },
+          "gaps": 0,
+          "samples": 2178,
+          "peakMetres": 2.384185791015625e-7
+        },
+        "sky24-stays": {
+          "total": 60,
+          "loose": 0,
+          "first": []
+        }
+      },
+      "switch": {
+        "records": [
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "1167fc7d-d085-44db-8529-d804f737af11",
+                4096,
+                2048
+              ],
+              [
+                "8fdf4e7e-4c1d-4e6c-bff3-85464b0e08a2",
+                1393,
+                625
+              ]
+            ],
+            "stage": "sunset-harbor",
+            "id": "harbor:14de710b-25fc-4d15-bec4-43e4ecf0e202",
+            "sky": "cb7b9b13-24a5-4aee-b706-f8e0b0490a1d",
+            "mask": "14d07db4-f818-4c09-979c-94e79ff2c162",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 298,
+            "wet": 5,
+            "oldDisposals": 0
+          },
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "2ad251f8-9b40-4639-8c5a-4d4d2edd526e",
+                4096,
+                3072
+              ],
+              [
+                "3d1b6152-1742-4e1e-8a60-ce6c08dbcc4a",
+                1354,
+                2284
+              ]
+            ],
+            "stage": "coastal-shrine",
+            "id": "coast:9fb660be-2d4d-4062-b114-6814c43711f8",
+            "sky": "5425e50f-70fd-4c3b-bbf7-0152d3cef9dd",
+            "mask": "0e24fa44-1c42-4d6f-b846-e3438ffc5b45",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 451,
+            "wet": 3,
+            "oldDisposals": 6
+          },
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "98fd2266-fd32-4c3f-be1b-de8d2a6305cf",
+                4096,
+                2048
+              ],
+              [
+                "483b78c2-6dc9-4fb3-99f5-f5b4ccc913b8",
+                1393,
+                625
+              ]
+            ],
+            "stage": "sunset-harbor",
+            "id": "harbor:5e49f463-83a8-445b-bda4-b7c7e03f83aa",
+            "sky": "8207b206-7edc-4635-994b-26eea2cda775",
+            "mask": "de712ca9-31f3-47be-b3be-39a8469daf7f",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 298,
+            "wet": 5,
+            "oldDisposals": 12
+          },
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "0f407ace-ac8d-4a65-9738-498fbfdf2141",
+                4096,
+                3072
+              ],
+              [
+                "9d989853-e50d-4443-a398-d61e7a2dc4a6",
+                1354,
+                2284
+              ]
+            ],
+            "stage": "coastal-shrine",
+            "id": "coast:8393d56f-bf03-4f02-9834-b7cce27f92ea",
+            "sky": "f756104b-167a-49e0-97b6-f6d83f43befc",
+            "mask": "c51d37bd-8476-4401-b38b-5765bde45f1d",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 451,
+            "wet": 3,
+            "oldDisposals": 18
+          }
+        ],
+        "errors": []
+      }
+    }
+  }
+}

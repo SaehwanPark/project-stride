@@ -27,7 +27,6 @@ export const batchScenery = (root: THREE.Group, foliage: THREE.BufferGeometry) =
       item instanceof THREE.SkinnedMesh ||
       item.children.length ||
       item.morphTargetInfluences ||
-      item.userData.baseRotY !== undefined ||
       !item.visible ||
       item.matrixWorld.determinant() <= 0
     )
@@ -41,6 +40,7 @@ export const batchScenery = (root: THREE.Group, foliage: THREE.BufferGeometry) =
       return;
     const { elements } = item.matrixWorld;
     const key = [
+      item.layers.mask,
       item.geometry.id,
       material.id,
       item.renderOrder,
@@ -80,6 +80,7 @@ export const batchScenery = (root: THREE.Group, foliage: THREE.BufferGeometry) =
       instanced(base.material as THREE.Material),
       cell.length,
     );
+    batch.layers.mask = base.layers.mask;
     batch.castShadow = base.castShadow;
     batch.receiveShadow = base.receiveShadow;
     batch.renderOrder = base.renderOrder;

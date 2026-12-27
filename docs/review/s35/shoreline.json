@@ -1,0 +1,1025 @@
+{
+  "method": "City only. Check finite triangle area and group touching solids at 0.1 mm, trace connected components to y<=-3.8 m. Conservative horizontal distance to the bounding box of all road decks. On sky24 ticks 1234 to 1774 cast rays from the actual play camera to the centre and twelve edges of the solar disc at dot=.998919, along sun direction (-1,.19,-.1).",
+  "runs": {
+    "district35": {
+      "X": {
+        "sky24-district": {
+          "faces": 39157,
+          "bad": 0,
+          "sun": 0,
+          "roadGap": 77.289,
+          "components": 2022,
+          "foundation": [
+            {
+              "count": 655,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                168.2346,
+                -8.0001,
+                -510.6838
+              ],
+              "max": [
+                351.5001,
+                146.0869,
+                278.6838
+              ]
+            },
+            {
+              "count": 533,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -462.6838,
+                -8.0001,
+                -650.5001
+              ],
+              "max": [
+                194.6838,
+                155.4951,
+                -467.4956
+              ]
+            },
+            {
+              "count": 523,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -506.6838,
+                -8.0001,
+                203.9503
+              ],
+              "max": [
+                150.6838,
+                132.2951,
+                388.5001
+              ]
+            },
+            {
+              "count": 311,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -680.5001,
+                -8.0001,
+                -195.6838
+              ],
+              "max": [
+                -498.4869,
+                105.6151,
+                197.6838
+              ]
+            }
+          ],
+          "detached": 0,
+          "examples": []
+        }
+      },
+      "Y": {
+        "sky24-district": {
+          "faces": 31872,
+          "bad": 0,
+          "sun": 0,
+          "roadGap": 90.468,
+          "components": 2536,
+          "foundation": [
+            {
+              "count": 730,
+              "names": [
+                "BufferGeometry",
+                "BoxGeometry"
+              ],
+              "min": [
+                157.4999,
+                -12.0001,
+                -486.0001
+              ],
+              "max": [
+                823.9454,
+                141.5756,
+                219.0001
+              ]
+            },
+            {
+              "count": 683,
+              "names": [
+                "BufferGeometry",
+                "BoxGeometry"
+              ],
+              "min": [
+                -520.0001,
+                -12.0001,
+                217.4999
+              ],
+              "max": [
+                158.0001,
+                142.2133,
+                882.9313
+              ]
+            },
+            {
+              "count": 669,
+              "names": [
+                "BufferGeometry",
+                "BoxGeometry"
+              ],
+              "min": [
+                -480.0001,
+                -12.0001,
+                -1155.2043
+              ],
+              "max": [
+                164.0001,
+                187.4075,
+                -489.4999
+              ]
+            },
+            {
+              "count": 454,
+              "names": [
+                "BufferGeometry",
+                "BoxGeometry"
+              ],
+              "min": [
+                -1205.2136,
+                -12.0001,
+                -248.0001
+              ],
+              "max": [
+                -539.4999,
+                181.0097,
+                195.0001
+              ]
+            }
+          ],
+          "detached": 0,
+          "examples": []
+        }
+      }
+    },
+    "urban35": {
+      "X": {
+        "sky24-district": {
+          "faces": 61658,
+          "bad": 0,
+          "sun": 0,
+          "roadGap": 117.788,
+          "components": 3200,
+          "foundation": [
+            {
+              "count": 871,
+              "names": [
+                "IcosahedronGeometry",
+                "BufferGeometry",
+                "BoxGeometry"
+              ],
+              "min": [
+                172.2292,
+                -24.0001,
+                -445.0308
+              ],
+              "max": [
+                528.0001,
+                117.3901,
+                192.4778
+              ]
+            },
+            {
+              "count": 857,
+              "names": [
+                "IcosahedronGeometry",
+                "BufferGeometry",
+                "BoxGeometry"
+              ],
+              "min": [
+                -472.2575,
+                -24.0001,
+                -849.0001
+              ],
+              "max": [
+                158.3752,
+                98.3901,
+                -493.1466
+              ]
+            },
+            {
+              "count": 825,
+              "names": [
+                "IcosahedronGeometry",
+                "BufferGeometry",
+                "BoxGeometry"
+              ],
+              "min": [
+                -508.204,
+                -24.0001,
+                249.7533
+              ],
+              "max": [
+                116.084,
+                85.3901,
+                605.0001
+              ]
+            },
+            {
+              "count": 647,
+              "names": [
+                "IcosahedronGeometry",
+                "BufferGeometry",
+                "BoxGeometry"
+              ],
+              "min": [
+                -880.0001,
+                -24.0001,
+                -244.1468
+              ],
+              "max": [
+                -525.0716,
+                66.3901,
+                172.1813
+              ]
+            }
+          ],
+          "detached": 0,
+          "examples": []
+        }
+      },
+      "Y": {
+        "sky24-district": {
+          "faces": 14090,
+          "bad": 0,
+          "sun": 0,
+          "roadGap": 46.862,
+          "components": 802,
+          "foundation": [
+            {
+              "count": 316,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                95.5659,
+                -8.0001,
+                -462.5001
+              ],
+              "max": [
+                337.5001,
+                154.3001,
+                198.5001
+              ]
+            },
+            {
+              "count": 175,
+              "names": [
+                "BoxGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -506.5001,
+                -8.0001,
+                199.5659
+              ],
+              "max": [
+                106.5001,
+                88.0102,
+                441.5001
+              ]
+            },
+            {
+              "count": 172,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -453.5001,
+                -8.0001,
+                -691.5001
+              ],
+              "max": [
+                132.5001,
+                105.613,
+                -449.5659
+              ]
+            },
+            {
+              "count": 139,
+              "names": [
+                "BoxGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -704.5001,
+                -8.0001,
+                -263.5001
+              ],
+              "max": [
+                -462.5659,
+                91.1178,
+                186.5001
+              ]
+            }
+          ],
+          "detached": 0,
+          "examples": []
+        }
+      }
+    },
+    "channel35": {
+      "X": {
+        "sky24-district": {
+          "faces": 24446,
+          "bad": 0,
+          "sun": 0,
+          "roadGap": 46.862,
+          "components": 1159,
+          "foundation": [
+            {
+              "count": 403,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                95.5659,
+                -8.0001,
+                -462.5001
+              ],
+              "max": [
+                337.5001,
+                154.3001,
+                198.5001
+              ]
+            },
+            {
+              "count": 264,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -453.5001,
+                -8.0001,
+                -691.5001
+              ],
+              "max": [
+                132.5001,
+                105.613,
+                -449.5659
+              ]
+            },
+            {
+              "count": 263,
+              "names": [
+                "BoxGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -506.5001,
+                -8.0001,
+                199.5659
+              ],
+              "max": [
+                106.5001,
+                98.086,
+                441.5001
+              ]
+            },
+            {
+              "count": 229,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -704.5001,
+                -8.0001,
+                -263.5001
+              ],
+              "max": [
+                -462.5659,
+                96.4562,
+                186.5001
+              ]
+            }
+          ],
+          "detached": 0,
+          "examples": []
+        },
+        "sky24-sun": {
+          "from": 1234,
+          "to": 1774,
+          "edges": 6492,
+          "frames": 541,
+          "disc": 541,
+          "blocked": 0,
+          "example": null
+        }
+      },
+      "Y": {
+        "sky24-district": {
+          "faces": 42570,
+          "bad": 0,
+          "sun": 0,
+          "roadGap": 46.862,
+          "components": 1344,
+          "foundation": [
+            {
+              "count": 479,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                95.5659,
+                -8.0001,
+                -462.5001
+              ],
+              "max": [
+                337.5001,
+                154.3001,
+                198.5001
+              ]
+            },
+            {
+              "count": 318,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -453.5001,
+                -8.0001,
+                -691.5001
+              ],
+              "max": [
+                132.5001,
+                105.613,
+                -449.5659
+              ]
+            },
+            {
+              "count": 309,
+              "names": [
+                "BoxGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -506.5001,
+                -8.0001,
+                199.5659
+              ],
+              "max": [
+                106.5001,
+                88.0102,
+                441.5001
+              ]
+            },
+            {
+              "count": 235,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -704.5001,
+                -8.0001,
+                -263.5001
+              ],
+              "max": [
+                -462.5659,
+                80.3933,
+                186.5001
+              ]
+            },
+            {
+              "count": 2,
+              "names": [
+                "Outer ridges"
+              ],
+              "min": [
+                -1168.55,
+                -7.5201,
+                -1123.7533
+              ],
+              "max": [
+                780.9792,
+                111.3138,
+                825.371
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "Outer ridges"
+              ],
+              "min": [
+                -1248.7875,
+                -7.5201,
+                -1247.3728
+              ],
+              "max": [
+                968.3385,
+                183.0101,
+                981.1548
+              ]
+            }
+          ],
+          "detached": 0,
+          "examples": []
+        },
+        "sky24-sun": {
+          "from": 1234,
+          "to": 1774,
+          "edges": 6492,
+          "frames": 541,
+          "disc": 541,
+          "blocked": 0,
+          "example": null
+        }
+      }
+    },
+    "tidal35": {
+      "X": {
+        "sky24-district": {
+          "faces": 42626,
+          "bad": 0,
+          "sun": 0,
+          "roadGap": 46.862,
+          "components": 1347,
+          "foundation": [
+            {
+              "count": 482,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                95.5659,
+                -8.0001,
+                -462.5001
+              ],
+              "max": [
+                337.5001,
+                154.3001,
+                198.5001
+              ]
+            },
+            {
+              "count": 318,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -453.5001,
+                -8.0001,
+                -691.5001
+              ],
+              "max": [
+                132.5001,
+                105.613,
+                -449.5659
+              ]
+            },
+            {
+              "count": 309,
+              "names": [
+                "BoxGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -506.5001,
+                -8.0001,
+                199.5659
+              ],
+              "max": [
+                106.5001,
+                88.0102,
+                441.5001
+              ]
+            },
+            {
+              "count": 235,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -704.5001,
+                -8.0001,
+                -263.5001
+              ],
+              "max": [
+                -462.5659,
+                80.3933,
+                186.5001
+              ]
+            },
+            {
+              "count": 3,
+              "names": [
+                "Outer ridges"
+              ],
+              "min": [
+                -1305.2345,
+                -7.5201,
+                -1305.2922
+              ],
+              "max": [
+                1026.3386,
+                151.2551,
+                1039.0388
+              ]
+            }
+          ],
+          "detached": 0,
+          "examples": []
+        },
+        "sky24-sun": {
+          "from": 1234,
+          "to": 1774,
+          "edges": 6492,
+          "frames": 541,
+          "disc": 541,
+          "blocked": 0,
+          "example": null
+        }
+      },
+      "Y": {
+        "sky24-district": {
+          "faces": 42570,
+          "bad": 0,
+          "sun": 0,
+          "roadGap": 46.862,
+          "components": 1344,
+          "foundation": [
+            {
+              "count": 479,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                95.5659,
+                -8.0001,
+                -462.5001
+              ],
+              "max": [
+                337.5001,
+                154.3001,
+                198.5001
+              ]
+            },
+            {
+              "count": 318,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -453.5001,
+                -8.0001,
+                -691.5001
+              ],
+              "max": [
+                132.5001,
+                105.613,
+                -449.5659
+              ]
+            },
+            {
+              "count": 309,
+              "names": [
+                "BoxGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -506.5001,
+                -8.0001,
+                199.5659
+              ],
+              "max": [
+                106.5001,
+                88.0102,
+                441.5001
+              ]
+            },
+            {
+              "count": 235,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -704.5001,
+                -8.0001,
+                -263.5001
+              ],
+              "max": [
+                -462.5659,
+                80.3933,
+                186.5001
+              ]
+            },
+            {
+              "count": 2,
+              "names": [
+                "Outer ridges"
+              ],
+              "min": [
+                -1168.55,
+                -7.5201,
+                -1123.7533
+              ],
+              "max": [
+                780.9792,
+                111.3138,
+                825.371
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "Outer ridges"
+              ],
+              "min": [
+                -1248.7875,
+                -7.5201,
+                -1247.3728
+              ],
+              "max": [
+                968.3385,
+                183.0101,
+                981.1548
+              ]
+            }
+          ],
+          "detached": 0,
+          "examples": []
+        },
+        "sky24-sun": {
+          "from": 1234,
+          "to": 1774,
+          "edges": 6492,
+          "frames": 541,
+          "disc": 541,
+          "blocked": 0,
+          "example": null
+        }
+      },
+      "final": {
+        "sky24-district": {
+          "faces": 42570,
+          "bad": 0,
+          "sun": 0,
+          "roadGap": 46.862,
+          "components": 1344,
+          "foundation": [
+            {
+              "count": 479,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                95.5659,
+                -8.0001,
+                -462.5001
+              ],
+              "max": [
+                337.5001,
+                154.3001,
+                198.5001
+              ]
+            },
+            {
+              "count": 318,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -453.5001,
+                -8.0001,
+                -691.5001
+              ],
+              "max": [
+                132.5001,
+                105.613,
+                -449.5659
+              ]
+            },
+            {
+              "count": 309,
+              "names": [
+                "BoxGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -506.5001,
+                -8.0001,
+                199.5659
+              ],
+              "max": [
+                106.5001,
+                88.0102,
+                441.5001
+              ]
+            },
+            {
+              "count": 235,
+              "names": [
+                "BoxGeometry",
+                "CylinderGeometry",
+                "BufferGeometry"
+              ],
+              "min": [
+                -704.5001,
+                -8.0001,
+                -263.5001
+              ],
+              "max": [
+                -462.5659,
+                80.3933,
+                186.5001
+              ]
+            },
+            {
+              "count": 2,
+              "names": [
+                "Outer ridges"
+              ],
+              "min": [
+                -1168.55,
+                -7.5201,
+                -1123.7533
+              ],
+              "max": [
+                780.9792,
+                111.3138,
+                825.371
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "Outer ridges"
+              ],
+              "min": [
+                -1248.7875,
+                -7.5201,
+                -1247.3728
+              ],
+              "max": [
+                968.3385,
+                183.0101,
+                981.1548
+              ]
+            }
+          ],
+          "detached": 0,
+          "examples": []
+        },
+        "sky24-sun": {
+          "from": 1234,
+          "to": 1774,
+          "edges": 6492,
+          "frames": 541,
+          "disc": 541,
+          "blocked": 0,
+          "example": null
+        }
+      },
+      "switch": {
+        "records": [
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "188ab4c4-45b3-4d6c-a31f-cdb52dd0adef",
+                4096,
+                2048
+              ],
+              [
+                "0c7a9478-e7c3-4500-8f67-a882dfdcb187",
+                1393,
+                625
+              ]
+            ],
+            "stage": "sunset-harbor",
+            "id": "harbor:613552b2-02ba-4721-8c56-4b42d824a322",
+            "sky": "c8d0fced-00c3-4d18-80fd-0285e7699cee",
+            "mask": "cdc4d144-9c05-4ff1-91e6-1f26ebc791aa",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 288,
+            "wet": 5,
+            "oldDisposals": 0
+          },
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "670ec85d-bc8c-4ad7-8c4b-5da6f9a8fe2e",
+                4096,
+                3072
+              ],
+              [
+                "c32deb09-b675-4b07-8571-941ca94a3e00",
+                1354,
+                2284
+              ]
+            ],
+            "stage": "coastal-shrine",
+            "id": "coast:f3bfadfa-26a7-4b07-9ef9-d612bf02f331",
+            "sky": "ae97358e-e517-44df-9bfb-6b3a1eb66f6f",
+            "mask": "1304ba05-39c6-4b9f-b5e2-8e90fde07f13",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 451,
+            "wet": 3,
+            "oldDisposals": 6
+          },
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "3b874ce9-4528-4cfc-88db-2e6dbefa4954",
+                4096,
+                2048
+              ],
+              [
+                "5a14c796-16c8-4568-896e-3daf43092b3a",
+                1393,
+                625
+              ]
+            ],
+            "stage": "sunset-harbor",
+            "id": "harbor:73919b33-aad0-4ef7-baca-387a4e1785d8",
+            "sky": "18f5863d-bd70-4b9f-9313-f214d8f57310",
+            "mask": "de7eaa6d-4118-4ffa-badd-7cfd6bd26023",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 288,
+            "wet": 5,
+            "oldDisposals": 12
+          },
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "7143644d-1d0d-48f8-83a6-d4e1613c185a",
+                4096,
+                3072
+              ],
+              [
+                "66a26539-a52a-4d11-b08a-fc89225a9329",
+                1354,
+                2284
+              ]
+            ],
+            "stage": "coastal-shrine",
+            "id": "coast:ec38f5f5-6dac-4d82-ab8a-4214c21ddb48",
+            "sky": "c13903b9-7d37-4925-99c0-728b6cc3779e",
+            "mask": "3259bf06-2de9-41fc-b9f3-7d8c12514501",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 451,
+            "wet": 3,
+            "oldDisposals": 18
+          }
+        ],
+        "errors": []
+      }
+    }
+  }
+}

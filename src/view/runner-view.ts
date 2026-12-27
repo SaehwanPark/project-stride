@@ -1472,7 +1472,7 @@ export interface RunnerViewPool {
     frustum?: THREE.Frustum,
     preparing?: boolean,
   ): void;
-  updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number): void;
+  updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number, shoe?: RunnerSnapshot['shoeId']): void;
   getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
   getPlayerVisualMetrics(runnerId: string): RunnerVisualMetrics | null;
   getRunnerBounds(
@@ -2140,6 +2140,7 @@ export const createRunnerViewPool = (
           preparing,
         );
         const athlete = performers?.get(r.id);
+        rig.contactShadow.visible = !athlete;
         if (athlete) {
           const launching = !isOverridden && r.stridePhase < 0.84 * Math.PI * 2 && effElapsed < 2;
           const cue = (isOverridden ? poseOverride.cue : undefined) ?? (preparing ? 'grid' :
@@ -2153,12 +2154,13 @@ export const createRunnerViewPool = (
       }
     },
 
-    updateGhost(pos, headingYaw, stridePhase) {
+    updateGhost(pos, headingYaw, stridePhase, shoe) {
       if (!pos) {
         ghostRig.root.removeFromParent();
         return;
       }
       if (!ghostRig.root.parent) scene.add(ghostRig.root);
+      ghostRig.equip(shoe ?? asShoeId('tempo_hybrid'));
       ghostRig.root.visible = true;
       ghostRig.root.position.set(pos.x, pos.y, pos.z);
       ghostRig.root.rotation.set(0, headingYaw, 0);

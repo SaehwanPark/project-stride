@@ -1,5 +1,5 @@
 import '../ui/styles.css';
-import { asMeters, asMps, asRadians, asTick } from '@shared/branded';
+import { asMps, asRadians, asTick } from '@shared/branded';
 import {
   type DebugTelemetry,
   type DomainEvent,
@@ -29,7 +29,7 @@ import { FINISH_SECONDS, PHOTO_SECONDS } from '@view/run-out';
 import { createHud } from '@ui/hud';
 import { createResultsOverlay } from '@ui/results';
 import { createStageEditor } from '@ui/stage-editor';
-import { calls, createCommentary, type RaceCall } from '@view/race-calls';
+import { calls, createCommentary, START_CALL_TICK, type RaceCall } from '@view/race-calls';
 import { createReplayCalls } from '@view/replay-calls';
 import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
@@ -40,6 +40,9 @@ import {
   sampleGhostPoseAtTime,
   type GhostSample,
 } from './ghost-store';
+import { betweenFrames } from './between-frames';
+import { createPlayback } from './personal-playback';
+import { recordRun } from './personal-record';
 import { loadCampaign } from './campaign';
 import { createReplayIndex } from './replay-index';
 import './debug-bridge';
@@ -64,6 +67,7 @@ const bootstrap = async (): Promise<void> => {
   let activeLoadout = campaign.current.loadout;
   let activeSeed = 20261225;
   let finishTime = 0;
+  let resultAge = 0;
   let gridTime = 0;
   let previewTime = 0;
   let previewPhase = 0;
@@ -83,6 +87,7 @@ const bootstrap = async (): Promise<void> => {
     rivalCount: 7,
   });
   let prevSimState = simState;
+  let previousRace = createPlayback(campaign.current.ghost, track);
   let physicsWorld = new TrackPhysicsWorld(track);
   const pendingEvents: DomainEvent[] = [];
   let recentEvents: string[] = [];
@@ -174,6 +179,7 @@ const bootstrap = async (): Promise<void> => {
     if (speaking === cue) return;
     speaking = cue;
     caption.textContent = cue ? calls[cue][0] : '';
+    caption.classList.toggle('start-call', cue === 'start' && mode === 'running');
     audio.announce(cue);
   };
   const resetCalls = () => {
@@ -351,15 +357,23 @@ const bootstrap = async (): Promise<void> => {
   const showResults = (): void => {
     if (!lastSummary) return;
     // A mid-replay exit restores the official snapshot, including all seven rivals.
+    const returnTo = mode !== 'broadcast_replay' ? undefined : fullBroadcast ? 'full-replay' : 'replay';
     if (mode === 'broadcast_replay' && raceResult) {
       simState = prevSimState = raceResult;
-      sceneHandle.setCameraAngle('reaction');
     }
     mode = 'finished';
+    resultAge = 0;
     pendingEvents.length = 0;
     sceneHandle.resetEffects();
     syncOverlays();
-    results.show(lastSummary, highlightSeconds, campaign.status(), track.nameKo);
+    results.show(
+      lastSummary,
+      highlightSeconds,
+      campaign.status(),
+      track.nameKo,
+      latestTape?.playerLoadout ?? activeLoadout,
+      returnTo,
+    );
   };
   const finish = createFinishBanner(uiRoot, showResults);
   const syncOverlays = (): void => {
@@ -440,6 +454,7 @@ const bootstrap = async (): Promise<void> => {
     replayIndex = createReplayIndex(simState);
     recordedEvents = [];
     recordedGhostSamples = [startSample()];
+    previousRace = createPlayback(campaign.current.ghost, track);
     latestTape = null;
     lastSummary = null;
     finishTime = 0;
@@ -485,7 +500,11 @@ const bootstrap = async (): Promise<void> => {
     const player = simState.runners.find((r) => r.isPlayer) ?? simState.runners[0]!;
     const playerTimeSec =
       player.finishTick !== null ? (player.finishTick as number) * SIM_DT : null;
-    const prevBest = campaign.finish(playerTimeSec, recordedGhostSamples);
+    const prevBest = campaign.finish(
+      playerTimeSec,
+      recordedGhostSamples,
+      recordRun(activeSeed, activeLoadout, recordedPlayerFrames),
+    );
     const isNewBest =
       playerTimeSec !== null && prevBest !== null && playerTimeSec < prevBest;
 
@@ -633,21 +652,6 @@ const bootstrap = async (): Promise<void> => {
     return true;
   };
 
-  const lerpNum = (a: number, b: number, t: number): number => a + (b - a) * t;
-  const lerpAngle = (a: number, b: number, t: number): number =>
-    a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
-  const lerpNormVec = (
-    a: { x: number; y: number; z: number },
-    b: { x: number; y: number; z: number },
-    t: number,
-  ): { x: number; y: number; z: number } => {
-    const x = lerpNum(a.x, b.x, t);
-    const y = lerpNum(a.y, b.y, t);
-    const z = lerpNum(a.z, b.z, t);
-    const len = Math.hypot(x, y, z) || 1;
-    return { x: x / len, y: y / len, z: z / len };
-  };
-
   const renderOnce = (dt = SIM_DT, snapCamera = false, interpAlpha = 1): void => {
     const t0 = performance.now();
     const base = buildWorldSnapshot(simState, track, pendingEvents);
@@ -666,76 +670,7 @@ const bootstrap = async (): Promise<void> => {
         breathCount: previewTime * 0.54,
       } : r),
     } : mode === 'countdown' ? { ...base, elapsedSec: gridTime } : base;
-    const snapshot =
-      interpAlpha >= 0.999 || prevSimState === simState
-        ? currSnap
-        : (() => {
-            const alpha = Math.max(0, Math.min(1, interpAlpha));
-            return {
-              ...currSnap,
-              elapsedSec: lerpNum(prevSimState.tick * SIM_DT, currSnap.elapsedSec, alpha),
-              runners: currSnap.runners.map((cr, idx) => {
-                const pr = prevSimState.runners[idx];
-                if (!pr || pr.id !== cr.id) return cr;
-                const jumpDist = Math.hypot(
-                  cr.worldPos.x - pr.worldPos.x,
-                  cr.worldPos.y - pr.worldPos.y,
-                  cr.worldPos.z - pr.worldPos.z,
-                );
-                if (jumpDist > 6.0) return cr;
-                return {
-                  ...cr,
-                  // Keep the stance prediction on the same time sample as the visible ankle.
-                  // A new lap or a branch transition resets the spline coordinate.
-                  s: cr.branchId === pr.branchId && Math.abs(cr.s - pr.s) < 6
-                    ? asMeters(lerpNum(pr.s, cr.s, alpha)) : cr.s,
-                  // At a merge the new station is already a full tick ahead. Subtract
-                  // the untravelled fraction before predicting the landing tread.
-                  pathOffset: asMeters(
-                    lerpNum(pr.avoidance?.offset ?? 0, cr.pathOffset ?? 0, alpha) -
-                    (cr.branchId !== pr.branchId || cr.lap !== pr.lap ? cr.speed * SIM_DT * (1 - alpha) : 0),
-                  ),
-                  d: asMeters(lerpNum(pr.avoidance?.d ?? pr.d, cr.d, alpha)),
-                  worldPos: {
-                    x: lerpNum(pr.worldPos.x, cr.worldPos.x, alpha),
-                    y: lerpNum(pr.worldPos.y, cr.worldPos.y, alpha),
-                    z: lerpNum(pr.worldPos.z, cr.worldPos.z, alpha),
-                  },
-                  speed: lerpNum(pr.speed as number, cr.speed as number, alpha) as typeof cr.speed,
-                  lateralVel: asMps(lerpNum(pr.avoidance?.velocity ?? pr.lateralVel, cr.lateralVel, alpha)),
-                  stridePhase: lerpNum(
-                    pr.stridePhase as number,
-                    cr.stridePhase as number,
-                    alpha,
-                  ) as typeof cr.stridePhase,
-                  headingYaw: lerpAngle(
-                    pr.headingYaw as number,
-                    cr.headingYaw as number,
-                    alpha,
-                  ) as typeof cr.headingYaw,
-                  leanAngle: lerpNum(
-                    pr.leanAngle as number,
-                    cr.leanAngle as number,
-                    alpha,
-                  ) as typeof cr.leanAngle,
-                  bankAngle: lerpNum(
-                    pr.bankAngle as number,
-                    cr.bankAngle as number,
-                    alpha,
-                  ) as typeof cr.bankAngle,
-                  slope: lerpNum(pr.slope, cr.slope, alpha),
-                  forward: lerpNormVec(pr.forward, cr.forward, alpha),
-                  right: lerpNormVec(pr.right, cr.right, alpha),
-                  up: lerpNormVec(pr.up, cr.up, alpha),
-                  groundHeight: lerpNum(
-                    pr.groundHeight as number,
-                    cr.groundHeight as number,
-                    alpha,
-                  ) as typeof cr.groundHeight,
-                };
-              }),
-            };
-          })();
+    const snapshot = betweenFrames(prevSimState, currSnap, interpAlpha);
     const activeCut =
       mode === 'broadcast_replay' ? findActiveCut(replayCuts, simState.tick) : null;
     const sameMove = activeCut?.lensStartTick !== undefined &&
@@ -755,21 +690,31 @@ const bootstrap = async (): Promise<void> => {
       mode === 'running' ? sampleGhostPoseAtTime(campaign.current.ghost, snapshot.elapsedSec) : null;
     const judging = mode === 'finish_review';
     const photo = judging && finishTime < PHOTO_SECONDS;
-    const keepFinish = judging || (mode === 'finished' && finishTime > 0 && simState.raceFinished);
+    const result = mode === 'finished' && simState.raceFinished;
+    // Both replay exits and the live finish lead to the same short moving
+    // portrait. Its clock never changes standings or the recorded race.
+    if (result && !document.hidden) resultAge = Math.min(0.83, resultAge + dt);
+    const settle = reducedMotion ? 1 : resultAge / 0.83;
+    const held = 1 - (1 - settle) ** 3;
+    const portraitTime = (lastSummary?.playerRank === 1 ? 1.028 : 1.365) + held * 0.29;
     const opponent = photo || activeCut?.angle === 'finish_photo'
       ? snapshot.runners.find(r => r.rank === (lastSummary?.playerRank === 1 ? 2 : (lastSummary?.playerRank ?? 2) - 1))
       : undefined;
     sceneHandle.render(snapshot, dt, {
-      coastSeconds: keepFinish ? Math.max(0, finishTime - PHOTO_SECONDS) : 0,
+      coastSeconds: result ? portraitTime : judging ? Math.max(0, finishTime - PHOTO_SECONDS) : 0,
       reducedMotion,
       preparing: mode === 'countdown',
-      snapCamera: snapCamera || cutChanged || mode === 'countdown' || judging,
+      snapCamera: snapCamera || cutChanged || mode === 'countdown' || judging || result,
       rivalId: opponent?.id ?? activeCut?.rivalId ?? null,
-      overrideCameraMode: mode === 'garage' ? 'showcase' : judging ? photo ? 'finish_photo' : 'reaction' : null,
+      overrideCameraMode: result ? 'result' : mode === 'garage' ? 'showcase'
+        : judging ? photo ? 'finish_photo' : 'reaction' : null,
       broadcastAngle: activeCut?.angle ?? null,
-      shotAge: activeCut?.lensStartTick === undefined ? undefined
+      shotAge: result ? held : activeCut?.lensStartTick === undefined ? undefined
         : Math.max(0, snapshot.elapsedSec - activeCut.lensStartTick * SIM_DT),
       focusRunnerId: activeCut?.focusRunnerId ?? null,
+      previousRun: ghostPose
+        ? previousRace?.(simState.tick, interpAlpha, snapshot.elapsedSec, ghostPose)
+        : undefined,
       ghostPos: ghostPose?.pos ?? null,
       ghostYaw: ghostPose?.yaw ?? 0,
       ghostPhase: ghostPose?.phase ?? 0,
@@ -778,7 +723,7 @@ const bootstrap = async (): Promise<void> => {
 
     const player = snapshot.runners.find((r) => r.isPlayer);
     if (mode === 'running') {
-      if (snapshot.tick >= 38) grid.hide();
+      if (snapshot.tick >= START_CALL_TICK) grid.hide();
       hud.update(snapshot, pendingEvents, isTestMode());
       if (player) {
         const sp = poseOverride?.speedMps ?? (player.speed as number);

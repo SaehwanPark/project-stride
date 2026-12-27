@@ -1,0 +1,682 @@
+{
+  "scope": "Two official courses. Clip projected pieces above their local ramp (1 mm to 2.62 m). For a shared camera take, intersect each on-screen Head + 11.6 cm, Rib, Pelvis, HandL/R, FootL/R with the entire rail set between camera and joint. Riders 01 and 02 when within 4 longitudinal metres on the same branch. Results limited to those segments, outside inspection views excluded.",
+  "studies": {
+    "X": {
+      "win": {
+        "structure": {
+          "deck": 2436,
+          "instances": 7468,
+          "triangles": 191460,
+          "bad": 0,
+          "invaders": {},
+          "first": null
+        },
+        "views": {
+          "win-play": {
+            "by": {
+              "1": {
+                "on": 4034,
+                "joints": 28238,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1160,
+                "joints": 7659,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "win-full": {
+            "by": {
+              "1": {
+                "on": 4035,
+                "joints": 28244,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1196,
+                "joints": 7961,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "turn-play": {
+            "by": {
+              "1": {
+                "on": 4565,
+                "joints": 31955,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 563,
+                "joints": 3592,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "turn-full": {
+            "by": {
+              "1": {
+                "on": 4566,
+                "joints": 31961,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 895,
+                "joints": 5553,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "mirror-play": {
+            "by": {
+              "1": {
+                "on": 4001,
+                "joints": 28007,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1155,
+                "joints": 7654,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "mirror-full": {
+            "by": {
+              "1": {
+                "on": 4002,
+                "joints": 28013,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1195,
+                "joints": 7954,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "loss-play": {
+            "by": {
+              "1": {
+                "on": 4060,
+                "joints": 28420,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1359,
+                "joints": 8962,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "loss-full": {
+            "by": {
+              "1": {
+                "on": 4061,
+                "joints": 28426,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1447,
+                "joints": 9586,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          }
+        }
+      },
+      "sky24": {
+        "structure": {
+          "deck": 2650,
+          "instances": 7444,
+          "triangles": 197508,
+          "bad": 0,
+          "invaders": {},
+          "first": null
+        },
+        "views": {
+          "sky24-play": {
+            "by": {
+              "1": {
+                "on": 3876,
+                "joints": 27132,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 73,
+                "joints": 479,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "sky24-full": {
+            "by": {
+              "1": {
+                "on": 3877,
+                "joints": 27136,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 77,
+                "joints": 479,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          }
+        }
+      }
+    },
+    "Y": {
+      "win": {
+        "structure": {
+          "deck": 2436,
+          "instances": 4669,
+          "triangles": 162116,
+          "bad": 24,
+          "invaders": {
+            "BoxGeometry:19": 7,
+            "BoxGeometry:17": 17
+          },
+          "first": {
+            "instance": 898,
+            "name": "BoxGeometry",
+            "i": 19,
+            "face": 21,
+            "at": [
+              237.21378676207644,
+              25.723011024321078,
+              -398.367895138223
+            ],
+            "height": 0.29517143149342895
+          }
+        },
+        "views": {
+          "win-play": {
+            "by": {
+              "1": {
+                "on": 4034,
+                "joints": 28238,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1160,
+                "joints": 7659,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "win-full": {
+            "by": {
+              "1": {
+                "on": 4035,
+                "joints": 28244,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1196,
+                "joints": 7961,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "turn-play": {
+            "by": {
+              "1": {
+                "on": 4565,
+                "joints": 31955,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 563,
+                "joints": 3592,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "turn-full": {
+            "by": {
+              "1": {
+                "on": 4566,
+                "joints": 31961,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 895,
+                "joints": 5553,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "mirror-play": {
+            "by": {
+              "1": {
+                "on": 4001,
+                "joints": 28007,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1155,
+                "joints": 7654,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "mirror-full": {
+            "by": {
+              "1": {
+                "on": 4002,
+                "joints": 28013,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1195,
+                "joints": 7954,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "loss-play": {
+            "by": {
+              "1": {
+                "on": 4060,
+                "joints": 28420,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1359,
+                "joints": 8962,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "loss-full": {
+            "by": {
+              "1": {
+                "on": 4061,
+                "joints": 28426,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1447,
+                "joints": 9586,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          }
+        }
+      },
+      "sky24": {
+        "structure": {
+          "deck": 2650,
+          "instances": 4665,
+          "triangles": 168668,
+          "bad": 21,
+          "invaders": {
+            "BoxGeometry:26": 7,
+            "BoxGeometry:13": 7,
+            "BoxGeometry:16": 7
+          },
+          "first": {
+            "instance": 2181,
+            "name": "BoxGeometry",
+            "i": 26,
+            "face": 48,
+            "at": [
+              22.470735596492887,
+              6.427633561193943,
+              106.94383611995727
+            ],
+            "height": 0.35941422079358115
+          }
+        },
+        "views": {
+          "sky24-play": {
+            "by": {
+              "1": {
+                "on": 3876,
+                "joints": 27132,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 73,
+                "joints": 479,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "sky24-full": {
+            "by": {
+              "1": {
+                "on": 3877,
+                "joints": 27136,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 77,
+                "joints": 479,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          }
+        }
+      }
+    },
+    "final": {
+      "win": {
+        "structure": {
+          "deck": 2436,
+          "instances": 7468,
+          "triangles": 191460,
+          "bad": 0,
+          "invaders": {},
+          "first": null
+        },
+        "views": {
+          "win-play": {
+            "by": {
+              "1": {
+                "on": 4034,
+                "joints": 28238,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1160,
+                "joints": 7659,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "win-full": {
+            "by": {
+              "1": {
+                "on": 4035,
+                "joints": 28244,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1196,
+                "joints": 7961,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "turn-play": {
+            "by": {
+              "1": {
+                "on": 4565,
+                "joints": 31955,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 563,
+                "joints": 3592,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "turn-full": {
+            "by": {
+              "1": {
+                "on": 4566,
+                "joints": 31961,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 895,
+                "joints": 5553,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "mirror-play": {
+            "by": {
+              "1": {
+                "on": 4001,
+                "joints": 28007,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1155,
+                "joints": 7654,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "mirror-full": {
+            "by": {
+              "1": {
+                "on": 4002,
+                "joints": 28013,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1195,
+                "joints": 7954,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "loss-play": {
+            "by": {
+              "1": {
+                "on": 4060,
+                "joints": 28420,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1359,
+                "joints": 8962,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "loss-full": {
+            "by": {
+              "1": {
+                "on": 4061,
+                "joints": 28426,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 1447,
+                "joints": 9586,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          }
+        }
+      },
+      "sky24": {
+        "structure": {
+          "deck": 2650,
+          "instances": 7444,
+          "triangles": 197508,
+          "bad": 0,
+          "invaders": {},
+          "first": null
+        },
+        "views": {
+          "sky24-play": {
+            "by": {
+              "1": {
+                "on": 3876,
+                "joints": 27132,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 73,
+                "joints": 479,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          },
+          "sky24-full": {
+            "by": {
+              "1": {
+                "on": 3877,
+                "joints": 27136,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              },
+              "2": {
+                "on": 77,
+                "joints": 479,
+                "blocked": 0,
+                "lost": 0,
+                "views": {}
+              }
+            },
+            "covered": []
+          }
+        }
+      }
+    }
+  }
+}

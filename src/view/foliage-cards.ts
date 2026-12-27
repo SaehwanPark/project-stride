@@ -36,7 +36,6 @@ const CARD_VERT = /* glsl */ `
   }
 `;
 
-// Outputs TRUE linear-space colors + crisp alpha cutout for painterly Ghibli/Uma Musume foliage!
 const CARD_FRAG = /* glsl */ `
   uniform sampler2D uMap;
   uniform vec3 uLitTint;
@@ -61,106 +60,79 @@ const CARD_FRAG = /* glsl */ `
 
     vec3 texLin = toLin(tex.rgb);
     vec3 col = texLin * mix(uShadeTint, uLitTint, tone);
+    float distanceFade = smoothstep(11.0, 114.0, length(vWorldPos - cameraPosition));
+    col = mix(col, vec3(0.213, 0.425, 0.536), distanceFade * 0.38);
+    col += vec3(0.004, 0.012, 0.021);
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
-/**
- * Procedurally paints a crisp 512x512 alpha-cutout broadleaf foliage sprig cluster texture.
- * Looks genuinely painted with overlapping sunlit leaf tips and shaded cool core depth!
- */
-const createLeafClusterTexture = (seed: number, isSakura: boolean): THREE.CanvasTexture => {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  const rng = createViewRng(seed);
-
-  ctx.clearRect(0, 0, size, size);
-
-  const cx = size * 0.5;
-  const cy = size * 0.52;
+// Draw shaded leaves behind the sunlit tips. The same cutout is used on all six planes.
+const createLeafClusterTexture = (seed: number, isSakura: boolean) => {
+  const map = document.createElement('canvas');
+  map.width = map.height = 640;
+  const r = map.getContext('2d');
+  if (!r) return new THREE.CanvasTexture(map);
+  const roll = createViewRng(seed);
   const palette = isSakura
-    ? ['#c26b9a', '#e88fb8', '#ffb7d5', '#ffd8e8', '#fff4f9']
-    : ['#1f6e44', '#2a8f4c', '#44b856', '#72da5a', '#a8ef68'];
-
-  // Layer 1: dense shaded inner canopy mass
-  for (let i = 0; i < 88; i++) {
-    const ang = rng() * Math.PI * 2;
-    const rad = Math.pow(rng(), 0.7) * size * 0.34;
-    const lx = cx + Math.cos(ang) * rad;
-    const ly = cy + Math.sin(ang) * rad * 0.9;
-    const w = 28 + rng() * 34;
-    const h = w * (isSakura ? 0.85 : 0.62);
-    const shadeIdx = Math.min(2, Math.floor((1 - (ly / size)) * 2.5));
-    ctx.save();
-    ctx.translate(lx, ly);
-    ctx.rotate(ang + (rng() - 0.5) * 1.2);
-    ctx.fillStyle = palette[shadeIdx]!;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, w, h, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // Layer 2: outer jagged painted leaf silhouettes / cherry blossom petals!
-  for (let i = 0; i < 115; i++) {
-    const ang = rng() * Math.PI * 2;
-    const rad = size * (0.14 + rng() * 0.28);
-    const lx = cx + Math.cos(ang) * rad;
-    const ly = cy + Math.sin(ang) * rad * 0.88 - 10;
-    const topBias = Math.max(0, 1 - ly / size);
-    const cIdx = Math.min(
-      palette.length - 1,
-      Math.max(0, Math.floor(topBias * (palette.length - 0.4) + rng() * 1.2)),
-    );
-    ctx.save();
-    ctx.translate(lx, ly);
-    ctx.rotate(ang + (rng() - 0.5) * 1.4);
-    ctx.fillStyle = palette[cIdx]!;
-    if (isSakura) {
-      // Cute 5-petal blossom cluster silhouette!
-      for (let p = 0; p < 5; p++) {
-        const pa = (p / 5) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.ellipse(Math.cos(pa) * 11, Math.sin(pa) * 11, 11, 8, pa, 0, Math.PI * 2);
-        ctx.fill();
+    ? ['#60304d', '#ab547b', '#e07895', '#ef9fb0', '#ffc1cb', '#ffd6ca', '#fff1eb']
+    : ['#173246', '#115040', '#1c7952', '#3c9a5b', '#7ec054', '#adde50', '#e5ed94'];
+  const stroke = (t: number, x: number, y: number, radius: number, height: number, a: number) => {
+    r.fillStyle = palette[Math.min(6, Math.max(0, t | 0))] ?? '#ffffff';
+    r.beginPath();
+    r.ellipse(x, y, radius, height, a, 0, Math.PI * 2);
+    r.fill();
+  };
+  const tuft = (x: number, y: number, z: number, a: number, t: number) => {
+    stroke(t, x, y, z * 0.93, z * 0.71, a);
+    for (let i = 0; i < 64; i++) {
+      const u = roll() * 2 - 1;
+      const level = i / 64;
+      const h = (1 - 2 * level) * Math.sqrt(1 - u * u);
+      const l = x + u * z,
+        h1 = y + h * z * 0.848;
+      const tone = t + level * 2.54 + 0.881 * roll();
+      const rad = z * (0.137 + 0.174 * roll());
+      if (!isSakura) {
+        stroke(tone, l, h1, rad * 1.22, rad * 0.477, a * 0.31 + u);
+        stroke(tone - 0.87, l + 1, h1 + 4, rad * 0.88, rad * 0.31, -a * 0.228 + u);
+      } else {
+        stroke(tone, l, h1, rad, rad * 0.72, a * 0.41);
+        stroke(tone + 0.38, l, h1, rad * 0.74, rad * 0.991, 1.2 + u);
+        if (i % 2 === 0) stroke(6, l, h1, 1.433, 2.14, u);
       }
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      // Tapered painted broadleaf sprig!
-      const len = 26 + rng() * 22;
-      const wid = 13 + rng() * 11;
-      ctx.beginPath();
-      ctx.moveTo(-len * 0.5, 0);
-      ctx.quadraticCurveTo(0, -wid, len * 0.65, 0);
-      ctx.quadraticCurveTo(0, wid, -len * 0.5, 0);
-      ctx.fill();
     }
-    ctx.restore();
+  };
+  for (let i = 0; i < 132; i++) {
+    const a = 2.39 * i;
+    const q = i / 132;
+    const y = 531 - 409 * q + 35 * roll();
+    const x = 320 + Math.sin(a) * (146 + 61 * roll()) * Math.sqrt(1 - (q * 2 - 1) ** 2);
+    tuft(x, y, 41 + 29 * roll(), a % Math.PI, q * 2.89 + 0.73 * roll());
   }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.NoColorSpace; // Raw sRGB values converted cleanly via toLin() in CARD_FRAG!
-  tex.needsUpdate = true;
-  return tex;
+  for (let j = 0; j < 63; j++) {
+    const a = 2.39 * j;
+    const x = 320 + 236 * Math.cos(a),
+      y = 320 + 212 * Math.sin(a);
+    tuft(x, y, 17 + roll() * 34, a, 1.514 + roll() * 1.133 - 1.397 * Math.sin(a));
+  }
+  return new THREE.CanvasTexture(map);
 };
 
-/**
- * Builds a single merged 6-plane intersecting curved alpha-card crown cluster geometry.
- * Replaces bare smooth spheres with rich airy hand-painted silhouettes from ALL 360° angles!
- */
 const createFoliageClusterGeometry = (): THREE.BufferGeometry => {
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
   let vBase = 0;
 
-  const cards: readonly { rotY: number; tiltX: number; ox: number; oy: number; oz: number; scl: number }[] = [
+  const cards: readonly {
+    rotY: number;
+    tiltX: number;
+    ox: number;
+    oy: number;
+    oz: number;
+    scl: number;
+  }[] = [
     { rotY: 0, tiltX: 0.14, ox: 0, oy: 0.08, oz: 0, scl: 2.35 },
     { rotY: Math.PI / 3, tiltX: -0.18, ox: 0.25, oy: 0.02, oz: 0.12, scl: 2.25 },
     { rotY: (2 * Math.PI) / 3, tiltX: 0.2, ox: -0.24, oy: -0.04, oz: 0.14, scl: 2.28 },
@@ -198,10 +170,18 @@ const createFoliageClusterGeometry = (): THREE.BufferGeometry => {
       uvs.push(u, v);
     }
     indices.push(
-      vBase, vBase + 1, vBase + 3,
-      vBase + 1, vBase + 4, vBase + 3,
-      vBase + 1, vBase + 2, vBase + 4,
-      vBase + 2, vBase + 5, vBase + 4,
+      vBase,
+      vBase + 1,
+      vBase + 3,
+      vBase + 1,
+      vBase + 4,
+      vBase + 3,
+      vBase + 1,
+      vBase + 2,
+      vBase + 4,
+      vBase + 2,
+      vBase + 5,
+      vBase + 4,
     );
     vBase += 6;
   }

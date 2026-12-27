@@ -1,3 +1,5 @@
+import { earthSteps } from './ground/earth-step';
+import { waterSteps } from './ground/water-step';
 import * as THREE from 'three';
 import type { DomainEvent, SurfaceTable, SurfaceType, WorldSnapshot } from '@shared/index';
 
@@ -33,7 +35,12 @@ interface ParticleSlot {
 }
 
 export interface VfxPool {
-  consume(snapshot: WorldSnapshot, events: readonly DomainEvent[], dt: number, reducedMotion?: boolean): void;
+  consume(
+    snapshot: WorldSnapshot,
+    events: readonly DomainEvent[],
+    dt: number,
+    reducedMotion?: boolean,
+  ): void;
   reset(): void;
   spawnContactBurstAt(worldPos: THREE.Vector3, surface: SurfaceType, count?: number): void;
   dispose(): void;
@@ -100,22 +107,8 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
     });
   }
 
-  const ring = new THREE.RingGeometry(0.92, 1, 28);
-  const ripples = Array.from({ length: 16 }, () => {
-    const material = new THREE.MeshBasicMaterial({
-      color: 0xe3fdff,
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      forceSinglePass: true,
-    });
-    const ripple = new THREE.Mesh(ring, material);
-    ripple.visible = false;
-    scene.add(ripple);
-    return ripple;
-  });
-  const normal = new THREE.Vector3(0, 0, 1);
-  let nextRipple = 0;
+  const spray = waterSteps(scene);
+  const earth = earthSteps(scene);
   let writeCursor = 0;
   let spawnSeq = 1;
   const pseudoRand = (): number => {
@@ -210,7 +203,12 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       if (age < 0) return;
       const runner = snapshot.runners.find((r) => r.id === step.runnerId);
       const threshold = step.cycle * 2 + Number(step.foot === 'right');
-      if (runner && runner.finishTick === null && age <= 1 && runner.stridePhase / Math.PI < threshold) {
+      if (
+        runner &&
+        runner.finishTick === null &&
+        age <= 1 &&
+        runner.stridePhase / Math.PI < threshold
+      ) {
         scheduled.push(step);
       } else {
         due.push(step);
@@ -230,7 +228,8 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       held.length = 0;
       scheduled.length = 0;
       due.length = 0;
-      for (const ripple of ripples) ripple.visible = false;
+      spray.reset();
+      earth.reset();
       writeCursor = 0;
       spawnSeq = 1;
       scratchMatrix.makeScale(0, 0, 0);
@@ -243,46 +242,40 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
     consume(snapshot, events, dt, reducedMotion = false) {
       const safeDt = Math.min(0.05, Math.max(0.001, dt));
       let colorDirty = false;
-      for (const ripple of ripples) {
-        if (!ripple.visible) continue;
-        ripple.scale.addScalar(safeDt * 1.5);
-        ripple.material.opacity = Math.max(0, ripple.material.opacity - safeDt * 2);
-        ripple.visible = ripple.material.opacity > 0;
-      }
+      spray.advance(safeDt);
+      earth.advance(safeDt);
 
       for (const ev of strikes(snapshot, events)) {
-        const wet = ev.surface === 'shallow_water';
-        const count = wet ? (ev.surfaceBoost ? 16 : 10) : ev.surface === 'dirt' ? 5 : 4;
         const { contact, forward } = ev;
         if (ev.surface === 'shallow_water') {
-          const ripple = ripples[nextRipple]!;
-          nextRipple = (nextRipple + 1) % ripples.length;
-          ripple.position.copy(contact);
-          ripple.position.y += 0.079;
-          ripple.renderOrder = 2;
-          ripple.quaternion.setFromUnitVectors(normal, scratchPos.copy(ev.up));
-          ripple.scale.setScalar(ev.surfaceBoost ? 0.18 : 0.095);
-          ripple.material.opacity = 0.85;
-          ripple.visible = true;
+          spray.strike(ev, reducedMotion);
+        } else if (ev.surface === 'turf' || ev.surface === 'dirt') {
+          earth.strike(ev, reducedMotion);
+        } else {
+          const count = 4;
+          spawnBurstInternal(
+            contact.x,
+            contact.y + 0.02,
+            contact.z,
+            forward.x,
+            forward.z,
+            ev.surface,
+            ev.pushOff ? count * 3 : count,
+          );
         }
-        spawnBurstInternal(
-          contact.x,
-          contact.y + (wet ? 0.075 : 0.02),
-          contact.z,
-          forward.x,
-          forward.z,
-          ev.surface,
-          ev.pushOff ? count * 3 : count,
-        );
         if (ev.pushOff === 'zone' && !reducedMotion) {
           for (let i = 0; i < 12; i++) {
             const ang = (i / 12) * Math.PI * 2;
             spawn(
-              contact.x, contact.y + 0.04, contact.z,
+              contact.x,
+              contact.y + 0.04,
+              contact.z,
               Math.cos(ang) * 2.2 - forward.x * 1.6,
               0.9 + pseudoRand() * 1.9,
               Math.sin(ang) * 2.2 - forward.z * 1.6,
-              0.26 + pseudoRand() * 0.08, 0.22, 0x38bdf8,
+              0.26 + pseudoRand() * 0.08,
+              0.22,
+              0x38bdf8,
             );
           }
         }
@@ -323,11 +316,8 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     },
     dispose() {
-      for (const ripple of ripples) {
-        scene.remove(ripple);
-        ripple.material.dispose();
-      }
-      ring.dispose();
+      spray.dispose();
+      earth.dispose();
       scene.remove(mesh);
       geo.dispose();
       mat.dispose();

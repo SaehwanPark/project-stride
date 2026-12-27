@@ -93,6 +93,6 @@
     { "kind": "grandstand", "branchId": "main", "t": 0.973, "lateralOffset": 12.5, "scale": 1.05, "yawOffset": 1.5708 },
     { "kind": "grandstand", "branchId": "main", "t": 0.986, "lateralOffset": -12.5, "scale": 1.05, "yawOffset": -1.5708 },
     { "kind": "grandstand", "branchId": "main", "t": 0.986, "lateralOffset": 12.5, "scale": 1.05, "yawOffset": 1.5708 },
-    { "kind": "grandstand", "branchId": "main", "t": 0.999, "lateralOffset": -12.5, "scale": 1.05, "yawOffset": -1.5708 }
+    { "kind": "grandstand", "branchId": "main", "t": 0.999, "lateralOffset": -15.45, "scale": 1.05, "yawOffset": -1.5708 }
   ]
 }

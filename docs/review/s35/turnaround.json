@@ -1,0 +1,49 @@
+{
+  "records": [
+    {
+      "stage": "sunset-harbor",
+      "id": "harbor:00ae3bbe-3f28-4218-ba32-3e59bd6877e0",
+      "sky": "87f5de2d-642d-49b0-b4c4-88be1815e8e0",
+      "mask": "30e5ea1c-a22a-415a-a8ec-e57537c9d06d",
+      "bodies": 306,
+      "duplicate": 0,
+      "structures": 341,
+      "wet": 5,
+      "oldDisposals": 0
+    },
+    {
+      "stage": "coastal-shrine",
+      "id": "coast:cb6bcfd8-2c32-41aa-8d82-3f247e62ae89",
+      "sky": "e1dce698-0c79-4c95-bfac-beab6725d4af",
+      "mask": "6f8ec61a-e200-4146-869c-b803235b584a",
+      "bodies": 306,
+      "duplicate": 0,
+      "structures": 531,
+      "wet": 3,
+      "oldDisposals": 4
+    },
+    {
+      "stage": "sunset-harbor",
+      "id": "harbor:61a910a2-7cb7-4e5f-b475-3a6e87256bed",
+      "sky": "e02716d2-2798-48be-8f2b-ecfcc04daa32",
+      "mask": "7e3cbea1-2077-47fb-9ee7-ad185acc5cce",
+      "bodies": 306,
+      "duplicate": 0,
+      "structures": 341,
+      "wet": 5,
+      "oldDisposals": 8
+    },
+    {
+      "stage": "coastal-shrine",
+      "id": "coast:2fc14ae1-2b4a-4e93-8a6c-b50971bb4d5c",
+      "sky": "057e81ee-1273-4cd9-8b18-80f0bdf1042c",
+      "mask": "3082c2d6-80df-4589-9ebb-f1cabb820603",
+      "bodies": 306,
+      "duplicate": 0,
+      "structures": 531,
+      "wet": 3,
+      "oldDisposals": 12
+    }
+  ],
+  "errors": []
+}

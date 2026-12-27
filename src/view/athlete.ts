@@ -18,6 +18,7 @@ import { createHair } from './athlete-hair';
 import { createExpression } from './athlete-expression';
 import { shoeModels } from './shoes';
 import { paintAthlete } from './athlete-paint';
+import { createFigureLight, FIGURE_LAYER, type FigureLight } from './figure-light';
 import { WATER_LAYER } from './water-reflection';
 
 interface Athlete {
@@ -40,9 +41,9 @@ const release = (root: THREE.Group): void => {
     const materials = Array.isArray(part.material) ? part.material : [part.material];
     for (const material of materials) {
       if (material instanceof THREE.ShaderMaterial) {
-        for (const uniform of Object.values(material.uniforms)) {
-          if (uniform.value instanceof THREE.Texture) textures.add(uniform.value);
-        }
+        // The print belongs to this athlete. The leaf map belongs to the course.
+        const atlas = material.uniforms.atlas?.value;
+        if (atlas instanceof THREE.Texture) textures.add(atlas);
       } else if (material instanceof THREE.MeshStandardMaterial && material.map) {
         textures.add(material.map);
       }
@@ -88,7 +89,12 @@ const mountShoes = (root: THREE.Group, library: THREE.Group) => {
   return rack;
 };
 
-const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | null => {
+const dress = (
+  glb: GLTF,
+  library: THREE.Group,
+  model: AthleteModel,
+  light?: FigureLight,
+): Athlete | null => {
   const root = glb.scene;
   try {
     const shoes = mountShoes(root, library);
@@ -103,18 +109,19 @@ const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | 
     root.traverse((part) => {
       part.layers.enable(WATER_LAYER);
       if (!(part instanceof THREE.SkinnedMesh)) return;
+      if (light) part.layers.enable(FIGURE_LAYER);
       part.castShadow = true;
       part.frustumCulled = false;
       const material = part.material;
       if (material instanceof THREE.MeshStandardMaterial) {
-        part.material = paintAthlete(material, crownOffset);
+        part.material = paintAthlete(material, crownOffset, light);
         material.dispose();
       }
     });
 
     const rhythm = rhythmFor(model);
     const expression = createExpression(root, model === 'Aoi', rhythm?.face);
-    const correct = createMuscleKeys(root);
+    const correct = createMuscleKeys(root, model);
     const hair = createHair(root, model);
     const body = createBody(root);
     const corner = createCorner(body);
@@ -146,7 +153,7 @@ const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | 
         const reaction = finish(frame);
         swing(frame, fade);
         contact(frame);
-        correct(expression(frame, wind, force, load, reaction, reply));
+        correct(expression(frame, wind, force, load, reaction, reply), frame, force);
         hair(frame, wind.shelter, force, load.drag);
         probe.update(frame, fade);
       },
@@ -165,6 +172,8 @@ const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | 
 const numbers = castModels.map((_, i) => String(i + 1).padStart(2, '0'));
 
 export interface Cast {
+  readonly light: FigureLight;
+  readonly personalBest: Athlete | null;
   get(id: string): Athlete | undefined;
   remove(id: string): void;
   dispose(): void;
@@ -172,6 +181,7 @@ export interface Cast {
 
 export const loadCast = async (): Promise<Cast | null> => {
   const loader = new GLTFLoader();
+  let personal: Promise<GLTF | null> = Promise.resolve(null);
   const load = async (key: string) => {
     const get = async (cache: RequestCache) => {
       const response = await fetch('/assets/characters/' + key + '.glb', {
@@ -180,17 +190,25 @@ export const loadCast = async (): Promise<Cast | null> => {
         signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) throw new Error('Runner asset unavailable');
-      return loader.parseAsync(await response.arrayBuffer(), '/assets/characters/');
+      const bytes = await response.arrayBuffer();
+      const path = '/assets/characters/';
+      const glb = await loader.parseAsync(bytes, path);
+      // Same source bytes, independent armature, action mixer and shoe palette.
+      if (key === '01') personal = loader.parseAsync(bytes, path).catch(() => null);
+      return glb;
     };
     // Retry only the damaged part. No late replacements during a race.
     return get('default').catch(() => get('reload'));
   };
   const [library, ...runners] = await Promise.allSettled([load('shoes'), ...numbers.map(load)]);
+  const previous = await personal;
   if (library?.status !== 'fulfilled') {
+    if (previous) release(previous.scene);
     for (const runner of runners) if (runner.status === 'fulfilled') release(runner.value.scene);
     return null;
   }
   const cast = new Map<string, Athlete>();
+  const light = createFigureLight();
   runners.forEach((result, index) => {
     if (result.status !== 'fulfilled') return;
     const model = castModels[index];
@@ -198,11 +216,14 @@ export const loadCast = async (): Promise<Cast | null> => {
       release(result.value.scene);
       return;
     }
-    const athlete = dress(result.value, library.value.scene, model);
+    const athlete = dress(result.value, library.value.scene, model, light);
     if (athlete) cast.set(index ? 'rival_' + index : 'player', athlete);
   });
+  const personalBest = previous && dress(previous, library.value.scene, castModels[0]);
   release(library.value.scene);
   return {
+    personalBest,
+    light,
     get(id) {
       return cast.get(id);
     },
@@ -211,8 +232,10 @@ export const loadCast = async (): Promise<Cast | null> => {
       cast.delete(id);
     },
     dispose() {
+      personalBest?.dispose();
       for (const athlete of cast.values()) athlete.dispose();
       cast.clear();
+      light.dispose();
     },
   };
 };

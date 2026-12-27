@@ -163,6 +163,8 @@ class Surface:
         shape.value = 0
         for i, delta in displacements.items():
           shape.data[i].co += blender(delta)
+    if armature is None:
+      return obj
     groups = {}
     for i, binding in enumerate(self.weights):
       for name, weight in binding.items():

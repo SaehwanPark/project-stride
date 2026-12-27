@@ -1,0 +1,595 @@
+{
+  "scope": "Each sign front measured in 1280 x 720. Projected height is the shorter vertical side in pixels with all four corners in frame. A complete main face at least 20 px high counts as room for the board. Secondary chevrons use 14 px. Excludes painted road cues. This projection does not by itself establish human legibility. Camera joint probes, films and visual inspection are separate. Distances in metres to the simulation branch selection point.",
+  "checks": {
+    "route35": {
+      "X": {
+        "plates": [
+          {
+            "race": "win",
+            "branch": "cliff_ledge_cut",
+            "frames": 141,
+            "firstMetre": 61.27,
+            "lastMetre": 9.33,
+            "lastWithChevrons": 9.33,
+            "gap": 25,
+            "at40": 28
+          },
+          {
+            "race": "win",
+            "branch": "shrine_back_alley",
+            "frames": 109,
+            "firstMetre": 51,
+            "lastMetre": 14.01,
+            "lastWithChevrons": 14.01,
+            "gap": 41,
+            "at40": 26
+          },
+          {
+            "race": "turn",
+            "branch": "cliff_ledge_cut",
+            "frames": 147,
+            "firstMetre": 60.04,
+            "lastMetre": 10.55,
+            "lastWithChevrons": 10.55,
+            "gap": 29,
+            "at40": 29
+          },
+          {
+            "race": "turn",
+            "branch": "shrine_back_alley",
+            "frames": 130,
+            "firstMetre": 52.58,
+            "lastMetre": 10.78,
+            "lastWithChevrons": 10.78,
+            "gap": 33,
+            "at40": 27
+          },
+          {
+            "race": "sky24",
+            "branch": "quay_cut",
+            "frames": 114,
+            "firstMetre": 56.21,
+            "lastMetre": 10.1,
+            "lastWithChevrons": 10.1,
+            "gap": 22,
+            "at40": 28
+          },
+          {
+            "race": "sky24",
+            "branch": "freight_line",
+            "frames": 90,
+            "firstMetre": 46.85,
+            "lastMetre": 11.28,
+            "lastWithChevrons": 11.28,
+            "gap": 29,
+            "at40": 24
+          }
+        ],
+        "win": {
+          "triangles": 460,
+          "intrusions": 32,
+          "rays": 292185,
+          "covered": 138,
+          "examples": [
+            [
+              "turn-full",
+              [
+                1553,
+                "chase",
+                1,
+                "HdHL"
+              ]
+            ],
+            [
+              "mirror-full",
+              [
+                2793,
+                "helicopter",
+                1,
+                "HdHR"
+              ]
+            ]
+          ]
+        },
+        "sky24": {
+          "triangles": 460,
+          "intrusions": 12,
+          "rays": 55226,
+          "covered": 0,
+          "examples": []
+        }
+      },
+      "Y": {
+        "plates": [
+          {
+            "race": "win",
+            "branch": "cliff_ledge_cut",
+            "frames": 134,
+            "firstMetre": 74.25,
+            "lastMetre": 26.48,
+            "lastWithChevrons": 2.64,
+            "gap": 7,
+            "at40": 43
+          },
+          {
+            "race": "win",
+            "branch": "shrine_back_alley",
+            "frames": 103,
+            "firstMetre": 66.92,
+            "lastMetre": 31.08,
+            "lastWithChevrons": 9.62,
+            "gap": 28,
+            "at40": 44
+          },
+          {
+            "race": "turn",
+            "branch": "cliff_ledge_cut",
+            "frames": 155,
+            "firstMetre": 72.32,
+            "lastMetre": 21.89,
+            "lastWithChevrons": 0.27,
+            "gap": 0,
+            "at40": 45
+          },
+          {
+            "race": "turn",
+            "branch": "shrine_back_alley",
+            "frames": 133,
+            "firstMetre": 68.23,
+            "lastMetre": 24.86,
+            "lastWithChevrons": 2.5,
+            "gap": 7,
+            "at40": 45
+          },
+          {
+            "race": "sky24",
+            "branch": "quay_cut",
+            "frames": 108,
+            "firstMetre": 66.35,
+            "lastMetre": 24.53,
+            "lastWithChevrons": 2.56,
+            "gap": 5,
+            "at40": 41
+          },
+          {
+            "race": "sky24",
+            "branch": "freight_line",
+            "frames": 79,
+            "firstMetre": 58.8,
+            "lastMetre": 27.39,
+            "lastWithChevrons": 2.09,
+            "gap": 5,
+            "at40": 37
+          }
+        ],
+        "win": {
+          "triangles": 880,
+          "intrusions": 32,
+          "rays": 292185,
+          "covered": 0,
+          "examples": []
+        },
+        "sky24": {
+          "triangles": 880,
+          "intrusions": 31,
+          "rays": 55226,
+          "covered": 0,
+          "examples": []
+        }
+      }
+    },
+    "crossing35": {
+      "X": {
+        "plates": [
+          {
+            "race": "win",
+            "branch": "cliff_ledge_cut",
+            "frames": 132,
+            "firstMetre": 70.27,
+            "lastMetre": 22.72,
+            "lastWithChevrons": 3.38,
+            "gap": 9,
+            "at40": 37
+          },
+          {
+            "race": "win",
+            "branch": "shrine_back_alley",
+            "frames": 99,
+            "firstMetre": 63.04,
+            "lastMetre": 28.66,
+            "lastWithChevrons": 10.63,
+            "gap": 31,
+            "at40": 38
+          },
+          {
+            "race": "turn",
+            "branch": "cliff_ledge_cut",
+            "frames": 152,
+            "firstMetre": 68.03,
+            "lastMetre": 17.99,
+            "lastWithChevrons": 0.62,
+            "gap": 1,
+            "at40": 38
+          },
+          {
+            "race": "turn",
+            "branch": "shrine_back_alley",
+            "frames": 133,
+            "firstMetre": 64.56,
+            "lastMetre": 21.3,
+            "lastWithChevrons": 3.45,
+            "gap": 10,
+            "at40": 38
+          },
+          {
+            "race": "sky24",
+            "branch": "quay_cut",
+            "frames": 106,
+            "firstMetre": 61.84,
+            "lastMetre": 20.19,
+            "lastWithChevrons": 3.46,
+            "gap": 7,
+            "at40": 35
+          },
+          {
+            "race": "sky24",
+            "branch": "freight_line",
+            "frames": 80,
+            "firstMetre": 54.93,
+            "lastMetre": 23.34,
+            "lastWithChevrons": 3.23,
+            "gap": 8,
+            "at40": 32
+          }
+        ],
+        "win": {
+          "triangles": 952,
+          "intrusions": 0,
+          "rays": 292185,
+          "covered": 0,
+          "examples": []
+        },
+        "sky24": {
+          "triangles": 952,
+          "intrusions": 0,
+          "rays": 55226,
+          "covered": 0,
+          "examples": []
+        }
+      },
+      "Y": {
+        "plates": [
+          {
+            "race": "win",
+            "branch": "cliff_ledge_cut",
+            "frames": 141,
+            "firstMetre": 78.22,
+            "lastMetre": 28.45,
+            "lastWithChevrons": 28.45,
+            "gap": 76,
+            "at40": 46
+          },
+          {
+            "race": "win",
+            "branch": "shrine_back_alley",
+            "frames": 116,
+            "firstMetre": 67.62,
+            "lastMetre": 27.27,
+            "lastWithChevrons": 27.27,
+            "gap": 80,
+            "at40": 43
+          },
+          {
+            "race": "turn",
+            "branch": "cliff_ledge_cut",
+            "frames": 158,
+            "firstMetre": 76.6,
+            "lastMetre": 25.79,
+            "lastWithChevrons": 25.79,
+            "gap": 72,
+            "at40": 48
+          },
+          {
+            "race": "turn",
+            "branch": "shrine_back_alley",
+            "frames": 129,
+            "firstMetre": 68.23,
+            "lastMetre": 26.16,
+            "lastWithChevrons": 26.16,
+            "gap": 81,
+            "at40": 44
+          },
+          {
+            "race": "sky24",
+            "branch": "quay_cut",
+            "frames": 125,
+            "firstMetre": 73.49,
+            "lastMetre": 25.4,
+            "lastWithChevrons": 25.4,
+            "gap": 57,
+            "at40": 47
+          },
+          {
+            "race": "sky24",
+            "branch": "freight_line",
+            "frames": 86,
+            "firstMetre": 61.38,
+            "lastMetre": 26.99,
+            "lastWithChevrons": 26.99,
+            "gap": 67,
+            "at40": 40
+          }
+        ],
+        "win": {
+          "triangles": 460,
+          "intrusions": 0,
+          "rays": 292185,
+          "covered": 86,
+          "examples": [
+            [
+              "turn-full",
+              [
+                3167,
+                "helicopter",
+                1,
+                "HdHL"
+              ]
+            ],
+            [
+              "mirror-full",
+              [
+                2760,
+                "helicopter",
+                1,
+                "HdHL"
+              ]
+            ]
+          ]
+        },
+        "sky24": {
+          "triangles": 460,
+          "intrusions": 0,
+          "rays": 55226,
+          "covered": 0,
+          "examples": []
+        }
+      }
+    },
+    "apron35": {
+      "X": {
+        "plates": [
+          {
+            "race": "win",
+            "branch": "cliff_ledge_cut",
+            "frames": 134,
+            "firstMetre": 79.54,
+            "lastMetre": 32.89,
+            "lastWithChevrons": 4.12,
+            "gap": 11,
+            "at40": 55
+          },
+          {
+            "race": "win",
+            "branch": "shrine_back_alley",
+            "frames": 104,
+            "firstMetre": 71.15,
+            "lastMetre": 34.69,
+            "lastWithChevrons": 11.64,
+            "gap": 34,
+            "at40": 56
+          },
+          {
+            "race": "turn",
+            "branch": "cliff_ledge_cut",
+            "frames": 156,
+            "firstMetre": 77.21,
+            "lastMetre": 27.2,
+            "lastWithChevrons": 1.68,
+            "gap": 4,
+            "at40": 56
+          },
+          {
+            "race": "turn",
+            "branch": "shrine_back_alley",
+            "frames": 131,
+            "firstMetre": 72.9,
+            "lastMetre": 30.14,
+            "lastWithChevrons": 4.41,
+            "gap": 13,
+            "at40": 57
+          },
+          {
+            "race": "sky24",
+            "branch": "quay_cut",
+            "frames": 106,
+            "firstMetre": 71.24,
+            "lastMetre": 30.99,
+            "lastWithChevrons": 4.35,
+            "gap": 9,
+            "at40": 52
+          },
+          {
+            "race": "sky24",
+            "branch": "freight_line",
+            "frames": 80,
+            "firstMetre": 63.53,
+            "lastMetre": 31.36,
+            "lastWithChevrons": 3.99,
+            "gap": 10,
+            "at40": 46
+          }
+        ],
+        "win": {
+          "triangles": 952,
+          "intrusions": 0,
+          "rays": 292185,
+          "covered": 0,
+          "examples": []
+        },
+        "sky24": {
+          "triangles": 952,
+          "intrusions": 0,
+          "rays": 55226,
+          "covered": 0,
+          "examples": []
+        }
+      },
+      "Y": {
+        "plates": [
+          {
+            "race": "win",
+            "branch": "cliff_ledge_cut",
+            "frames": 134,
+            "firstMetre": 74.25,
+            "lastMetre": 26.48,
+            "lastWithChevrons": 26.48,
+            "gap": 71,
+            "at40": 43
+          },
+          {
+            "race": "win",
+            "branch": "shrine_back_alley",
+            "frames": 101,
+            "firstMetre": 66.56,
+            "lastMetre": 31.41,
+            "lastWithChevrons": 31.41,
+            "gap": 92,
+            "at40": 44
+          },
+          {
+            "race": "turn",
+            "branch": "cliff_ledge_cut",
+            "frames": 153,
+            "firstMetre": 72.02,
+            "lastMetre": 22.24,
+            "lastWithChevrons": 22.24,
+            "gap": 62,
+            "at40": 44
+          },
+          {
+            "race": "turn",
+            "branch": "shrine_back_alley",
+            "frames": 132,
+            "firstMetre": 68.23,
+            "lastMetre": 25.18,
+            "lastWithChevrons": 25.18,
+            "gap": 78,
+            "at40": 45
+          },
+          {
+            "race": "sky24",
+            "branch": "quay_cut",
+            "frames": 107,
+            "firstMetre": 65.98,
+            "lastMetre": 24.53,
+            "lastWithChevrons": 24.53,
+            "gap": 55,
+            "at40": 41
+          },
+          {
+            "race": "sky24",
+            "branch": "freight_line",
+            "frames": 78,
+            "firstMetre": 58.37,
+            "lastMetre": 27.39,
+            "lastWithChevrons": 27.39,
+            "gap": 68,
+            "at40": 37
+          }
+        ],
+        "win": {
+          "triangles": 364,
+          "intrusions": 0,
+          "rays": 292185,
+          "covered": 0,
+          "examples": []
+        },
+        "sky24": {
+          "triangles": 364,
+          "intrusions": 0,
+          "rays": 55226,
+          "covered": 0,
+          "examples": []
+        }
+      },
+      "final": {
+        "plates": [
+          {
+            "race": "win",
+            "branch": "cliff_ledge_cut",
+            "frames": 134,
+            "firstMetre": 74.25,
+            "lastMetre": 26.48,
+            "lastWithChevrons": 26.48,
+            "gap": 71,
+            "at40": 43
+          },
+          {
+            "race": "win",
+            "branch": "shrine_back_alley",
+            "frames": 101,
+            "firstMetre": 66.56,
+            "lastMetre": 31.41,
+            "lastWithChevrons": 31.41,
+            "gap": 92,
+            "at40": 44
+          },
+          {
+            "race": "turn",
+            "branch": "cliff_ledge_cut",
+            "frames": 153,
+            "firstMetre": 72.02,
+            "lastMetre": 22.24,
+            "lastWithChevrons": 22.24,
+            "gap": 62,
+            "at40": 44
+          },
+          {
+            "race": "turn",
+            "branch": "shrine_back_alley",
+            "frames": 132,
+            "firstMetre": 68.23,
+            "lastMetre": 25.18,
+            "lastWithChevrons": 25.18,
+            "gap": 78,
+            "at40": 45
+          },
+          {
+            "race": "sky24",
+            "branch": "quay_cut",
+            "frames": 107,
+            "firstMetre": 65.98,
+            "lastMetre": 24.53,
+            "lastWithChevrons": 24.53,
+            "gap": 55,
+            "at40": 41
+          },
+          {
+            "race": "sky24",
+            "branch": "freight_line",
+            "frames": 78,
+            "firstMetre": 58.37,
+            "lastMetre": 27.39,
+            "lastWithChevrons": 27.39,
+            "gap": 68,
+            "at40": 37
+          }
+        ],
+        "win": {
+          "triangles": 364,
+          "intrusions": 0,
+          "rays": 292185,
+          "covered": 0,
+          "examples": []
+        },
+        "sky24": {
+          "triangles": 364,
+          "intrusions": 0,
+          "rays": 55226,
+          "covered": 0,
+          "examples": []
+        }
+      }
+    }
+  }
+}

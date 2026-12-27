@@ -13,6 +13,7 @@ export interface CinematicPostFxHandle {
     params: {
       focusDist: number;
       dofStrength: number;
+      showcase: boolean;
       motionBlur: number;
       vignette: number;
       elapsedSec: number;
@@ -39,6 +40,10 @@ const POST_VERT = /* glsl */ `
 const POST_FRAG = /* glsl */ `
   #include <packing>
 
+  uniform sampler2D pbDepth;
+  uniform sampler2D pbInk;
+  uniform float pbStrength;
+  uniform float pbRecorded;
   uniform sampler2D tColor;
   uniform sampler2D tDepth;
   uniform vec2 uResolution;
@@ -46,9 +51,11 @@ const POST_FRAG = /* glsl */ `
   uniform float uCameraFar;
   uniform float uFocusDist;
   uniform float uDofStrength;
+  uniform bool uShowcase;
   uniform float uMotionBlur;
   uniform float uVignette;
   uniform float uTime;
+  uniform vec4 venue;
 
   varying vec2 vUv;
 
@@ -68,12 +75,32 @@ const POST_FRAG = /* glsl */ `
     float backBlur = clamp(distFromFocus / 48.0, 0.0, 1.0);
     // Gentle near-lens softening only if very close (< 40% focus dist)
     float nearBlur = clamp((uFocusDist * 0.42 - depth) / max(1.0, uFocusDist * 0.42), 0.0, 1.0) * 0.45;
-    float coc = max(backBlur, nearBlur) * uDofStrength;
+    // In the opaque HDR target the athletes store zero in alpha.
+    // This keeps their edges out of both lens filters.
+    float focus=1.-smoothstep(.06,.804,texture2D(tColor,vUv).a);
+    float coc=max(backBlur,nearBlur)*uDofStrength*(1.-focus);
 
     vec3 col = texture2D(tColor, vUv).rgb;
 
-    // 1. Depth-aware Bokeh DOF (8-tap golden-angle disc; suppresses foreground halo bleeding!)
-    if (coc > 0.0002) {
+    // Garage portraits dwell on the same backdrop. Fill the disc between distant
+    // lights and reject the foreground runner by depth and coverage.
+    if (uShowcase && coc > .0002) {
+      vec2 radius=coc*vec2(uResolution.y/uResolution.x,1.);
+      vec3 acc=col*.3;
+      float total=.3;
+      for(int i=0;i<72;i++){
+        float f=float(i)+.5;
+        float d=sqrt(f/72.);
+        vec2 uv=vUv+radius*d*vec2(cos(f*2.3999632),sin(f*2.3999632));
+        vec4 tap=texture2D(tColor,uv);
+        float visibility=smoothstep(uFocusDist+1.4,uFocusDist+8.,linearViewDepth(uv));
+        float factor=visibility*tap.a*(1.-.86*d*d);
+        acc+=factor*tap.rgb;
+        total+=factor;
+      }
+      col=acc/total;
+    } else if (coc > 0.0002) {
+      // Broadcast lens.
       vec2 aspect = vec2(uResolution.y / max(1.0, uResolution.x), 1.0);
       vec3 acc = col;
       float wSum = 1.0;
@@ -93,8 +120,8 @@ const POST_FRAG = /* glsl */ `
       col = acc / wSum;
     }
 
-    // 2. Smooth 12-tap interleaved Radial Speed Motion Blur (silky streak, zero ghost echoes!)
-    float blurMask = smoothstep(0.2, 0.68, edgeDist) * uMotionBlur;
+    // 2. Radial speed blur.
+    float blurMask = smoothstep(0.2, 0.68, edgeDist) * uMotionBlur*(1.-focus);
     if (blurMask > 0.001) {
       vec2 dir = normalize(centerVec + vec2(1e-5)) * blurMask * 0.011;
       float jitter = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
@@ -110,11 +137,90 @@ const POST_FRAG = /* glsl */ `
       col = mix(col, mAcc / mSum, 0.88);
     }
 
-    // 3. Subtle Broadcast Color Vibrance (preserves crisp whites!)
+    // Fade scenery into the local air colour while keeping the pack distinct.
     float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    col = mix(vec3(luma), col, 1.09);
+    float dist=1.-exp(-distFromFocus*.021);
+    float farPlane=1.-smoothstep(450.,800.,depth);
+    vec3 hue=mix(vec3(.351,.639,.968),vec3(.821,.387,.547),venue.w);
+    vec3 sheet=mix(vec3(luma),col,.84+.07*venue.w-.048*venue.x);
+    sheet*=mix(.99,.862,smoothstep(.48,1.03,luma));
+    sheet=mix(sheet,hue,(.24+.223*venue.x)*farPlane*dist);
+    sheet+=mix(vec3(.004,.011,.023),vec3(.014,.007,.023),venue.w);
+    vec3 ink=mix(vec3(luma),col,1.102)*1.086;
+    float line=0.;
+    if(focus>.001){
+      vec2 texel=vec2(1.46)/uResolution;
+      float width=clamp(depth*.019,.046,.217);
+      for(int i=0;i<4;i++){
+        float a=float(i)*1.570796;
+        float next=linearViewDepth(vUv+vec2(cos(a),sin(a))*texel);
+        line+=smoothstep(width,width*1.65,next-depth);
+      }
+      ink=mix(ink,ink*.29+vec3(.012,.009,.028),.481*smoothstep(.5,2.72,line));
+    }
+    col=mix(sheet,ink,focus);
+    // Integrate the silhouette over the width of the brush. The opaque
+    // target tags the athletes with zero alpha, including hair and hands.
+    // The dark centre is slightly inside the contour; its tip crosses the
+    // edge to prevent a dashed line through the evening sky.
+    float change=fwidth(focus);
+    if(focus>.001 || change>.02){
+      float scale=1.-smoothstep(1.8,7.,depth);
+      vec2 radius=vec2(1.82+1.67*scale)/uResolution;
+      float edge=0.;
+      float overlap=0.;
+      float gap=clamp(.024*depth,.060,.29);
+      for(int i=0;i<12;i++){
+        float theta=float(i)*.52359878;
+        vec2 axis=vec2(cos(theta),sin(theta));
+        vec2 tap=vUv+radius*axis;
+        float paper=texture2D(tColor,tap).a;
+        edge+=paper;
+        float level=linearViewDepth(tap)-depth;
+        overlap+=(1.-paper)*smoothstep(gap,gap*1.84,level);
+      }
+      float coverage=edge/12.;
+      float bleed=1.-smoothstep(.57,.89,coverage);
+      float width=smoothstep(.035,.338,coverage);
+      float strength=width*bleed*(.55+.388*scale);
+      vec3 tint=clamp(ink*ink*vec3(.169,.238,.36),vec3(.012,.007,.024),vec3(.155,.054,.091));
+      // The near limb owns the crease. A receding arm should only get
+      // a line on its outside; never draw two dark edges around a wrist.
+      float seam=smoothstep(1.13,4.37,overlap)*(.583+.196*scale)*focus;
+      col=mix(col,min(col,tint),max(seam,strength));
+    }
 
-    // 4. Gentle warm-sunny anime edge vignette
+    if(pbStrength>.001){
+      float front=texture2D(pbDepth,vUv).x;
+      float base=texture2D(tDepth,vUv).x;
+      if(front<base && front<1.){
+        vec4 ink=texture2D(pbInk,vUv);
+        vec3 reveal=ink.rgb;
+        float light=dot(reveal,vec3(.26,.62,.12));
+        vec2 stroke=vec2(2.15)/uResolution;
+        float outline=0.;
+        for(int i=0;i<6;i++){
+          float angle=float(i)*1.047198;
+          float neighbor=texture2D(pbDepth,vUv+vec2(cos(angle),sin(angle))*stroke).r;
+          outline=max(outline,step(.999995,neighbor));
+        }
+        vec3 air=mix(vec3(.066,.291,.457),vec3(.346,1.42,1.31),light);
+        vec3 tint=mix(air,reveal,.64*pbRecorded)+vec3(.028,.189,.242);
+        vec3 edge=vec3(.36,1.92,1.96);
+        vec3 echo=mix(tint,edge,.82*outline);
+        float density=mix(.57,.82,outline)*(1.-.71*focus);
+        // The detached actor writes body 0, shoe .35, badge 1.
+        float shoe=step(.21,ink.a)*pbRecorded;
+        echo=mix(echo,reveal,shoe*(.939-.287*outline));
+        density+=shoe*.14*(1.-focus);
+        if(ink.a>.7){
+          echo=reveal;
+          density=1.-focus;
+        }
+        col=mix(col,echo,density*pbStrength);
+      }
+    }
+    // Darken just the frame corners.
     float vig = 1.0 - smoothstep(0.46, 0.94, edgeDist) * uVignette;
     col *= vig;
 
@@ -125,6 +231,7 @@ const POST_FRAG = /* glsl */ `
 export const createCinematicPostFx = (
   width: number,
   height: number,
+  venue: THREE.Vector4,
 ): CinematicPostFxHandle => {
   const safeW = Math.max(1, Math.floor(width));
   const safeH = Math.max(1, Math.floor(height));
@@ -147,6 +254,11 @@ export const createCinematicPostFx = (
     vertexShader: POST_VERT,
     fragmentShader: POST_FRAG,
     uniforms: {
+      venue: { value: venue },
+      pbStrength: { value: 0 },
+      pbRecorded: { value: 0 },
+      pbDepth: { value: null },
+      pbInk: { value: null },
       tColor: { value: sceneTarget.texture },
       tDepth: { value: depthTexture },
       uResolution: { value: new THREE.Vector2(safeW, safeH) },
@@ -154,6 +266,7 @@ export const createCinematicPostFx = (
       uCameraFar: { value: 2000 },
       uFocusDist: { value: 3.6 },
       uDofStrength: { value: 0.002 },
+      uShowcase: { value: false },
       uMotionBlur: { value: 0.0 },
       uVignette: { value: 0.14 },
       uTime: { value: 0.0 },
@@ -185,6 +298,7 @@ export const createCinematicPostFx = (
       material.uniforms.uCameraFar!.value = camera.far;
       material.uniforms.uFocusDist!.value = params.focusDist;
       material.uniforms.uDofStrength!.value = params.dofStrength;
+      material.uniforms.uShowcase!.value = params.showcase;
       material.uniforms.uMotionBlur!.value = params.motionBlur;
       material.uniforms.uVignette!.value = params.vignette;
       material.uniforms.uTime!.value = params.elapsedSec;

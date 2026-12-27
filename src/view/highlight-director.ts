@@ -49,7 +49,19 @@ const programDuel = ({ id, lock, trigger, pass, rank, zone, late }: Duel): Seque
   }
   hold(late ? Math.max(zone, meet) : meet, ahead, title, 'side_track', meet);
   hold(ahead, ahead + 95, late ? '추월 성공' : 'ZONE', 'low_hero', ahead);
-  shots.push(shot(ahead + 95, Math.max(from + 632, ahead + 173), 'chase', '대열', 9));
+  const exit = Math.max(from + 632, ahead + 173);
+  const profile = 72;
+  let chase = ahead + 95;
+  // When several rivals were still ahead, the long lens showed the whole
+  // group. Recover a full side stride only if the closing chase still fits.
+  if (rank > 2 && exit - chase >= profile + 82) {
+    shots.push({
+      ...shot(chase, chase + profile, 'side_track', '질주', 9),
+      lensStartTick: asTick(chase),
+    });
+    chase += profile;
+  }
+  shots.push(shot(chase, exit, 'chase', '대열', 9));
   return { kind: 'combination', weight: 20 - rank / 100, shots };
 };
 const combinations = (events: readonly DomainEvent[]) => duels(events, player).map(programDuel);

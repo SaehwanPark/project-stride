@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { getSharedMToonLighting } from './mtoon-materials';
 import { isRaceShoe } from './shoes';
+import { canopyLight, sunBeneathLeaves } from './grove/leaf-light';
+import { petalLight, colorUnderBlossom } from './grove/petal-shadow';
 import { palette } from './athlete-light';
+import { figureShading, figureTint, type FigureLight } from './figure-light';
 
 // Shadow density, open coast, low sun and harbor tint for this frame.
 export const athleteSky = new THREE.Vector4();
@@ -21,6 +24,11 @@ const vertexShader = /* glsl */ `
   uniform float crownOffset;
   void main() {
     vUv = uv;
+    #ifdef HAIR
+      // Every lock closes its last ring segment at u = 0. Interpolate
+      // directions across this seam instead of wrapping through every strand.
+      vUv = vec2(cos(uv.x*6.2831853), sin(uv.x*6.2831853));
+    #endif
     vLocal = position;
     vLocal.y -= crownOffset;
     #include <color_vertex>
@@ -56,6 +64,43 @@ const fragmentShader = /* glsl */ `
   uniform vec3 rim;
   uniform vec3 pigment;
   uniform vec4 sky;
+  ${sunBeneathLeaves}
+  ${colorUnderBlossom}
+  uniform sampler2D occlusion;
+  uniform mat4 worldToSun;
+  uniform float shadeReady;
+  // A sunlit hand reaches into the shade before the torso does. Let a
+  // narrow penumbra cross the skin without losing the drawn eye line.
+  float furnitureCover(vec3 pos){
+    if(shadeReady<.5)return 0.;
+    vec3 f=(worldToSun*vec4(pos,1.)).xyz*.5+.5;
+    if(any(greaterThan(abs(f-.5),vec3(.5))))return 0.;
+    vec2 texels=vec2(textureSize(occlusion,0));
+    float k=0.;
+    for(int j=-2;j<=2;j++)for(int x=-2;x<=2;x++){
+      vec2 at=vec2(x,j)+floor(f.xy*texels);
+      float a=texture2D(occlusion,(at+.5)/texels).r;
+      vec2 d=at+.5-f.xy*texels;
+      k+=max(0.,1.-dot(d,d)*.144)*smoothstep(.0002,.00154,f.z-a);
+    }
+    return smoothstep(0.,10.8,k);
+  }
+  #ifdef HAIR
+    // A taper in metres, anchored to the undeformed head.
+    float gouache(vec2 p,vec2 start,vec2 delta,float width){
+      vec2 d=p-start;
+      float t=dot(d,delta)/dot(delta,delta)+.5;
+      vec2 axis=normalize(delta);
+      float lateral=abs(dot(d,vec2(axis.y,-axis.x)));
+      float radius=width*clamp(min(t*2.3,1.49-t*1.49),0.,1.);
+      float slope=clamp(fwidth(lateral)*.49,.00048,.021);
+      float cover=smoothstep(.0,.16,t)*(1.-smoothstep(.81,1.,t));
+      return (1.-smoothstep(radius-slope,radius+slope,lateral))*cover;
+    }
+  #endif
+  #ifdef FORM_LIGHT
+    ${figureShading}
+  #endif
   uniform float lid;
   uniform sampler2D atlas;
   void main() {
@@ -72,7 +117,39 @@ const fragmentShader = /* glsl */ `
     vec3 n = normalize(vNormalWorld);
     vec3 view = normalize(cameraPosition - vWorld);
     ${palette}
-    gl_FragColor = vec4(shade, 1.);
+    #ifndef DETAIL
+    vec2 st=beneath(vWorld);
+    float place=shelter(st);
+    float occluded=textureLod(veil,clamp(st,vec2(0.),vec2(1.)),2.88).a;
+    float entry=1.-smoothstep(.218,.764,occluded);
+    #ifdef FACE
+       float dyed=.276;
+    #else
+       float dyed=.756;
+    #endif
+    vec3 tintLeaf=mix(vec3(.762,.866,.99),vec3(1.249,1.162,1.062),entry);
+    shade=mix(shade,shade*tintLeaf+entry*vec3(.032,.017,.007)*north,place*dyed);
+    float passthrough=blossomCover(vWorld);
+    float weight=max(.815*passthrough,furnitureCover(vWorld));
+    float upper=smoothstep(.19,1.63,vLocal.y);
+    vec3 bounce=mix(vec3(1.25,.66,.374),ambience,.535*upper);
+    #ifdef SKIN
+      vec3 diffuseTint=vec3(.663,.622,.813);
+      shade=mix(shade,shade*diffuseTint+.13*base*bounce+.027*glimmer*silhouette,.58*weight);
+    #else
+      vec3 diffuseTint=vec3(.481,.543,.621);
+      shade=mix(shade,shade*diffuseTint+.118*base*bounce+.03*glimmer*silhouette,dyed*weight);
+    #endif
+    #endif
+    #ifdef FORM_LIGHT
+    ${figureTint}
+    #endif
+    // Opaque pass. Alpha marks the silhouette for postfx-pass.
+    #ifdef PERSONAL_BEST
+    gl_FragColor = vec4(shade, .35);
+    #else
+    gl_FragColor = vec4(shade, 0.);
+    #endif
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
@@ -81,6 +158,7 @@ const fragmentShader = /* glsl */ `
 export const paintAthlete = (
   source: THREE.MeshStandardMaterial,
   crownOffset: number,
+  light?: FigureLight,
 ): THREE.ShaderMaterial => {
   const { sunDir, rimDir } = getSharedMToonLighting();
   const name = source.name;
@@ -106,6 +184,7 @@ export const paintAthlete = (
       channel === 'SHOE',
     defines: {
       [channel]: 1,
+      ...(light && channel !== 'DETAIL' ? { FORM_LIGHT: 1 } : {}),
       ...(name === 'Eyes' ? { IRIS: 1 } : {}),
       ...(source.map ? { PRINT: 1 } : {}),
     },
@@ -115,6 +194,9 @@ export const paintAthlete = (
       gaze: { value: new THREE.Vector2() },
       lid: { value: 0 },
       rim: rimDir,
+      ...canopyLight,
+      ...light?.uniforms,
+      ...petalLight,
       sky: { value: athleteSky },
       pigment: { value: source.color.clone() },
       atlas: { value: source.map },

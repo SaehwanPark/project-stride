@@ -1,16 +1,15 @@
-# Traditional stone shrine lantern (toro)
-_plinth = box(0.95, 0.95, 0.3, z0=0)
-_post = cyl(0.18, 1.25, z0=0.25, segs=10)
-_platform = box(0.82, 0.82, 0.2, z0=1.45)
-_roof = cone(0.76, 0.14, 0.45, z0=2.05, segs=4) | rot(0, 0, 45)
-_finial = sphere(0.1) | move(0, 0, 2.55)
-
-lantern_stone = _plinth
-  | add(_post)
-  | add(_platform)
-  | add(_roof)
-  | add(_finial)
-  | mat("concrete")
-
-lantern_glow = box(0.46, 0.46, 0.5, z0=1.6)
-  | mat(color=(1.0, 0.82, 0.42), metallic=0.0, roughness=0.35)
+# Timber lantern on a descending plinth, with vertical slats on each face.
+def cap(a,b,h) = box(a,a,b,z0=h) | bevel(all,0.028)
+def tile(w,w2,h,z) = cone(w*0.7071,w2*0.7071,h,z0=z,segs=4) | rot(0,0,45)
+def hook(z,a) = box(a,0.046,0.077,at=(0,0.311,z)) | radial(4,0)
+lantern_stone = join(cap(1.116,0.202,0),tile(0.982,0.733,0.232,0.179),cap(0.744,0.098,0.392)) | mat(color=(0.516,0.467,0.472))
+lantern_red = join(tile(0.401,0.327,1.32,0.431),cap(0.832,0.112,1.693),
+  box(0.079,0.079,1.082,at=[(x,y,2.281) for x in [-0.317,0.317] for y in [-0.317,0.317]]),
+  cap(0.771,0.116,2.747),hook(1.98,0.663),hook(2.583,0.663)) | mat(color=(0.465,0.169,0.122))
+lantern_glow = box(0.59,0.59,0.985,z0=1.793) | mat(color=(1,0.893,0.69),roughness=0.488)
+_runners = box(0.023,0.703,0.84,at=[(-0.123,0,2.278),(0.123,0,2.278)])
+lantern_trim = join(cap(0.496,0.115,0.591),cap(0.414,0.126,1.449),
+  cap(0.939,0.128,1.621),tile(1.246,0.933,0.147,2.829),
+  tile(0.963,0.168,0.324,2.949),_runners,_runners | rot(0,0,90)) | mat(color=(0.101,0.21,0.224))
+lantern_brass = join(tile(1.268,1.107,0.069,2.835),cap(0.531,0.079,0.596),
+  sphere(0.123,at=(0,0,3.301),segs=16),cap(0.978,0.078,1.648)) | mat(color=(1,0.711,0.233),metallic=0.178)
