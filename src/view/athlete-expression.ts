@@ -9,8 +9,17 @@ import { pulse, readBreath } from './athlete-breath';
 import type { AthleteFrame, AthleteModel } from './athlete-cue';
 
 const smooth = THREE.MathUtils.smoothstep;
-const keys = ['Ease', 'Blink', 'Set', 'Inhale', 'Win', 'Drain', 'OpenLips', 'MouthDepth'] as const;
-type Key = (typeof keys)[number];
+export const expressionKeys = [
+  'Ease',
+  'Blink',
+  'Set',
+  'Inhale',
+  'Win',
+  'Drain',
+  'OpenLips',
+  'MouthDepth',
+] as const;
+type Key = (typeof expressionKeys)[number];
 
 const blinkAt = (time: number, center: number) =>
   pulse(time, center - 0.062, center, center + 0.101);
@@ -39,7 +48,7 @@ export const createExpression = (root: THREE.Group, model: AthleteModel, face?: 
     if (!(part instanceof THREE.SkinnedMesh)) return;
     const weights = part.morphTargetInfluences;
     if (!weights) return;
-    for (const key of keys) {
+    for (const key of expressionKeys) {
       const index = part.morphTargetDictionary?.[key];
       if (index !== undefined) channels.push({ key, weights, index });
     }

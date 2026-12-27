@@ -8,14 +8,14 @@ type Cut = { stiffness: number; flutter: number; lead: number; bias: number; spr
 // A compact wedge recovers sooner than a long, lined vent. Bias favours
 // the long side of a split jacket, lead places the snap within the stride.
 const cuts: Readonly<Record<AthleteModel, Cut>> = {
-  Iseol: { stiffness: 21, flutter: 7.2, lead: 0.64, bias: 0.07, spread: 2.8 },
-  Aoi: { stiffness: 30, flutter: 5.2, lead: 0.14, bias: 0.11, spread: 1.6 },
-  Mina: { stiffness: 18, flutter: 6.4, lead: 1.62, bias: -0.37, spread: 2.3 },
-  Ren: { stiffness: 22, flutter: 7.9, lead: 1.36, bias: -0.05, spread: 3.2 },
-  Kai: { stiffness: 16, flutter: 8.6, lead: 1.93, bias: 0.02, spread: 2.6 },
-  Sora: { stiffness: 33, flutter: 5.7, lead: 0.95, bias: 0.13, spread: 2.4 },
-  Yuzu: { stiffness: 25, flutter: 8.4, lead: 0.31, bias: -0.08, spread: 3.3 },
-  Aki: { stiffness: 28, flutter: 3.8, lead: 1.48, bias: 0.03, spread: 1.3 },
+  Iseol: { stiffness: 21, flutter: 7.2, lead: 0.64, bias: 0.07, spread: 5.6 },
+  Aoi: { stiffness: 30, flutter: 5.2, lead: 0.14, bias: 0.11, spread: 4.8 },
+  Mina: { stiffness: 18, flutter: 6.4, lead: 1.62, bias: -0.37, spread: 5.5 },
+  Ren: { stiffness: 22, flutter: 7.9, lead: 1.36, bias: -0.05, spread: 4.9 },
+  Kai: { stiffness: 16, flutter: 8.6, lead: 1.93, bias: 0.02, spread: 4.2 },
+  Sora: { stiffness: 33, flutter: 5.7, lead: 0.95, bias: 0.13, spread: 4.8 },
+  Yuzu: { stiffness: 25, flutter: 8.4, lead: 0.31, bias: -0.08, spread: 6.8 },
+  Aki: { stiffness: 28, flutter: 3.8, lead: 1.48, bias: 0.03, spread: 2.5 },
 };
 
 const hinge = (root: Group, name: string) => {
