@@ -1,3 +1,4 @@
+import { createIsolKit } from './isol-kit';
 import { Bone, MathUtils, type Group } from 'three';
 import type { AthleteFrame, AthleteModel } from './athlete-cue';
 import { swivel, type GarmentWind } from './athlete-hair';
@@ -7,8 +8,7 @@ type Cut = { stiffness: number; flutter: number; lead: number; bias: number; spr
 
 // A compact wedge recovers sooner than a long, lined vent. Bias favours
 // the long side of a split jacket, lead places the snap within the stride.
-const cuts: Readonly<Record<AthleteModel, Cut>> = {
-  Iseol: { stiffness: 21, flutter: 7.2, lead: 0.64, bias: 0.07, spread: 5.6 },
+const cuts: Readonly<Record<Exclude<AthleteModel, 'Iseol'>, Cut>> = {
   Aoi: { stiffness: 30, flutter: 5.2, lead: 0.14, bias: 0.11, spread: 4.8 },
   Mina: { stiffness: 18, flutter: 6.4, lead: 1.62, bias: -0.37, spread: 5.5 },
   Ren: { stiffness: 22, flutter: 7.9, lead: 1.36, bias: -0.05, spread: 4.9 },
@@ -25,6 +25,7 @@ const hinge = (root: Group, name: string) => {
 };
 
 export const createHem = (root: Group, model: AthleteModel) => {
+  if (model === 'Iseol') return createIsolKit(root);
   const { stiffness, flutter, lead, bias, spread } = cuts[model];
   let speed = 0;
   const side = (suffix: string, sign: number) => {

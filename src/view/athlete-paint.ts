@@ -226,6 +226,11 @@ export const paintAthlete = (
         'InkPalate',
         'Sunray',
         'Yoke',
+        'Bolero',
+        'Hood',
+        'Belt',
+        'Satchel',
+        'TempoWings',
         'Flaps',
       ].includes(name) || channel === 'SHOE',
     defines: {
@@ -234,6 +239,7 @@ export const paintAthlete = (
       ...(light && channel !== 'DETAIL' ? { FORM_LIGHT: 1 } : {}),
       ...(name === 'Eyes' ? { IRIS: 1 } : {}),
       ...(name === 'Flaps' ? { VENT: 1 } : {}),
+      ...(model === 'Iseol' && name === 'tempo_hybrid' ? { ISOL_TEMPO: 1 } : {}),
       ...(source.map ? { PRINT: 1 } : {}),
     },
     uniforms: {

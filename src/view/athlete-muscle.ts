@@ -16,7 +16,7 @@ const flexions = [
 // Drive them from the actual bend after the last pose adjustment.
 export const createMuscleKeys = (root: THREE.Group, model: AthleteModel) => {
   const shapes = new Map<string, Array<(weight: number) => void>>();
-  for (const panel of ['Figure', 'Yoke', 'Flaps']) {
+  for (const panel of ['Figure', 'Yoke', 'Flaps', 'Bolero']) {
     root.getObjectByName(panel)?.traverse((part) => {
       if (!(part instanceof THREE.SkinnedMesh)) return;
       const weights = part.morphTargetInfluences;
