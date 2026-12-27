@@ -13,6 +13,7 @@ class Cycle:
   turn: list
   push: list
   flight: list
+  # phase, upper and lower pitch, abduction, wrist bend, optional inward roll
   hand: list
   carry: list
 

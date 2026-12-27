@@ -10,6 +10,7 @@ import {
 import { createBody } from './athlete-body';
 import { createRebound } from './athlete-rebound';
 import { createFinishMotion } from './athlete-finish';
+import { createArmReturn } from './athlete-return';
 import { createHandSwing } from './athlete-hand';
 import { createFatigue } from './athlete-fatigue';
 import { createEffort } from './athlete-effort';
@@ -140,6 +141,7 @@ const dress = (
     const effort = createEffort(body);
     const fatigue = createFatigue(body);
     const finish = createFinishMotion(body, model);
+    const recover = createArmReturn(root, body, model);
     const swing = createHandSwing(root, body, model);
     const contact = soleController(root, shoes);
     const probe = createProbe(root, shoes);
@@ -162,9 +164,10 @@ const dress = (
         const force = effort(frame);
         const load = fatigue(frame);
         const reaction = finish(frame);
+        const fingers = recover(frame);
         swing(frame, fade);
         contact(frame);
-        correct(expression(frame, wind, force, load, reaction, reply), frame, force);
+        correct(expression(frame, wind, force, load, reaction, reply), frame, force, fingers);
         const air = hair(frame, wind.shelter, force, load.drag);
         hem(frame, air);
         probe.update(frame, fade);
