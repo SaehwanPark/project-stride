@@ -16,16 +16,18 @@ export const roadMesh = (strip: Deck, material: THREE.Material, track: CompiledT
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
-  geometry.computeVertexNormals();
   signCoordinates(geometry, track, strip);
-  const mesh = new THREE.Mesh(geometry, material);
+  // A riser and its tread meet at a hard edge. Retain all triangle positions and UVs.
+  const deck = strip.surface === 'stairs' ? geometry.toNonIndexed() : geometry;
+  deck.computeVertexNormals();
+  const mesh = new THREE.Mesh(deck, material);
   mesh.receiveShadow = true;
   return mesh;
 };
 
 /** Shallow running water over a separate pebble bed. Waves stay fixed in world space. */
-export const floodFilm = (dusk: boolean) => {
-  const mirror = waterReflection();
+export const floodFilm = (dusk: boolean, track: CompiledTrack) => {
+  const mirror = waterReflection(track);
   const clock = { value: 0 };
   const material = new THREE.ShaderMaterial({
     defines: dusk ? { DUSK: 1 } : {},
@@ -47,7 +49,7 @@ export const floodFilm = (dusk: boolean) => {
       }`,
     fragmentShader: `
       uniform float time;
-      uniform sampler2D silhouette;
+      uniform sampler2D bankView;
       uniform mat4 reflected;
       uniform float reflection;
       varying vec2 route;
@@ -56,35 +58,51 @@ export const floodFilm = (dusk: boolean) => {
       varying float edge;
       void main(){
         vec2 p=point.xz;
-        float wave=sin(dot(p,vec2(2.2,4.3))-time*2.)*0.045
-          +sin(dot(p,vec2(-6.7,3.9))+time*2.5)*0.025;
-        float ripple=cos(p.y*13.1+sin(p.x*3.4)+time*3.)*0.018;
-        vec3 n=normalize(axis*sign(axis.y)+vec3(wave,0.,ripple+wave*.5));
-        vec3 v=normalize(cameraPosition-point);
+        vec3 toEye=cameraPosition-point;
+        float range=length(toEye);
+        vec3 v=normalize(toEye);
+        float rip=sin(dot(p,vec2(2.97,2.7))+time*2.5+sin(p.x*4.-time*.65)*.93);
+        float detail=cos(dot(p,vec2(-3.68,8.5))+time*2.1+sin(p.y*5.-time)*1.13);
+        float shallow=sin(dot(p,vec2(12.57,9.01))-time*2.3+rip*1.25);
+        vec2 wave=vec2(.029*rip-.014*detail,.023*detail+.018*rip+.017*shallow);
+        vec3 n=normalize(axis*sign(axis.y)+vec3(wave.x,0.,wave.y));
         float f=pow(1.-clamp(dot(n,v),0.,1.),3.);
         vec3 r=reflect(-v,n);
-        vec3 horizon=mix(vec3(.27,.52,.65),vec3(.066,.29,.59),smoothstep(.1,.82,r.y));
         #ifdef DUSK
-          horizon=mix(vec3(1.,.42,.17),vec3(.28,.20,.58),smoothstep(.03,.58,r.y));
-          float glint=pow(max(dot(r,normalize(vec3(-1.,.14,-.1))),0.),110.);
+          vec3 horizon=mix(vec3(1.,.347,.139),vec3(.27,.101,.432),smoothstep(.03,.58,r.y));
+          vec3 sun=normalize(vec3(-1.,.19,-.10));
+          vec3 tint=vec3(.12,.152,.214);
+          vec3 sheen=vec3(1.12,.66,.35);
         #else
-          float glint=pow(max(dot(r,normalize(vec3(.51,.63,-.57))),0.),110.);
+          vec3 horizon=mix(vec3(.386,.73,.938),vec3(.046,.271,.553),smoothstep(.06,.73,r.y));
+          vec3 sun=normalize(vec3(.48,.68,-.55));
+          vec3 tint=vec3(.009,.221,.291);
+          vec3 sheen=vec3(1.09,1.08,.964);
         #endif
-        vec3 water=mix(vec3(.028,.185,.196),horizon,.25+.7*f);
-        float foam=smoothstep(.93,.992,abs(edge)+wave*.45);
         vec4 local=reflected*vec4(point,1.);
-        float image=0.;
-        if(reflection>0. && local.w>.1) {
-          vec2 st=.5+.5*local.xy/local.w+vec2(wave*.074,ripple*.32);
-          if(min(st.x,st.y)>0. && max(st.x,st.y)<1.)
-            image=texture2D(silhouette,st).a;
+        float actor=0.;
+        if(reflection>0. && local.w>.1){
+          vec2 st=.5+.5*local.xy/local.w;
+          st+=wave*vec2(.22,.43)*smoothstep(.66,5.1,range);
+          float fade=smoothstep(0.,.054,min(min(st.x,st.y),1.-max(st.x,st.y)));
+          vec4 mirrored=texture2D(bankView,st);
+          // The race ink pass reserves zero alpha for the players' skins.
+          float strength=reflection*fade*(1.-smoothstep(29.,64.,range));
+          actor=(1.-mirrored.a)*strength;
+          horizon=mix(horizon,mirrored.rgb,strength);
         }
-        float crest=smoothstep(.042,.061,wave+ripple)*exp(-.057*length(cameraPosition-point));
-        water=mix(water,vec3(.008,.039,.081),image*.9);
+        vec3 color=mix(tint,horizon,.31+.59*f+.105*actor);
+        color=mix(color,horizon*vec3(.45,.59,.73),actor*.87);
+        float flash=pow(max(dot(r,sun),0.),176.);
+        float crown=smoothstep(.956,.998,.51*shallow+.32*detail+.17*rip);
+        float side=abs(edge);
+        float nearBank=smoothstep(.83,1.,side);
+        float milk=smoothstep(.948,.988,side+wave.x)*(1.-smoothstep(.81,1.,.31*rip+.69*shallow));
+        float lace=1.-smoothstep(.028,.122,abs(side-.936+.023*rip+.012*detail));
+        color+=sheen*(.57*flash+.063*lace+.21*milk+.32*crown*(.39+.5*nearBank));
         float u=edge*sign(route.y)*.5;
-        // Let the submerged paint read through the water without hiding reflections.
-        float clear=smoothstep(.997,.999,abs(route.y))*smoothstep(.098,.168,u)*(1.-smoothstep(.421,.478,u))*smoothstep(-.09,.53,route.x)*(1.-smoothstep(31.,41.,route.x));
-        gl_FragColor=vec4(water+glint*.48+foam*vec3(.14,.23,.25)+crest*.28,.49+.31*f+.13*image-clear*0.162);
+        float paint=smoothstep(.997,.999,abs(route.y))*smoothstep(.098,.168,u)*(1.-smoothstep(.421,.478,u))*smoothstep(-.09,.53,route.x)*(1.-smoothstep(31.,41.,route.x));
+        gl_FragColor=vec4(color,clamp(.39+.46*f+.261*actor+.075*milk-.218*paint,.235,.95));
       }`,
   });
   return {

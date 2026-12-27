@@ -1,3 +1,4 @@
+import { WATER_LAYER } from './water-reflection';
 import * as THREE from 'three';
 
 const SKY_VERT = /* glsl */ `
@@ -109,6 +110,7 @@ export const createSky = (sunDirNorm: THREE.Vector3, dusk: boolean) => {
   });
   const skyMesh = new THREE.Mesh(skyGeo, skyMat);
   skyMesh.name = 'CloudBank';
+  skyMesh.layers.enable(WATER_LAYER);
 
   return {
     mesh: skyMesh,

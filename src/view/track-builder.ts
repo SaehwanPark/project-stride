@@ -29,112 +29,13 @@ import {
   type CompiledTrack,
   type SplineSample,
 } from '@sim/track-math';
-import { createAnimeToonMaterial, createViewRng } from './toon-utils';
+import { createAnimeToonMaterial } from './toon-utils';
+import { gravel } from './ground/gravel';
+import { steps } from './ground/steps';
 import { dryCourse } from './ground/drawing';
 import { createFoliageCardAssets } from './foliage-cards';
 
 type StadiumPropKind = PropKind | 'scoreboard' | 'light_tower' | 'distance_pole';
-
-const configureCanvasTex = (canvas: HTMLCanvasElement, repeatY = true): THREE.CanvasTexture => {
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = repeatY ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
-};
-
-/** Draws shared crisp beveled racing curbs and edge lines on surface textures. */
-const drawCurbsAndLines = (
-  ctx: CanvasRenderingContext2D,
-  size: number,
-  curbA: string,
-  curbB: string,
-  centerLine = true,
-): void => {
-  const curbW = Math.round(size * 0.056);
-  const segH = Math.round(size * 0.125);
-  for (let y = 0; y < size; y += segH) {
-    ctx.fillStyle = (y / segH) % 2 === 0 ? curbA : curbB;
-    ctx.fillRect(0, y, curbW, segH);
-    ctx.fillRect(size - curbW, y, curbW, segH);
-  }
-  // Subtle AO groove between curb and running lane
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-  ctx.fillRect(curbW, 0, 5, size);
-  ctx.fillRect(size - curbW - 5, 0, 5, size);
-
-  // Crisp inner white border line separating curb from running lane
-  ctx.fillStyle = 'rgba(255,255,255,0.92)';
-  ctx.fillRect(curbW + 5, 0, Math.round(size * 0.015), size);
-  ctx.fillRect(size - curbW - 5 - Math.round(size * 0.015), 0, Math.round(size * 0.015), size);
-
-  if (centerLine) {
-    ctx.fillStyle = 'rgba(255,255,255,0.68)';
-    const dashW = Math.round(size * 0.014);
-    for (let y = 32; y < size; y += 256) {
-      ctx.fillRect(size * 0.5 - dashW * 0.5, y, dashW, 112);
-    }
-  }
-};
-
-/** 1024x1024 crisp sunlit racing surface atlases (Uma Musume vibrant color palette!). */
-const createSurfaceTextures = (): Record<SurfaceType, THREE.CanvasTexture> => {
-  const size = 1024;
-  const rng = createViewRng(1337);
-
-  const { asphalt, turf, dirt } = dryCourse();
-
-  // Underwater gravel. The moving reflection belongs to the film above it.
-  const waterCanvas = document.createElement('canvas');
-  waterCanvas.width = size;
-  waterCanvas.height = size;
-  const wCtx = waterCanvas.getContext('2d')!;
-  wCtx.fillStyle = '#627c7e';
-  wCtx.fillRect(0, 0, size, size);
-  const pebbles = ['#779092','#697c74','#94a09a','#aaa394','#506b6c','#91afaf'];
-  for (let i = 0; i < 18600; i++) {
-    const radius = 1 + rng() * 6;
-    wCtx.fillStyle = pebbles[Math.floor(rng() * pebbles.length)]!;
-    wCtx.beginPath();
-    wCtx.ellipse(rng() * size, rng() * size, radius, radius * 0.55, rng() * 3, 0, Math.PI * 2);
-    wCtx.fill();
-  }
-  drawCurbsAndLines(wCtx, size, '#bcdcd7', '#344f5b', false);
-
-  // 5. Shrine stone stairs (rich carved warm granite flagstones + moss joints + vermilion curb!)
-  const stairCanvas = document.createElement('canvas');
-  stairCanvas.width = size;
-  stairCanvas.height = size;
-  const sCtx = stairCanvas.getContext('2d')!;
-  const stepH = 64;
-  for (let y = 0; y < size; y += stepH) {
-    sCtx.fillStyle = (y / stepH) % 2 === 0 ? '#cfc0a6' : '#c2b296';
-    sCtx.fillRect(0, y, size, stepH);
-    // Crisp dark riser shadow
-    sCtx.fillStyle = 'rgba(58,44,32,0.52)';
-    sCtx.fillRect(0, y, size, 10);
-    // Sunlit bevel edge
-    sCtx.fillStyle = 'rgba(255,248,232,0.64)';
-    sCtx.fillRect(0, y + 10, size, 6);
-    // Vertical stone joints + subtle lichen moss specks
-    for (let x = ((y / stepH) % 2) * 64; x < size; x += 128) {
-      sCtx.fillStyle = 'rgba(66,52,38,0.34)';
-      sCtx.fillRect(x, y, 4, stepH);
-      if (rng() > 0.6) {
-        sCtx.fillStyle = 'rgba(74,124,62,0.28)';
-        sCtx.fillRect(x - 10, y + 2, 24, 9);
-      }
-    }
-  }
-  drawCurbsAndLines(sCtx, size, '#dc2626', '#fef3c7', false);
-
-  return {
-    asphalt, turf, dirt,
-    shallow_water: configureCanvasTex(waterCanvas),
-    stairs: configureCanvasTex(stairCanvas),
-  };
-};
 
 const buildTexturedTrackRibbons = (
   track: CompiledTrack,
@@ -190,10 +91,10 @@ export const buildTrackWorld = (
   const group = new THREE.Group();
   scene.add(group);
 
-  const surfaceTextures = createSurfaceTextures();
+  const surfaceTextures = { ...dryCourse(), shallow_water: gravel(), stairs: steps() };
   let disposed = false;
   const harbor = track.biome === 'sunset_harbor';
-  const water = floodFilm(harbor);
+  const water = floodFilm(harbor, track);
   const rails = buildRoadEdges(track, group);
   const surfaceMaterials: Record<SurfaceType, THREE.Material> = {
     asphalt: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.asphalt, side: THREE.DoubleSide }),
