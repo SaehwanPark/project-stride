@@ -9,7 +9,6 @@ import type { Deck } from '@sim/junctions';
 import { floodFilm, roadMesh } from './road-materials';
 import { underTrees } from './grove/road-light';
 import { FURNITURE_LAYER } from './static-shade';
-import { coastalMarkers } from './coast-course';
 import { buildIslands } from './coast/islands';
 import { growWood } from './grove/wood';
 import { addSupports } from './course-supports';
@@ -411,44 +410,6 @@ const buildTexturedTrackRibbons = (
   }
 };
 
-const buildDeckSkirt = (
-  decks: readonly Deck[],
-  material: THREE.Material,
-): THREE.Mesh => {
-  const positions: number[] = [];
-  const indices: number[] = [];
-  // Build only the shoulders, sides and underside. A second full-width
-  // cap can poke through twisted, banked strips and descending steps.
-  for (const { vertices, seamSide } of decks) {
-    for (let k = 0; k < vertices.length; k += 6) {
-      const x = vertices[k]!, y = vertices[k+1]!, z = vertices[k+2]!;
-      const rx = vertices[k+3]!, ry = vertices[k+4]!, rz = vertices[k+5]!;
-      const scale = 0.42 / Math.max(0.01, Math.hypot(rx-x, rz-z));
-      const dx = (rx-x)*scale, dy = (ry-y)*scale, dz = (rz-z)*scale;
-      const n = positions.length / 3;
-      positions.push(
-        x, y-0.006, z, x-dx, y-dy-0.032, z-dz, x-dx, y-dy-1.85, z-dz,
-        rx+dx, ry+dy-1.85, rz+dz, rx+dx, ry+dy-0.032, rz+dz, rx, ry-0.006, rz,
-      );
-      if (k === 0) continue;
-      for (let i=0;i<5;i++) {
-        if ((seamSide === -1 && i < 2) || (seamSide === 1 && i > 2)) continue;
-        const a=n+i-6;
-        indices.push(a,a+1,a+6,a+1,a+7,a+6);
-      }
-    }
-  }
-
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geom.setIndex(indices);
-  geom.computeVertexNormals();
-  const mesh = new THREE.Mesh(geom, material);
-  mesh.receiveShadow = true;
-  mesh.castShadow = true;
-  return mesh;
-};
-
 /** Scatter graphic Grand Prix flags, animated cheering crowds, sakura avenues & 3D grass tufts! */
 const buildFestivalDetails = (
   track: CompiledTrack,
@@ -748,11 +709,8 @@ export const buildTrackWorld = (
     stairs: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.stairs, side: THREE.DoubleSide }),
   };
 
-  const skirtMat = createAnimeToonMaterial(0xdbe3ec, { side: THREE.DoubleSide });
-
   const { decks } = track;
   buildTexturedTrackRibbons(decks, surfaceMaterials, group, water.material);
-  group.add(buildDeckSkirt(decks, skirtMat));
 
   const checkerTex = createCheckeredLineTexture();
   const checkerMat = new THREE.MeshBasicMaterial({ map: checkerTex, side: THREE.DoubleSide });
@@ -773,7 +731,6 @@ export const buildTrackWorld = (
   const crowns = growWood(track, group, foliage);
   const pattern = underTrees(track, crowns, surfaceMaterials);
   if (track.biome === 'coastal_shrine') {
-    coastalMarkers(group, track);
     buildIslands(group);
   } else if (harbor) {
     buildHarbor(group, track);
@@ -1019,32 +976,6 @@ export const buildTrackWorld = (
           sample.position.z + sample.right.z * (anchor.lateralOffset as number),
         );
         propGroup.add(glow);
-      }
-    }
-
-    // Continuous arc-length spaced guardrails (5.8m pitch for 6.0m GLB = zero gaps!)
-    const railTpl = templates.get('guardrail');
-    if (railTpl) {
-      const totalLen = track.totalLength as number;
-      const startS = totalLen * 0.08;
-      const endS = totalLen * 0.94;
-      for (let sPos = startS; sPos <= endS; sPos += 5.8) {
-        const t = sPos / totalLen;
-        const s = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
-        const hw = (s.width as number) * 0.5 + 0.28;
-        for (const side of [-1, 1]) {
-          // Leave clean open merge/fork apron only on the branch side itself
-          const nearFork = track.branchList.some(
-            (b) =>
-              b.side === side &&
-              (Math.abs(t - b.forkT) < 0.024 || Math.abs(t - b.mergeT) < 0.024),
-          );
-          if (nearFork) continue;
-          const rail = railTpl.clone(true);
-          const mat = createPropPlacementMatrix(s, side * hw, 1.0, Math.PI * 0.5, 0);
-          rail.applyMatrix4(mat);
-          propGroup.add(rail);
-        }
       }
     }
 
