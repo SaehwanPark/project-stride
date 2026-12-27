@@ -135,6 +135,10 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 | [S49 · #125 머리부터 옷단까지 이어지는 경기복과 바람](https://github.com/SaehwanPark/project-stride/issues/125) | S48 | V2·V4 · [재단과 바람](review/S49.md) |
 | [S50 · #126 밀집 추월과 중계에서도 이어지는 개인차](https://github.com/SaehwanPark/project-stride/issues/126) | S49 | V1·V2·V3·V4·V6 · [출전표·가림과 중계](review/S50.md) |
 
+## 11차 · 질주 중 뒤팔
+
+[S51 · #134 뒤팔의 궤적과 손의 회수](https://github.com/SaehwanPark/project-stride/issues/134) · 직접 선행 S50 · V3·V4 · [비교 근거와 최소 확인](review/race-audit-11.md)
+
 ## 검증 계층
 
 문서·스킬만 바뀌면 링크와 참조 정합성만 검토한다. 테스트·CI는 실행하지 않는다. 코드 변경 시 `pnpm typecheck && pnpm lint && pnpm test && pnpm build`를 실행하고 아래에서 영향받는 계층의 증거를 더한다.
