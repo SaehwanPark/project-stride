@@ -4,9 +4,9 @@
 
 |단계|직접 선행|현재 상태와 재개 지점|
 |---|---|---|
-|S52 #138|#137 병합|S52 내부 확인 · [PR #144](https://github.com/SaehwanPark/project-stride/pull/144) · 구현 `e101f7a` · [헤드 단면과 빛 분리](S52.md)|
-|S53 #139|#138|[PR #145](https://github.com/SaehwanPark/project-stride/pull/145) · 구현 `78e80df` · [들린 웃음과 눈감기](S53.md)|
-|S54 #140|#139|대기 · 무풍에서 후드·허리 틈·비대칭 랩이 구별돼야 한다.|
+|S52 #138|#137 병합|S52 내부 확인 · [PR #144](https://github.com/SaehwanPark/project-stride/pull/144) · 구현 `e101f7a` · [헤드 단면과 빛 분리](S52.md) · 병합 `9d57f4d`|
+|S53 #139|#138|[PR #145](https://github.com/SaehwanPark/project-stride/pull/145) · 구현 `78e80df` · [들린 웃음과 눈감기](S53.md) · 병합 `3e38b85`|
+|S54 #140|#139|[PR #146](https://github.com/SaehwanPark/project-stride/pull/146) · 구현 `c18c082` · [어깨 후드와 비대칭 랩](S54.md)|
 |S55 #141|#139|대기 · 앞머리와 다발 끝·리본이 따로 풀리는지 본다.|
 |S56 #142|#140, #141|대기 · 어깨부터 손끝의 시간차와 접지를 확인한다.|
 |S57 #143|#142|대기 · 한 항목이라도 미확인·실패면 보류한다.|

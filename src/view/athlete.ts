@@ -146,6 +146,7 @@ const dress = (
     const swing = createHandSwing(root, body, model);
     const contact = soleController(root, shoes);
     const probe = createProbe(root, shoes);
+    const wings = model === 'Iseol' ? root.getObjectByName('TempoWings') : undefined;
     let current: THREE.SkinnedMesh | undefined;
     return {
       root,
@@ -156,6 +157,7 @@ const dress = (
           if (current) current.visible = false;
           current = shoes.get(shoe);
           if (current) current.visible = true;
+          if (wings) wings.visible = shoe === 'tempo_hybrid' && !!current;
         }
         const fade = sample(frame);
         rebound(frame);
@@ -192,9 +194,23 @@ const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
   if (model === 'Iseol' && scene.getObjectByName('Complexion')?.userData.portrait !== 'Iseol53')
     return false;
   const joints = ['Head', 'Tail3', 'BowL', 'BowR', 'HemL', 'HemR', 'EdgeL', 'EdgeR'];
+  if (model === 'Iseol')
+    joints.push(
+      'HoodRoll',
+      'Charm',
+      'Pouch',
+      'CordL',
+      'CordR',
+      'PleatL',
+      'PleatR',
+      'PleatTipL',
+      'PleatTipR',
+    );
   if (!joints.every((name) => scene.getObjectByName(name) instanceof THREE.Bone)) return false;
   const layers = new Set(['Complexion', 'Eyes', 'InkPalate', 'Fringe', 'Suit', 'Yoke', 'Flaps']);
-  if (model === 'Iseol') layers.add('InkTeeth');
+  if (model === 'Iseol')
+    for (const name of ['InkTeeth', 'Shorts', 'Bolero', 'Hood', 'Belt', 'Satchel', 'TempoWings'])
+      layers.add(name);
   const keys = model === 'Iseol' ? [...expressionKeys, ...isolKeys] : expressionKeys;
   scene.traverse((part) => {
     if (
@@ -203,7 +219,7 @@ const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
     )
       return;
     const { name, map } = part.material;
-    if ((name === 'Eyes' || name === 'Suit') && !map) return;
+    if ((name === 'Eyes' || name === 'Suit' || name === 'Shorts') && !map) return;
     if (
       name === 'Complexion' &&
       (!keys.every((k) => part.morphTargetDictionary?.[k] !== undefined) ||
@@ -211,6 +227,12 @@ const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
           !['normal', 'uv', 'skinIndex', 'skinWeight'].every((key) =>
             part.geometry.hasAttribute(key),
           )))
+    )
+      return;
+    if (
+      model === 'Iseol' &&
+      name === 'Flaps' &&
+      !['TuckL', 'TuckR'].every((k) => part.morphTargetDictionary?.[k] !== undefined)
     )
       return;
     layers.delete(name);
@@ -237,7 +259,7 @@ export const loadCast = async (): Promise<Cast | null> => {
   const load = async (slot: CastSlot | 'shoes') => {
     const key = slot === 'shoes' ? slot : slot.asset;
     const get = async (cache: RequestCache) => {
-      const revision = key === '01' ? '?portrait=53' : '';
+      const revision = key === '01' ? '?isol=54' : '';
       const response = await fetch('/assets/characters/' + key + '.glb' + revision, {
         cache,
         // All eight models share the same connection during the opening.

@@ -79,6 +79,11 @@ export const palette = /* glsl */ `
   #ifdef SHOE
     // Blank margin in the printed upper stores a discrete part index.
     float region=vUv.y<.914 ? 0. : floor(8.*vUv.x+.5);
+    #ifdef ISOL_TEMPO
+      // The personal colourway leaves all sole landmarks and other shoes intact.
+      if(region==4.)base=mix(base,vec3(.013,.66,.68),.84);
+      if(region==0.&&base.r>.5)base=mix(base,vec3(1.,.61,.058),.63);
+    #endif
     float flexible=float(region==3.||region==4.);
     float trim=float(region==1.||region==5.);
     float rubber=float(region==4.);

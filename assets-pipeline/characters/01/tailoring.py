@@ -24,7 +24,17 @@ class Body(Surface):
     flat = self.points.copy()
     plan.frame.fit(self, plan.tailor)
     outfit = Outfit(self, plan.frame)
-    jacket(outfit)
+    from bolero import jacket
+    from kit_rig import cut_rig
+    from trims import belt, piping, trainers
+    from wrap import pleats
+
+    cut_rig(arm)
+    jacket(arm, outfit)
+    piping(outfit)
+    belt(arm)
+    trainers(arm)
+    pleats(outfit.tails)
     outfit.build(arm)
     obj = self.build(arm)
     data = obj.data
@@ -38,12 +48,15 @@ class Body(Surface):
     img.image.pack()
     tree.links.new(img.outputs[0], base)
     data.materials.append(material)
+    shorts = material.copy()
+    shorts.name = "Shorts"
+    data.materials.append(shorts)
     uv = data.uv_layers[0].data
     for poly in data.polygons:
       zone = self.zones.get(poly.index, "Skin")
       if zone == "Skin":
         continue
-      poly.material_index = 1
+      poly.material_index = 2 if zone == "Lycra" else 1
       offset = 0.62 if zone == "Lycra" else 1.3 if zone in ["Grip", "Tape"] else 0
       front = 1 if sum(flat[i].z + offset for i in poly.vertices) > 0 else -1
       for k in poly.loop_indices:
@@ -121,71 +134,3 @@ def skin(p):
     + 0.5 * band(74, 4)
   )
   return tuple(mix(a, b, pink) for a, b in zip(linear("ffdbb7"), linear("f69f84")))
-
-
-def jacket(coat):
-  # An open storm collar leads to a high, forked back. The short darts
-  # at the front repeat the two gold clips at the temple.
-  for d in (-1, 1):
-    coat.fold(
-      d,
-      [
-        (133.9, 4.7, 8.6),
-        (131.2, 4.2, 14.1),
-        (127.1, 7.8, 14.4),
-        (120.8, 8.65, 12.27),
-        (115, 7.66, 11.6),
-        (110.3, 5.43, 10.62),
-        (106.4, 8.87, 10.3),
-      ],
-      ("079dba", "142751", "fffad8"),
-      loft=1.31,
-    )
-    coat.fold(
-      d,
-      [(134.25, 4.81, 6.79), (132, 2.65, 10.9), (129.3, 1.1, 8.5), (128.42, 1.58, 2.31)],
-      ("e9ffff", "132e4e", "ffde21"),
-      loft=0.76,
-      overlap=1.28,
-    )
-    coat.fold(
-      d,
-      [
-        (133.4, 3.44, 7.46),
-        (130, 6.51, 13.92),
-        (124.4, 8.86, 13.21),
-        (117.6, 8.42, 11.71),
-        (111.7, 5.71, 10.6),
-        (109.5, 6.83, 9.73),
-      ],
-      ("0acddd", "143453", "ffdf25"),
-      -1,
-      1.02,
-    )
-    coat.vent(
-      d,
-      (0.43, 10.32, 111, 109.3),
-      [
-        (1.4, 12.5, 7.86),
-        (5.1, 17.3, 9.76),
-        (10.51, 18.8, 12.9),
-        (16.9, 21.1, 14.1),
-        (16.4, 10.8, 12.2),
-      ],
-      ("0cb9cc", "13234c", "eaffff", "ffdf1c"),
-      2.25,
-      0.89,
-    )
-  coat.clasp(0, 130.85, 1.61, ("123363", "13354b", "ffc00b", "fff978", "ffffff"), 4, 2.53)
-  coat.cuff(
-    1,
-    [
-      (82.1, 21.48, 2.12, 2.68),
-      (82.3, 21.48, 2.61, 3.12),
-      (83.36, 21.41, 2.71, 3.32),
-      (84.26, 21.3, 2.91, 3.59),
-      (86.12, 21.05, 3.14, 3.93),
-      (86.5, 21.05, 2.81, 3.43),
-    ],
-    ("14304e", "14304e", "ffdb26", "ffea39", "155396", "122e4d"),
-  )
