@@ -1,0 +1,237 @@
+{
+  "source": "b9d2cd263c1d765040f6a6031a953b757ed74a98",
+  "host": "Sae-Hwans-Mac-Studio-M1Max.local",
+  "browser": "Google Chrome 159.0.8154.113 (headless, isolated contexts)",
+  "viewport": "1280x720 DPR 1, WebGL2",
+  "settings": "Default graphics and effects. Web Audio master tap, 48 kHz stereo, master/effects/music/voice 90/100/77/100.",
+  "inputs": "../s24-runs.json via setForcedInput, one entry per simulation step. Seek before each excerpt, normal live loop while recording.",
+  "timing": "Seconds within live.mp4, rounded. UI samples use the running game clock. Audio marks are Web Audio source start times.",
+  "bibs": "Leader from live standings. Draft target from the simultaneous tick in the saved input reconstruction.",
+  "clips": [
+    {
+      "part": "coast",
+      "run": "win18",
+      "seed": 20261362,
+      "stage": "coastal-shrine",
+      "seekTick": 637,
+      "clipStart": 0,
+      "errors": [],
+      "audio": [],
+      "samples": [
+        {
+          "tick": 817,
+          "seconds": 0.888,
+          "rank": 4,
+          "actualRank": 4,
+          "leader": "06",
+          "draftTarget": "06",
+          "activeHint": "100% · A / D · 왼쪽 앞 10.1m",
+          "caption": "",
+          "mode": "cruising"
+        }
+      ]
+    },
+    {
+      "part": "harbor",
+      "run": "sky24",
+      "seed": 20261499,
+      "stage": "sunset-harbor",
+      "seekTick": 470,
+      "clipStart": 1.2,
+      "errors": [],
+      "audio": [],
+      "samples": [
+        {
+          "tick": 528,
+          "seconds": 1.542,
+          "rank": 6,
+          "actualRank": 6,
+          "leader": "06",
+          "draftTarget": "02",
+          "activeHint": "100% · A / D · 오른쪽 앞 6.8m",
+          "caption": "",
+          "mode": "cruising"
+        },
+        {
+          "tick": 548,
+          "seconds": 1.875,
+          "rank": 6,
+          "actualRank": 6,
+          "leader": "06",
+          "draftTarget": "08",
+          "activeHint": "추종 13% · 오른쪽 앞 3.7m",
+          "caption": "",
+          "mode": "cruising"
+        },
+        {
+          "tick": 553,
+          "seconds": 1.958,
+          "rank": 6,
+          "actualRank": 6,
+          "leader": "06",
+          "draftTarget": "03",
+          "activeHint": "추종 1% · 오른쪽 앞 5.0m",
+          "caption": "",
+          "mode": "cruising"
+        }
+      ]
+    },
+    {
+      "part": "lead",
+      "run": "win18",
+      "seed": 20261362,
+      "stage": "coastal-shrine",
+      "seekTick": 1468,
+      "clipStart": 2.4,
+      "errors": [],
+      "audio": [
+        {
+          "tick": 1583,
+          "seconds": 4.068,
+          "cue": "zone",
+          "duration": 0.61
+        },
+        {
+          "tick": 1658,
+          "seconds": 5.309,
+          "cue": "lead",
+          "duration": 1.28
+        }
+      ],
+      "samples": [
+        {
+          "tick": 1532,
+          "seconds": 3.212,
+          "rank": 7,
+          "actualRank": 7,
+          "leader": "05",
+          "draftTarget": null,
+          "activeHint": "← 돌파 · 오른쪽 앞 4.3m",
+          "caption": "",
+          "mode": "cruising"
+        },
+        {
+          "tick": 1555,
+          "seconds": 3.595,
+          "rank": 6,
+          "actualRank": 6,
+          "leader": "05",
+          "draftTarget": null,
+          "activeHint": "← 돌파 · 오른쪽 1.9m",
+          "caption": "",
+          "mode": "cruising"
+        },
+        {
+          "tick": 1567,
+          "seconds": 3.795,
+          "rank": 6,
+          "actualRank": 6,
+          "leader": "05",
+          "draftTarget": null,
+          "activeHint": "← 돌파 · 오른쪽 1.4m",
+          "caption": "",
+          "mode": "zone"
+        },
+        {
+          "tick": 1583,
+          "seconds": 4.061,
+          "rank": 6,
+          "actualRank": 6,
+          "leader": "05",
+          "draftTarget": null,
+          "activeHint": "← 돌파 · 오른쪽 뒤 1.6m",
+          "caption": "",
+          "mode": "zone"
+        },
+        {
+          "tick": 1620,
+          "seconds": 4.677,
+          "rank": 2,
+          "actualRank": 2,
+          "leader": "04",
+          "draftTarget": null,
+          "activeHint": "",
+          "caption": "",
+          "mode": "zone"
+        },
+        {
+          "tick": 1630,
+          "seconds": 4.843,
+          "rank": 2,
+          "actualRank": 2,
+          "leader": "04",
+          "draftTarget": null,
+          "activeHint": "",
+          "caption": "",
+          "mode": "zone"
+        },
+        {
+          "tick": 1634,
+          "seconds": 4.91,
+          "rank": 1,
+          "actualRank": 1,
+          "leader": "01",
+          "draftTarget": null,
+          "activeHint": "",
+          "caption": "",
+          "mode": "zone"
+        },
+        {
+          "tick": 1658,
+          "seconds": 5.309,
+          "rank": 1,
+          "actualRank": 1,
+          "leader": "01",
+          "draftTarget": null,
+          "activeHint": "",
+          "caption": "한이솔, 선두로!",
+          "mode": "zone"
+        },
+        {
+          "tick": 1751,
+          "seconds": 6.858,
+          "rank": 1,
+          "actualRank": 1,
+          "leader": "01",
+          "draftTarget": null,
+          "activeHint": "",
+          "caption": "",
+          "mode": "zone"
+        },
+        {
+          "tick": 1783,
+          "seconds": 7.392,
+          "rank": 2,
+          "actualRank": 2,
+          "leader": "04",
+          "draftTarget": null,
+          "activeHint": "",
+          "caption": "",
+          "mode": "corner_lean"
+        },
+        {
+          "tick": 1787,
+          "seconds": 7.459,
+          "rank": 2,
+          "actualRank": 2,
+          "leader": "04",
+          "draftTarget": "04",
+          "activeHint": "추종 1% · 왼쪽 2.0m",
+          "caption": "",
+          "mode": "cruising"
+        },
+        {
+          "tick": 1805,
+          "seconds": 7.757,
+          "rank": 2,
+          "actualRank": 2,
+          "leader": "04",
+          "draftTarget": "04",
+          "activeHint": "추종 23% · 왼쪽 앞 3.4m",
+          "caption": "",
+          "mode": "cruising"
+        }
+      ]
+    }
+  ]
+}
