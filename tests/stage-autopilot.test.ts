@@ -37,6 +37,36 @@ describe.each(['coastal-shrine', 'sunset-harbor'])('Tier 1 — %s routes', (id) 
     expect(track.surfaceBreakdown.stairs).toBeGreaterThan(0);
   });
 
+  it('joins both shoulders along a shared edge without folding the road', () => {
+    if (!parsed.ok) throw new Error(parsed.error.message);
+    const { decks, branchList } = compileTrack(parsed.value);
+    const seams = new Map<string, number>();
+    let maxBackface = -Infinity;
+    for (const { vertices: v, indices, seamSide, rows } of decks) {
+      for (let i = 0; i < indices.length; i += 3) {
+        const a = indices[i]! * 3,
+          b = indices[i + 1]! * 3,
+          c = indices[i + 2]! * 3;
+        const xz =
+          (v[b]! - v[a]!) * (v[c + 2]! - v[a + 2]!) - (v[b + 2]! - v[a + 2]!) * (v[c]! - v[a]!);
+        maxBackface = Math.max(maxBackface, xz);
+      }
+      if (!seamSide) continue;
+      const key = JSON.stringify(
+        rows.map((_, i) => {
+          const offset = i * 6 + (seamSide === 1 ? 3 : 0);
+          return v.slice(offset, offset + 3);
+        }),
+      );
+      seams.set(key, (seams.get(key) ?? 0) + seamSide);
+    }
+    // A vertical stair riser has zero projected area. Both halves of
+    // each fork and merge must share every point, including the risers.
+    expect(maxBackface).toBeLessThanOrEqual(1e-7);
+    expect(seams.size).toBe(branchList.length * 2);
+    expect([...seams.values()].every((balance) => balance === 0)).toBe(true);
+  });
+
   it('keeps a straddling stride on the same landing before and after a junction', () => {
     if (!parsed.ok) throw new Error(parsed.error.message);
     const track = compileTrack(parsed.value);

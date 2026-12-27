@@ -9,6 +9,7 @@ import {
   vecNormalize,
   type SplineSample,
 } from './track-sampling';
+import { along, outerRim, fanSteps, type Join } from './junction-profile';
 import { DECK_LIFT, FORK_FRACTION, deckStrip, surfaceBands } from './tread';
 
 type Lane = readonly SplineSample[];
@@ -19,22 +20,8 @@ export type Deck = ReturnType<typeof deckStrip> & {
   readonly seamU?: readonly number[];
 };
 
-interface Join {
-  readonly start: number;
-  readonly end: number;
-  readonly side: Side;
-  readonly divider: readonly Vec3[];
-  readonly nose: 'start' | 'end';
-}
-
 const edge = (point: SplineSample, side: number) =>
   trackToWorldPos(point, point.width * side * 0.5);
-const along = (a: Vec3, b: Vec3, t: number): Vec3 => ({
-  x: lerp(a.x, b.x, t),
-  y: lerp(a.y, b.y, t),
-  z: lerp(a.z, b.z, t),
-});
-
 // The untimed stadium connector begins on the last timing line. Match both
 // endpoints exactly so the final footfall can hit either adjacent triangle.
 export const serviceRoad = (path: Lane): SplineSample[] => {
@@ -124,14 +111,15 @@ const junction = (path: Lane, branch: CompiledBranch, direction: Side) => {
   const divider: Vec3[] = [];
   const mainSurface = main(0).surface;
   const branchSurface = cut(0).surface;
-  // Keep the full, indexed stair faces at stepped or mixed-material editor junctions.
+  // Only merge stairs where both paths retain the same material throughout.
+  // Preserve the full strips at unsupported transitions in custom courses.
   for (let i = 0; i <= steps; i++) {
     const t = i / steps,
       m = main(a * t),
       s = cut(b * t);
     if (
-      m.surface === 'stairs' ||
-      s.surface === 'stairs' ||
+      (m.surface === 'stairs') !== (s.surface === 'stairs') ||
+      (m.surface === 'stairs' && direction > 0) ||
       m.surface !== mainSurface ||
       s.surface !== branchSurface
     )
@@ -144,6 +132,8 @@ const junction = (path: Lane, branch: CompiledBranch, direction: Side) => {
     end: Math.max(s, s + direction * span),
     side,
     divider,
+    mainStart: Math.min(start, start + direction * a),
+    mainSpan: a,
     nose: direction === 1 ? 'end' : 'start',
   });
   return { main: join(start, a, side), branch: join(local, b, side === 1 ? -1 : 1) };
@@ -155,19 +145,29 @@ const halfDeck = (path: Lane, join: Join): Deck => {
     rows: number[] = [],
     seamU: number[] = [];
   const surface = interpolateSampleAtS(path, (join.start + join.end) / 2).surface;
-  join.divider.forEach((shared, i) => {
-    const s = lerp(join.start, join.end, i / (join.divider.length - 1));
-    const lane = interpolateSampleAtS(path, s);
-    const outer = edge(lane, -join.side);
+  const at = (t: number) => lerp(join.start, join.end, t);
+  const last = join.divider.length - 1;
+  const rim = outerRim(
+    join,
+    join.divider.map((_, i) => edge(interpolateSampleAtS(path, at(i / last)), -join.side)),
+  );
+  const row = (t: number, shared: Vec3, outer: Vec3, v: number) => {
+    const lane = interpolateSampleAtS(path, at(t));
     const span = Math.hypot(shared.x - outer.x, shared.z - outer.z) / lane.width;
     seamU.push(join.side === 1 ? span : 1 - span);
     for (const p of join.side === 1 ? [outer, shared] : [shared, outer]) {
       vertices.push(p.x, p.y + DECK_LIFT, p.z);
     }
-    rows.push(s * (surface === 'turf' ? 0.065 : 0.085));
-    const k = i * 2;
-    if (i) indices.push(k - 2, k - 1, k, k - 1, k + 1, k);
-  });
+    const k = rows.length * 2;
+    if (k) indices.push(k - 2, k - 1, k, k - 1, k + 1, k);
+    rows.push(v);
+  };
+  if (surface === 'stairs') fanSteps(join, rim, row);
+  else {
+    const repeat = surface === 'turf' ? 0.065 : 0.085;
+    // outerRim keeps a point for every section, in the same order.
+    join.divider.forEach((shared, i) => row(i / last, shared, rim[i]!, at(i / last) * repeat));
+  }
   return { vertices, indices, rows, seamU, surface, seamSide: join.side };
 };
 
@@ -194,6 +194,12 @@ const sections = (path: Lane, joins: Join[], branch: boolean): Deck[] => {
         const row = entering ? strip.vertices.length - 6 : 0;
         const k = row + (join.side === 1 ? 3 : 0);
         strip.vertices.splice(k, 3, p.x, p.y + DECK_LIFT, p.z);
+        if (surface === 'stairs') {
+          // The same lip is present twice at different heights in a vertical riser.
+          const top = k + (entering ? -6 : 6);
+          strip.vertices[top] = p.x;
+          strip.vertices[top + 2] = p.z;
+        }
         const outer = edge(interpolateSampleAtS(path, entering ? at : start), -join.side);
         strip.vertices[row + (join.side === 1 ? 1 : 4)] = outer.y + DECK_LIFT;
       }
