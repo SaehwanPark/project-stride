@@ -1,0 +1,1122 @@
+{
+  "method": "Sky24 pier at the last turn. Design, discarded base and final landings. Existing data before the single setup rule. X of berth35 is used as captured.",
+  "runs": {
+    "wharfBase35": {
+      "final": {
+        "sky24-wheel": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 294,
+            "triangles": 3528,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 294,
+              "names": [
+                "wheel"
+              ],
+              "min": [
+                -152.0001,
+                -5.5001,
+                -148.0001
+              ],
+              "max": [
+                -113.9999,
+                70.6001,
+                -65.9999
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        }
+      }
+    },
+    "ring35": {
+      "X": {
+        "sky24-wheel": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 925,
+            "triangles": 36420,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 1085,
+              "names": [
+                "Esplanade beam",
+                "Esplanade rod",
+                "Esplanade beam light",
+                "Esplanade rod light",
+                "Rotor beam",
+                "Rotor rod",
+                "Rotor rod light",
+                "Gondolas"
+              ],
+              "min": [
+                -151.3333,
+                -8.149,
+                -141.5751
+              ],
+              "max": [
+                -114.6667,
+                72.1851,
+                -72.4249
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-wheel-test": {
+          "period": 300,
+          "cars": 20,
+          "tracking": 360020,
+          "tilt": 0,
+          "cycle": 7.543824506045516e-15,
+          "rewind": 0,
+          "pinError": 0.0000022940686844797075,
+          "adjacentClearance": 4.227376065199741,
+          "rimClearance": 0.3901084726545996,
+          "floorHeight": 5.653000736236571,
+          "fixedClearance": 0.3020005017518983
+        }
+      },
+      "Y": {
+        "sky24-wheel": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 1246,
+            "triangles": 57080,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 1246,
+              "names": [
+                "Arcade beam",
+                "Arcade rod",
+                "Arcade beam light",
+                "Arcade rod light",
+                "Rotor beam",
+                "Rotor rod",
+                "Rotor rod light",
+                "Gondolas"
+              ],
+              "min": [
+                -155.1638,
+                -7.1095,
+                -145.7251
+              ],
+              "max": [
+                -110.8362,
+                72.0486,
+                -68.2749
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-wheel-test": {
+          "period": 300,
+          "cars": 24,
+          "tracking": 432024,
+          "tilt": 0,
+          "cycle": 7.543824506045516e-15,
+          "rewind": 0,
+          "pinError": 0.000002066691922898571,
+          "adjacentClearance": 2.169398114908833,
+          "rimClearance": 0.4361518933202184,
+          "floorHeight": 5.672000789642333,
+          "fixedClearance": 0.5660006046295152
+        }
+      }
+    },
+    "carousel35": {
+      "X": {
+        "sky24-wheel": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 1424,
+            "triangles": 59216,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 1404,
+              "names": [
+                "Pier gallery beam",
+                "Pier gallery rod",
+                "Pier gallery beam light",
+                "Pier gallery rod light",
+                "Arcade beam",
+                "Arcade rod",
+                "Arcade beam light",
+                "Arcade rod light",
+                "Rotor beam",
+                "Rotor rod",
+                "Rotor rod light",
+                "Gondolas"
+              ],
+              "min": [
+                -173.1916,
+                -10.6445,
+                -145.2401
+              ],
+              "max": [
+                -92.8084,
+                72.0486,
+                -68.7599
+              ]
+            }
+          ],
+          "detached": 20,
+          "loose": [
+            {
+              "count": 1,
+              "names": [
+                "Pier gallery rod"
+              ],
+              "min": [
+                -153.102,
+                5.0758,
+                -94.4655
+              ],
+              "max": [
+                -151.4717,
+                6.1992,
+                -92.7513
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "Pier gallery rod"
+              ],
+              "min": [
+                -148.8158,
+                5.0758,
+                -96.9402
+              ],
+              "max": [
+                -147.1855,
+                6.1992,
+                -95.226
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "Pier gallery rod"
+              ],
+              "min": [
+                -143.9417,
+                5.0758,
+                -105.3824
+              ],
+              "max": [
+                -142.3114,
+                6.1992,
+                -103.6682
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "Pier gallery rod"
+              ],
+              "min": [
+                -143.9417,
+                5.0758,
+                -110.3318
+              ],
+              "max": [
+                -142.3114,
+                6.1992,
+                -108.6176
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "Pier gallery rod"
+              ],
+              "min": [
+                -148.8158,
+                5.0758,
+                -118.774
+              ],
+              "max": [
+                -147.1855,
+                6.1992,
+                -117.0598
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "Pier gallery rod"
+              ],
+              "min": [
+                -153.102,
+                5.0758,
+                -121.2487
+              ],
+              "max": [
+                -151.4717,
+                6.1992,
+                -119.5345
+              ]
+            }
+          ],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        }
+      },
+      "Y": {
+        "sky24-wheel": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 1582,
+            "triangles": 62828,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 1534,
+              "names": [
+                "Passenger quay beam",
+                "Passenger quay rod",
+                "Passenger quay beam light",
+                "Passenger quay rod light",
+                "PlaneGeometry",
+                "Arcade beam",
+                "Arcade rod",
+                "Arcade beam light",
+                "Arcade rod light",
+                "Rotor beam",
+                "Rotor rod",
+                "Rotor rod light",
+                "Gondolas"
+              ],
+              "min": [
+                -162.6939,
+                -8.1197,
+                -143.3401
+              ],
+              "max": [
+                -103.3061,
+                72.0486,
+                -70.6599
+              ]
+            }
+          ],
+          "detached": 4,
+          "loose": [
+            {
+              "count": 12,
+              "names": [
+                "Passenger quay beam",
+                "Passenger quay beam light"
+              ],
+              "min": [
+                -160.9651,
+                1.3649,
+                -123.6801
+              ],
+              "max": [
+                -155.0349,
+                5.8941,
+                -113.7939
+              ]
+            },
+            {
+              "count": 12,
+              "names": [
+                "Passenger quay beam",
+                "Passenger quay beam light"
+              ],
+              "min": [
+                -160.9651,
+                1.3649,
+                -100.2061
+              ],
+              "max": [
+                -155.0349,
+                5.8941,
+                -90.3199
+              ]
+            },
+            {
+              "count": 12,
+              "names": [
+                "Passenger quay beam",
+                "Passenger quay beam light"
+              ],
+              "min": [
+                -110.9651,
+                1.3649,
+                -123.6801
+              ],
+              "max": [
+                -105.0349,
+                5.8941,
+                -113.7939
+              ]
+            },
+            {
+              "count": 12,
+              "names": [
+                "Passenger quay beam",
+                "Passenger quay beam light"
+              ],
+              "min": [
+                -110.9651,
+                1.3649,
+                -100.2061
+              ],
+              "max": [
+                -105.0349,
+                5.8941,
+                -90.3199
+              ]
+            }
+          ],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        }
+      }
+    },
+    "berth35": {
+      "X": {
+        "sky24-wheel": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 1582,
+            "triangles": 62828,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 1582,
+              "names": [
+                "Passenger quay beam",
+                "Passenger quay rod",
+                "Passenger quay beam light",
+                "Passenger quay rod light",
+                "PlaneGeometry",
+                "Arcade beam",
+                "Arcade rod",
+                "Arcade beam light",
+                "Arcade rod light",
+                "Rotor beam",
+                "Rotor rod",
+                "Rotor rod light",
+                "Gondolas"
+              ],
+              "min": [
+                -162.6939,
+                -8.1197,
+                -143.3401
+              ],
+              "max": [
+                -103.3061,
+                72.0486,
+                -70.6599
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-wheel-test": {
+          "period": 300,
+          "cars": 24,
+          "tracking": 432024,
+          "tilt": 0,
+          "cycle": 7.543824506045516e-15,
+          "rewind": 0,
+          "pinError": 0.000002066691922898571,
+          "adjacentClearance": 2.169398114908833,
+          "rimClearance": 0.4361518933202184,
+          "floorHeight": 5.672000789642333,
+          "fixedClearance": 0.5430007293820367
+        },
+        "sky24-wheel-live": [
+          {
+            "reduced": false,
+            "difference": 5.090590298175812,
+            "full": 0,
+            "rewind": 0,
+            "samples": [
+              {
+                "tick": 2331,
+                "kind": "play",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 6.573551057345575e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2808,
+                "kind": "play",
+                "tickSeen": 2808,
+                "t": 46.8,
+                "gap": 6.583816243603795e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2331,
+                "kind": "full",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 6.573551057345575e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2331,
+                "kind": "play",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 6.573551057345575e-7,
+                "rotation": 0,
+                "reflected": true
+              }
+            ]
+          },
+          {
+            "reduced": true,
+            "difference": 0,
+            "full": 0,
+            "rewind": 0,
+            "samples": [
+              {
+                "tick": 2331,
+                "kind": "play",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 7.629394538355427e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2808,
+                "kind": "play",
+                "tickSeen": 2808,
+                "t": 46.8,
+                "gap": 7.629394538355427e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2331,
+                "kind": "full",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 7.629394538355427e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2331,
+                "kind": "play",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 7.629394538355427e-7,
+                "rotation": 0,
+                "reflected": true
+              }
+            ]
+          }
+        ]
+      },
+      "Y": {
+        "sky24-wheel": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 1424,
+            "triangles": 59216,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 1424,
+              "names": [
+                "Pier gallery beam",
+                "Pier gallery rod",
+                "Pier gallery beam light",
+                "Pier gallery rod light",
+                "Arcade beam",
+                "Arcade rod",
+                "Arcade beam light",
+                "Arcade rod light",
+                "Rotor beam",
+                "Rotor rod",
+                "Rotor rod light",
+                "Gondolas"
+              ],
+              "min": [
+                -173.1916,
+                -8.0001,
+                -145.2401
+              ],
+              "max": [
+                -92.8084,
+                72.0486,
+                -68.7599
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 541,
+            "hidden": 0,
+            "by": {},
+            "longest": 541,
+            "start": 1234
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-wheel-test": {
+          "period": 300,
+          "cars": 24,
+          "tracking": 432024,
+          "tilt": 0,
+          "cycle": 7.543824506045516e-15,
+          "rewind": 0,
+          "pinError": 0.000002066691922898571,
+          "adjacentClearance": 2.169398114908833,
+          "rimClearance": 0.4361518933202184,
+          "floorHeight": 5.672000789642333,
+          "fixedClearance": 0.38800076358020164
+        },
+        "sky24-wheel-live": [
+          {
+            "reduced": false,
+            "difference": 5.090590298175812,
+            "full": 0,
+            "rewind": 0,
+            "samples": [
+              {
+                "tick": 2331,
+                "kind": "play",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 6.573551057345575e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2808,
+                "kind": "play",
+                "tickSeen": 2808,
+                "t": 46.8,
+                "gap": 6.583816243603795e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2331,
+                "kind": "full",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 6.573551057345575e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2331,
+                "kind": "play",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 6.573551057345575e-7,
+                "rotation": 0,
+                "reflected": true
+              }
+            ]
+          },
+          {
+            "reduced": true,
+            "difference": 0,
+            "full": 0,
+            "rewind": 0,
+            "samples": [
+              {
+                "tick": 2331,
+                "kind": "play",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 7.629394538355427e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2808,
+                "kind": "play",
+                "tickSeen": 2808,
+                "t": 46.8,
+                "gap": 7.629394538355427e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2331,
+                "kind": "full",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 7.629394538355427e-7,
+                "rotation": 0,
+                "reflected": true
+              },
+              {
+                "tick": 2331,
+                "kind": "play",
+                "tickSeen": 2331,
+                "t": 38.85,
+                "gap": 7.629394538355427e-7,
+                "rotation": 0,
+                "reflected": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -214,7 +214,7 @@ export const createBasicScene = (
     },
     render(snapshot, dt, options) {
       snapshot = runOut(snapshot, options?.coastSeconds ?? 0);
-      trackHandle.update(snapshot);
+      trackHandle.update(snapshot, options?.reducedMotion);
       const focus =
         (options?.focusRunnerId
           ? snapshot.runners.find((r) => r.id === options.focusRunnerId)

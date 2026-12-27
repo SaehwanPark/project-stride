@@ -510,7 +510,7 @@ export interface BuiltTrackHandle {
   readonly group: THREE.Group;
   readonly loadedPropKinds: number;
   readonly reflect: ReturnType<typeof floodFilm>['mirror']['draw'];
-  update(race: WorldSnapshot): void;
+  update(race: WorldSnapshot, reducedMotion?: boolean): void;
   dispose(): void;
 }
 
@@ -557,11 +557,10 @@ export const buildTrackWorld = (
   const flowers = plantGardens(track, group, foliage);
   const pattern = underTrees(track, crowns, surfaceMaterials, flowers);
   applyDirection(Object.values(surfaceMaterials));
+  const wheel = harbor ? buildHarbor(group, track) : undefined;
   if (track.biome === 'coastal_shrine') {
     buildIslands(group);
-  } else if (harbor) {
-    buildHarbor(group, track);
-  } else {
+  } else if (!harbor) {
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(1800, 1800),
       createAnimeToonMaterial(0x309848),
@@ -834,7 +833,7 @@ export const buildTrackWorld = (
 
     markers.install(templates.get('distance_pole'));
 
-    // Animate only the cloth vertices, crowd instances and foliage shaders.
+    // The wheel drives its axle and cabin matrices directly after the course is frozen.
     batchScenery(group, foliage.clusterGeo);
     pattern?.finish();
     group.traverse((part) => {
@@ -856,11 +855,12 @@ export const buildTrackWorld = (
     get loadedPropKinds() {
       return loadedPropKinds;
     },
-    update(race) {
+    update(race, reducedMotion) {
       const { elapsedSec } = race;
       const player = race.runners.find(r => r.isPlayer);
       board.update(race);
       water.update(elapsedSec);
+      wheel?.(reducedMotion ? 0 : elapsedSec);
       markers.wind(elapsedSec);
       foliage.updateTime(elapsedSec);
       pattern?.update(elapsedSec);
