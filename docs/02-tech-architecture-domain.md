@@ -1,4 +1,6 @@
 ---
+
+01 전용 GLB·표정·보조 본 계약은 [제작 경로와 결정](review/isol-rebuild.md)을 따른다. 02–08의 로더·자산·동작은 보존한다.
 title: 기술 아키텍처 및 함수형 도메인 설계서
 stack: TypeScript, Vite, Three.js (WebGL2), @pixiv/three-vrm, Rapier WASM
 paradigm: Functional Core (ADT / Type-Safe) + Imperative Shell

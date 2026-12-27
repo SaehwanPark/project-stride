@@ -5,6 +5,8 @@ description: Create Blender runner models, rigs, skin weights, facial shape keys
 
 # Stride Asset Pipeline
 
+S52–S57은 [01 제작과 실패 조건](../../../docs/review/isol-rebuild.md)을 우선한다. STRIDE-01-ART2를 내부 대조에 사용하고 01만 내보낸다. 노멀·모프·보조 본을 GLB에서 다시 읽어 비교한다. 02–08은 동결한다.
+
 S25부터 각 설계·구현 단계에 [독립 두 안과 시각 판정](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)을 적용한다. AI가 서로 다른 가정으로 독립 제작하고 두 안을 가림 평가한 뒤 우마무스메 일반 경기와 시각 비교한다. 우세한 안이 없으면 두 안을 다시 만든다. 사람 입력·승인을 요구하거나 기다리지 않는다.
 
 선수와 전신 동작은 Blender를 주 제작 도구로 사용한다. Bob은 정적 프롭, 스플라인 에디터는 트랙에 쓴다. 도구 역할과 리스크 대응은 [02-tech-architecture-domain.md](../../../docs/02-tech-architecture-domain.md)와 [03-roadmap-qa-strategy.md](../../../docs/03-roadmap-qa-strategy.md)를 따른다.

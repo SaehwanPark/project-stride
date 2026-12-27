@@ -1,5 +1,9 @@
 # 구현 순서와 품질 승인
 
+**현재 제작 우선 기준** · [이솔 단독 재설계](review/isol-rebuild.md) — S52–S57은 01만 제작한다. 02–08 자산·동작을 동결한다. 기존 01→02→8인 확대 순서보다 이 지침이 우선한다. 원화와 실제 게임 출력의 절대 조건을 먼저 적용한다. 두 안의 상대 우위와 수치만으로 승인하지 않는다. S57 내부 종합 통과 뒤에만 별도의 7인 적용 계획을 제안한다. 사람 선호·전문가 확인은 별도 기록한다.
+
+직접 선행은 S52 #138 → S53 #139 → {S54 #140, S55 #141} → S56 #142 → S57 #143이다. S56은 두 갈래가 모두 완료돼야 한다. [전문가 의견](review/expert-feedback-2.md)과 제작 문서의 단계별 인수 조건을 따른다.
+
 v0.14.3에서 출발해 v0.58.0까지 51개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
 **P9 제작 완료** · [S35 · #80](https://github.com/SaehwanPark/project-stride/issues/80)에서 [해안 신사](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4)와 [노을항](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4)의 8인 주행을 확인했다. [일반 레이스 비교와 남은 반례](review/S35.md#p9-통합-판정)는 제작 중 AI 자체 판정이다.
