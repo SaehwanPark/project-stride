@@ -5,7 +5,7 @@ description: Design, implement or review STRIDE Web Audio, event scheduling, foo
 
 # STRIDE 오디오 작업
 
-S25부터 각 설계·구현 단계에 [독립 두 안과 시각 판정](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)을 적용한다. AI가 서로 다른 가정으로 독립 제작하고 두 안을 가림 평가한 뒤 우마무스메 일반 경기와 시각 비교한다. 우세한 안이 없으면 두 안을 다시 만든다. 사람 입력·승인을 요구하거나 기다리지 않는다.
+[현행 Pass Gate](../../../docs/06-review-guide.md#pass-gate)와 [01 신규 제작 순서](../../../docs/review/isol-from-scratch.md)를 따른다. 독립안 비교는 해당 단계에 실질적인 대안 가설이 있을 때만 [절차](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)를 적용한다. 도메인·음향 계약을 관련 없는 시각 비교로 판정하지 않는다.
 
 [소리 명세 A1~A6](../../../docs/05-audio-spec.md)에서 바뀌는 청취 단서를 선택한다. [검수표](../../../docs/06-review-guide.md)에 재현 장면과 실패 사례를 먼저 적는다.
 

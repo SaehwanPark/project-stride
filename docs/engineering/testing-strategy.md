@@ -27,7 +27,9 @@
 | --- | --- |
 | 문서·하네스·설정만 변경(런타임 무변화) | 실행 생략 (링크·포맷 정합성만 점검) |
 | `src/shared/`, `src/sim/` 로직 변경 | Tier 1: Vitest Headless 계약·결정론 |
-| Blender 선수·스킨 GLB·Action 변경 | 리그와 내보내기 정합성, 게임에서 실제 변형·접지·장비·중계 확인 |
+| 신규 01 S58–67 | 마스터·상세 시트와 Blender 파츠/정적 전신 절대 검수. 게임 통합 테스트 금지 |
+| 신규 01 S68 | 정적 인수 뒤 신규 Blender 리그·표정·Action·대표 동작 검수 |
+| 신규 01 S69 / 일반 게임용 GLB·Action 변경 | 리그·내보내기 정합성, 실제 게임에서 관련 변형·접지·장비·중계만 확인 |
 | 정적 프롭 `.pipe`·GLB·`bbox` 변경 | Tier 2: `Bndrwe/bob` MCP 솔리드/규격 점검 |
 | `src/view/`, `src/ui/`, `src/app/` 시각·입력 변경 | Tier 3: Playwright MCP (`?testMode=1`) + 텔레메트리 대조 |
 

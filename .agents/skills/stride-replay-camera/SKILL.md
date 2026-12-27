@@ -7,7 +7,7 @@ description: Implement or tune src/view rendering, 3rd-person chase/swing camera
 
 [01 신규 리빌드](../../../docs/review/isol-from-scratch.md)의 S67 정적 인수 전에는 01 리깅/모션/카메라로 미감 문제를 숨기거나 기존 S56을 이어 하지 않는다. S68–S69에서 기본 추격 카메라를 유지하고 새 01 보조 본·표정이 재시작/중계 점프에서 초기화되는지 확인한다. 02–08 동작 동결.
 
-S25부터 각 설계·구현 단계에 [독립 두 안과 시각 판정](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)을 적용한다. AI가 서로 다른 가정으로 독립 제작하고 두 안을 가림 평가한 뒤 우마무스메 일반 경기와 시각 비교한다. 우세한 안이 없으면 두 안을 다시 만든다. 사람 입력·승인을 요구하거나 기다리지 않는다.
+[현행 Pass Gate](../../../docs/06-review-guide.md#pass-gate)와 [01 신규 제작 순서](../../../docs/review/isol-from-scratch.md)를 따른다. 독립안 비교는 해당 단계에 실질적인 대안 가설이 있을 때만 [절차](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)를 적용한다. 도메인·음향 계약을 관련 없는 시각 비교로 판정하지 않는다.
 
 `src/view/` 명령형 셸에서 초고속 질주감, "등짝 문제" 해결 카메라, 중계 하이라이트 리플레이, 그리고 Blender 전신 연기의 자연스러움을 우선한다. [표준 환경과 Pass Gate](../../../AGENTS.md#s25-이후-최우선-지침)에 따라 정상 동작과 화면·소리 품질만 판정한다. 기획 의도는 [01-game-design-proposal.md](../../../docs/01-game-design-proposal.md), 셸 성능 원칙은 [02-tech-architecture-domain.md](../../../docs/02-tech-architecture-domain.md)를 따른다.
 
