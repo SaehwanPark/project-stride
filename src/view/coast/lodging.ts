@@ -59,6 +59,59 @@ export const planLots = (
   return { lots, grade };
 };
 
+type Gable = {
+  at: (u: number, h: number, v: number) => Point;
+  yRoof: number;
+  lot: Court;
+  warehouse: boolean;
+  plaster: number;
+  roof: number;
+  wood: number;
+};
+
+const tileGable = (s: Paint, b: Props, options: Gable) => {
+  const {
+    at,
+    yRoof,
+    lot: { w, a },
+    warehouse,
+    plaster,
+    roof,
+    wood,
+  } = options;
+  const ridge = warehouse ? 2.408 : 1.906;
+  const edge = 0.141;
+  const hip = ridge - ((ridge - edge) * 0.77) / 0.997;
+  const v = (u: number, h: number, z: number, c: number) => s.v(at(u * w, yRoof + h, z * w), c);
+  for (const sign of [-1, 1]) {
+    // Close the two short vertical sides underneath the projecting roof.
+    const left = v(sign, hip, -0.77, plaster),
+      right = v(sign, hip, 0.77, plaster);
+    s.quad(v(sign, 0, -0.77, plaster), left, v(sign, 0, 0.77, plaster), right);
+    s.tri(left, right, v(sign, ridge, 0, plaster));
+    const color = sign === 1 ? roof : 0x244766;
+    s.quad(
+      v(-1.248, ridge, 0, color),
+      v(-1.248, edge, sign * 0.997, color),
+      v(1.248, ridge, 0, color),
+      v(1.248, edge, sign * 0.997, color),
+    );
+    b.box(at(0, yRoof + 0.111, 0.982 * w * sign), [2.499 * w, 0.305, 0.211], color, a);
+    for (const end of [-1, 1])
+      b.span(
+        at(1.243 * w * end, yRoof + ridge, 0),
+        at(1.243 * w * end, yRoof + edge, sign * 0.997 * w),
+        0.155,
+        plaster,
+      );
+  }
+  b.box(at(0, yRoof + ridge, 0), [2.531 * w, 0.332, 0.461], wood, a);
+  if (!warehouse) {
+    b.box(at(w * 0.456, yRoof + ridge * 0.83, -w * 0.529), [0.735, 2.203, 0.849], wood, a);
+    b.box(at(w * 0.456, yRoof + ridge * 0.83 + 1.136, -w * 0.529), [0.893, 0.196, 0.963], roof, a);
+  }
+};
+
 export const lodge = (s: Paint, b: Props, x0: number, z0: number, lot: Court) => {
   const { x, y, z, w, a, theme } = lot;
   const at = (u: number, h: number, v: number): Point => [
@@ -68,17 +121,33 @@ export const lodge = (s: Paint, b: Props, x0: number, z0: number, lot: Court) =>
   ];
   const place = (u: number, h: number, v: number, dx: number, dy: number, dz: number, c: number) =>
     b.box(at(u, h, v), [dx, dy, dz], c, a);
-  const plaster = ([0xefe6ce, 0xfff4e4, 0xffdeb4] as const)[theme];
-  const wood = 0x5d3337;
-  const roof = ([0x12355e, 0x316e89, 0x913429] as const)[theme];
-  const tall = theme === 1 ? 1 : 2;
-  const level = 2.83;
+  // Vary the roof without advancing the island planting sequence.
+  const q = 0.5 + 0.5 * Math.cos(x * 17.922 - z * 5.23);
+  const warehouse = q < 0.233,
+    gable = q < 0.627;
+  const plaster = warehouse ? 0xeadabf : ([0xefe6ce, 0xffead2, 0xf9d8a4] as const)[theme];
+  const wood = warehouse ? 0x39475a : 0x593736;
+  const roof = warehouse ? 0x1d466e : q < 0.465 ? 0x5b8596 : q < 0.79 ? 0xb84529 : 0x264467;
+  const tall = gable && !warehouse ? 1 : 2;
+  const level = 2.61 + 0.67 * q;
   const height = level * tall;
   place(0, -0.087, 0, 2.23 * w, 0.783, 1.981 * w, 0x5e6b69);
   place(0, 0.33, 0, 2.31 * w, 0.226, 2 * w, 0xb9ae97);
   place(0, height * 0.5 + 0.35, 0, 2 * w, height, 1.54 * w, plaster);
   for (let j = 0; j < tall; j++) {
     const h = 0.37 + j * level;
+    if (warehouse) {
+      if (j === 0) {
+        place(0, h + 1.452, 0, 2.029 * w, 2.86, w * 1.565, 0x526070);
+        place(-0.176 * w, h + 1.381, 0.786 * w, w * 0.952, 2.842, 0.213, wood);
+      } else {
+        for (const k of [-0.52, 0.52]) {
+          place(k * w, h + 1.446, 0, 1.088, 1.266, w * 1.589, 0x152739);
+          place(0, h + 1.446, 0.87 * k * w, 2.017 * w, 1.153, 0.82, wood);
+        }
+      }
+      continue;
+    }
     place(0, h + 1.46, 0, 2.036 * w, 1.29, 1.594 * w, 0x293545);
     for (let k = -2; k <= 2; k++) {
       place(w * k * 0.472, h + 1.35, 0, 0.19, level, 1.633 * w, wood);
@@ -90,6 +159,7 @@ export const lodge = (s: Paint, b: Props, x0: number, z0: number, lot: Court) =>
   }
   const yRoof = height + 0.31;
   place(0, yRoof, 0, 2.41 * w, 0.34, w * 1.93, wood);
+  if (gable) return tileGable(s, b, { at, yRoof, lot, warehouse, plaster, roof, wood });
   let previous = -1;
   for (const [amount, h, depth] of [
     [1.23, 0.01, 0.979],

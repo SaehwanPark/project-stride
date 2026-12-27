@@ -74,6 +74,29 @@ export const buildIslands = (group: Group) => {
     if (icon === 'pagoda') pagoda(sheet, art, cx, dome, cz);
     for (const lot of lots) {
       lodge(sheet, art, cx, cz, lot);
+      // Orchard edges follow the pitched lots while the street front stays clear.
+      const side = Math.sin(lot.x + lot.z * 8) < 0 ? -1 : 1;
+      const cluster = (u: number, v: number, height: number, cedar: boolean) => {
+        const x = lot.x + u * Math.cos(lot.a) + v * Math.sin(lot.a);
+        const z = lot.z - u * Math.sin(lot.a) + v * Math.cos(lot.a);
+        const y = ground(x / w, z / d);
+        if (y < -0.44) return;
+        const width = height * (cedar ? 0.53 : 1.273);
+        shade.under(cx + x, cz + z, height, width);
+        groveTrees.plant(
+          [cx + x, y - 0.484, cz + z],
+          height,
+          width,
+          cedar ? 0xe6ffda : 0xffe292,
+          z,
+          cedar,
+        );
+      };
+      const gap = side * (lot.w * 1.61 + 0.875);
+      cluster(gap, -0.68 * lot.w, 4.32 + lot.w * 0.703, true);
+      cluster(gap, 0.61 * lot.w, lot.w * 1.032, false);
+      cluster(-gap, 0.789 * lot.w, lot.w * 0.766, false);
+      cluster(-gap * 0.579, 1.586 * lot.w, lot.w * 0.604, false);
     }
     for (let i = 0; i < Math.floor(w * d * 0.059); i++) {
       const a = i * 2.39996;
