@@ -1,6 +1,6 @@
 # 구현 순서와 품질 승인
 
-v0.14.3에서 출발해 v0.56.0까지 49개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
+v0.14.3에서 출발해 v0.57.0까지 50개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
 **P9 제작 완료** · [S35 · #80](https://github.com/SaehwanPark/project-stride/issues/80)에서 [해안 신사](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4)와 [노을항](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4)의 8인 주행을 확인했다. [일반 레이스 비교와 남은 반례](review/S35.md#p9-통합-판정)는 제작 중 AI 자체 판정이다.
 
@@ -121,11 +121,11 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 | [S42 · #109 탈진 회복과 ZONE 재입력](https://github.com/SaehwanPark/project-stride/issues/109) | S31, S39, S40, S41 | V6 | [해안 탈진 중 입력과 회복 직후 해제·발동](review/S42.md) |
 | [S43 · #115 한이솔의 부드러운 눈매와 한 호흡](https://github.com/SaehwanPark/project-stride/issues/115) | S26, S28, S31, S37 | V2, V4 | [해안 소개와 단독 결승에서 본 시선과 입술 접촉](review/S43.md) |
 
-## 10차 · 여덟 선수 아트 개선 계획
+## 10차 · 여덟 선수 아트 개선
 
-[전문가 의견](review/expert-feedback-10.md)과 [선수별 제작 방향 및 공통 인수 조건](review/cast-art-10.md)을 따른다. 구현한 항목에 검수 기록을 연결한다. 이슈 제목의 P0–P2는 이번 작업 내 우선순위다.
+[전문가 의견](review/expert-feedback-10.md)과 [선수별 제작 방향 및 공통 인수 조건](review/cast-art-10.md)으로 일곱 슬라이스를 구현했다. [통합 결과](review/S50.md)에 실제 경기 근거와 가림 구간을 남겼다. 이슈 제목의 P0–P2는 이번 작업 내 우선순위다.
 
-| 슬라이스 | 직접 선행 | 명세 |
+| 슬라이스 | 직접 선행 | 명세와 검수 기록 |
 |---|---|---|
 | [S44 · #120 조명 속에서 살아나는 얼굴과 전신 윤곽](https://github.com/SaehwanPark/project-stride/issues/120) | S34, S43 | V2 · [숲길과 해안 추월](review/S44.md) |
 | [S45 · #121 눈매와 홍채로 구별되는 여덟 얼굴](https://github.com/SaehwanPark/project-stride/issues/121) | S44 | V2 · [눈매와 홍채](review/S45.md) |
@@ -133,7 +133,7 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 | [S47 · #123 첫 발과 팔치기에서 유연한 관절과 손](https://github.com/SaehwanPark/project-stride/issues/123) | S44 | V2·V3 · [관절과 손](review/S47.md) |
 | [S48 · #124 주법마다 다른 반발과 결승 뒤 이완](https://github.com/SaehwanPark/project-stride/issues/124) | S46, S47 | V3·V4 · [주법과 결승 검수](review/S48.md) |
 | [S49 · #125 머리부터 옷단까지 이어지는 경기복과 바람](https://github.com/SaehwanPark/project-stride/issues/125) | S48 | V2·V4 · [재단과 바람](review/S49.md) |
-| [S50 · #126 밀집 추월과 중계에서도 이어지는 개인차](https://github.com/SaehwanPark/project-stride/issues/126) | S49 | V1·V2·V3·V4·V6 |
+| [S50 · #126 밀집 추월과 중계에서도 이어지는 개인차](https://github.com/SaehwanPark/project-stride/issues/126) | S49 | V1·V2·V3·V4·V6 · [출전표·가림과 중계](review/S50.md) |
 
 ## 검증 계층
 
