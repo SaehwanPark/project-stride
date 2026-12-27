@@ -2,7 +2,8 @@
 // head space and the ponytail sheen in bind space as the runner turns.
 export const palette = /* glsl */ `
   float eye=clamp(dot(n,view),0.,1.);
-  float contour=(1.-smoothstep(.025,.172,eye));
+  float distanceFade=smoothstep(1.6,8.,distance(cameraPosition,vWorld));
+  float contour=0.;
   float nl=dot(n,sun);
   float side=dot(n,rim);
   float north=clamp(.58+.42*n.y,0.,1.);
@@ -19,28 +20,36 @@ export const palette = /* glsl */ `
   vec3 shade=base*mix(shadow,fill,key);
   #ifdef DETAIL
     shade=base*(1.16+.055*sky.z);
-    contour=0.;
   #endif
   #ifdef FACE
-    vec2 p=vec2(vLocal.x,vLocal.y-1.49);
+    // Project a continuous cheek plane across eye/lip topology in bind space.
+    vec2 p=(vLocal.xy-vec2(0.,1.49))/vec2(cheeks,.108);
     vec3 light=normalize(vKey);
-    float depth=smoothstep(.009,.081,vLocal.z);
-    float brow=smoothstep(.043+.009*sin(p.x*54.),.065,p.y);
-    float medial=.53*light.z+.23*light.y+p.x*light.x*6.75+p.y*1.72;
-    float plane=smoothstep(-.30,-.245,medial-(1.-depth)*.19);
-    float blush=1.-smoothstep(.024,.068,abs(p.x+.021*light.x));
-    vec3 bright=mix(fill,vec3(1.146,1.083,1.044),.48);
-    vec3 cool=vec3(1.,.716,.741)+vec3(.052,-.016,-.034)*sky.w+vec3(-.067,.012,.075)*sky.x;
-    shade=base*mix(cool,bright,(.87+.13*blush)*plane-.24*brow);
-    shade+=.11*silhouette*line;
-    ink=vec3(.218,.071,.041);
-    contour*=1.-smoothstep(.055,.104,vLocal.z);
+    float depth=smoothstep(.016,.093,vLocal.z);
+    vec3 plane=normalize(vec3(p.x*.88,p.y*.72,mix(.29,1.,depth)));
+    float turn=dot(plane,light);
+    float cheek=smoothstep(-.19,.07,turn);
+    float jaw=(1.-smoothstep(-.91,-.65,p.y))*(1.-smoothstep(.15,.65,turn));
+    float brow=smoothstep(.23,.46,p.y+.023*sin(8.*p.x));
+    vec2 tip=p-vec2(-.05*light.x,-.32-.042*light.y);
+    float nose=(1.-smoothstep(.032,.082,length(tip*vec2(1.,1.6))))*depth;
+    float mask=max(1.-cheek,max(.63*brow+.28*jaw,.69*nose));
+    vec3 bright=mix(fill,vec3(1.124,1.056,1.038),.52);
+    vec3 cool=vec3(1.,.686,.738)+vec3(.052,-.016,-.034)*sky.w+vec3(-.067,.012,.075)*sky.x;
+    shade=base*mix(bright,cool,mask);
+    shade+=.08*silhouette*line;
+    ink=vec3(.24,.083,.063);
+    contour=.28*(1.-smoothstep(.01,.112,eye))*(1.-smoothstep(.055,.104,vLocal.z));
   #endif
   #ifdef SKIN
-    vec3 cool=vec3(.921,.602,.607)+.16*(shadow-.44);
+    // A broad half-light, filtered across a pixel, follows the bend.
+    float penumbra=.16+min(.17,.5*fwidth(nl));
+    key=smoothstep(.035-penumbra,.035+penumbra,nl);
+    vec3 cool=vec3(.955,.748,.758)+.14*(shadow-.44);
     shade=base*mix(cool,fill,key)*(.938+.116*north+.044*highlight);
     shade+=.142*silhouette*line;
-    ink=vec3(.131,.037,.048);
+    ink=base*vec3(.36,.18,.17);
+    contour=.34*(1.-smoothstep(.008,.105,eye));
   #endif
   #ifdef HAIR
     float tail=1.-smoothstep(-.179,-.082,vLocal.z);
@@ -54,12 +63,14 @@ export const palette = /* glsl */ `
     shade=base*mix(blue,fill*1.67,.33*key+.163*inc+.245*highlight+.126*fluid+.186*tail);
     shade*=.835+.210*north+.349*tail+detail*fiber;
     shade+=line*silhouette*.195;
-    ink=base*.095;
+    ink=base*.28+.23*binding;
+    contour=.62*(1.-smoothstep(.016,.186,eye));
   #endif
   #ifdef GEAR
     shade=base*mix(shadow,fill,key)*(.91+.23*highlight-.131*lower);
     shade+=.045*base*north+silhouette*line*halo;
-    ink=base*.185;
+    ink=.29*base+.27*binding;
+    contour=.57*(1.-smoothstep(.019,.152,eye));
   #endif
   #ifdef SHOE
     // Blank margin in the printed upper stores a discrete part index.
@@ -69,7 +80,7 @@ export const palette = /* glsl */ `
     float rubber=float(region==4.);
     shade=base*mix(shadow,fill,key)*(.95+.164*highlight-.11*lower-.134*rubber+.075*flexible);
     shade+=line*(.065*silhouette+.142*trim*smoothstep(.825,.88,.57*eye+.43*nl));
-    contour*=.42;
+    contour=.28*(1.-smoothstep(.014,.14,eye));
   #endif
   // The rim follows the course sun. The shoulder and sole get a narrower
   // reflection than skin so they remain distinct when two runners overlap.
@@ -104,13 +115,14 @@ export const palette = /* glsl */ `
     float lock=smoothstep(.127,.795,abs(vUv.y)+fiber);
     float flare=detail*sweep*head*(.638+.362*inc);
     vec3 hue=sqrt(max(base,vec3(.001)));
-    vec3 stain=.164*ambience+min(hue,vec3(.61))*.976;
+    vec3 stain=.135*ambience+min(hue,vec3(.61))*.976+.086*clasp;
     shade+=stain*(.758*flare+.166*tail*edge*lock);
     shade+=glimmer*(.057*ridge*fluid+.194*horizon*sunlit+.063*flare);
   #endif
   #ifdef GEAR
     shade=shade*(1.164+.157*key+.142*hem)+.127*base*(1.-key);
-    shade+=ambience*horizon*sunlit*.123;
+    shade+=mix(ambience,clasp,.33)*horizon*sunlit*.13;
+    shade+=.059*cloth*(1.-key)*sqrt(base);
     shade+=glimmer*(.034*foil+hem*.062*sunlit);
   #endif
   #ifdef SHOE
@@ -119,5 +131,5 @@ export const palette = /* glsl */ `
   #ifndef DETAIL
     shade+=ambience*horizon*.027+glimmer*sunlit*.116*horizon;
   #endif
-  shade=mix(shade,ink,.67*contour);
+  shade=mix(shade,ink,contour*(1.-.38*distanceFade));
 `;

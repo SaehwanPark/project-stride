@@ -116,7 +116,7 @@ export const figureTint = /* glsl */ `
       float lips=1.-smoothstep(.052,.109,length((vLocal.xy-vec2(0.,1.454))*vec2(.93,1.)));
       shade*=mix(vec3(1.),vec3(.851,.499,.524),level*(1.-.78*lips));
     #elif defined(SKIN)
-      shade*=mix(vec3(1.),vec3(.805,.47,.543),level);
+      shade*=mix(vec3(1.),vec3(.812,.684,.753),smoothstep(.04,1.,level));
       shade+=.025*ambience*reflected*(1.-direction)*horizon;
     #elif defined(HAIR)
       shade*=mix(vec3(1.),vec3(.615,.647,.886),level);

@@ -105,8 +105,10 @@ def skin(p):
   def band(y, r):
     return smooth(r, 0, abs(p.y - y))
 
+  # A blush on the patella, never a horizontal ring around the popliteal fold.
+  cap = smooth(-1.8, 4.5, p.z) * smooth(6.4, 0, abs(abs(p.x) - 8.3))
   pink = (
-    0.54 * band(48.5, 6)
+    0.27 * cap * band(48.1 + 0.22 * (abs(p.x) - 8.3), 8.7)
     + 0.36 * band(104, 4)
     + 0.28 * band(78, 5)
     + 0.4 * band(119, 3)

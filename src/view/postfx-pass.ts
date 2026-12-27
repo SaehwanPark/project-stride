@@ -75,9 +75,10 @@ const POST_FRAG = /* glsl */ `
     float backBlur = clamp(distFromFocus / 48.0, 0.0, 1.0);
     // Gentle near-lens softening only if very close (< 40% focus dist)
     float nearBlur = clamp((uFocusDist * 0.42 - depth) / max(1.0, uFocusDist * 0.42), 0.0, 1.0) * 0.45;
-    // In the opaque HDR target the athletes store zero in alpha.
+    // Athletes use [0, 3/64] for surface codes. The scenery writes one.
     // This keeps their edges out of both lens filters.
-    float focus=1.-smoothstep(.06,.804,texture2D(tColor,vUv).a);
+    float tag=texture2D(tColor,vUv).a;
+    float focus=1.-smoothstep(.06,.804,tag);
     float coc=max(backBlur,nearBlur)*uDofStrength*(1.-focus);
 
     vec3 col = texture2D(tColor, vUv).rgb;
@@ -94,7 +95,7 @@ const POST_FRAG = /* glsl */ `
         vec2 uv=vUv+radius*d*vec2(cos(f*2.3999632),sin(f*2.3999632));
         vec4 tap=texture2D(tColor,uv);
         float visibility=smoothstep(uFocusDist+1.4,uFocusDist+8.,linearViewDepth(uv));
-        float factor=visibility*tap.a*(1.-.86*d*d);
+        float factor=visibility*smoothstep(.06,.804,tap.a)*(1.-.86*d*d);
         acc+=factor*tap.rgb;
         total+=factor;
       }
@@ -147,47 +148,32 @@ const POST_FRAG = /* glsl */ `
     sheet=mix(sheet,hue,(.24+.223*venue.x)*farPlane*dist);
     sheet+=mix(vec3(.004,.011,.023),vec3(.014,.007,.023),venue.w);
     vec3 ink=mix(vec3(luma),col,1.102)*1.086;
-    float line=0.;
-    if(focus>.001){
-      vec2 texel=vec2(1.46)/uResolution;
-      float width=clamp(depth*.019,.046,.217);
-      for(int i=0;i<4;i++){
-        float a=float(i)*1.570796;
-        float next=linearViewDepth(vUv+vec2(cos(a),sin(a))*texel);
-        line+=smoothstep(width,width*1.65,next-depth);
-      }
-      ink=mix(ink,ink*.29+vec3(.012,.009,.028),.481*smoothstep(.5,2.72,line));
-    }
     col=mix(sheet,ink,focus);
-    // Integrate the silhouette over the width of the brush. The opaque
-    // target tags the athletes with zero alpha, including hair and hands.
-    // The dark centre is slightly inside the contour; its tip crosses the
-    // edge to prevent a dashed line through the evening sky.
-    float change=fwidth(focus);
-    if(focus>.001 || change>.02){
-      float scale=1.-smoothstep(1.8,7.,depth);
-      vec2 radius=vec2(1.82+1.67*scale)/uResolution;
-      float edge=0.;
-      float overlap=0.;
-      float gap=clamp(.024*depth,.060,.29);
+    // The nearer surface owns an overlap. A single, tinted ink pass avoids
+    // outlining a profile three times (grazing normal, depth and coverage).
+    if(focus>.001){
+      float part=floor(tag*64.+.5);
+      bool skin=part==1.;
+      bool hair=part==2.;
+      float nearShot=1.-smoothstep(1.6,8.,depth);
+      float brush=skin ? .71 : (hair ? 1.14 : .97);
+      vec2 radius=vec2(brush*(.88+.68*nearShot))/uResolution;
+      float edge=0., overlap=0.;
+      float gap=clamp(.024*depth,.058,.28);
       for(int i=0;i<12;i++){
         float theta=float(i)*.52359878;
-        vec2 axis=vec2(cos(theta),sin(theta));
-        vec2 tap=vUv+radius*axis;
-        float paper=texture2D(tColor,tap).a;
+        vec2 tap=vUv+radius*vec2(cos(theta),sin(theta));
+        float paper=smoothstep(.06,.804,texture2D(tColor,tap).a);
         edge+=paper;
         float level=linearViewDepth(tap)-depth;
         overlap+=(1.-paper)*smoothstep(gap,gap*1.84,level);
       }
-      float coverage=edge/12.;
-      float bleed=1.-smoothstep(.57,.89,coverage);
-      float width=smoothstep(.035,.338,coverage);
-      float strength=width*bleed*(.55+.388*scale);
-      vec3 tint=clamp(ink*ink*vec3(.169,.238,.36),vec3(.012,.007,.024),vec3(.155,.054,.091));
-      // The near limb owns the crease. A receding arm should only get
-      // a line on its outside; never draw two dark edges around a wrist.
-      float seam=smoothstep(1.13,4.37,overlap)*(.583+.196*scale)*focus;
-      col=mix(col,min(col,tint),max(seam,strength));
+      float coverage=smoothstep(.27,4.38,edge);
+      float seam=smoothstep(.91,4.29,overlap);
+      vec3 tint=skin ? ink*vec3(.39,.155,.134) : ink*(hair ? .22 : .31);
+      float pressure=skin ? .51 : (hair ? .79 : .69);
+      float strength=pressure*(.69+.31*nearShot)*max(coverage,.87*seam);
+      col=mix(col,tint,strength*focus);
     }
 
     if(pbStrength>.001){
@@ -209,7 +195,7 @@ const POST_FRAG = /* glsl */ `
         vec3 edge=vec3(.36,1.92,1.96);
         vec3 echo=mix(tint,edge,.82*outline);
         float density=mix(.57,.82,outline)*(1.-.71*focus);
-        // The detached actor writes body 0, shoe .35, badge 1.
+        // The detached actor writes body below .06, shoe .35, badge 1.
         float shoe=step(.21,ink.a)*pbRecorded;
         echo=mix(echo,reveal,shoe*(.939-.287*outline));
         density+=shoe*.14*(1.-focus);

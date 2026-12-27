@@ -3,6 +3,8 @@ import { getSharedMToonLighting } from './mtoon-materials';
 import { isRaceShoe } from './shoes';
 import { canopyLight, sunBeneathLeaves } from './grove/leaf-light';
 import { petalLight, colorUnderBlossom } from './grove/petal-shadow';
+import type { AthleteModel } from './athlete-cue';
+import { swatches } from './athlete-colors';
 import { palette } from './athlete-light';
 import { figureShading, figureTint, type FigureLight } from './figure-light';
 
@@ -63,6 +65,10 @@ const fragmentShader = /* glsl */ `
   uniform vec3 sun;
   uniform vec3 rim;
   uniform vec3 pigment;
+  uniform vec3 cloth;
+  uniform vec3 binding;
+  uniform vec3 clasp;
+  uniform float cheeks;
   uniform vec4 sky;
   ${sunBeneathLeaves}
   ${colorUnderBlossom}
@@ -124,6 +130,8 @@ const fragmentShader = /* glsl */ `
     float entry=1.-smoothstep(.218,.764,occluded);
     #ifdef FACE
        float dyed=.276;
+    #elif defined(SKIN)
+       float dyed=.51;
     #else
        float dyed=.756;
     #endif
@@ -134,8 +142,8 @@ const fragmentShader = /* glsl */ `
     float upper=smoothstep(.19,1.63,vLocal.y);
     vec3 bounce=mix(vec3(1.25,.66,.374),ambience,.535*upper);
     #ifdef SKIN
-      vec3 diffuseTint=vec3(.663,.622,.813);
-      shade=mix(shade,shade*diffuseTint+.13*base*bounce+.027*glimmer*silhouette,.58*weight);
+      vec3 diffuseTint=vec3(.704,.711,.847);
+      shade=mix(shade,shade*diffuseTint+.086*base*bounce+.027*glimmer*silhouette,.58*weight);
     #else
       vec3 diffuseTint=vec3(.481,.543,.621);
       shade=mix(shade,shade*diffuseTint+.118*base*bounce+.03*glimmer*silhouette,dyed*weight);
@@ -144,11 +152,20 @@ const fragmentShader = /* glsl */ `
     #ifdef FORM_LIGHT
     ${figureTint}
     #endif
-    // Opaque pass. Alpha marks the silhouette for postfx-pass.
+    // Material codes stay inside the fully focused band of postfx-pass.
+    // The separate personal best shoe retains its own mask.
     #ifdef PERSONAL_BEST
     gl_FragColor = vec4(shade, .35);
     #else
-    gl_FragColor = vec4(shade, 0.);
+      #if defined(FACE) || defined(SKIN)
+        gl_FragColor = vec4(shade, .015625);
+      #elif defined(HAIR)
+        gl_FragColor = vec4(shade, .03125);
+      #elif defined(GEAR)
+        gl_FragColor = vec4(shade, .046875);
+      #else
+        gl_FragColor = vec4(shade, 0.);
+      #endif
     #endif
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -158,10 +175,12 @@ const fragmentShader = /* glsl */ `
 export const paintAthlete = (
   source: THREE.MeshStandardMaterial,
   crownOffset: number,
+  model: AthleteModel,
   light?: FigureLight,
 ): THREE.ShaderMaterial => {
   const { sunDir, rimDir } = getSharedMToonLighting();
   const name = source.name;
+  const swatch = swatches[model];
   const channel =
     name.startsWith('Ink') || name === 'Eyes'
       ? 'DETAIL'
@@ -198,6 +217,10 @@ export const paintAthlete = (
       ...light?.uniforms,
       ...petalLight,
       sky: { value: athleteSky },
+      cloth: { value: new THREE.Color(swatch.cloth) },
+      binding: { value: new THREE.Color(swatch.binding) },
+      clasp: { value: new THREE.Color(swatch.clasp) },
+      cheeks: { value: swatch.cheeks },
       pigment: { value: source.color.clone() },
       atlas: { value: source.map },
     },
