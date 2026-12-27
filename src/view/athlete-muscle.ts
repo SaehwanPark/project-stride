@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AthleteFrame, AthleteModel } from './athlete-cue';
 import type { Effort } from './athlete-effort';
+import { finishGesture } from './athlete-recovery';
 import { rhythmFor } from './athlete-rhythm';
 
 const flexions = [
@@ -76,15 +77,14 @@ export const createMuscleKeys = (root: THREE.Group, model: AthleteModel) => {
         }
       }
       const t = runner.afterLineSec ?? 0;
-      const lift = smoothstep(t, 0.26, 0.94);
-      const lower = smoothstep(t, 1.56, 2.36);
+      const { rise, open } = finishGesture(model, t);
       const celebrate = runner.rank === 1 && side === 'L';
-      const ease = celebrate ? lerp(1, -0.48, lower) : -0.84;
-      tension = lerp(tension, ease, lift);
+      const ease = celebrate ? lerp(1, -0.48, open) : -0.84;
+      tension = lerp(tension, ease, rise);
       // Phase rather than the last rendered pose also works across replay cuts.
       const turn = phase * 2 * Math.PI + (side === 'L' ? 0 : Math.PI);
       const swing = cue === 'run' || cue === 'launch' ? smoothstep(time, 0, 0.22) : 0;
-      const rolling = swing * (1 - lift);
+      const rolling = swing * (1 - rise);
       const curl = clamp(0.96 * tension + 0.215 * rolling * Math.sin(turn - 0.53), -1, 1);
       const thumb = clamp(0.87 * tension + 0.292 * rolling * Math.sin(turn - 1.21), -1, 1);
       for (const set of grip) set(Math.max(0, curl));

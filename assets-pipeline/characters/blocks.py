@@ -14,12 +14,14 @@ class Cycle:
   push: list
   flight: list
   hand: list
+  carry: list
 
 
 @dataclass(frozen=True)
 class Launch:
   # seconds, pelvis height/travel/pitch/yaw, rib pitch/roll/yaw,
   # gaze pitch/yaw, clavicle raise, rear heel elevation
+  carry: list
   grid: list
   hands: list
   # The gun is at 5.2 s. Travel after it is keyed against sqrt(2*phase).
@@ -63,7 +65,7 @@ class Launch:
       else:
         steps = [row for row in self.right[1:] if row[0] > k]
         rear = read([(k, *support(forward - shift * (k * k - 1), p)), *steps], u)
-    return core, [(lead, arms[:4]), (rear, arms[4:])]
+    return core, [(lead, arms[:4]), (rear, arms[4:])], read(self.carry, t + u)
 
 
 def sessions(rig, grid, piston, drive, sprint):
