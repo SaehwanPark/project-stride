@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { AthleteFrame, AthleteModel } from './athlete-cue';
 import type { Effort } from './athlete-effort';
 import { finishGesture } from './athlete-recovery';
+import type { FingerReturn } from './athlete-return';
 import { rhythmFor } from './athlete-rhythm';
 
 const flexions = [
@@ -55,7 +56,8 @@ export const createMuscleKeys = (root: THREE.Group, model: AthleteModel) => {
     const hand = root.getObjectByName('Hand' + side)!;
     const point = new THREE.Vector3(),
       center = point.clone();
-    return ({ time, cue, runner, phase }: AthleteFrame, effort: Effort) => {
+    const tensionAtHand = { curl: 0, thumb: 0 };
+    return ({ time, cue, runner, phase }: AthleteFrame, effort: Effort, recover?: FingerReturn) => {
       const { smoothstep, lerp, clamp } = THREE.MathUtils;
       root.worldToLocal(hand.getWorldPosition(point));
       root.worldToLocal(sternum.getWorldPosition(center));
@@ -87,8 +89,10 @@ export const createMuscleKeys = (root: THREE.Group, model: AthleteModel) => {
       const turn = phase * 2 * Math.PI + (side === 'L' ? 0 : Math.PI);
       const swing = cue === 'run' || cue === 'launch' ? smoothstep(time, 0, 0.22) : 0;
       const rolling = swing * (1 - rise);
-      const curl = clamp(0.96 * tension + 0.215 * rolling * Math.sin(turn - 0.53), -1, 1);
-      const thumb = clamp(0.87 * tension + 0.292 * rolling * Math.sin(turn - 1.21), -1, 1);
+      tensionAtHand.curl = clamp(0.96 * tension + 0.215 * rolling * Math.sin(turn - 0.53), -1, 1);
+      tensionAtHand.thumb = clamp(0.87 * tension + 0.292 * rolling * Math.sin(turn - 1.21), -1, 1);
+      recover?.(point, tensionAtHand);
+      const { curl, thumb } = tensionAtHand;
       for (const set of grip) set(Math.max(0, curl));
       for (const set of release) set(Math.max(0, -curl));
       for (const set of thumbIn) set(Math.max(0, thumb));
@@ -97,9 +101,14 @@ export const createMuscleKeys = (root: THREE.Group, model: AthleteModel) => {
   };
   const left = digits('L'),
     right = digits('R');
-  return (inhale: number, frame: AthleteFrame, effort: Effort) => {
-    left(frame, effort);
-    right(frame, effort);
+  return (
+    inhale: number,
+    frame: AthleteFrame,
+    effort: Effort,
+    fingers?: { left: FingerReturn; right: FingerReturn },
+  ) => {
+    left(frame, effort, fingers?.left);
+    right(frame, effort, fingers?.right);
     for (const { joint, rest, apply, low, high } of cues) {
       const amount = THREE.MathUtils.smoothstep(joint.quaternion.angleTo(rest), low, high);
       for (const set of apply) set(amount);

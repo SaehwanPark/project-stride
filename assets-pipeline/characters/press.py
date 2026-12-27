@@ -87,7 +87,8 @@ def leg(hip, h, z, d, target, thigh, shin, across):
 
 
 def arm(rib, d, pose, shrug, brace, collar, elbow, wrist):
-  a, b, clear, bend = pose
+  # The hand can swing back towards the body while the elbow stays wide.
+  a, b, clear, bend, inward = (*pose, 0) if len(pose) == 4 else pose
   b += d * elbow
   bend += d * wrist
   shoulder = delta(
@@ -96,7 +97,7 @@ def arm(rib, d, pose, shrug, brace, collar, elbow, wrist):
   upper = delta((0, -clear * 0.68 * d, clear * d)) @ delta((a, 0, 0))
   # Open the forearm path as the hand passes the high knee on the grid.
   turn = brace * smooth(107, 78, abs(b)) * smooth(61, 28, abs(a))
-  lower = delta((0, (-14 + 13.2 * turn) * d, (-4 + 9.1 * turn) * d)) @ delta((b, 0, 0))
+  lower = delta((0, (-14 + 13.2 * turn) * d, (-4 + 9.1 * turn - inward) * d)) @ delta((b, 0, 0))
   return (
     shoulder,
     shoulder.inverted() @ rib.inverted() @ upper,
