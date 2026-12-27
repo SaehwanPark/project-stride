@@ -1,0 +1,303 @@
+{
+  "source": "28b687951ef8e3d6edc6b201c1b122dd936a42bf",
+  "playback": "live.mp4 · independent excerpts, normal live loop after each debug seek. Times rounded on the recording clock, independent of the HUD clock.",
+  "host": "Sae-Hwans-Mac-Studio-M1Max.local · Apple M1 Max",
+  "browser": "Chrome 159.0.8154.113, isolated headless contexts, 1280x720 DPR 1 WebGL2, default graphics / effects, 8 athletes",
+  "audio": "Final Web Audio master, stereo 48 kHz. Default master/effects/music/voice 90/100/77/100. Audio marks use source start times.",
+  "inputs": "../s24-runs.json via setForcedInput. For loss release Shift at 1441, A through 1454. For harbor, isolate the campaign unlock in a fresh browser context.",
+  "schema": [
+    "tick",
+    "clipSeconds",
+    "rank",
+    "aero",
+    "active",
+    "chipText",
+    "caption",
+    "eventPanel"
+  ],
+  "clips": [
+    {
+      "part": "coast",
+      "run": "win18",
+      "seed": 20261362,
+      "stage": "coastal-shrine",
+      "style": "balanced",
+      "shoe": "tempo_hybrid",
+      "seekTick": 1435,
+      "clipStart": 0,
+      "errors": [],
+      "audio": [
+        {
+          "tick": 1583,
+          "clipSeconds": 2.411,
+          "cue": "zone",
+          "duration": 0.61
+        },
+        {
+          "tick": 1658,
+          "clipSeconds": 3.648,
+          "cue": "lead",
+          "duration": 1.28
+        }
+      ],
+      "samples": [
+        [
+          1472,
+          0.552,
+          8,
+          "drafting",
+          true,
+          "100% · A / D · 오른쪽 앞 2.3m",
+          "",
+          ""
+        ],
+        [
+          1492,
+          0.887,
+          8,
+          "slingshot_burst",
+          true,
+          "← 돌파 · 오른쪽 앞 3.5m",
+          "",
+          "바람막이 돌파!"
+        ],
+        [
+          1567,
+          2.134,
+          6,
+          "slingshot_burst",
+          true,
+          "← 돌파 · 오른쪽 1.5m",
+          "",
+          "초집중 질주!"
+        ],
+        [
+          1583,
+          2.4,
+          6,
+          "slingshot_burst",
+          true,
+          "← 돌파 · 오른쪽 뒤 1.5m",
+          "",
+          "초집중 질주!"
+        ],
+        [
+          1596,
+          2.616,
+          5,
+          "slingshot_burst",
+          true,
+          "← 돌파 · 왼쪽 뒤 3.2m",
+          "",
+          "초집중 질주!"
+        ],
+        [
+          1597,
+          2.631,
+          5,
+          "clean_air",
+          false,
+          "⇄ 슬립스트림",
+          "",
+          "초집중 질주!"
+        ],
+        [
+          1634,
+          3.248,
+          1,
+          "clean_air",
+          false,
+          "⇄ 슬립스트림",
+          "",
+          "초집중 질주!"
+        ],
+        [
+          1658,
+          3.647,
+          1,
+          "clean_air",
+          false,
+          "⇄ 슬립스트림",
+          "한이솔, 선두로!",
+          "초집중 질주!"
+        ],
+        [
+          1751,
+          5.197,
+          1,
+          "clean_air",
+          false,
+          "⇄ 슬립스트림",
+          "",
+          ""
+        ],
+        [
+          1783,
+          5.731,
+          2,
+          "clean_air",
+          false,
+          "⇄ 슬립스트림",
+          "",
+          ""
+        ],
+        [
+          1787,
+          5.797,
+          2,
+          "drafting",
+          true,
+          "추종 1% · 왼쪽 2.0m",
+          "",
+          ""
+        ],
+        [
+          1805,
+          6.097,
+          2,
+          "drafting",
+          true,
+          "추종 23% · 왼쪽 앞 3.4m",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "part": "loss",
+      "run": "win18",
+      "seed": 20261362,
+      "stage": "coastal-shrine",
+      "style": "balanced",
+      "shoe": "tempo_hybrid",
+      "seekTick": 1416,
+      "clipStart": 6.167,
+      "errors": [],
+      "audio": [],
+      "samples": [
+        [
+          1440,
+          6.475,
+          8,
+          "drafting",
+          true,
+          "추종 51% · 왼쪽 앞 1.5m",
+          "",
+          ""
+        ],
+        [
+          1441,
+          6.509,
+          8,
+          "clean_air",
+          false,
+          "⇄ 슬립스트림",
+          "",
+          "추종 해제"
+        ],
+        [
+          1496,
+          7.428,
+          8,
+          "clean_air",
+          false,
+          "⇄ 슬립스트림",
+          "",
+          "추종 해제"
+        ]
+      ]
+    },
+    {
+      "part": "harbor",
+      "run": "sky24",
+      "seed": 20261499,
+      "stage": "sunset-harbor",
+      "style": "stride",
+      "shoe": "hydro_runner",
+      "seekTick": 2170,
+      "clipStart": 7.633,
+      "errors": [],
+      "audio": [
+        {
+          "tick": 2171,
+          "clipSeconds": 7.668,
+          "cue": "zone",
+          "duration": 0.61
+        }
+      ],
+      "samples": [
+        [
+          2194,
+          7.943,
+          3,
+          "drafting",
+          true,
+          "추종 1% · 오른쪽 앞 14.1m",
+          "",
+          ""
+        ],
+        [
+          2224,
+          8.594,
+          2,
+          "drafting",
+          true,
+          "추종 41% · 오른쪽 앞 11.2m",
+          "",
+          ""
+        ],
+        [
+          2225,
+          8.61,
+          2,
+          "clean_air",
+          false,
+          "⇄ 슬립스트림",
+          "",
+          ""
+        ],
+        [
+          2343,
+          10.579,
+          2,
+          "clean_air",
+          false,
+          "⇄ 슬립스트림",
+          "파고듭니다!",
+          ""
+        ],
+        [
+          2346,
+          10.632,
+          1,
+          "clean_air",
+          false,
+          "⇄ 슬립스트림",
+          "파고듭니다!",
+          ""
+        ]
+      ]
+    }
+  ],
+  "restart": {
+    "method": "Separate synchronous startRace after seeking win18 to 817 in the same production build. Excluded from the video and audio judgment.",
+    "before": {
+      "tick": 817,
+      "aero": "drafting",
+      "chip": "100% · A / D · 왼쪽 앞 10.1m",
+      "active": true,
+      "zone": "★ ZONE · Space",
+      "charge": 100,
+      "actualCharge": 100
+    },
+    "after": {
+      "tick": 0,
+      "aero": "clean_air",
+      "chip": "⇄ 슬립스트림",
+      "active": false,
+      "zone": "★ ZONE",
+      "charge": 25,
+      "actualCharge": 25
+    }
+  }
+}
