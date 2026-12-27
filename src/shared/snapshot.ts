@@ -33,6 +33,9 @@ export interface TreadGoal {
   readonly s: Meters;
 }
 
+/** A full gauge can still be blocked by recovery or require a new press. */
+export type ZoneStatus = 'charging' | 'blocked' | 'repress' | 'ready' | 'active';
+
 export interface RunnerSnapshot {
   readonly shoeId: ShoeId;
   readonly style: TuningLoadout['style'];
@@ -63,6 +66,7 @@ export interface RunnerSnapshot {
   readonly stamina: Stamina;
   readonly staminaMax: Stamina;
   readonly zoneCharge: Ratio01;
+  readonly zoneStatus: ZoneStatus;
   readonly locomotion: LocomotionMode;
   readonly aero: AeroState;
   readonly rank: number;

@@ -1,7 +1,27 @@
-import type { DomainEvent, SurfaceSegment, SurfaceTable, WorldSnapshot } from '@shared/index';
+import type {
+  DomainEvent,
+  RunnerSnapshot,
+  SurfaceSegment,
+  SurfaceTable,
+  WorldSnapshot,
+} from '@shared/index';
 import { draftHint, draftLabel, sameDraft, type DraftHint } from './draft-hint';
 
 const DRAFT_IDLE = '⇄ 슬립스트림';
+
+function zoneAction(player: RunnerSnapshot): string | null {
+  switch (player.zoneStatus) {
+    case 'active':
+      return '★ ZONE';
+    case 'ready':
+      return '★ ZONE · Space';
+    case 'repress':
+      return '★ ZONE · 떼고 다시 누르기';
+    case 'charging':
+    case 'blocked':
+      return player.locomotion.tag === 'last_spurt' ? '≫ 스퍼트' : null;
+  }
+}
 
 const SURFACE_LABELS: SurfaceTable<{ icon: string; label: string }> = {
   asphalt: { icon: '▬', label: '아스팔트' },
@@ -70,7 +90,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       <button type="button" class="hud-btn" data-act="garage">개러지</button>
       <div class="hud-help hidden" data-el="help-box">
         <div><kbd>A</kbd>/<kbd>D</kbd> 조향 · <kbd>W</kbd>/<kbd>S</kbd> 페이스</div>
-        <div><kbd>좌클릭</kbd>/<kbd>Space</kbd> 스퍼트 · 충전 후 다시 눌러 ZONE</div>
+        <div><kbd>좌클릭</kbd>/<kbd>Space</kbd> 스퍼트 · ZONE 안내 시 재입력</div>
         <div><kbd>우클릭</kbd>/<kbd>Shift</kbd> 코너 린 · 추종</div>
         <div>추종 100%에서 <kbd>A</kbd> 또는 <kbd>D</kbd>로 추월</div>
         <button type="button" class="hud-btn" data-act="retire">기권하고 결과 보기</button>
@@ -137,6 +157,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
   };
   const elChipZone = q<HTMLElement>('[data-el="chip-zone"]');
   const elChipBonk = q<HTMLElement>('[data-el="chip-bonk"]');
+  let lastPlayer: RunnerSnapshot | null = null;
   const elPip = q<HTMLElement>('[data-el="pip"]');
   const elPipAvatar = q<HTMLElement>('[data-el="pip-avatar"]');
   const elPipKicker = q<HTMLElement>('[data-el="pip-kicker"]');
@@ -200,6 +221,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       root.classList.toggle('hidden', !visible);
       if (!visible) {
         lastDraft = null;
+        lastPlayer = null;
         setDraft(null);
         elPip.classList.add('hidden');
         elHelpBox.classList.add('hidden');
@@ -245,7 +267,11 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       // A new action and its neighboring gauges must agree on the first visible frame.
       const draft = draftHint(player.aero, snapshot.runners);
       const refresh = forceUpdate || snapshot.tick === 0 || now - lastRenderAt >= 58;
-      if (!refresh && sameDraft(lastDraft, draft)) return;
+      const sameAction =
+        lastPlayer?.zoneStatus === player.zoneStatus &&
+        lastPlayer.locomotion.tag === player.locomotion.tag;
+      if (!refresh && sameAction && sameDraft(lastDraft, draft)) return;
+      lastPlayer = player;
       lastDraft = draft;
       setDraft(draftLabel(player, draft));
       lastRenderAt = now;
@@ -270,15 +296,17 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       setProgress(elStamina, stamPct);
       elStamina.classList.toggle('low', stamPct < 25);
       setProgress(elZone, Math.round((player.zoneCharge as number) * 100));
-      elZone.classList.toggle('ready', (player.zoneCharge as number) >= 0.99);
+      const charged = player.zoneStatus !== 'charging' && player.zoneStatus !== 'active';
+      elZone.classList.toggle('charged', charged);
 
       elChipLean.classList.toggle('active', player.locomotion.tag === 'corner_lean');
-      const zone = player.locomotion.tag === 'zone';
-      const sprint = player.locomotion.tag === 'last_spurt';
-      const ready = player.zoneCharge >= 0.99 && player.stamina > 18;
-      elChipZone.classList.toggle('active', zone || sprint || ready);
-      setLabel(elChipZone, zone ? '★ ZONE' : ready ? '★ ZONE · Space' : sprint ? '≫ 스퍼트' : '★ ZONE');
-      elChipBonk.classList.toggle('active', player.locomotion.tag === 'bonk');
+      const bonk = player.locomotion.tag === 'bonk';
+      const recovering = bonk && charged;
+      const action = zoneAction(player);
+      elChipZone.classList.toggle('active', action !== null);
+      elChipZone.classList.toggle('recovering', recovering);
+      setLabel(elChipZone, action ?? (recovering ? '★ ZONE · 회복 중' : '★ ZONE'));
+      elChipBonk.classList.toggle('active', bonk);
 
       if (player.activeSkillLabel) {
         setLabel(elSkill, `✦ ${player.activeSkillLabel}`);

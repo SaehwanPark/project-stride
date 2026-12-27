@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asRadians, asShoeId, asSkillId } from '@shared/branded';
+import { asRadians, asShoeId, asSkillId, asStamina } from '@shared/branded';
 import { stepDraft } from '@sim/physics/drafting';
 import { NEUTRAL_INPUT, clampRatio01, asTick, asMps, asMeters, type InputFrame, type RunnerId } from '@shared/index';
 import {
@@ -14,6 +14,7 @@ import {
   buildWorldSnapshot,
   resolveTuning,
   SIM_HZ,
+  type SimState,
   stepWorld,
   TEST_OVAL_STAGE,
   TrackPhysicsWorld,
@@ -65,25 +66,36 @@ describe('Tier 1 — Headless Simulation Contracts', () => {
     expect(shift).toBeCloseTo(delta * next.right.x, 3);
   });
 
-  it('starts ZONE on a fresh press and accents exactly one real footstrike', () => {
+  it('requires a fresh press after bonk recovery and accents one ZONE footstrike', () => {
     const state = createInitialSimState({
       track, seed: 18, playerLoadout: DEFAULT_LOADOUT, rivalCount: 0,
     });
-    const ready = {
-      ...state.runners[0]!, speed: asMps(20), spurtHeld: true, zoneCharge: clampRatio01(1),
+    const player = state.runners[0]!;
+    let next: SimState = {
+      ...state,
+      runners: [{
+        ...player,
+        speed: asMps(20),
+        stamina: asStamina(35),
+        zoneCharge: clampRatio01(1),
+        locomotion: { tag: 'bonk', recoveryTicks: asTick(2) },
+      }],
     };
-    let next = { ...state, runners: [ready] };
+    const status = () => buildWorldSnapshot(next, track, []).runners[0]!.zoneStatus;
+    const hints = [status()];
     const fire: number[] = [];
     const strikes: number[] = [];
     for (let i = 1; i <= 100; i++) {
       const frame = { ...NEUTRAL_INPUT, throttle: 1, spurt: i !== 4 };
-      const step = stepWorld(next, new Map([[ready.id, frame]]), track);
-      next = { ...step.nextState, runners: [...step.nextState.runners] };
+      const step = stepWorld(next, new Map([[player.id, frame]]), track);
+      next = step.nextState;
+      if (i <= 5) hints.push(status());
       for (const ev of step.events) {
         if (ev.tag === 'zone_activated') fire.push(ev.tick);
         if (ev.tag === 'footstep' && ev.pushOff === 'zone') strikes.push(ev.tick);
       }
     }
+    expect(hints).toEqual(['blocked', 'blocked', 'repress', 'repress', 'ready', 'active']);
     expect(fire).toEqual([5]);
     expect(strikes).toHaveLength(1);
     expect(strikes[0]).toBeGreaterThanOrEqual(18);

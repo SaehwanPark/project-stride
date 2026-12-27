@@ -22,6 +22,7 @@ import type {
 import { SIM_DT } from './constants';
 import { formation } from './physics/passing-line';
 import { stepRunner } from './physics/step-runner';
+import { zoneStatus } from './physics/zone';
 import { createPrng, nextRange } from './prng';
 import type { RunnerState, SimState } from './state';
 import {
@@ -390,6 +391,7 @@ export const buildWorldSnapshot = (
       stamina: r.stamina,
       staminaMax: r.stats.staminaMax,
       zoneCharge: r.zoneCharge,
+      zoneStatus: zoneStatus(r),
       locomotion: r.locomotion,
       aero: r.aero,
       rank: r.rank,
