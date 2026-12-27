@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { CompiledTrack } from '@sim/track-math';
 import type { SurfaceType } from '@shared/index';
+import { petalLight, mapBlossoms, colorUnderBlossom, type Cluster } from './petal-shadow';
 import { staticShade } from '../static-shade';
 import { canopyLight, leafLight, sunBeneathLeaves, type Crown } from './leaf-light';
 
@@ -32,6 +33,8 @@ const lighting = /* glsl */ `
     net+=deposit;
   }
   outgoingLight*=mix(vec3(1.),vec3(.442,.621,.789),activeLight*part/max(.01,net));
+  float rose=blossomCover(vista);
+  outgoingLight*=mix(vec3(1.),vec3(.462,.597,.829),rose*(1.-.84*part/max(.01,net)));
   #include <opaque_fragment>
 `;
 
@@ -39,15 +42,20 @@ export const underTrees = (
   track: CompiledTrack,
   crowns: readonly Crown[],
   materials: Record<SurfaceType, THREE.Material>,
+  flowers: readonly Cluster[],
 ) => {
   if (!crowns.length) return;
   const dusk = track.biome === 'sunset_harbor';
   const dropLeaves = leafLight(crowns, dusk);
   const shade = staticShade(track, dusk);
+  const dropBlossoms = mapBlossoms(flowers, dusk);
+  petalLight.worldToSun.value.copy(shade.uniforms.dawn.value);
+  petalLight.occlusion.value = shade.uniforms.frozenShadow.value;
+  petalLight.shadeReady.value = 0;
   for (const road of Object.values(materials)) {
     road.customProgramCacheKey = () => 'grove-road';
     road.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, shade.uniforms, canopyLight);
+      Object.assign(s.uniforms, shade.uniforms, canopyLight, petalLight);
       s.vertexShader =
         'varying vec3 vista;\n' +
         s.vertexShader.replace(
@@ -61,16 +69,27 @@ export const underTrees = (
         uniform float activeLight;
         varying vec3 vista;
         ${sunBeneathLeaves}
+        ${colorUnderBlossom}
       ` + s.fragmentShader.replace('#include <opaque_fragment>', lighting);
     };
   }
   return {
     finish: shade.finish,
-    paint: shade.paint,
+    paint(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
+      shade.paint(renderer, scene);
+      if (petalLight.occlusion.value === shade.uniforms.frozenShadow.value)
+        petalLight.shadeReady.value = shade.uniforms.activeLight.value;
+    },
     update(t: number) {
       canopyLight.windTime.value = t;
+      petalLight.bloomTime.value = t;
     },
     dispose() {
+      dropBlossoms?.();
+      if (petalLight.occlusion.value === shade.uniforms.frozenShadow.value) {
+        petalLight.occlusion.value = null;
+        petalLight.shadeReady.value = 0;
+      }
       shade.dispose();
       dropLeaves?.();
     },

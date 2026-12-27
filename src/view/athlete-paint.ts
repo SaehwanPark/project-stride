@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { getSharedMToonLighting } from './mtoon-materials';
 import { isRaceShoe } from './shoes';
 import { canopyLight, sunBeneathLeaves } from './grove/leaf-light';
+import { petalLight, colorUnderBlossom } from './grove/petal-shadow';
 import { palette } from './athlete-light';
 
 // Shadow density, open coast, low sun and harbor tint for this frame.
@@ -58,6 +59,26 @@ const fragmentShader = /* glsl */ `
   uniform vec3 pigment;
   uniform vec4 sky;
   ${sunBeneathLeaves}
+  ${colorUnderBlossom}
+  uniform sampler2D occlusion;
+  uniform mat4 worldToSun;
+  uniform float shadeReady;
+  // A sunlit hand reaches into the shade before the torso does. Let a
+  // narrow penumbra cross the skin without losing the drawn eye line.
+  float furnitureCover(vec3 pos){
+    if(shadeReady<.5)return 0.;
+    vec3 f=(worldToSun*vec4(pos,1.)).xyz*.5+.5;
+    if(any(greaterThan(abs(f-.5),vec3(.5))))return 0.;
+    vec2 texels=vec2(textureSize(occlusion,0));
+    float k=0.;
+    for(int j=-2;j<=2;j++)for(int x=-2;x<=2;x++){
+      vec2 at=vec2(x,j)+floor(f.xy*texels);
+      float a=texture2D(occlusion,(at+.5)/texels).r;
+      vec2 d=at+.5-f.xy*texels;
+      k+=max(0.,1.-dot(d,d)*.144)*smoothstep(.0002,.00154,f.z-a);
+    }
+    return smoothstep(0.,10.8,k);
+  }
   uniform float lid;
   uniform sampler2D atlas;
   void main() {
@@ -86,6 +107,17 @@ const fragmentShader = /* glsl */ `
     #endif
     vec3 tintLeaf=mix(vec3(.762,.866,.99),vec3(1.249,1.162,1.062),entry);
     shade=mix(shade,shade*tintLeaf+entry*vec3(.032,.017,.007)*north,place*dyed);
+    float passthrough=blossomCover(vWorld);
+    float weight=max(.815*passthrough,furnitureCover(vWorld));
+    float upper=smoothstep(.19,1.63,vLocal.y);
+    vec3 bounce=mix(vec3(1.25,.66,.374),ambience,.535*upper);
+    #ifdef SKIN
+      vec3 diffuseTint=vec3(.663,.622,.813);
+      shade=mix(shade,shade*diffuseTint+.13*base*bounce+.027*glimmer*silhouette,.58*weight);
+    #else
+      vec3 diffuseTint=vec3(.481,.543,.621);
+      shade=mix(shade,shade*diffuseTint+.118*base*bounce+.03*glimmer*silhouette,dyed*weight);
+    #endif
     #endif
     // Opaque pass. Alpha marks the silhouette for postfx-pass.
     gl_FragColor = vec4(shade, 0.);
@@ -132,6 +164,7 @@ export const paintAthlete = (
       lid: { value: 0 },
       rim: rimDir,
       ...canopyLight,
+      ...petalLight,
       sky: { value: athleteSky },
       pigment: { value: source.color.clone() },
       atlas: { value: source.map },

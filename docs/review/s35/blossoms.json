@@ -1,0 +1,180 @@
+{
+  "description": "Conservative projected crown bounds in sun space. Count pairs of deck faces and crown footprints, and those in which the receiving prism may be between the center of a cluster and the light. Before refining with the actual cluster height, a square bound flags two corners over sunset harbor. On each axis take 1.62 times the projected spray radius plus 29cm for wind and filtering. Ground height 0, clearance through 2.62m. A nonzero count would need closer testing. Switch records count illuminated jersey, skin, face, shoe and hair parts on the loaded model and disposal notifications for six resources (four water and sky plus two new light maps).",
+  "switches": {
+    "records": [
+      {
+        "litMeshes": 17,
+        "maps": [
+          [
+            "de8931c6-1cac-4063-a096-7fad2ff8775a",
+            4096,
+            2048
+          ],
+          [
+            "4d91ea47-4ca3-4fe7-81be-f648cac7bc48",
+            1393,
+            625
+          ]
+        ],
+        "stage": "sunset-harbor",
+        "id": "harbor:1a73cadd-2e16-4443-9404-05d8ab927cad",
+        "sky": "745ee948-f3e7-4ead-8542-24af66adeb06",
+        "mask": "54916488-3ec8-4b11-9c1d-c83ab0e83f09",
+        "bodies": 306,
+        "duplicate": 0,
+        "structures": 284,
+        "wet": 5,
+        "oldDisposals": 0
+      },
+      {
+        "litMeshes": 17,
+        "maps": [
+          [
+            "d4003b87-d846-49a2-bef5-1666e47f3272",
+            4096,
+            3072
+          ],
+          [
+            "cac08e28-8d09-4306-880e-e44682f8c407",
+            1354,
+            2284
+          ]
+        ],
+        "stage": "coastal-shrine",
+        "id": "coast:155b68cf-2492-4a08-b76b-4bccc91b34d9",
+        "sky": "a9c00770-30c6-43be-86c9-287dd6b8e9a3",
+        "mask": "62f4d947-0ca3-4ea6-9f6a-a190a323e964",
+        "bodies": 306,
+        "duplicate": 0,
+        "structures": 451,
+        "wet": 3,
+        "oldDisposals": 6
+      },
+      {
+        "litMeshes": 17,
+        "maps": [
+          [
+            "fb408040-fff7-448c-8454-a4c66d64b539",
+            4096,
+            2048
+          ],
+          [
+            "c58dccaa-ea8e-4356-a173-d08e1ea0d41d",
+            1393,
+            625
+          ]
+        ],
+        "stage": "sunset-harbor",
+        "id": "harbor:b98893cc-e532-416f-8053-8446528ad9e6",
+        "sky": "c82d0a9b-6581-4b50-902e-405132d63665",
+        "mask": "43cd2ec3-a6d5-4430-b5f9-ee8ae783f3a9",
+        "bodies": 306,
+        "duplicate": 0,
+        "structures": 284,
+        "wet": 5,
+        "oldDisposals": 12
+      },
+      {
+        "litMeshes": 17,
+        "maps": [
+          [
+            "64651f6b-c808-46e9-ac7a-b5afdf7e6622",
+            4096,
+            3072
+          ],
+          [
+            "82d9961a-7522-49e2-bd06-350abafd88dc",
+            1354,
+            2284
+          ]
+        ],
+        "stage": "coastal-shrine",
+        "id": "coast:9acc9360-22d5-45e2-a2ad-7f2f162729db",
+        "sky": "d6b84ab3-7277-45a1-ae52-428878dbb020",
+        "mask": "fba53ac6-0eea-4bbc-a8cb-7df41002eb3e",
+        "bodies": 306,
+        "duplicate": 0,
+        "structures": 451,
+        "wet": 3,
+        "oldDisposals": 18
+      }
+    ],
+    "errors": []
+  },
+  "win": {
+    "earlySquare": {
+      "width": 1354,
+      "height": 2284,
+      "deckFaces": 2734,
+      "crowns": 126,
+      "ground": {
+        "tested": 768,
+        "behind": 0,
+        "example": null
+      },
+      "clearance": {
+        "tested": 980,
+        "behind": 0,
+        "example": null
+      }
+    },
+    "projection": {
+      "width": 1354,
+      "height": 2284,
+      "deckFaces": 2734,
+      "crowns": 126,
+      "ground": {
+        "tested": 658,
+        "behind": 0,
+        "example": null
+      },
+      "clearance": {
+        "tested": 875,
+        "behind": 0,
+        "example": null
+      }
+    }
+  },
+  "sky24": {
+    "earlySquare": {
+      "width": 1393,
+      "height": 625,
+      "deckFaces": 2834,
+      "crowns": 112,
+      "ground": {
+        "tested": 1360,
+        "behind": 0,
+        "example": null
+      },
+      "clearance": {
+        "tested": 2701,
+        "behind": 2,
+        "example": [
+          15,
+          81,
+          [
+            -214.98500327704886,
+            17.0561809242974,
+            99.68016672146773
+          ]
+        ]
+      }
+    },
+    "projection": {
+      "width": 1393,
+      "height": 625,
+      "deckFaces": 2834,
+      "crowns": 112,
+      "ground": {
+        "tested": 828,
+        "behind": 0,
+        "example": null
+      },
+      "clearance": {
+        "tested": 2030,
+        "behind": 0,
+        "example": null
+      }
+    }
+  }
+}

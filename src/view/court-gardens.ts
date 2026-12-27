@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Cluster } from './grove/petal-shadow';
 import type { CompiledTrack } from '@sim/track-math';
 import { SEA_LEVEL } from './bay-reflection';
 import { plantTrees } from './grove/orchard-tree';
@@ -98,7 +99,8 @@ function reef(p: Paint, site: Verge, dusk: boolean, roll: () => number) {
   };
 }
 export function plantGardens(track: CompiledTrack, group: THREE.Group, leaves: FoliageCardAssets) {
-  if (track.biome === 'test_oval') return;
+  const petals: Cluster[] = [];
+  if (track.biome === 'test_oval') return petals;
   const dusk = track.biome === 'sunset_harbor';
   const crown = new THREE.Group(),
     garden = new THREE.Group();
@@ -120,6 +122,7 @@ export function plantGardens(track: CompiledTrack, group: THREE.Group, leaves: F
     bunch.rotation.set(roll() * 0.277, roll() * tau, 0.391 * roll() - 0.175);
     bunch.position.set(...p);
     bunch.scale.set(1.21 * w, h, w);
+    if (pink) petals.push({ p: bunch.position, w, h });
     crown.add(bunch);
   };
   for (const [n, level, size] of dusk ? port : spring) {
@@ -166,4 +169,5 @@ export function plantGardens(track: CompiledTrack, group: THREE.Group, leaves: F
   });
   garden.add(crown);
   group.add(garden);
+  return petals;
 }

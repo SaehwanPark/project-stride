@@ -554,7 +554,8 @@ export const buildTrackWorld = (
 
   const foliage = createFoliageCardAssets();
   const crowns = growWood(track, group, foliage);
-  const pattern = underTrees(track, crowns, surfaceMaterials);
+  const flowers = plantGardens(track, group, foliage);
+  const pattern = underTrees(track, crowns, surfaceMaterials, flowers);
   applyDirection(Object.values(surfaceMaterials));
   if (track.biome === 'coastal_shrine') {
     buildIslands(group);
@@ -573,7 +574,6 @@ export const buildTrackWorld = (
 
   const supports = addSupports(group, track);
   supports.piers(track.serviceRoad);
-  plantGardens(track, group, foliage);
   const festival = buildFestivalDetails(track, group);
   guides(track, group);
   const markers = raceMarkers(track, group, rails);
