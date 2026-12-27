@@ -145,9 +145,11 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
   const elHelpBox = q<HTMLElement>('[data-el="help-box"]');
   const btnHelp = q<HTMLButtonElement>('[data-act="help"]');
 
-  btnHelp.addEventListener('click', () => {
-    const open = elHelpBox.classList.toggle('hidden');
-    btnHelp.setAttribute('aria-expanded', String(!open));
+  btnHelp.addEventListener('click', (event) => {
+    const hidden = elHelpBox.classList.toggle('hidden');
+    btnHelp.setAttribute('aria-expanded', String(!hidden));
+    // Pointer clicks return Space to racing. Keyboard clicks have a zero click count.
+    if (event.detail > 0) btnHelp.blur();
   });
 
   q<HTMLButtonElement>('[data-act="garage"]').addEventListener('click', () => {

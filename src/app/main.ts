@@ -130,6 +130,8 @@ const bootstrap = async (): Promise<void> => {
   };
   window.addEventListener('blur', clearInput);
   window.addEventListener('keydown', (e) => {
+    // Leave Space to the focused button's native click on keyup.
+    if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return;
     if (!e.repeat && (mode === 'running' || mode === 'countdown')) keys.add(e.code);
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));
