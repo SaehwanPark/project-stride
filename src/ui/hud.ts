@@ -1,4 +1,7 @@
 import type { DomainEvent, SurfaceSegment, SurfaceTable, WorldSnapshot } from '@shared/index';
+import { draftHint, draftLabel, sameDraft, type DraftHint } from './draft-hint';
+
+const DRAFT_IDLE = '⇄ 슬립스트림';
 
 const SURFACE_LABELS: SurfaceTable<{ icon: string; label: string }> = {
   asphalt: { icon: '▬', label: '아스팔트' },
@@ -84,7 +87,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
 
     <div class="hud-bottom-left">
       <div class="state-chip" data-el="chip-lean">◐ 코너 린</div>
-      <div class="state-chip" data-el="chip-draft">⇄ 슬립스트림</div>
+      <div class="state-chip" data-el="chip-draft">${DRAFT_IDLE}</div>
       <div class="state-chip" data-el="chip-zone">★ ZONE</div>
       <div class="state-chip" data-el="chip-bonk">⚠ 탈진</div>
     </div>
@@ -127,6 +130,11 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
   const elSkill = q<HTMLElement>('[data-el="skill"]');
   const elChipLean = q<HTMLElement>('[data-el="chip-lean"]');
   const elChipDraft = q<HTMLElement>('[data-el="chip-draft"]');
+  let lastDraft: DraftHint | null = null;
+  const setDraft = (label: string | null) => {
+    elChipDraft.classList.toggle('active', label !== null);
+    setLabel(elChipDraft, label ?? DRAFT_IDLE);
+  };
   const elChipZone = q<HTMLElement>('[data-el="chip-zone"]');
   const elChipBonk = q<HTMLElement>('[data-el="chip-bonk"]');
   const elPip = q<HTMLElement>('[data-el="pip"]');
@@ -189,6 +197,8 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
     setVisible(visible) {
       root.classList.toggle('hidden', !visible);
       if (!visible) {
+        lastDraft = null;
+        setDraft(null);
         elPip.classList.add('hidden');
         elHelpBox.classList.add('hidden');
         btnHelp.setAttribute('aria-expanded', 'false');
@@ -229,9 +239,13 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
         pipHideAt = 0;
       }
 
-      // Low-frequency DOM throttle (~16Hz) to keep main thread lean (bypassed in deterministic testMode!)
       const now = performance.now();
-      if (now - lastRenderAt < 58 && !forceUpdate) return;
+      // A new action and its neighboring gauges must agree on the first visible frame.
+      const draft = draftHint(player.aero, snapshot.runners);
+      const refresh = forceUpdate || snapshot.tick === 0 || now - lastRenderAt >= 58;
+      if (!refresh && sameDraft(lastDraft, draft)) return;
+      lastDraft = draft;
+      setDraft(draftLabel(player, draft));
       lastRenderAt = now;
 
       const mins = Math.floor(snapshot.elapsedSec / 60);
@@ -257,24 +271,6 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       elZone.classList.toggle('ready', (player.zoneCharge as number) >= 0.99);
 
       elChipLean.classList.toggle('active', player.locomotion.tag === 'corner_lean');
-      const wake = player.aero;
-      elChipDraft.classList.toggle('active', wake.tag !== 'clean_air');
-      if (wake.tag !== 'clean_air') {
-        const target = snapshot.runners.find((r) => r.id === wake.targetId);
-        let hint = wake.tag === 'drafting'
-          ? wake.charge >= 1 ? '100% · A / D' : '추종 ' + Math.floor(100 * wake.charge) + '%'
-          : wake.side === -1 ? '← 돌파' : '돌파 →';
-        if (target) {
-          const dx = target.worldPos.x - player.worldPos.x;
-          const dz = target.worldPos.z - player.worldPos.z;
-          const side = dx * player.right.x + dz * player.right.z;
-          const ahead = dx * player.forward.x + dz * player.forward.z;
-          const direction = Math.abs(side) < 0.45 ? '' : side > 0 ? '오른쪽 ' : '왼쪽 ';
-          const depth = Math.abs(ahead) < 0.65 ? (direction ? '' : '옆') : ahead > 0 ? '앞' : '뒤';
-          hint += '  ·  ' + direction + depth + ' ' + Math.hypot(dx, dz).toFixed(1) + 'm';
-        }
-        setLabel(elChipDraft, hint);
-      }
       const zone = player.locomotion.tag === 'zone';
       const sprint = player.locomotion.tag === 'last_spurt';
       const ready = player.zoneCharge >= 0.99 && player.stamina > 18;
