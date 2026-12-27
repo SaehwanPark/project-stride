@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MAIN_BRANCH_ID } from '@shared/branded';
 import { sampleTrackAtNormalizedT, type CompiledTrack } from '@sim/track-math';
-import { createViewRng } from './toon-utils';
+import { skyline } from './port/district';
 
 type Point = [number, number, number];
 type Part = { matrix: THREE.Matrix4; tint: number };
@@ -73,66 +73,6 @@ const suspensionBridge = (track: CompiledTrack, structure: Batch, lights: Batch)
       span(structure, red, at(prev, side * 9, -0.55), at(t, side * 9, -0.55), 1.5);
       span(lights, gold, at(prev, side * 8.16, -0.12), at(t, side * 8.16, -0.12), 0.24);
       box(lights, white, cable(t), [0.38, 0.38, 0.38]);
-    }
-  }
-};
-
-const windows = () => {
-  const rng = createViewRng(52916);
-  const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 384;
-  const ctx = canvas.getContext('2d')!;
-  const glass = ctx.createLinearGradient(0, 0, 0, 384);
-  glass.addColorStop(0, '#df8789');
-  glass.addColorStop(0.26, '#68558c');
-  glass.addColorStop(1, '#1e335e');
-  ctx.fillStyle = glass;
-  ctx.fillRect(0, 0, 128, 384);
-  for (let y = 8; y < 384; y += 12) {
-    ctx.fillStyle = '#16233e73';
-    ctx.fillRect(0, y, 128, 2);
-    for (let x = 2; x < 128; x += 8) {
-      ctx.fillStyle = rng() < 0.76 ? '#101c3538' : rng() < 0.82 ? '#ffc879' : '#abe3ff';
-      ctx.fillRect(x, y + 3, 6, 5);
-    }
-  }
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  return map;
-};
-
-const skyline = (buildings: Batch, structure: Batch, lights: Batch) => {
-  const rng = createViewRng(8750);
-  // Leave a break on the west side so the bridge frames the setting sun.
-  for (const [x, z, dx, dz, count] of [
-    [178, -552, -1, 0, 20],
-    [218, -497, 0, 1, 22],
-    [152, 302, -1, 0, 21],
-    [-624, 208, 0, -1, 14],
-  ] as const) {
-    const length = count * 33;
-    box(
-      structure,
-      steel,
-      [x + (dx * length) / 2, -2, z + (dz * length) / 2],
-      [90 + Math.abs(dx * length), 10, 90 + Math.abs(dz * length)],
-    );
-    for (let i = 0; i < count; i++) {
-      const width = rng() * 13 + 17;
-      const h = 18 + Math.pow(rng(), 1.7) * 89;
-      const cx = x + dx * 33 * i + dz * (rng() - 0.5) * 48;
-      const cz = z + dz * 33 * i + dx * (rng() - 0.5) * 48;
-      const tint = [0xffd8cf, 0xbbccff, 0x95b1e2, 0xfff7ff][i % 4]!;
-      box(buildings, tint, [cx, 2 + h / 2, cz], [width, h, width]);
-      box(structure, steel, [cx, h + 2.4, cz], [width + 0.3, 1, width + 0.3]);
-      if (i % 3 === 0) {
-        box(buildings, tint, [cx, h + 9, cz], [width * 0.69, 13, width * 0.69]);
-        box(structure, steel, [cx, h + 20, cz], [0.72, 13, 0.72]);
-        box(lights, 0xff5250, [cx, h + 27, cz], [1, 1, 1]);
-      } else if (i % 3 === 1) {
-        box(lights, gold, [cx, h + 1, cz], [width + 0.3, 0.68, width + 0.3]);
-      }
     }
   }
 };
@@ -224,15 +164,13 @@ const observationWheel = (frame: Batch, lights: Batch) => {
 };
 
 export const buildHarbor = (group: THREE.Group, track: CompiledTrack) => {
-  const buildings: Batch = [],
-    frame: Batch = [],
+  const frame: Batch = [],
     lights: Batch = [];
-  skyline(buildings, frame, lights);
+  skyline(group);
   suspensionBridge(track, frame, lights);
   freightTerminal(-395, -34, 1, frame, lights);
   freightTerminal(-183, -221, -1, frame, lights);
   observationWheel(frame, lights);
-  install(group, buildings, new THREE.MeshBasicMaterial({ map: windows() }));
   install(group, frame, new THREE.MeshLambertMaterial());
   install(group, lights, new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.46, 1.29) }));
 };
