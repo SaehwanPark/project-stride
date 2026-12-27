@@ -59,6 +59,12 @@ def make_rig(name, proportions=None):
     bone(f"Tail{i}", f"Tail{i - 1}" if i else "Head", start, TAIL[i + 1])
   for side, d in SIDES:
     bone("Bow" + side, "Head", TIE, (d * 6, 159., -25.))
+    if proportions:
+      # Cloth hangs below the bib. Do not add these joints to the shoe palette.
+      waist = (7.3 * d, 107, -6.8)
+      fold = (10.7 * d, 99, -13)
+      bone("Hem" + side, "Spine", waist, fold)
+      bone("Edge" + side, "Hem" + side, fold, (13.2 * d, 93, -19.6))
   bpy.ops.object.mode_set(mode="OBJECT")
   return arm
 

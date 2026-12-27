@@ -2,6 +2,7 @@
 
 import bpy
 from model import linear
+from outfit import Outfit
 from seams import split
 
 
@@ -15,7 +16,7 @@ def tan(mesh, colour):
     mesh.colors[i] = hue(p, skin)
 
 
-def finish(body, arm, frame, kit, tailor):
+def finish(body, arm, frame, kit, tailor, jacket):
   # Locate print and skin in pattern space, before adjusting stature.
   split(body, "Suit", kit.outline)
   marks = []
@@ -26,6 +27,9 @@ def finish(body, arm, frame, kit, tailor):
   flat = [v.copy() for v in body.points]
   kit.stitch(body, marks)
   frame.fit(body, tailor)
+  outfit = Outfit(body, frame)
+  jacket(outfit)
+  outfit.build(arm)
   obj = body.build(arm)
   data = obj.data
   data.materials[0].name = "Skin"

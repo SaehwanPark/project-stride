@@ -40,4 +40,10 @@
 <use href="#arms" x="640" y="640"/>
 <use href="#socks" x="1280" y="512"/>
 <use href="#socks" x="1664" y="512"/>
+<!-- Pairs of mint discs and scallops echo the two ear knots. -->
+<path fill="#114c38" d="M86 347Q213 450 319 371Q432 450 554 347V464Q444 512 319 461Q195 515 86 464Z"/>
+<path fill="none" stroke="#c0fff2" stroke-width="17" d="M105 361Q219 451 319 383Q421 451 535 361M782 375Q878 427 958 391Q1053 427 1138 375"/>
+<g fill="#cdfffe" stroke="#157057" stroke-width="7"><circle cx="278" cy="437" r="18"/><circle cx="361" cy="437" r="18"/></g>
+<path fill="#0d644c" d="M0 840L335 789 640 840V857L332 812 0 857ZM640 840L975 789 1280 840V857L972 812 640 857Z"/>
+<path stroke="#d8ffdf" stroke-width="7" d="M0 870H1280M1280 335H2048"/>
 </svg>

@@ -10,7 +10,15 @@ import bpy
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE.parents[1] / "public/assets/characters"
-ATHLETES = {"02": "Aoi", "03": "Mina", "04": "Ren", "05": "Kai", "06": "Sora", "07": "Yuzu", "08": "Aki"}
+ATHLETES = {
+  "02": "Aoi",
+  "03": "Mina",
+  "04": "Ren",
+  "05": "Kai",
+  "06": "Sora",
+  "07": "Yuzu",
+  "08": "Aki",
+}
 
 
 def build(number):
@@ -34,7 +42,7 @@ def build(number):
   pattern = kit if number == "02" else kit.uniform
   if number != "02":
     pattern.label(body)
-  finish(body, arm, plan.frame, pattern, plan.tailor)
+  finish(body, arm, plan.frame, pattern, plan.tailor, kit.jacket)
   crown.hair(arm, plan.frame)
   strides.record(arm)
   OUTPUT.mkdir(exist_ok=True, parents=True)

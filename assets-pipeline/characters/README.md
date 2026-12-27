@@ -76,6 +76,10 @@ blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/chara
 
 [fringe.py](01/fringe.py)의 앞머리·옆머리·긴 묶음, [hair_bind.py](01/hair_bind.py)의 네 구간과 두 리본은 같은 Head 아래 변형된다. [kit.svg](01/kit.svg)에서 앞뒤 패널, 번호, 소매와 종아리 압박 밴드를 수정한다.
 
+[S49](../../docs/review/S49.md)의 [겉옷](outfit.py)은 01의 [재단](01/tailoring.py)과 경쟁 선수의 각 kit.py에서 지정한다. `fold`로 옷깃·어깨, `cuff`로 접힌 소매, `clasp`로 고정구를 그린다. `vent`는 몸통 뒤 솔기의 양 끝과 옷단 끝점들의 가로 위치·처짐·뒤로 나온 길이(cm)를 받는다. 양쪽 안감·겉감과 테두리까지 한 판으로 닫는다. 01의 kit.svg와 각 jersey.svg의 인쇄를 바꾸면 같은 이름과 원래 크기의 PNG를 함께 갱신한다.
+
+Blender에서 `Figure`, `Yoke`, `Flaps`의 `Breath`를 함께 올리면 흉곽과 봉제선이 같이 움직인다. 접힌 부분은 저지에서 맞닿은 삼각형의 가중치와 들숨 변형을 따른다. 자유단은 왼쪽·오른쪽의 `HemL/R`에서 `EdgeL/R`로 이어진다. [게임의 옷단](../../src/view/athlete-hem.ts)은 [머리](../../src/view/athlete-hair.ts)와 같은 시각·바람막이를 쓰고 선수마다 복원 속도와 휘는 시점이 다르다. 해당 네 뼈는 신발 파일에 넣지 않는다.
+
 [shoes.blend](footwear/shoes.blend)는 별도 선수 없이 열어 신발만 편집하는 파일이다. Blender의 Outliner에서 보이는 템포를 끄고 다른 쌍의 눈 아이콘을 켠다. 공통 길이·볼·발바닥의 판과 고무는 [sole.py](footwear/sole.py), 갑피·발등끈은 [footwear.py](footwear/footwear.py), 좌우 반사와 스키닝은 [last.py](footwear/last.py)에 있다. sign0~3은 카본·트레일·하이드로·템포의 갑피 인쇄다. 네 SVG를 같은 이름·고유 크기의 PNG로 그린 뒤 다음 명령으로 원본과 게임용 신발을 함께 재생성한다.
 
 ```sh

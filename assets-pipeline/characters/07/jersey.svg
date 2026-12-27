@@ -40,4 +40,10 @@
 <use href="#arms" x="640" y="640"/>
 <use href="#socks" x="1280" y="512"/>
 <use href="#socks" x="1664" y="512"/>
+<!-- Braided double binding and warm, rounded turned-up edges. -->
+<path fill="#6b2c19" d="M92 371Q221 394 320 463Q422 395 549 371V459Q392 469 320 518Q231 460 92 459Z"/>
+<path stroke="#fff0c9" fill="none" stroke-width="16" d="M117 378Q223 392 320 461Q424 391 523 378M771 391Q883 366 963 426Q1048 363 1142 399"/>
+<path stroke="#f98222" fill="none" stroke-width="9" d="M109 428Q242 439 320 494Q393 445 531 428"/>
+<path fill="#149884" d="M293 455L318 442 344 455 343 478 318 495 293 478Z"/>
+<path fill="none" stroke="#ffdda6" stroke-width="14" d="M1280 387Q1364 481 1482 406Q1615 488 1702 415Q1795 478 1894 406Q1954 455 2048 393"/>
 </svg>

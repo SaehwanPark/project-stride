@@ -15,18 +15,20 @@ const flexions = [
 // Drive them from the actual bend after the last pose adjustment.
 export const createMuscleKeys = (root: THREE.Group, model: AthleteModel) => {
   const shapes = new Map<string, Array<(weight: number) => void>>();
-  root.getObjectByName('Figure')?.traverse((part) => {
-    if (!(part instanceof THREE.SkinnedMesh)) return;
-    const weights = part.morphTargetInfluences;
-    if (!weights) return;
-    for (const [name, i] of Object.entries(part.morphTargetDictionary ?? {})) {
-      const channels = shapes.get(name) ?? [];
-      channels.push((weight) => {
-        weights[i] = weight;
-      });
-      shapes.set(name, channels);
-    }
-  });
+  for (const panel of ['Figure', 'Yoke', 'Flaps']) {
+    root.getObjectByName(panel)?.traverse((part) => {
+      if (!(part instanceof THREE.SkinnedMesh)) return;
+      const weights = part.morphTargetInfluences;
+      if (!weights) return;
+      for (const [name, i] of Object.entries(part.morphTargetDictionary ?? {})) {
+        const channels = shapes.get(name) ?? [];
+        channels.push((weight) => {
+          weights[i] = weight;
+        });
+        shapes.set(name, channels);
+      }
+    });
+  }
   const cues: Array<{
     joint: THREE.Object3D;
     rest: THREE.Quaternion;
