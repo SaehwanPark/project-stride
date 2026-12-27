@@ -4,7 +4,17 @@ from fit import Frame
 from model import smooth
 
 frame = Frame(
-  knee=50.24, hip=90.92, shoulder=130.85, neck=141.02, reach=-0.78, elbow=104.83, wrist=79.81
+  knee=50.97,
+  hip=90.92,
+  shoulder=130.85,
+  neck=141.02,
+  reach=-1.14,
+  elbow=103.92,
+  wrist=78.75,
+  slope=1.68,
+  setback=0.43,
+  ribs=-0.031,
+  pelvis=0.031,
 )
 
 

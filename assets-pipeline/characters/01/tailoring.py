@@ -18,8 +18,10 @@ class Body(Surface):
     for i in range(first, len(self.faces)):
       self.zones[i] = zone
 
-  def finish(self, arm):
+  def finish(self, arm, plan):
     relief(self)
+    flat = self.points.copy()
+    plan.frame.fit(self, plan.tailor)
     obj = self.build(arm)
     data = obj.data
     data.materials[0].name = "Skin"
@@ -39,9 +41,9 @@ class Body(Surface):
         continue
       poly.material_index = 1
       offset = 0.62 if zone == "Lycra" else 1.3 if zone in ["Grip", "Tape"] else 0
-      front = 1 if sum(self.points[i].z + offset for i in poly.vertices) > 0 else -1
+      front = 1 if sum(flat[i].z + offset for i in poly.vertices) > 0 else -1
       for k in poly.loop_indices:
-        point = self.points[data.loops[k].vertex_index]
+        point = flat[data.loops[k].vertex_index]
         u, v = cut(zone, point, front)
         uv[k].uv = (u / 1440, 1 - v / 480)
     return obj
