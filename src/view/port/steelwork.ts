@@ -35,6 +35,17 @@ export const steelwork = () => {
   }
   const tube = (a: THREE.Vector3, b: THREE.Vector3, w: number, tint: number, lit = false) =>
     segment(a, b, w, tint, lit, true);
+  function box(
+    center: THREE.Vector3,
+    w: number,
+    h: number,
+    d: number,
+    tint: number,
+    light = false,
+  ) {
+    const batch = light ? lit : stone;
+    batch.push({ matrix: new THREE.Matrix4().makeScale(w, h, d).setPosition(center), tint });
+  }
   const install = (root: THREE.Group, name: string, shadow = false) => {
     const dark = new THREE.MeshLambertMaterial({ emissive: 0x1e1022 });
     const glint = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.82, 1.53, 1.32) });
@@ -58,5 +69,5 @@ export const steelwork = () => {
       root.add(mesh);
     }
   };
-  return { beam: segment, tube, install };
+  return { beam: segment, tube, box, install };
 };
