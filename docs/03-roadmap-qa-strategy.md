@@ -121,6 +121,20 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 | [S42 · #109 탈진 회복과 ZONE 재입력](https://github.com/SaehwanPark/project-stride/issues/109) | S31, S39, S40, S41 | V6 | [해안 탈진 중 입력과 회복 직후 해제·발동](review/S42.md) |
 | [S43 · #115 한이솔의 부드러운 눈매와 한 호흡](https://github.com/SaehwanPark/project-stride/issues/115) | S26, S28, S31, S37 | V2, V4 | [해안 소개와 단독 결승에서 본 시선과 입술 접촉](review/S43.md) |
 
+## 10차 · 여덟 선수 아트 개선 계획
+
+[전문가 의견](review/expert-feedback-10.md)과 [선수별 제작 방향 및 공통 인수 조건](review/cast-art-10.md)을 따른다. 아래는 미구현 백로그다. 이슈 제목의 P0–P2는 이번 작업 내 우선순위다.
+
+| 슬라이스 | 직접 선행 | 명세 |
+|---|---|---|
+| [S44 · #120 조명 속에서 살아나는 얼굴과 전신 윤곽](https://github.com/SaehwanPark/project-stride/issues/120) | S34, S43 | V2 |
+| [S45 · #121 눈매와 홍채로 구별되는 여덟 얼굴](https://github.com/SaehwanPark/project-stride/issues/121) | S44 | V2 |
+| [S46 · #122 추격의 호흡부터 결승의 감정까지](https://github.com/SaehwanPark/project-stride/issues/122) | S45 | V4 |
+| [S47 · #123 첫 발과 팔치기에서 유연한 관절과 손](https://github.com/SaehwanPark/project-stride/issues/123) | S44 | V2·V3 |
+| [S48 · #124 주법마다 다른 반발과 결승 뒤 이완](https://github.com/SaehwanPark/project-stride/issues/124) | S46, S47 | V3·V4 |
+| [S49 · #125 머리부터 옷단까지 이어지는 경기복과 바람](https://github.com/SaehwanPark/project-stride/issues/125) | S48 | V2·V4 |
+| [S50 · #126 밀집 추월과 중계에서도 이어지는 개인차](https://github.com/SaehwanPark/project-stride/issues/126) | S49 | V1·V2·V3·V4·V6 |
+
 ## 검증 계층
 
 문서·스킬만 바뀌면 링크와 참조 정합성만 검토한다. 테스트·CI는 실행하지 않는다. 코드 변경 시 `pnpm typecheck && pnpm lint && pnpm test && pnpm build`를 실행하고 아래에서 영향받는 계층의 증거를 더한다.
