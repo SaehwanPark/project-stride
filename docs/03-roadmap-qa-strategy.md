@@ -1,6 +1,6 @@
 # 구현 순서와 품질 승인
 
-v0.14.3에서 출발해 v0.42.0까지 35개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
+v0.14.3에서 출발해 v0.43.0까지 36개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
 **P9 제작 완료** · [S35 · #80](https://github.com/SaehwanPark/project-stride/issues/80)에서 [해안 신사](review/s35/coast-tour.mp4)와 [노을항](review/s35/harbor-tour.mp4)의 8인 주행을 확인했다. [일반 레이스 비교와 남은 반례](review/S35.md#p9-통합-판정)는 제작 중 AI 자체 판정이다.
 
@@ -107,6 +107,12 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 |---|---|---|---|
 | [S34 · #79 03~08번까지 전용 외형과 달리기 개성 확장](https://github.com/SaehwanPark/project-stride/issues/79) | S33 | V2 V3 V4 | [3방향 24회 식별표, 밀집 출발과 양 코스의 고무 접지·교차, 실시간 추월](review/S34.md) |
 | [S35 · #80 두 대회에서 선수 중심의 조명·노면·중계 완성](https://github.com/SaehwanPark/project-stride/issues/80) | S34 | V1 V2 V5 V6 | [두 코스의 8인 영상·비교표, 분기·순위·PB·결과 복귀와 남은 반례](review/S35.md) |
+
+## 일반 레이스 비교감사 후속
+
+| 슬라이스 | 직접 선행 | 명세 | 완료 증거 |
+|---|---|---|---|
+| [S36 · #94 연속 추월 전후 순위와 재역전 상대](https://github.com/SaehwanPark/project-stride/issues/94) | S33, S35 | V6 | [해안 5위 → 1위와 04번의 재역전](review/S36.md) |
 
 ## 검증 계층
 
