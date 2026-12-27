@@ -1,38 +1,66 @@
-# Upgraded spectator grandstand with roof support pillars & fascia trim
-_tier1 = box(14.0, 6.2, 0.9, z0=0)
-_tier2 = box(14.0, 4.9, 0.9, z0=0.88) | move(0, 0.65, 0)
-_tier3 = box(14.0, 3.6, 0.9, z0=1.76) | move(0, 1.3, 0)
-_tier4 = box(14.0, 2.3, 0.9, z0=2.64) | move(0, 1.95, 0)
-_back_wall = box(14.0, 0.48, 5.5, z0=0) | move(0, 2.86, 0)
-_side_l = box(0.42, 6.2, 4.2, z0=0) | move(-6.8, 0, 0)
-_side_r = box(0.42, 6.2, 4.2, z0=0) | move(6.8, 0, 0)
-_roof_post = box(0.32, 0.32, 5.6, z0=0)
+# The front of the stands faces -Y (local +Z in the game).
+# Two banks leave a central staircase, four risers per standing row.
+_p = [-1, 1]
+_row = range(4)
+def _depth(i) = -2.48 + 1.25*i
+def _level(i) = 1.22 + 0.75*i
 
-_back_fin = box(0.38, 1.0, 5.5, z0=0)
+quay = join(
+  box(14.36,6.82,0.39,z0=-0.06) | bevel(vertical,0.12),
+  box(14.12,6.54,0.72,z0=0.25),
+  box(14.25,6.73,0.23,z0=0.89),
+  box(14.15,1.05,2.59,at=(0,2.65,2.21)),
+  box(1.186,4.164,0.157,at=(0,-1.12,1.015)))
+  | mat(color=(0.13,0.20,0.32),metallic=0.08,roughness=0.66)
 
-stand_tiers = _tier1
-  | add(_tier2)
-  | add(_tier3)
-  | add(_tier4)
-  | add(_back_wall)
-  | add(_back_fin, at=(-5.2, 3.2, 0))
-  | add(_back_fin, at=(0, 3.2, 0))
-  | add(_back_fin, at=(5.2, 3.2, 0))
-  | add(_side_l)
-  | add(_side_r)
-  | add(_roof_post, at=(-6.7, -2.6, 0))
-  | add(_roof_post, at=(0, -2.6, 0))
-  | add(_roof_post, at=(6.7, -2.6, 0))
-  | mat(color=(0.86, 0.89, 0.93), metallic=0.05, roughness=0.72)
+bank = join([box(6.34,1.275,0.83,at=(sign*3.746,_depth(i),_level(i)-0.415)) for i in _row for sign in _p],
+  [box(6.23,1.18,_level(i)-0.6,z0=0.56,at=(sign*3.746,_depth(i),0)) for i in _row for sign in _p],
+  [box(1.178,0.334,0.214+0.1875*i,z0=1.005,at=(0,-2.949+0.3125*i,0)) for i in range(13)],
+  box(1.17,1,0.768,z0=2.702,at=(0,1.727,0)))
+  | mat(color=(0.25,0.35,0.46),roughness=0.82)
 
-_rib = box(0.42, 7.1, 0.36, z0=5.56)
-stand_canopy = box(14.8, 6.9, 0.38, z0=5.38)
-  | add(box(14.8, 0.45, 0.68, z0=5.12) | move(0, -3.22, 0))
-  | add(_rib, at=(-6.6, 0, 0))
-  | add(_rib, at=(-2.2, 0, 0))
-  | add(_rib, at=(2.2, 0, 0))
-  | add(_rib, at=(6.6, 0, 0))
-  | mat(color=(0.08, 0.56, 0.86), metallic=0.12, roughness=0.45)
+steps = join([box(1.128,0.066,0.033,at=(0,-3.082+0.3125*i,1.219+0.1875*i)) for i in range(13)],
+  [box(6.301,0.115,0.084,at=(sign*3.746,_depth(i)-0.644,_level(i)-0.04)) for i in _row for sign in _p],
+  box(14.29,0.128,0.162,at=(0,-3.348,0.862)))
+  | mat(color=(0.92,0.73,0.4),metallic=0.22,roughness=0.53)
 
-stand_trim = box(14.84, 0.52, 0.16, z0=5.68) | move(0, -3.22, 0)
-  | mat(color=(0.98, 0.82, 0.18), metallic=0.2, roughness=0.42)
+parapet = join([box(0.128,1.268,1.52,z0=_level(i)-0.61,at=(6.961*s,_depth(i),0)) for i in _row for s in _p],
+  [box(6.51,0.15,1.147,z0=0.986,at=(3.759*s,-3.149,0)) for s in _p])
+  | mat(color=(0.12,0.29,0.44),metallic=0.09,roughness=0.64)
+
+handrails = join([tube([(s*0.577,-2.944,1.084),(s*0.577,-2.944,2.089),(s*0.577,0.806,4.339),(s*0.577,0.806,3.392)],0.046) for s in _p],
+  [cyl(0.037,1.021,z0=_level(i)-0.09,at=(s*0.577,-2.944+1.25*i,0),segs=8) for s in _p for i in [1,2]],
+  [box(6.607,0.218,0.071,at=(3.765*s,-3.151,2.148)) for s in _p],
+  [box(0.216,1.274,0.069,at=(6.952*s,_depth(i),_level(i)+0.911)) for s in _p for i in _row])
+  | mat(color=(0.84,0.89,0.93),metallic=0.35,roughness=0.42)
+
+# Curved canvas roof and its lower stiffeners. Sparse ties leave the sightline open.
+def _arc(x,y) = 5.803 + 0.028*(1.73-y)**2 + 0.24*(1-cos(0.845*x))
+def _end(x) = -3.36+0.266*cos(0.845*x)
+def _cloth(a,b,w,dz) = sheet(rows=[[(x,y,_arc(x,y)+dz) for y in linspace(_end(x),3.624,9)] for x in linspace(a,b,27)],t=w)
+sail = _cloth(-7.447,7.447,0.17,0)
+  | mat(color=(0.9,0.89,0.81),roughness=0.72)
+
+awning = sheet(rows=[[(x,_end(x),_arc(x,_end(x))+z) for z in [-0.415,0.122]] for x in linspace(-7.44,7.44,33)],t=0.147)
+  | mat(color=(0.039,0.33,0.52),metallic=0.19,roughness=0.4)
+
+def _purlin(x) = tube([(x,y,_arc(x,y)-0.029) for y in linspace(_end(x)+0.01,3.662,10)],r=0.131)
+_x = [-7.311,-5.571,-3.71,-1.859,0,1.859,3.71,5.571,7.311]
+rigging = join([_purlin(x) for x in _x],
+  [tube([(x,2.93,0.271),(x,2.93,_arc(x,2.93)+0.842)],0.14) for x in _x],
+  [tube([(x,2.93,3.212),(x,0.728,_arc(x,0.728))],0.12) for x in _x],
+  [box(14.08,0.229,0.226,at=(0,2.967,z)) for z in [3.53,5.29]],
+  [box(0.732,0.867,3.43,at=(6.965*s,2.873,1.874)) for s in _p])
+  | mat(color=(0.094,0.208,0.36),metallic=0.26,roughness=0.48)
+flying_ties = join([tube([(x,3.463,3.344),(x,2.93,_arc(x,2.93)+0.764),(x,-2.832,_arc(x,-2.832))],0.044) for x in _x],
+  [tube([(7.157*s,-3.11,0.18),(7.309*s,0.637,_arc(7.309,0.637))],0.128) for s in _p],
+  [tube([(7.19*s,-3.067,0.21),(7.32*s,-2.928,_arc(7.32,-2.928))],0.101) for s in _p])
+  | mat(color=(0.81,0.37,0.165),metallic=0.34,roughness=0.4)
+
+glass = join([box(1.892,0.073,1.792,at=(i*1.865,2.92,4.455)) for i in [-3,-2,-1,0,1,2,3]],
+  [box(0.058,0.624,2.151,at=(s*7.346,2.701,1.634)) for s in _p])
+  | mat(color=(0.058,0.245,0.314),metallic=0.15,roughness=0.36)
+stand_lights = join(tube([(x,_end(x)-0.053,_arc(x,_end(x))-0.307) for x in linspace(-7.44,7.44,55)],0.053),
+  [box(0.812,0.41,0.179,at=(x,-1.625,_arc(x,-1.625)-0.067)) for x in _x],
+  [box(0.107,0.388,1.71,at=(7.304*s,2.296,2.053)) for s in _p])
+  | mat(color=(1,0.87,0.557),roughness=0.33)

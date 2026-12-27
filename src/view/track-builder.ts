@@ -3,6 +3,8 @@ import { includeInBay, SEA_LEVEL } from './bay-reflection';
 import { plantGardens } from './court-gardens';
 import { colonnade } from './colonnade';
 import { buildHarbor } from './harbor';
+import { cheering } from './arena/cheering';
+import { grandstand } from './arena/stand';
 import { createScoreboard } from './scoreboard';
 import { metersLeft } from './race-calls';
 import type { WorldSnapshot } from '@shared/index';
@@ -38,75 +40,6 @@ const configureCanvasTex = (canvas: HTMLCanvasElement, repeatY = true): THREE.Ca
   tex.anisotropy = 8;
   return tex;
 };
-
-/** Smooth linear anime foliage shader: sunlit crown crests -> rich cool shadow undersides! */
-const FOLIAGE_VERT = /* glsl */ `
-  varying vec3 vNormal;
-  varying vec3 vLocalPos;
-  varying vec3 vWorldPos;
-  void main() {
-    vLocalPos = position;
-    vNormal = normalize(mat3(modelMatrix) * normal);
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldPos = wp.xyz;
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`;
-
-const FOLIAGE_FRAG = /* glsl */ `
-  uniform vec3 uLitColor;
-  uniform vec3 uMidColor;
-  uniform vec3 uShadeColor;
-  uniform vec3 uSunDir;
-  varying vec3 vNormal;
-  varying vec3 vLocalPos;
-  varying vec3 vWorldPos;
-
-  vec3 toLin(vec3 srgb) {
-    return pow(max(srgb, vec3(0.0)), vec3(2.2));
-  }
-
-  void main() {
-    // Transfer smooth spherical crown normal outward from center for painterly Ghibli/Cygames volume!
-    vec3 sphereN = normalize(vLocalPos + vec3(0.0, 0.25, 0.0));
-    vec3 N = normalize(mix(normalize(vNormal), sphereN, 0.78));
-    vec3 L = normalize(uSunDir);
-    vec3 V = normalize(cameraPosition - vWorldPos);
-
-    float ndl = dot(N, L) * 0.5 + 0.5;
-    float crownTop = smoothstep(-0.65, 0.85, sphereN.y);
-    float lightBand = ndl * 0.62 + crownTop * 0.38;
-
-    // Subtle painterly leaf-cluster breakup pattern
-    float dapple = sin(vWorldPos.x * 1.45) * cos(vWorldPos.z * 1.35) * 0.06;
-    float v = lightBand + dapple;
-
-    vec3 col = mix(uShadeColor, uMidColor, smoothstep(0.32, 0.52, v));
-    col = mix(col, uLitColor, smoothstep(0.58, 0.78, v));
-
-    // Soft sunlit backlit edge glow on foliage silhouette
-    float rim = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 3.0) * smoothstep(0.2, 0.9, crownTop);
-    col += uLitColor * rim * 0.22;
-
-    gl_FragColor = vec4(col, 1.0);
-  }
-`;
-
-const createFoliageMaterial = (
-  litHex: number,
-  midHex: number,
-  shadeHex: number,
-): THREE.ShaderMaterial =>
-  new THREE.ShaderMaterial({
-    vertexShader: FOLIAGE_VERT,
-    fragmentShader: FOLIAGE_FRAG,
-    uniforms: {
-      uLitColor: { value: new THREE.Color(litHex) },
-      uMidColor: { value: new THREE.Color(midHex) },
-      uShadeColor: { value: new THREE.Color(shadeHex) },
-      uSunDir: { value: new THREE.Vector3(0.48, 0.68, -0.55).normalize() },
-    },
-  });
 
 /** Draws shared crisp beveled racing curbs and edge lines on surface textures. */
 const drawCurbsAndLines = (
@@ -314,39 +247,6 @@ const createStartBannerTexture = (): THREE.CanvasTexture => {
   return configureCanvasTex(canvas, false);
 };
 
-const createGrandstandBannerTexture = (label: string, bgHex: string, accentHex: string): THREE.CanvasTexture => {
-  const w = 1024;
-  const h = 192;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = bgHex;
-  ctx.fillRect(0, 0, w, h);
-
-  // Diagonal racing stripes on edges
-  ctx.fillStyle = accentHex;
-  for (let s = 0; s < 3; s++) {
-    ctx.beginPath();
-    ctx.moveTo(s * 54, 0);
-    ctx.lineTo(s * 54 + 30, 0);
-    ctx.lineTo(s * 54 + 78, h);
-    ctx.lineTo(s * 54 + 48, h);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.fillRect(0, h - 18, w, 18);
-  ctx.fillRect(0, 0, w, 12);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'italic 900 72px system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(label, w * 0.54, h * 0.52);
-
-  return configureCanvasTex(canvas, false);
-};
-
 const buildTexturedTrackRibbons = (
   track: CompiledTrack,
   materials: Record<SurfaceType, THREE.Material>,
@@ -363,127 +263,6 @@ const buildTexturedTrackRibbons = (
       group.add(film);
     }
   }
-};
-
-/** Crowd and planting. */
-const buildFestivalDetails = (
-  track: CompiledTrack,
-  group: THREE.Group,
-): {
-  update: (elapsedSec: number, excitement: number) => void;
-} => {
-  const rng = createViewRng(2026);
-  // Animated cheering crowd silhouettes tucked inside every grandstand!
-  const crowdGeo = new THREE.CapsuleGeometry(0.18, 0.36, 4, 8);
-  const crowdMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const crowdPalette = [0x0ea5e9, 0xfacc15, 0xf43f5e, 0x22c55e, 0xa855f7, 0xfb923c, 0xffffff];
-  const standAnchors = track.props.filter((p) => p.kind === 'grandstand');
-  const perStand = 68;
-  const totalCrowd = standAnchors.length * perStand;
-  let crowdMesh: THREE.InstancedMesh | null = null;
-  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.158, 9, 7), crowdMat, totalCrowd);
-  const hands = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.065, 0.39, 3, 6), crowdMat, totalCrowd * 2);
-  const crowdBase: { x: number; y: number; z: number; yaw: number; phase: number }[] = [];
-
-  if (totalCrowd > 0) {
-    crowdMesh = new THREE.InstancedMesh(crowdGeo, crowdMat, totalCrowd);
-    const tmpCol = new THREE.Color();
-    let idx = 0;
-
-    for (const anchor of standAnchors) {
-      const s = sampleTrackAtNormalizedT(track, anchor.branchId, anchor.t);
-      const yaw = Math.atan2(s.forward.x, s.forward.z) + (anchor.yawOffset as number);
-      for (let k = 0; k < perStand; k++) {
-        const tier = k % 4;
-        const col = Math.floor(k / 4);
-        const cols = Math.ceil(perStand / 4);
-        // Keep spectators strictly inside the grandstand stepped seating tiers (local X = ±5.4, local Z = 1.6..-1.8)
-        const along = ((col / Math.max(1, cols - 1)) - 0.5) * 10.6 * anchor.scale;
-        const depthLocal = (1.55 - tier * 1.08) * anchor.scale;
-        const lx = along * Math.cos(yaw) + depthLocal * Math.sin(yaw);
-        const lz = -along * Math.sin(yaw) + depthLocal * Math.cos(yaw);
-        const cx = s.position.x + s.right.x * (anchor.lateralOffset as number) + lx;
-        const cy = s.position.y + s.right.y * anchor.lateralOffset + (1.34 + tier * 0.88) * anchor.scale;
-        const cz = s.position.z + s.right.z * (anchor.lateralOffset as number) + lz;
-        crowdBase.push({ x: cx, y: cy, z: cz, yaw, phase: rng() * Math.PI * 2 });
-        tmpCol.setHex(crowdPalette[Math.floor(rng() * crowdPalette.length)]!);
-        crowdMesh.setColorAt(idx, tmpCol);
-        heads.setColorAt(idx, tmpCol.setHex([0xf8c697, 0xc38a62, 0xffdbbd, 0x98523a][idx % 4]!));
-        hands.setColorAt(idx*2, tmpCol);
-        hands.setColorAt(idx*2 + 1, tmpCol);
-        idx += 1;
-      }
-    }
-    if (crowdMesh.instanceColor) crowdMesh.instanceColor.needsUpdate = true;
-    group.add(crowdMesh, heads, hands);
-  }
-
-  // Instanced lush 3D grass blade tufts lining turf track borders!
-  const tuftGeo = new THREE.ConeGeometry(0.18, 0.56, 4);
-  const tuftMat = createFoliageMaterial(0x7be45b, 0x229944, 0x104c2c);
-  const turfSamples = track.samples.filter((s) => s.surface === 'turf');
-  const tuftCount = turfSamples.length * 4;
-  if (tuftCount > 0) {
-    const tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, tuftCount);
-    const m = new THREE.Matrix4();
-    const p = new THREE.Vector3();
-    const q = new THREE.Quaternion();
-    const scl = new THREE.Vector3(1, 1, 1);
-    let idx = 0;
-    for (const s of turfSamples) {
-      const hw = (s.width as number) * 0.5;
-      for (const side of [-1, 1]) {
-        for (let k = 0; k < 2; k++) {
-          const off = hw + 0.35 + rng() * 0.65;
-          p.set(
-            s.position.x + s.right.x * side * off,
-            s.position.y + 0.2,
-            s.position.z + s.right.z * side * off,
-          );
-          q.setFromEuler(new THREE.Euler((rng() - 0.5) * 0.3, rng() * Math.PI, (rng() - 0.5) * 0.3));
-          scl.set(0.8 + rng() * 0.5, 0.7 + rng() * 0.8, 0.8 + rng() * 0.5);
-          m.compose(p, q, scl);
-          tufts.setMatrixAt(idx++, m);
-        }
-      }
-    }
-    tufts.instanceMatrix.needsUpdate = true;
-    group.add(tufts);
-  }
-
-  const scratchM = new THREE.Matrix4();
-  const scratchP = new THREE.Vector3();
-  const scratchQ = new THREE.Quaternion();
-  const up = new THREE.Vector3(0, 1, 0);
-  const scratchS = new THREE.Vector3(1, 1, 1);
-  const armAngle = new THREE.Euler();
-
-  return {
-    update(elapsedSec, excitement) {
-      if (crowdMesh && excitement >= 0) {
-        for (let i = 0; i < crowdBase.length; i++) {
-          const c = crowdBase[i]!;
-          const lift = Math.abs(Math.sin(elapsedSec * 4.5 + c.phase));
-          const hop = lift * (0.06 + 0.23 * excitement);
-          scratchP.set(c.x, c.y + hop, c.z);
-          scratchQ.setFromAxisAngle(up, c.yaw);
-          scratchM.compose(scratchP, scratchQ, scratchS);
-          crowdMesh.setMatrixAt(i, scratchM);
-          scratchP.y += 0.425;
-          heads.setMatrixAt(i, scratchM.compose(scratchP, scratchQ, scratchS));
-          for (const side of [-1, 1]) {
-            const angle = side * (2.45 - lift * 0.6 - excitement * 1.35);
-            const span = side * 0.14 + Math.sin(angle) * 0.18;
-            scratchP.set(c.x + Math.cos(c.yaw) * span, c.y + hop + 0.2 + Math.cos(angle) * 0.22, c.z - Math.sin(c.yaw) * span);
-            scratchQ.setFromEuler(armAngle.set(0, c.yaw, -angle, 'YXZ'));
-            hands.setMatrixAt(i * 2 + (side > 0 ? 1 : 0), scratchM.compose(scratchP, scratchQ, scratchS));
-          }
-        }
-        heads.instanceMatrix.needsUpdate = hands.instanceMatrix.needsUpdate = true;
-        crowdMesh.instanceMatrix.needsUpdate = true;
-      }
-    },
-  };
 };
 
 const createPropPlacementMatrix = (
@@ -573,17 +352,14 @@ export const buildTrackWorld = (
 
   const supports = addSupports(group, track);
   supports.piers(track.serviceRoad);
-  const festival = buildFestivalDetails(track, group);
+  let festival: ReturnType<typeof cheering> | undefined;
   guides(track, group);
   const markers = raceMarkers(track, group, rails);
   const propGroup = new THREE.Group();
   group.add(propGroup);
 
   const bannerTex = createStartBannerTexture();
-  const standBannerA = createGrandstandBannerTexture('STRIDE GRAND PRIX', '#025ea8', '#facc15');
-  const standBannerB = createGrandstandBannerTexture(
-    harbor ? 'SUNSET HARBOR CUP' : 'COASTAL SHRINE CUP', '#b91c1c', '#fde047',
-  );
+  const dress = grandstand(harbor);
   const board = createScoreboard();
   const jumbotronTex = board.texture;
   let loadedPropKinds = 0;
@@ -605,8 +381,10 @@ export const buildTrackWorld = (
     const templates = new Map<StadiumPropKind, THREE.Group>();
     const templateMaxY = new Map<StadiumPropKind, number>();
 
-    await Promise.all(
-      propKinds.map(async (kind) => {
+    const hasSeats = track.props.some(p => p.kind === 'grandstand');
+    const [fans] = await Promise.all([
+      hasSeats ? loader.loadAsync('/assets/characters/supporters.glb').catch(() => undefined) : undefined,
+      ...propKinds.map(async (kind) => {
         try {
           const gltf = await loader.loadAsync(`/assets/props/${kind}.glb`);
           gltf.scene.traverse((obj) => {
@@ -619,7 +397,10 @@ export const buildTrackWorld = (
                 if (m instanceof THREE.MeshStandardMaterial) {
                   m.metalness = Math.min(m.metalness, 0.25);
                   m.roughness = Math.max(m.roughness, 0.42);
-                  if (kind === 'lantern' && obj.name.includes('glow')) {
+                  if (kind === 'grandstand' && obj.name.includes('stand_lights')) {
+                    m.emissive.setHex(0xffd583);
+                    m.emissiveIntensity = harbor ? 1.34 : 0.47;
+                  } else if (kind === 'lantern' && obj.name.includes('glow')) {
                     m.emissive = new THREE.Color(0xffb703);
                     m.emissiveIntensity = 1.49;
                   } else if (kind === 'light_tower' && obj.name.includes('lamps')) {
@@ -638,12 +419,12 @@ export const buildTrackWorld = (
           // Graceful fallback
         }
       }),
-    );
+    ]);
 
     // A player can switch again before all GLBs arrive. Never install the stale scene.
     if (disposed) return;
+    if (fans) festival = cheering(harbor, fans.scene);
     colonnade(track, propGroup, templates.get('torii_gate'), templates.get('lantern'));
-    let standIdx = 0;
     for (const anchor of track.props) {
       if (anchor.kind === 'torii_gate' || anchor.kind === 'lantern') continue;
       const tpl = templates.get(anchor.kind);
@@ -703,67 +484,9 @@ export const buildTrackWorld = (
         }
       }
 
-      // Dress grandstand with bold sponsor fascia banners, architectural side stripes & VIP glass windows!
       if (anchor.kind === 'grandstand') {
-        const tex = standIdx % 2 === 0 ? standBannerA : standBannerB;
-        const accentHex = standIdx % 2 === 0 ? 0x0284c7 : 0xb91c1c;
-        standIdx += 1;
-        const baseX = sample.position.x + sample.right.x * (anchor.lateralOffset as number);
-        const baseY = sample.position.y;
-        const baseZ = sample.position.z + sample.right.z * (anchor.lateralOffset as number);
-
-        const fascia = new THREE.Mesh(
-          new THREE.PlaneGeometry(14.6 * anchor.scale, 1.6 * anchor.scale),
-          new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }),
-        );
-        fascia.position.set(baseX, baseY + 5.75 * anchor.scale, baseZ);
-        fascia.rotation.y = yaw;
-        fascia.translateZ(3.52 * anchor.scale);
-        propGroup.add(fascia);
-
-        // Architectural side stripes & dark-blue stadium glass windows on both grandstand flank walls
-        const sideStripeMat = createAnimeToonMaterial(accentHex);
-        const glassMat = new THREE.MeshBasicMaterial({ color: 0x1e3a5f });
-        for (const side of [-1, 1]) {
-          const stripe = new THREE.Mesh(
-            new THREE.PlaneGeometry(6.2 * anchor.scale, 0.72 * anchor.scale),
-            sideStripeMat,
-          );
-          stripe.position.set(baseX, baseY + 3.6 * anchor.scale, baseZ);
-          stripe.rotation.y = yaw + side * Math.PI * 0.5;
-          stripe.translateZ(7.08 * anchor.scale);
-          propGroup.add(stripe);
-
-          const win = new THREE.Mesh(
-            new THREE.PlaneGeometry(4.6 * anchor.scale, 1.1 * anchor.scale),
-            glassMat,
-          );
-          win.position.set(baseX, baseY + 2.35 * anchor.scale, baseZ);
-          win.rotation.y = yaw + side * Math.PI * 0.5;
-          win.translateZ(7.08 * anchor.scale);
-          propGroup.add(win);
-        }
-
-        // Vivid stepped seating row accent bands across front face of stadium tiers
-        for (let r = 0; r < 4; r++) {
-          const rowStrip = new THREE.Mesh(
-            new THREE.BoxGeometry(13.6 * anchor.scale, 0.28 * anchor.scale, 0.14 * anchor.scale),
-            createAnimeToonMaterial(r % 2 === 0 ? 0x0284c7 : 0x38bdf8),
-          );
-          rowStrip.position.set(baseX, baseY + (0.85 + r * 0.88) * anchor.scale, baseZ);
-          rowStrip.rotation.y = yaw;
-          rowStrip.translateZ((2.5 - r * 1.15) * anchor.scale);
-          propGroup.add(rowStrip);
-        }
-
-        // Ground coastal bay grandstands firmly with concrete pier foundations
-        const pierDeck = new THREE.Mesh(
-          new THREE.BoxGeometry(14.8 * anchor.scale, 12.1, 7.6 * anchor.scale),
-          createAnimeToonMaterial(0xdbe3ec),
-        );
-        pierDeck.position.set(baseX, baseY - 6.02, baseZ);
-        pierDeck.rotation.y = yaw;
-        propGroup.add(pierDeck);
+        dress(clone);
+        festival?.fill(clone, anchor.t * track.totalLength, Math.sign(anchor.lateralOffset));
       }
     }
 
@@ -772,25 +495,25 @@ export const buildTrackWorld = (
     const pierMat = createAnimeToonMaterial(0xdbe3ec);
     if (boardTpl) {
       const screenMat = new THREE.MeshBasicMaterial({ map: jumbotronTex, side: THREE.FrontSide });
-      const legPierGeo = new THREE.BoxGeometry(2.6, 12.1, 2.6);
+      const legPierGeo = new THREE.BoxGeometry(2.6, 21, 2.6);
       for (const [tPos, lat] of [
         [0.088, -21.5],
         [0.935, -21.5],
-        [0.994, 15.5],
+        [0.995, 14.72],
       ] as const) {
         const bs = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tPos);
         const bx = bs.position.x + bs.right.x * lat;
         const bz = bs.position.z + bs.right.z * lat;
         const yaw = Math.atan2(-bs.forward.x, -bs.forward.z) - Math.sign(lat) * 0.34;
         const holder = new THREE.Group();
-        holder.position.set(bx, bs.position.y, bz);
+        holder.position.set(bx, bs.position.y + (tPos > 0.99 ? 6.72 : 0), bz);
         holder.rotation.y = yaw;
         holder.scale.setScalar(0.92);
         holder.add(boardTpl.clone(true));
 
         for (const legX of [-4.6, 4.6]) {
           const pier = new THREE.Mesh(legPierGeo, pierMat);
-          pier.position.set(legX, -6.02, 0);
+          pier.position.set(legX, -10.47, 0);
           holder.add(pier);
         }
 
@@ -833,6 +556,7 @@ export const buildTrackWorld = (
 
     markers.install(templates.get('distance_pole'));
 
+    festival?.update(0, 0, 0);
     // The wheel drives its axle and cabin matrices directly after the course is frozen.
     batchScenery(group, foliage.clusterGeo);
     pattern?.finish();
@@ -866,7 +590,11 @@ export const buildTrackWorld = (
       pattern?.update(elapsedSec);
       const left = player ? metersLeft(race, player.progress01) : Infinity;
       const distant = player && player.progress01 > 0.18 && left > 280;
-      festival.update(elapsedSec, distant ? -1 : Math.max(0, 1 - left / 100));
+      if (!distant && player && !reducedMotion) {
+        festival?.update(elapsedSec, Math.max(0, 1 - left / 100), player.progress01 * track.totalLength);
+      } else if (reducedMotion) {
+        festival?.update(0, 0, 0);
+      }
     },
     dispose() {
       disposed = true;
