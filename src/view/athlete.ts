@@ -114,7 +114,7 @@ const dress = (
       part.frustumCulled = false;
       const material = part.material;
       if (material instanceof THREE.MeshStandardMaterial) {
-        part.material = paintAthlete(material, crownOffset, light);
+        part.material = paintAthlete(material, crownOffset, model, light);
         material.dispose();
       }
     });
