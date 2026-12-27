@@ -51,7 +51,7 @@ class Mask:
       + 0.13 * low * front,
     )
 
-  def paint(self, arm, frame, file, features, pigment, brow, lash, lower, spots, inhale):
+  def paint(self, arm, frame, file, features, mouth, pigment, brow, lash, lower, spots, inhale):
     skin, hair, liner, lip, bottom, tongue = pigment
 
     def marks(p, d):
@@ -92,5 +92,6 @@ class Mask:
       skin,
       (x, y),
       {"line": liner, "lip": lip, "rim": bottom, "inside": tongue},
+      mouth,
       hold,
     )

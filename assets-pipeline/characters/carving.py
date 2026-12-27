@@ -37,7 +37,7 @@ class Carving:
       z + self.bridge * bridge + 0.18 * jaw * front - 0.158 * eye + 0.127 * lip,
     )
 
-  def draw(self, arm, frame, file, features, skin, ink, brow, wing, extras, breath=1):
+  def draw(self, arm, frame, file, features, mouth, skin, ink, brow, wing, extras, breath=1):
     hair, lip, rim, inside = ink
 
     def marks(p, d):
@@ -74,5 +74,6 @@ class Carving:
       skin,
       (cx, cy),
       {"lip": lip, "rim": rim, "line": "1a1024", "inside": inside},
+      mouth,
       pose,
     )

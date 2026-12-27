@@ -1,8 +1,9 @@
 from features import Features
+from lips import Mouth
 from carving import Carving
 
 cut = Carving(
-  jaw=-0.093, chin=-0.48, bridge=0.31, tilt=0.059, depth=0.87, span=1.015, mouth=0.944, smile=-0.132
+  jaw=-0.093, chin=-0.48, bridge=0.31, tilt=0.059, depth=0.87, span=1.015, mouth=0.944, smile=-0.039
 )
 brow = [
   (1.43, 151.51, 0.113),
@@ -41,6 +42,7 @@ def paint(arm, frame):
     frame,
     __file__,
     features,
+    Mouth(1.07, 1.21, 1.01, 0.01, -0.08, 0.055, 1.01, "e27886"),
     "fedac2",
     ["3c122f", "99223d", "9b443d", "50112b"],
     brow,

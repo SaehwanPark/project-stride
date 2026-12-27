@@ -5,12 +5,10 @@ import type { Fatigue } from './athlete-fatigue';
 import type { Effort } from './athlete-effort';
 import * as THREE from 'three';
 import type { DraftMotion } from './athlete-draft';
-import type { AthleteFrame } from './athlete-cue';
+import { pulse, readBreath } from './athlete-breath';
+import type { AthleteFrame, AthleteModel } from './athlete-cue';
 
 const smooth = THREE.MathUtils.smoothstep;
-const pulse = (t: number, a: number, peak: number, end: number) =>
-  smooth(t, a, peak) * (1 - smooth(t, peak, end));
-
 const keys = ['Ease', 'Blink', 'Set', 'Inhale', 'Win', 'Drain', 'OpenLips', 'MouthDepth'] as const;
 type Key = (typeof keys)[number];
 
@@ -32,7 +30,8 @@ const blink = (time: number, grid: boolean, aoi: boolean, face?: FaceTiming) => 
       : pulse((time + 1.37) % 3.823, 2.56, 2.633, 2.758);
 };
 
-export const createExpression = (root: THREE.Group, aoi: boolean, face?: FaceTiming) => {
+export const createExpression = (root: THREE.Group, model: AthleteModel, face?: FaceTiming) => {
+  const aoi = model === 'Aoi';
   const channels: { key: Key; weights: number[]; index: number }[] = [];
   const gaze = new THREE.Vector2();
   const lid = { value: 0 };
@@ -60,13 +59,14 @@ export const createExpression = (root: THREE.Group, aoi: boolean, face?: FaceTim
     MouthDepth: 0,
   };
   return (
-    { runner, time, cue, mode, lean, finishDrive }: AthleteFrame,
+    frame: AthleteFrame,
     { look, breath, shelter, check }: DraftMotion,
     { sprint, burst, crush, hold, shout }: Effort,
     { drag, haze, air }: Fatigue,
     finish: FinishMotion,
     reply: Answer,
   ) => {
+    const { runner, time, cue, mode, lean, finishDrive } = frame;
     const grid = cue === 'grid';
     const idle = cue === 'idle';
     const effort = mode === 'last_spurt' || mode === 'zone';
@@ -107,21 +107,7 @@ export const createExpression = (root: THREE.Group, aoi: boolean, face?: FaceTim
     value.Inhale = THREE.MathUtils.lerp(value.Inhale, air, drag);
     gaze.y -= 0.058 * haze;
     value.Win = 0;
-    if (finish) {
-      const { reach, joy, loss, relief, air, look, lift } = finish;
-      value.Set = THREE.MathUtils.lerp(value.Set, open, reach) * (1 - relief);
-      value.Ease = open * relief * 0.45;
-      value.Drain = loss * open;
-      value.Win = joy;
-      value.Inhale = THREE.MathUtils.lerp(
-        THREE.MathUtils.lerp(value.Inhale, 0.94, reach),
-        air,
-        relief,
-      );
-      gaze.x += look;
-      gaze.y += lift;
-    }
-    if (aoi && !finish) {
+    if (aoi) {
       const inhale = grid
         ? pulse(time, 0.67, 1.18, 2.36)
         : idle
@@ -136,7 +122,7 @@ export const createExpression = (root: THREE.Group, aoi: boolean, face?: FaceTim
       gaze.x += grid ? 0.105 * sideLook : 0.013 * open;
       gaze.y -= 0.018;
     }
-    if (face && !finish) {
+    if (face) {
       const { check: mark, lookX, lookY, breathe: depth, focus, ease, exhale, mouth } = face;
       const warm = grid ? 1 - smooth(time, 2.12, 3.48) : idle ? 1 : 0;
       const airBeat = pulse((runner.breathCount + exhale) % 1, 0.064, 0.243, 0.718);
@@ -162,21 +148,45 @@ export const createExpression = (root: THREE.Group, aoi: boolean, face?: FaceTim
       value.Set = Math.min(open, open * focus * (1 - warm) * (1 - drag) * 0.64 + value.Set * 0.49);
       value.Ease = ease * open * warm;
     }
+    const action = readBreath(model, face, frame);
+    value.Set = Math.max(value.Set, open * action.focus * (1 - drag));
+    value.Ease *= 1 - action.focus;
+    const drive = Math.max(sprint, burst, hold, breath, finishDrive ? 1 : 0);
+    const strength = THREE.MathUtils.lerp(0.56 + 0.29 * value.Inhale, 1, drive);
+    let lips = grid ? action.lips : action.lips * strength * (1 - 0.38 * shelter);
+    lips = THREE.MathUtils.lerp(lips * (1 - crush), shout ? 1 : air, shout ? 1 : drag);
     if (reply && !finish) {
       gaze.x = THREE.MathUtils.clamp(gaze.x + reply.eyes, -0.104, 0.104);
       gaze.y += reply.raise;
-      value.Inhale = THREE.MathUtils.lerp(value.Inhale, reply.lips, reply.force);
+      // Brace with the mouth closed. The next backswing releases the breath.
+      lips = THREE.MathUtils.lerp(lips, smooth(reply.lips, 0.15, 0.98), reply.force);
+      value.Inhale = THREE.MathUtils.lerp(value.Inhale, 0.81, reply.resist * 0.7);
       value.Set = THREE.MathUtils.lerp(value.Set, open, reply.resist);
       value.Ease *= 1 - reply.force;
     }
-    // Only Iseol has these two keys. During the drive, reach raises the
-    // chest even between breaths. Let the lips meet on the runner's own beat.
-    value.OpenLips = grid
-      ? smooth(value.Inhale, 0.42, 0.91)
-      : finishDrive && finish
-        ? smooth(finish.air, 0.12, 0.94)
-        : smooth(value.Inhale, 0.16, 0.96);
-    value.MouthDepth = smooth(value.OpenLips, 0.46, 1);
+    if (finish) {
+      const { reach, joy, loss, relief, air, look, lift } = finish;
+      const relax = Math.max(relief, joy, loss);
+      value.Set = THREE.MathUtils.lerp(value.Set, open, reach) * (1 - relax);
+      value.Ease = open * relief * 0.45 * (1 - Math.max(joy, loss));
+      value.Drain = THREE.MathUtils.lerp(value.Drain, open * loss, relax);
+      // Keep the corners lifted through the blink at the end of the exhale.
+      value.Win = joy;
+      value.Inhale = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(value.Inhale, 0.94, reach),
+        air,
+        relief,
+      );
+      // A raised chest does not hold the jaw open. Let the winner finish
+      // breathing out before smiling, and keep the tired jaw slack.
+      const recovery = THREE.MathUtils.lerp(0.28 + 0.42 * action.lips, 0.98, air);
+      const smile = 1 - joy * smooth(runner.afterLineSec ?? 0, 1.12, 2.18);
+      lips = THREE.MathUtils.lerp(lips, recovery * smile, relief);
+      gaze.x += look;
+      gaze.y += lift;
+    }
+    value.OpenLips = THREE.MathUtils.clamp(lips, 0, 1);
+    value.MouthDepth = smooth(value.OpenLips, 0.54, 1);
     for (const binding of channels) binding.weights[binding.index] = value[binding.key];
     return value.Inhale;
   };
