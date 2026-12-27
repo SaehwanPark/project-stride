@@ -1,7 +1,14 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { castModels, type AthleteFrame, type AthleteModel } from './athlete-cue';
+import {
+  castModels,
+  playerSlot,
+  type CastSlot,
+  type AthleteFrame,
+  type AthleteModel,
+} from './athlete-cue';
 import { createBody } from './athlete-body';
+import { createRebound } from './athlete-rebound';
 import { createFinishMotion } from './athlete-finish';
 import { createHandSwing } from './athlete-hand';
 import { createFatigue } from './athlete-fatigue';
@@ -16,7 +23,7 @@ import { createMuscleKeys } from './athlete-muscle';
 import { createProbe } from './athlete-probe';
 import { createHair } from './athlete-hair';
 import { createHem } from './athlete-hem';
-import { createExpression } from './athlete-expression';
+import { createExpression, expressionKeys } from './athlete-expression';
 import { shoeModels } from './shoes';
 import { paintAthlete } from './athlete-paint';
 import { createFigureLight, FIGURE_LAYER, type FigureLight } from './figure-light';
@@ -102,7 +109,7 @@ const dress = (
     const mixer = new THREE.AnimationMixer(root);
     const sample = createStride(root, mixer, glb.animations);
     const head = root.getObjectByName('Head');
-    if (!shoes || !sample || !head || root.getObjectByName('Pelvis')?.parent?.name !== model) {
+    if (!shoes || !sample || !head) {
       release(root);
       return null;
     }
@@ -126,6 +133,7 @@ const dress = (
     const hair = createHair(root, model);
     const hem = createHem(root, model);
     const body = createBody(root);
+    const rebound = createRebound(body, model);
     const corner = createCorner(body);
     const draft = createDraft(root, body);
     const answer = createAnswer(body, rhythm?.pass);
@@ -147,6 +155,7 @@ const dress = (
           if (current) current.visible = true;
         }
         const fade = sample(frame);
+        rebound(frame);
         corner(frame);
         const wind = draft(frame);
         const reply = answer(frame);
@@ -172,7 +181,35 @@ const dress = (
   }
 };
 
-const numbers = castModels.map((_, i) => String(i + 1).padStart(2, '0'));
+// A cached GLB can parse successfully and still belong to an earlier rig.
+// Check the slot before mounting shoes or creating the personal-best copy.
+const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
+  if (scene.getObjectByName('Pelvis')?.parent?.name !== model) return false;
+  const joints = ['Head', 'Tail3', 'BowL', 'BowR', 'HemL', 'HemR', 'EdgeL', 'EdgeR'];
+  if (!joints.every((name) => scene.getObjectByName(name) instanceof THREE.Bone)) return false;
+  const layers = new Set(['Complexion', 'Eyes', 'InkPalate', 'Fringe', 'Suit', 'Yoke', 'Flaps']);
+  scene.traverse((part) => {
+    if (
+      !(part instanceof THREE.SkinnedMesh) ||
+      !(part.material instanceof THREE.MeshStandardMaterial)
+    )
+      return;
+    const { name, map } = part.material;
+    if ((name === 'Eyes' || name === 'Suit') && !map) return;
+    if (
+      name === 'Complexion' &&
+      !expressionKeys.every((k) => part.morphTargetDictionary?.[k] !== undefined)
+    )
+      return;
+    layers.delete(name);
+  });
+  return (
+    layers.size === 0 &&
+    ['Start', 'Piston', 'Drive', 'Sprint'].every((name) =>
+      animations.some((clip) => clip.name === name && clip.tracks.length),
+    )
+  );
+};
 
 export interface Cast {
   readonly light: FigureLight;
@@ -185,7 +222,8 @@ export interface Cast {
 export const loadCast = async (): Promise<Cast | null> => {
   const loader = new GLTFLoader();
   let personal: Promise<GLTF | null> = Promise.resolve(null);
-  const load = async (key: string) => {
+  const load = async (slot: CastSlot | 'shoes') => {
+    const key = slot === 'shoes' ? slot : slot.asset;
     const get = async (cache: RequestCache) => {
       const response = await fetch('/assets/characters/' + key + '.glb', {
         cache,
@@ -196,34 +234,39 @@ export const loadCast = async (): Promise<Cast | null> => {
       const bytes = await response.arrayBuffer();
       const path = '/assets/characters/';
       const glb = await loader.parseAsync(bytes, path);
+      if (slot !== 'shoes' && !matchesSlot(glb, slot)) {
+        release(glb.scene);
+        throw new Error('Runner does not match cast slot ' + slot.id);
+      }
       // Same source bytes, independent armature, action mixer and shoe palette.
-      if (key === '01') personal = loader.parseAsync(bytes, path).catch(() => null);
+      if (slot !== 'shoes' && slot.id === 'player')
+        personal = loader.parseAsync(bytes, path).catch(() => null);
       return glb;
     };
     // Retry only the damaged part. No late replacements during a race.
     return get('default').catch(() => get('reload'));
   };
-  const [library, ...runners] = await Promise.allSettled([load('shoes'), ...numbers.map(load)]);
+  const [library, runners] = await Promise.all([
+    load('shoes').catch(() => null),
+    Promise.allSettled(castModels.map(async (slot) => ({ slot, glb: await load(slot) }))),
+  ]);
   const previous = await personal;
-  if (library?.status !== 'fulfilled') {
+  if (!library) {
     if (previous) release(previous.scene);
-    for (const runner of runners) if (runner.status === 'fulfilled') release(runner.value.scene);
+    for (const runner of runners)
+      if (runner.status === 'fulfilled') release(runner.value.glb.scene);
     return null;
   }
   const cast = new Map<string, Athlete>();
   const light = createFigureLight();
-  runners.forEach((result, index) => {
-    if (result.status !== 'fulfilled') return;
-    const model = castModels[index];
-    if (!model) {
-      release(result.value.scene);
-      return;
-    }
-    const athlete = dress(result.value, library.value.scene, model, light);
-    if (athlete) cast.set(index ? 'rival_' + index : 'player', athlete);
-  });
-  const personalBest = previous && dress(previous, library.value.scene, castModels[0]);
-  release(library.value.scene);
+  for (const runner of runners) {
+    if (runner.status !== 'fulfilled') continue;
+    const { slot, glb } = runner.value;
+    const athlete = dress(glb, library.scene, slot.model, light);
+    if (athlete) cast.set(slot.id, athlete);
+  }
+  const personalBest = previous && dress(previous, library.scene, playerSlot.model);
+  release(library.scene);
   return {
     personalBest,
     light,

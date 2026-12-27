@@ -76,6 +76,8 @@ const fragmentShader = /* glsl */ `
   uniform vec3 binding;
   uniform vec3 clasp;
   uniform float cheeks;
+  uniform float nape;
+  uniform float piping;
   uniform vec4 sky;
   ${sunBeneathLeaves}
   ${colorUnderBlossom}
@@ -230,6 +232,7 @@ export const paintAthlete = (
       [channel]: 1,
       ...(light && channel !== 'DETAIL' ? { FORM_LIGHT: 1 } : {}),
       ...(name === 'Eyes' ? { IRIS: 1 } : {}),
+      ...(name === 'Flaps' ? { VENT: 1 } : {}),
       ...(source.map ? { PRINT: 1 } : {}),
     },
     uniforms: {
@@ -246,6 +249,8 @@ export const paintAthlete = (
       binding: { value: new THREE.Color(swatch.binding) },
       clasp: { value: new THREE.Color(swatch.clasp) },
       cheeks: { value: swatch.cheeks },
+      nape: { value: swatch.nape },
+      piping: { value: swatch.piping },
       pigment: { value: source.color.clone() },
       atlas: { value: source.map },
     },

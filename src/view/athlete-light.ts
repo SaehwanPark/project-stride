@@ -118,12 +118,23 @@ export const palette = /* glsl */ `
     vec3 stain=.135*ambience+min(hue,vec3(.61))*.976+.086*clasp;
     shade+=stain*(.758*flare+.166*tail*edge*lock);
     shade+=glimmer*(.057*ridge*fluid+.194*horizon*sunlit+.063*flare);
+    // Keep the reflection behind the jaw, even when a runner looks back.
+    float turnUnder=(1.-smoothstep(-.074,.012,vLocal.z))*(1.-smoothstep(1.384,1.51,vLocal.y));
+    shade+=mix(hue,clasp,.22)*nape*turnUnder*(.058+.109*horizon+.073*sunlit);
   #endif
   #ifdef GEAR
     shade=shade*(1.164+.157*key+.142*hem)+.127*base*(1.-key);
     shade+=mix(ambience,clasp,.33)*horizon*sunlit*.13;
     shade+=.059*cloth*(1.-key)*sqrt(base);
     shade+=glimmer*(.034*foil+hem*.062*sunlit);
+    #ifdef VENT
+      // glTF V runs from seam (1) to the lined tip (0).
+      float blur=min(.18,.5*fwidth(vUv.y));
+      float edge=1.-smoothstep(.068-blur,.18+blur,vUv.y);
+      float fold=smoothstep(.63,.96,vUv.y);
+      shade*=1.-piping*fold*.28;
+      shade+=piping*edge*(.061+.097*silhouette+.072*sunlit)*mix(sqrt(base),clasp,.31);
+    #endif
   #endif
   #ifdef SHOE
     shade+=base*.39+ambience*(.117*foil+.092*silhouette);

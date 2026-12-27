@@ -2,7 +2,7 @@
 
 ## 10차 제작 기준
 
-[9차 AI 감사](review/race-audit-09.md)의 표본 한계와 [사용자 제공 전문가 의견](review/expert-feedback-10.md)을 구분한다. S44–S50은 [8인 계획](review/cast-art-10.md)의 선수별 차이와 변경 구간만 판정한다.
+[9차 AI 감사](review/race-audit-09.md)의 표본 한계와 [사용자 제공 전문가 의견](review/expert-feedback-10.md)을 구분한다. S44–S50은 [8인 계획](review/cast-art-10.md)의 선수별 차이와 변경 구간만 판정했다. [통합 기록](review/S50.md)에 같은 카메라에서 색과 번호를 없앤 보조 화면, 실제 주행·중계와 식별 한계를 나눠 두었다.
 
 ## Pass Gate
 
