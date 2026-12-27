@@ -14,6 +14,7 @@
 ## [Unreleased]
 
 ### 문서와 작업 절차
+- [2차 전문가 의견](docs/review/expert-feedback-2.md)과 [한이솔 단독 재설계](docs/review/isol-rebuild.md)를 S52–S57 (#138–#143)으로 등록했다. 구현 전이며 런타임 버전을 유지한다.
 - [v0.57.0 일반 레이스 11차 감사](docs/review/race-audit-11.md)에 이솔과 아오이의 뒤팔 궤적 개선 과제 #134를 기록했다.
 - [10차 전문가 의견과 8인 제작 계획](docs/review/cast-art-10.md)을 S44–S50 (#120–#126)으로 등록했다. 기획 문서 등록 당시에는 버전을 유지했다. [실제 구현과 검수](docs/review/S50.md)는 v0.51.0–v0.57.0에 반영했다.
 - [v0.50.0 일반 레이스 9차 감사](docs/review/race-audit-09.md)에 한이솔의 우승·8위 감속과 결과 표정을 비교했다.
