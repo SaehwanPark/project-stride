@@ -9,7 +9,7 @@
 
 ![해안 신사 하이라이트에서 한이솔이 두 선수를 앞지르는 순간](docs/review/s35/breakaway.jpg)
 
-[한이솔 01 재설계 계획과 판정 기준](docs/review/isol-rebuild.md) · v0.58.0 이후 제작 예정
+[한이솔 01 재설계 계획과 판정 기준](docs/review/isol-rebuild.md) · [단계별 적용 현황](docs/review/isol-progress.md)
 
 ## 첫 경기에서 다음 대회까지
 

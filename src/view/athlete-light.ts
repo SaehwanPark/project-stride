@@ -1,3 +1,5 @@
+import { portrait } from './isol-light';
+
 // sky = forest cover, coast, backlight, harbor. Keep the face terminator in
 // head space and the ponytail sheen in bind space as the runner turns.
 export const palette = /* glsl */ `
@@ -21,7 +23,9 @@ export const palette = /* glsl */ `
   #ifdef DETAIL
     shade=base*(1.16+.055*sky.z);
   #endif
-  #ifdef FACE
+  #ifdef ISOL_FACE
+    ${portrait}
+  #elif defined(FACE)
     // Project a continuous cheek plane across eye/lip topology in bind space.
     vec2 p=(vLocal.xy-vec2(0.,1.49))/vec2(cheeks,.108);
     vec3 light=normalize(vKey);
@@ -91,7 +95,7 @@ export const palette = /* glsl */ `
   vec3 glimmer=mix(vec3(.897,.93,1.),vec3(1.52,.86,.52),sky.w);
   float foil=smoothstep(.915,.951,luster);
   float hem=1.-smoothstep(.043,.145,abs(vLocal.y-1.31));
-  #ifdef FACE
+  #if defined(FACE) && !defined(ISOL_FACE)
     shade+=vec3(.04,.043,.06)*depth;
     shade+=glimmer*(.075*silhouette+.087*foil);
   #endif
@@ -139,7 +143,7 @@ export const palette = /* glsl */ `
   #ifdef SHOE
     shade+=base*.39+ambience*(.117*foil+.092*silhouette);
   #endif
-  #ifndef DETAIL
+  #if !defined(DETAIL) && !defined(ISOL_FACE)
     shade+=ambience*horizon*.027+glimmer*sunlit*.116*horizon;
   #endif
   shade=mix(shade,ink,contour*(1.-.38*distanceFade));
