@@ -61,6 +61,10 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_cast.py -- 03
 ```
 
+## 여덟 얼굴과 눈
+
+[S45](../../docs/review/S45.md)의 [Features](features.py)는 cm 단위다. 01의 `iseol`, 02의 `model`, 미나·유즈·아키의 `Carving`, 렌·카이·소라의 `Mask`가 만든 각자의 눈과 턱에 새 곡선을 얹는다. 속눈썹과 눈꺼풀, 감긴 끝점을 같은 함수로 옮기고 바뀐 눈 중심에 홍채 UV를 맞춘다. 숫자 폴더의 `iris.svg`에서 색환·아래 반사와 광점을 수정한 뒤 1024×512로 동명 PNG를 렌더한다. 게임은 동공에 고정한 반사와 위 눈꺼풀에 고정한 그늘을 분리한다.
+
 ## 손가락
 
 01~08의 손은 [손가락 곡선](01/digits.py)에서 손목 뼈에 연결한다. `Figure`의 기본 자세에서 `GripL/R`은 엄지를 검지 바깥으로 감싸고 `FreeL/R`은 마디별로 길이를 유지하며 펼친다. 한쪽 손에는 한 번에 한 방향의 키만 더한다. 손 모양은 [현재 자세](../../src/view/athlete-muscle.ts)의 흉곽과 손목 간격, 출발 때의 [시선 시점과 손별 강도](../../src/view/athlete-rhythm.ts), 감속 때의 남은 힘으로 결정한다. 원본과 GLB를 갱신할 때는 위 각 번호의 빌드 명령을 쓴다.

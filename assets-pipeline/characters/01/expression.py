@@ -10,6 +10,8 @@ def shut(u):
 
 
 def trace(pen, first, color, ridge):
+  from face import lid
+
   for i in range(first, len(pen.points)):
     x, y, z = pen.points[i]
     s = abs(x)
@@ -25,12 +27,21 @@ def trace(pen, first, color, ridge):
       }
     elif color == "1a1024":
       choices = {
-        "Blink": shut(u) + 0.43 + 0.13 * (s - 7) - y,
+        "Blink": shut(u) + 0.249 + 0.13 * (s - 7) - y,
         "Set": -0.22 * (1.0 - u),
         "Ease": 0.05 * arch,
         "Drain": -0.51 * arch,
       }
-      choices["Blink"] += 0.73 * (y - 150.45 - 0.1 * (s - 7))
+      choices["Blink"] += 0.53 * (y - 150.45 - 0.1 * (s - 7))
+    elif color == "lower":
+      bottom, _ = lid(u)
+      choices = {
+        "Blink": shut(u) - bottom - 0.04,
+        "Set": 0.29 * arch,
+        "Ease": -0.08 * arch,
+        "Win": 0.28 * arch,
+        "Drain": 0.104 * arch,
+      }
     elif color == "b46852":
       choices = {
         "Blink": -0.66 - 0.79 * arch,
@@ -61,6 +72,10 @@ def act(mesh, rows, lid, ridge):
       start, top = lid(q)
       top = max(top, start + 0.092)
       blink = shut(q) - mix(start + 0.054, top, v) + v * 0.019
+      # Compress the upper ink with the fold. Moving both edges by the
+      # full iris height otherwise leaves a heavy bar on the shut eye.
+      if local > 10:
+        blink -= 0.34 * min(0.88, max(0, y - top)) * t
       for key, move in [
         ("Blink", blink),
         ("Ease", t * mix(-0.08, 0.23, v)),

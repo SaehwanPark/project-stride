@@ -31,7 +31,13 @@ class Mask:
     orbit = smooth(145.2, 147.38, y) * smooth(155.26, 151.1, y) * smooth(12, 8, u) * front
     return (
       x
-      * (1 + 0.083 * apple * self.cheeks + low * self.jaw + lips * self.bow + 0.034 * orbit * self.eye),
+      * (
+        1
+        + 0.083 * apple * self.cheeks
+        + low * self.jaw
+        + lips * self.bow
+        + 0.034 * orbit * self.eye
+      ),
       y
       - low * self.cheekbone
       + 0.3 * nose * self.nose
@@ -45,7 +51,7 @@ class Mask:
       + 0.13 * low * front,
     )
 
-  def paint(self, arm, frame, file, pigment, brow, lash, lower, spots, inhale):
+  def paint(self, arm, frame, file, features, pigment, brow, lash, lower, spots, inhale):
     skin, hair, liner, lip, bottom, tongue = pigment
 
     def marks(p, d):
@@ -56,8 +62,10 @@ class Mask:
 
       stroke(lash, liner, "1a1024")
       stroke(brow, hair, "21132a")
-      stroke([(1.73, 151.45, 0.009), (3.12, 151.91, 0.118), (4.64, 151.91, 0.029)], bottom, "b46852")
-      line(p, d, lower, bottom)
+      stroke(
+        [(1.73, 151.45, 0.009), (3.12, 151.91, 0.118), (4.64, 151.91, 0.029)], bottom, "b46852"
+      )
+      line(p, d, lower, bottom, lower=True)
       for x, y, w in spots:
         u = x + 0.14 * sin(x * 4) if d > 0 else x
         v = y + 0.13 * cos(2 * x) if d > 0 else y
@@ -73,11 +81,12 @@ class Mask:
       for v in pen.shapes["Ease"].values():
         v *= 0.68
 
-    x, y, _ = self.sculpt(4.07, 149.21, 11)
+    fitted = features.fit(self.sculpt)
+    x, y, _ = fitted(4.07, 149.21, 11)
     sculpt(
       arm,
       frame,
-      self.sculpt,
+      fitted,
       marks,
       Path(file).with_name("iris.png"),
       skin,

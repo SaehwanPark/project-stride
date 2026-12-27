@@ -17,6 +17,9 @@ const vertexShader = /* glsl */ `
   #include <morphtarget_pars_vertex>
   #include <color_pars_vertex>
   varying vec2 vUv;
+  #ifdef IRIS
+    varying float aperture;
+  #endif
   varying vec3 vLocal;
   varying vec3 vNormalWorld;
   varying vec3 vWorld;
@@ -43,6 +46,7 @@ const vertexShader = /* glsl */ `
     #ifdef IRIS
       // Eyelids change the aperture, never the size of the iris. The printed
       // sclera covers 10 by 4.83 cm in head space, in flipped glTF UVs.
+      aperture = uv.y;
       vUv += (transformed.xy - position.xy) / vec2(.10, -.0483) + gaze;
     #endif
     #include <skinning_vertex>
@@ -58,6 +62,9 @@ const fragmentShader = /* glsl */ `
   #include <common>
   #include <color_pars_fragment>
   varying vec2 vUv;
+  #ifdef IRIS
+    varying float aperture;
+  #endif
   varying vec3 vLocal;
   varying vec3 vNormalWorld;
   varying vec3 vWorld;
@@ -118,7 +125,16 @@ const fragmentShader = /* glsl */ `
       base *= texture2D(atlas, vUv).rgb;
     #endif
     #ifdef IRIS
-      base = mix(base, vec3(.011,.005,.018), smoothstep(.934,.992,lid));
+      // Keep the shadow on the upper lid as the pupil looks sideways.
+      // The lower reflection lives on the iris and closes with the aperture.
+      float openEye=1.-smoothstep(.48,.93,lid);
+      float penumbra=max(.052,fwidth(aperture));
+      float brim=smoothstep(.31-penumbra,.36+penumbra,aperture);
+      base*=mix(vec3(.681,.644,.828),vec3(1.),brim);
+      vec2 ring=(vUv-vec2(.5,.5))*vec2(6.2,2.58);
+      float arc=(1.-smoothstep(.64,1.,length(ring)))*smoothstep(.08,.46,ring.y);
+      base+=arc*openEye*(.15*base+.036*clasp);
+      base=mix(vec3(.011,.005,.018),base,smoothstep(.013,.46,openEye));
     #endif
     vec3 n = normalize(vNormalWorld);
     vec3 view = normalize(cameraPosition - vWorld);

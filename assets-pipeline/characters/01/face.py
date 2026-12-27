@@ -69,9 +69,9 @@ def skin(x, y):
 def lid(u):
   # Fold a little lid over the top of the iris, heavier on the outer corner.
   t = u * pi
-  arch = sin(t) ** 0.84
+  arch = sin(t) ** 0.66
   y = 148.67 + 0.95 * u
-  return y - 1.55 * arch, y + 1.52 * arch + 0.045 * sin(2 * t)
+  return y - 1.55 * sin(t) ** 0.61, y + 1.52 * arch + 0.045 * sin(2 * t)
 
 
 def panel():
@@ -103,16 +103,16 @@ def panel():
       (lambda u, v=i / 10: mix(lid(u)[0] + 0.054, max(lid(u)[0] + 0.092, lid(u)[1]), v), "iris")
     )
   grid.append(
-    (lambda u: max(lid(u)[0] + 0.13, lid(u)[1]) + 0.22 + 0.38 * u + 0.19 * sin(u * pi), "line")
+    (lambda u: max(lid(u)[0] + 0.13, lid(u)[1]) + 0.094 + 0.27 * u + 0.28 * sin(u * pi), "line")
   )
   grid.append(
-    (lambda u: max(lid(u)[0] + 0.18, lid(u)[1]) + 0.28 + 0.42 * u + 0.28 * sin(u * pi), "line")
+    (lambda u: max(lid(u)[0] + 0.18, lid(u)[1]) + 0.13 + 0.27 * u + 0.36 * sin(u * pi), "line")
   )
   for t in [0.12, 0.3, 0.59, 0.82, 1]:
     grid.append(
       (
         lambda u, w=t: mix(
-          max(lid(u)[0] + 0.18, lid(u)[1]) + 0.28 + 0.42 * u + 0.28 * sin(u * pi), 153.36, w
+          max(lid(u)[0] + 0.18, lid(u)[1]) + 0.13 + 0.27 * u + 0.36 * sin(u * pi), 153.36, w
         ),
         "skin",
       )
@@ -127,7 +127,13 @@ def form(mesh):
   # Horizontal panel shares every border vertex. Shader seams live only on loops.
   prev = None
   polygons = {}
-  palette = {"rim": "86403f", "line": "1a1024", "inside": "521e2c", "lip": "6c2c37", "tooth": "fff5e9"}
+  palette = {
+    "rim": "86403f",
+    "line": "1a1024",
+    "inside": "521e2c",
+    "lip": "6c2c37",
+    "tooth": "fff5e9",
+  }
   for height, part in panel():
     loop = []
     for j in range(132):
@@ -141,7 +147,11 @@ def form(mesh):
         x = (j / 48 - 1) * w
         f = ridge(x, h)
         if part == "iris":
-          f += 0.112 * sin(q * pi) * max(0, sin((h - lid(q)[0]) / max(0.1, lid(q)[1] - lid(q)[0]) * pi))
+          f += (
+            0.112
+            * sin(q * pi)
+            * max(0, sin((h - lid(q)[0]) / max(0.1, lid(q)[1] - lid(q)[0]) * pi))
+          )
         c = skin(x, h)
       else:
         angle = (j - 96) / 36 * pi
@@ -263,12 +273,13 @@ def details(pen, d):
     [
       (5.52, 150.96, 0.025),
       (6.48, 150.78, 0.241),
-      (7.18, 150.39, 0.367),
-      (7.83, 150.43, 0.17),
-      (8.27, 150.78, 0.012),
+      (7.18, 150.39, 0.423),
+      (7.78, 150.47, 0.158),
+      (8.2, 150.86, 0.009),
     ],
     dark,
   )
+  stroke([(6.22, 150.64, 0.115), (6.74, 150.85, 0.147), (6.91, 151.27, 0.008)], dark)
   stroke([(6.91, 149.71, 0.085), (7.48, 149.49, 0.15), (8.06, 149.78, 0.01)], dark)
   stroke([(2.11, 151.13, 0.009), (3.88, 151.81, 0.06), (5.87, 151.96, 0.01)], "b46852")
   stroke(
@@ -302,6 +313,7 @@ def iseol(x, y, z):
 
 def sculpt(arm):
   from expression import act
+  from features import Features
   from lips import sculpt_lips
   from portraiture import warp
 
@@ -313,8 +325,19 @@ def sculpt(arm):
     ear(ear_mesh, d)
     details(pen, d)
 
+  model = Features(
+    spacing=0.086,
+    tip=-0.26,
+    arch=0.054,
+    bowl=0.105,
+    cheek=0.28,
+    jaw=0.043,
+    chin=0.24,
+    bridge=-0.166,
+  ).fit(iseol)
+  cx, cy, _ = model(4.14, 149.16, 11)
   for part in (face, pen):
-    warp(part, iseol, (4.14, 149.10))
+    warp(part, model, (cx, cy))
   sculpt_lips(face, rows, polygons, palette)
   material(face.build(arm), polygons, palette)
   ear_mesh.build(arm)
