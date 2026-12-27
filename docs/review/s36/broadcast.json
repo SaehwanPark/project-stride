@@ -1,0 +1,425 @@
+{
+  "commit": "9ed8440",
+  "browser": "159.0.8154.113",
+  "width": 1280,
+  "height": 720,
+  "dpr": 1,
+  "webgl2": true,
+  "stereo": 2,
+  "input": "s24-runs.json win18",
+  "seed": 20261362,
+  "finishTick": 4035,
+  "result": 1,
+  "timeSec": 67.25,
+  "plan": [
+    {
+      "startTick": 1401,
+      "endTick": 1492,
+      "angle": "draft_track",
+      "reason": "바람막이",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "rivalId": "rival_1",
+      "lensStartTick": 1401
+    },
+    {
+      "startTick": 1492,
+      "endTick": 1517,
+      "angle": "draft_track",
+      "reason": "슬링샷",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "rivalId": "rival_1",
+      "lensStartTick": 1401
+    },
+    {
+      "startTick": 1517,
+      "endTick": 1590,
+      "angle": "side_track",
+      "reason": "슬링샷",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "rivalId": "rival_1",
+      "lensStartTick": 1517
+    },
+    {
+      "startTick": 1590,
+      "endTick": 1685,
+      "angle": "low_hero",
+      "reason": "ZONE",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "rivalId": "rival_1",
+      "lensStartTick": 1590
+    },
+    {
+      "startTick": 1685,
+      "endTick": 1757,
+      "angle": "side_track",
+      "reason": "질주",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "lensStartTick": 1685
+    },
+    {
+      "startTick": 1757,
+      "endTick": 1912,
+      "angle": "chase",
+      "reason": "대열",
+      "priority": 9,
+      "focusRunnerId": "player"
+    }
+  ],
+  "comparison": {
+    "X": [
+      {
+        "sec": -0.015,
+        "tick": 1515,
+        "label": "하이라이트 · 슬링샷 8위",
+        "shot": "draft_track",
+        "rank": 8
+      },
+      {
+        "sec": 0.268,
+        "tick": 1533,
+        "label": "하이라이트 · 슬링샷 7위",
+        "shot": "side_track",
+        "rank": 7
+      },
+      {
+        "sec": 0.652,
+        "tick": 1555,
+        "label": "하이라이트 · 슬링샷 6위",
+        "shot": "side_track",
+        "rank": 6
+      },
+      {
+        "sec": 1.219,
+        "tick": 1589,
+        "label": "하이라이트 · 슬링샷 5위",
+        "shot": "side_track",
+        "rank": 5
+      },
+      {
+        "sec": 1.235,
+        "tick": 1590,
+        "label": "하이라이트 · ZONE 5위",
+        "shot": "low_hero",
+        "rank": 5
+      },
+      {
+        "sec": 1.369,
+        "tick": 1598,
+        "label": "하이라이트 · ZONE 6위 → 4위",
+        "shot": "low_hero",
+        "rank": 4
+      },
+      {
+        "sec": 1.719,
+        "tick": 1619,
+        "label": "하이라이트 · ZONE 6위 → 3위",
+        "shot": "low_hero",
+        "rank": 3
+      },
+      {
+        "sec": 1.735,
+        "tick": 1620,
+        "label": "하이라이트 · ZONE 6위 → 2위",
+        "shot": "low_hero",
+        "rank": 2
+      },
+      {
+        "sec": 1.969,
+        "tick": 1634,
+        "label": "하이라이트 · ZONE 6위 → 1위",
+        "shot": "low_hero",
+        "rank": 1
+      },
+      {
+        "sec": 2.819,
+        "tick": 1685,
+        "label": "하이라이트 · 질주 6위 → 1위",
+        "shot": "side_track",
+        "rank": 1
+      },
+      {
+        "sec": 3.652,
+        "tick": 1735,
+        "label": "하이라이트 · 질주 1위",
+        "shot": "side_track",
+        "rank": 1
+      },
+      {
+        "sec": 4.019,
+        "tick": 1757,
+        "label": "하이라이트 · 대열 1위",
+        "shot": "chase",
+        "rank": 1
+      },
+      {
+        "sec": 4.452,
+        "tick": 1783,
+        "label": "하이라이트 · 04번 재역전 내 순위 2위",
+        "shot": "chase",
+        "rank": 2
+      },
+      {
+        "sec": 6.135,
+        "tick": 1884,
+        "label": "하이라이트 · 대열 2위",
+        "shot": "chase",
+        "rank": 2
+      }
+    ],
+    "Y": [
+      {
+        "sec": -0.015,
+        "tick": 1515,
+        "label": "하이라이트 · 슬링샷 8위",
+        "shot": "draft_track",
+        "rank": 8
+      },
+      {
+        "sec": 0.269,
+        "tick": 1532,
+        "label": "하이라이트 · 슬링샷 7위",
+        "shot": "side_track",
+        "rank": 7
+      },
+      {
+        "sec": 0.652,
+        "tick": 1555,
+        "label": "하이라이트 · 슬링샷 6위",
+        "shot": "side_track",
+        "rank": 6
+      },
+      {
+        "sec": 1.218,
+        "tick": 1589,
+        "label": "하이라이트 · 슬링샷 5위",
+        "shot": "side_track",
+        "rank": 5
+      },
+      {
+        "sec": 1.234,
+        "tick": 1590,
+        "label": "하이라이트 · ZONE 5위",
+        "shot": "low_hero",
+        "rank": 5
+      },
+      {
+        "sec": 1.369,
+        "tick": 1598,
+        "label": "하이라이트 · ZONE 4위",
+        "shot": "low_hero",
+        "rank": 4
+      },
+      {
+        "sec": 1.719,
+        "tick": 1619,
+        "label": "하이라이트 · ZONE 5위 → 3위",
+        "shot": "low_hero",
+        "rank": 3
+      },
+      {
+        "sec": 1.735,
+        "tick": 1620,
+        "label": "하이라이트 · ZONE 5위 → 2위",
+        "shot": "low_hero",
+        "rank": 2
+      },
+      {
+        "sec": 1.969,
+        "tick": 1634,
+        "label": "하이라이트 · ZONE 5위 → 1위",
+        "shot": "low_hero",
+        "rank": 1
+      },
+      {
+        "sec": 2.819,
+        "tick": 1685,
+        "label": "하이라이트 · 질주 5위 → 1위",
+        "shot": "side_track",
+        "rank": 1
+      },
+      {
+        "sec": 3.769,
+        "tick": 1742,
+        "label": "하이라이트 · 질주 1위",
+        "shot": "side_track",
+        "rank": 1
+      },
+      {
+        "sec": 4.017,
+        "tick": 1757,
+        "label": "하이라이트 · 대열 1위",
+        "shot": "chase",
+        "rank": 1
+      },
+      {
+        "sec": 4.452,
+        "tick": 1783,
+        "label": "하이라이트 · 04번 재역전 내 순위 2위",
+        "shot": "chase",
+        "rank": 2
+      },
+      {
+        "sec": 6.05,
+        "tick": 1879,
+        "label": "하이라이트 · 대열 2위",
+        "shot": "chase",
+        "rank": 2
+      }
+    ]
+  },
+  "changes": [
+    {
+      "tick": 1532,
+      "rank": 7,
+      "overtakes": [
+        {
+          "tag": "overtake",
+          "passerId": "player",
+          "passedId": "rival_5",
+          "newRank": 7,
+          "tick": 1532
+        }
+      ],
+      "cue": null
+    },
+    {
+      "tick": 1555,
+      "rank": 6,
+      "overtakes": [
+        {
+          "tag": "overtake",
+          "passerId": "player",
+          "passedId": "rival_1",
+          "newRank": 6,
+          "tick": 1555
+        }
+      ],
+      "cue": null
+    },
+    {
+      "tick": 1589,
+      "rank": 5,
+      "overtakes": [
+        {
+          "tag": "overtake",
+          "passerId": "player",
+          "passedId": "rival_7",
+          "newRank": 5,
+          "tick": 1589
+        }
+      ],
+      "cue": null
+    },
+    {
+      "tick": 1598,
+      "rank": 4,
+      "overtakes": [
+        {
+          "tag": "overtake",
+          "passerId": "player",
+          "passedId": "rival_6",
+          "newRank": 4,
+          "tick": 1598
+        }
+      ],
+      "cue": null
+    },
+    {
+      "tick": 1619,
+      "rank": 3,
+      "overtakes": [
+        {
+          "tag": "overtake",
+          "passerId": "player",
+          "passedId": "rival_4",
+          "newRank": 3,
+          "tick": 1619
+        }
+      ],
+      "cue": {
+        "tag": "gain",
+        "from": 5
+      }
+    },
+    {
+      "tick": 1620,
+      "rank": 2,
+      "overtakes": [
+        {
+          "tag": "overtake",
+          "passerId": "player",
+          "passedId": "rival_2",
+          "newRank": 2,
+          "tick": 1620
+        }
+      ],
+      "cue": {
+        "tag": "gain",
+        "from": 5
+      }
+    },
+    {
+      "tick": 1634,
+      "rank": 1,
+      "overtakes": [
+        {
+          "tag": "overtake",
+          "passerId": "player",
+          "passedId": "rival_3",
+          "newRank": 1,
+          "tick": 1634
+        }
+      ],
+      "cue": {
+        "tag": "gain",
+        "from": 5
+      }
+    },
+    {
+      "tick": 1783,
+      "rank": 2,
+      "overtakes": [
+        {
+          "tag": "overtake",
+          "passerId": "rival_3",
+          "passedId": "player",
+          "newRank": 1,
+          "tick": 1783
+        }
+      ],
+      "cue": {
+        "tag": "counter",
+        "rivalId": "rival_3"
+      }
+    },
+    {
+      "tick": 2280,
+      "rank": 1,
+      "overtakes": [
+        {
+          "tag": "overtake",
+          "passerId": "player",
+          "passedId": "rival_3",
+          "newRank": 1,
+          "tick": 2280
+        }
+      ],
+      "cue": null
+    }
+  ],
+  "escape": {
+    "mode": "finished",
+    "summary": true,
+    "tape": true,
+    "result": true,
+    "storage": true,
+    "focus": "replay",
+    "hidden": true
+  },
+  "errors": []
+}

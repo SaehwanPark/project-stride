@@ -614,10 +614,22 @@ kbd {
 }
 .replay-title {
   flex: 1;
+  display: flex;
+  align-items: center;
   font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.replay-note {
+  margin-left: auto;
+  padding-inline: 6px;
+  color: #81e6ff;
+}
+.replay-title strong {
+  font-size: 1.28em;
+  font-weight: 950;
+  color: #edff62;
 }
 .replay-progress {
   position: absolute;
@@ -639,6 +651,7 @@ kbd {
   }
   .replay-bar button { padding: 7px 8px; font-size: 12px; }
   .replay-title { font-size: clamp(10px, 3.4vw, 13px); }
+  .replay-title [data-el="shot"] { white-space: normal; word-break: keep-all; }
   .replay-symbol { display: none; }
 }
 

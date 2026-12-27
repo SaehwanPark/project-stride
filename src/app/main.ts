@@ -31,6 +31,7 @@ import { createResultsOverlay } from '@ui/results';
 import { createStageEditor } from '@ui/stage-editor';
 import { calls, createCommentary, START_CALL_TICK, type RaceCall } from '@view/race-calls';
 import { createReplayCalls } from '@view/replay-calls';
+import { createReplayRank } from '@view/replay-rank';
 import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 import { loadCast } from '@view/athlete';
@@ -102,6 +103,7 @@ const bootstrap = async (): Promise<void> => {
   let replayIndex = createReplayIndex(simState);
   let raceResult: SimState | null = null;
   let replayCuts: CameraCut[] = [];
+  let replayRank = createReplayRank();
   let lastCut: CameraCut | null = null;
   let replayHold = 0;
   let highlightSeconds = 0;
@@ -211,14 +213,18 @@ const bootstrap = async (): Promise<void> => {
   replayBar.className = 'replay-bar hidden';
   replayBar.innerHTML = `
     <span class="replay-symbol" aria-hidden="true"></span>
-    <span class="replay-title" data-el="replay-label">하이라이트 리플레이</span>
+    <span class="replay-title" data-el="replay-label">
+      <span data-el="shot"></span> <span class="replay-note"></span> <strong></strong>
+    </span>
     <button type="button" class="btn-secondary small" data-act="exit-replay" title="결과로 (Esc)">결과로</button>
     <button type="button" class="btn-secondary small" data-act="replay-retry">재도전</button>
     <span class="replay-progress" aria-hidden="true"><i></i></span>
   `;
   uiRoot.appendChild(replayBar);
   const progressFill = replayBar.querySelector('.replay-progress i') as HTMLElement;
-  const replayLabelEl = replayBar.querySelector('[data-el="replay-label"]') as HTMLElement;
+  const replayShot = replayBar.querySelector('[data-el="shot"]') as HTMLElement;
+  const replayNote = replayBar.querySelector('.replay-note') as HTMLElement;
+  const replayPlace = replayBar.querySelector('.replay-title strong') as HTMLElement;
   replayBar.querySelector('[data-act="exit-replay"]')?.addEventListener('click', () => showResults());
   replayBar.querySelector('[data-act="replay-retry"]')?.addEventListener('click', () => startRace());
 
@@ -245,6 +251,7 @@ const bootstrap = async (): Promise<void> => {
     if (!latestTape || latestTape.finalPlayerTimeSec === null || mode !== 'finished') return;
     fullBroadcast = full;
     replayCuts = buildHighlightCuts(latestTape, full);
+    replayRank = createReplayRank();
     replayLength = durationFrames(replayCuts);
     playedFrames = 0;
     lastCut = null;
@@ -629,7 +636,8 @@ const bootstrap = async (): Promise<void> => {
       return true;
     }
     const next = simState.tick + 1;
-    if (!findActiveCut(replayCuts, next)) {
+    let active = findActiveCut(replayCuts, next);
+    if (!active) {
       const cut = replayCuts.find(c => c.startTick > next);
       if (!cut) {
         showResults();
@@ -643,10 +651,12 @@ const bootstrap = async (): Promise<void> => {
       audio.setScene(document.hidden ? 'silent' : mode);
       sceneHandle.resetEffects();
       simState = replayIndex.before(cut.startTick, latestTape, track);
+      active = cut;
     }
     prevSimState = simState;
     const out = stepRaceFrame(simState, latestTape.playerFrames[simState.tick]!, track);
     simState = out.nextState;
+    replayRank.step(simState.tick, active, prevSimState.runners[0]!.rank, simState.runners[0]!, out.events);
     playedFrames++;
     pendingEvents.push(...out.events);
     return true;
@@ -680,10 +690,16 @@ const bootstrap = async (): Promise<void> => {
     if (activeCut) {
       const fraction = Math.min(1, (playedFrames + replayHold) / replayLength);
       progressFill.style.transform = `scaleX(${fraction})`;
-      const rank = snapshot.runners.find(r => r.isPlayer)?.rank;
-      const label = `${fullBroadcast ? '전체 중계' : '하이라이트'} · ${activeCut.reason}` +
-        (snapshot.tick > 0 ? ` · ${rank}위` : '');
-      if (label !== replayLabelEl.textContent) replayLabelEl.textContent = label;
+      const cue = replayRank.cue;
+      const bib = cue?.tag === 'counter'
+        ? snapshot.runners.findIndex(r => r.id === cue.rivalId) + 1 : 0;
+      const reason = bib ? `${String(bib).padStart(2, '0')}번 재역전` : activeCut.reason;
+      const title = `${fullBroadcast ? '전체 중계' : '하이라이트'} · ${reason}`;
+      const note = cue?.tag === 'gain' ? `${cue.from}위 →` : bib ? '내 순위' : '';
+      const rank = snapshot.tick > 0 ? `${snapshot.runners[0]!.rank}위` : '';
+      if (title !== replayShot.textContent) replayShot.textContent = title;
+      if (note !== replayNote.textContent) replayNote.textContent = note;
+      if (rank !== replayPlace.textContent) replayPlace.textContent = rank;
     }
 
     const ghostPose =
