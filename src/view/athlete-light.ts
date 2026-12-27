@@ -125,8 +125,16 @@ export const palette = /* glsl */ `
     float flare=detail*sweep*head*(.638+.362*inc);
     vec3 hue=sqrt(max(base,vec3(.001)));
     vec3 stain=.135*ambience+min(hue,vec3(.61))*.976+.086*clasp;
+    #ifdef ISOL_HAIR
+      // Wider cool band across the fringe. A bright rim on every thin tip
+      // would merge the open slits into one washed-out patch from behind.
+      vec3 silver=vec3(.44,.55,.88);
+      shade=mix(shade,base*vec3(.92,1.07,1.28),.31);
+      shade+=silver*(.26*flare+.069*tail*edge*lock+.044*ridge*fluid+.062*horizon*sunlit);
+    #else
     shade+=stain*(.758*flare+.166*tail*edge*lock);
     shade+=glimmer*(.057*ridge*fluid+.194*horizon*sunlit+.063*flare);
+    #endif
     // Keep the reflection behind the jaw, even when a runner looks back.
     float turnUnder=(1.-smoothstep(-.074,.012,vLocal.z))*(1.-smoothstep(1.384,1.51,vLocal.y));
     shade+=mix(hue,clasp,.22)*nape*turnUnder*(.058+.109*horizon+.073*sunlit);

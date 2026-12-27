@@ -13,6 +13,8 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 
 ## 01 한이솔
 
+- [S55](../../docs/review/S55.md) [fringe.py](01/fringe.py), [plume.py](01/plume.py)와 [bow.py](01/bow.py)가 앞머리·장단 다발·노란 고리를 나눠 만든다. [hair_bind.py](01/hair_bind.py)의 free_hair는 01만 내보내는 build.py에서 기존 바람 키를 빼고 [isol-hair.ts](../../src/view/isol-hair.ts)에 회전을 맡긴다.
+
 - [S54](../../docs/review/S54.md) 후드와 재킷은 [bolero.py](01/bolero.py), 사선 단과 무릎 교정은 [wrap.py](01/wrap.py), 보조 본은 [kit_rig.py](01/kit_rig.py)에서 조절한다. [kit.svg](01/kit.svg)를 2304×768 동명 PNG로 렌더한 뒤 01을 빌드한다. [isol-kit.ts](../../src/view/isol-kit.ts)는 최종 다리 포즈를 읽고 전후 단·참·목끈을 별도로 적분한다.
 
 - [S53](../../docs/review/S53.md) 01의 [눈꺼풀](01/eyes.py)과 [구강](01/smile.py)을 [표정 제어](../../src/view/isol-expression.ts)에 연결한다. Ease·Set·Drain은 휴식·집중·탈진, Inhale은 호흡, Win은 입꼬리, OpenLips는 턱축, MouthDepth는 구강 안쪽이다. Blink는 Blender에서 양쪽을 함께 볼 때만 사용한다. 게임에서는 BlinkL/R·CheekL/R의 곱으로 SquintL/R를 걸고 열린 웃음에서 Grin과 Teeth를 올린다. 셋을 같이 확인할 때 Blink를 0으로 둔다.

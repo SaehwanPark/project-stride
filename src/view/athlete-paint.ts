@@ -235,6 +235,7 @@ export const paintAthlete = (
       ].includes(name) || channel === 'SHOE',
     defines: {
       [channel]: 1,
+      ...(model === 'Iseol' && channel === 'HAIR' ? { ISOL_HAIR: 1 } : {}),
       ...(model === 'Iseol' && channel === 'FACE' ? { ISOL_FACE: 1 } : {}),
       ...(light && channel !== 'DETAIL' ? { FORM_LIGHT: 1 } : {}),
       ...(name === 'Eyes' ? { IRIS: 1 } : {}),
