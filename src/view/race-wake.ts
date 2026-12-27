@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { createZoneWake, type ZoneWake } from './zone-wake';
 
 const shape = (line: number, side: number) => {
   const p: number[] = [],
     c: number[] = [],
     faces: number[] = [];
   const rows = 27;
-  // One sharp core with a soft edge. The two higher whiskers break off earlier.
+  // One sharp core with a soft edge. The higher slingshot filament breaks off earlier.
   for (let j = 0; j <= rows; j++) {
     const t = j / rows;
     const x = 0.209 + 0.06 * line + 0.414 * t + 0.163 * Math.sin(t * 3.7);
@@ -15,7 +16,7 @@ const shape = (line: number, side: number) => {
       (0.073 + 0.037 * line) * Math.sin(Math.PI * t * 1.15);
     const z = -0.101 - 0.18 * line - t * (2.17 - 0.29 * line);
     const taper = (1 - t) ** 0.8 * (1 - Math.exp(-t * 14));
-    const b = taper * (line === 0 ? 0.026 : line === 1 ? 0.012 : 0.007);
+    const b = taper * (line === 0 ? 0.026 : 0.012);
     for (const k of [-2.8, -0.78, 0, 0.78, 2.8]) {
       p.push(side * (x + k * b), y + k * b, z);
       const h = Math.abs(k);
@@ -35,63 +36,61 @@ const shape = (line: number, side: number) => {
   return geo;
 };
 
+const wakeMaterial = () =>
+  new THREE.MeshBasicMaterial({
+    name: 'Slip',
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    transparent: true,
+    forceSinglePass: true,
+    depthWrite: false,
+    vertexColors: true,
+    // Keep the wake behind every painted runner, even on the far side of a pass.
+    stencilWrite: true,
+    stencilWriteMask: 0,
+    stencilRef: 1,
+    stencilFunc: THREE.NotEqualStencilFunc,
+  });
+
 export const createWake = (root: THREE.Group) => {
-  const wake = new THREE.Group();
-  const streaks = Array.from({ length: 6 }, (_, i) => {
-    const ink = new THREE.MeshBasicMaterial({
-      name: 'Slip',
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-      transparent: true,
-      forceSinglePass: true,
-      depthWrite: false,
-      vertexColors: true,
-      // Keep the wake behind every painted runner, even on the far side of a pass.
-      stencilWrite: true,
-      stencilWriteMask: 0,
-      stencilRef: 1,
-      stencilFunc: THREE.NotEqualStencilFunc,
-    });
-    const line = new THREE.Mesh(shape(i >> 1, i % 2 ? 1 : -1), ink);
-    wake.add(line);
+  const warm = new THREE.Group();
+  const streaks = Array.from({ length: 4 }, (_, i) => {
+    const line = new THREE.Mesh(shape(i >> 1, i % 2 ? 1 : -1), wakeMaterial());
+    warm.add(line);
     return line;
   });
-  wake.visible = false;
-  root.add(wake);
+  const zone = createZoneWake(root);
+  const mist = new THREE.Mesh(zone.geometry, wakeMaterial());
+  warm.visible = mist.visible = false;
+  root.add(warm, mist);
   const paint = (
-    state: 'zone' | 'spurt' | 'slingshot' | null,
+    state: ZoneWake | 'spurt' | 'slingshot' | null,
     phase: number,
-    release: number,
     reduce: boolean,
   ) => {
-    wake.visible = state !== null;
+    warm.visible = state === 'spurt' || state === 'slingshot';
+    mist.visible = false;
     if (!state) return;
-    const zone = state === 'zone';
+    if (typeof state === 'object') {
+      mist.visible = state.release > 0 && state.remainingTicks > 0;
+      if (mist.visible) zone.paint(state, phase, reduce);
+      return;
+    }
     const kick = state === 'spurt';
     const swing = reduce ? 0 : Math.sin(phase * Math.PI * 2 + 0.33);
     for (const [i, m] of streaks.entries()) {
       const line = i >> 1;
-      m.visible = zone || line === 0 || (!kick && line === 1);
+      m.visible = !kick || line === 0;
       if (!m.visible) continue;
       const thrust = i % 2 ? swing : -swing;
-      const length = zone ? 1.037 : kick ? 0.426 + 0.086 * thrust : 0.59 + 0.093 * thrust;
-      m.scale.set(zone ? 1 : 0.89, zone ? 1 : kick ? 0.88 : 0.78, length * (reduce ? 0.66 : 1));
-      m.material.color.setHex(
-        zone
-          ? line === 2
-            ? 0x9ffaff
-            : 0x11dfff
-          : kick
-            ? 0xff7131
-            : line === 1
-              ? 0xffeda1
-              : 0xffbf37,
-      );
-      m.material.opacity = (zone ? 0.86 * release : 0.74 + 0.22 * thrust) * (reduce ? 0.53 : 1);
+      const length = kick ? 0.426 + 0.086 * thrust : 0.59 + 0.093 * thrust;
+      m.scale.set(0.89, kick ? 0.88 : 0.78, length * (reduce ? 0.66 : 1));
+      m.material.color.setHex(kick ? 0xff7131 : line === 1 ? 0xffeda1 : 0xffbf37);
+      m.material.opacity = (0.74 + 0.22 * thrust) * (reduce ? 0.53 : 1);
     }
   };
   const dispose = () => {
-    for (const m of streaks) {
+    for (const m of [...streaks, mist]) {
       m.geometry.dispose();
       m.material.dispose();
     }

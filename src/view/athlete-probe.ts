@@ -36,6 +36,13 @@ const coords = ({ x, y, z }: THREE.Vector3) => ({ x, y, z });
 
 export const createProbe = (root: THREE.Group, shoes: ReadonlyMap<string, THREE.SkinnedMesh>) => {
   const hip = root.getObjectByName('Pelvis')!;
+  const leg = (suffix: 'L' | 'R') => {
+    const thigh = root.getObjectByName('Thigh' + suffix);
+    const ankle = root.getObjectByName('Foot' + suffix);
+    if (!thigh || !ankle) throw new Error('Missing leg landmarks ' + suffix);
+    return { thigh, ankle };
+  };
+  const legs = { left: leg('L'), right: leg('R') };
   const rig = root.getWorldQuaternion(new THREE.Quaternion());
   const q = new THREE.Quaternion();
   const angles = (name: string) => {
@@ -75,6 +82,10 @@ export const createProbe = (root: THREE.Group, shoes: ReadonlyMap<string, THREE.
       }
     },
     foot,
+    leg(side: 'left' | 'right', hip: THREE.Vector3, ankle: THREE.Vector3) {
+      legs[side].thigh.getWorldPosition(hip);
+      legs[side].ankle.getWorldPosition(ankle);
+    },
     shade(
       side: 'left' | 'right',
       rear: THREE.Vector3,

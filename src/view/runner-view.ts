@@ -12,7 +12,7 @@ import { clearSwing, plantShoe } from './plant';
 import { shoeRack } from './shoes';
 import * as THREE from 'three';
 import { type VRM, VRMUtils } from '@pixiv/three-vrm';
-import { asShoeId, SLINGSHOT_TICKS, type RunnerSnapshot, type Vec3 } from '@shared/index';
+import { asShoeId, SLINGSHOT_TICKS, ZONE_TICKS, type RunnerSnapshot, type Vec3 } from '@shared/index';
 import {
   CHARACTER_ARCHETYPES,
   createAnimeHeadGeometry,
@@ -1592,9 +1592,8 @@ export const createRunnerViewPool = (
     runnerOffset: number,
     snapPhysics: boolean,
     runner?: PresentedRunner,
-    reducedMotion = false,
     preparing = false,
-  ): void => {
+  ): ReturnType<typeof zoneMotion> => {
     const safeDt = Math.min(0.05, Math.max(0.001, dt));
     const pose = rig.pose;
     const expr = rig.expr;
@@ -1928,14 +1927,6 @@ export const createRunnerViewPool = (
     rig.contactShadow.position.y = runner?.surface === 'stairs'
       ? runner.groundHeight - runner.worldPos.y + 0.042 : 0.038;
 
-    rig.wake.paint(
-      isFinished ? null : isZone ? 'zone' : modeTag === 'last_spurt' ? 'spurt' :
-        aeroTag === 'slingshot_burst' ? 'slingshot' : null,
-      phase01,
-      beat?.release ?? 1,
-      reducedMotion,
-    );
-
     // World-space toe matrix update & zero ground penetration clamp
     const groundY = rig.root.position.y;
     if (rig.vrmHandle) {
@@ -2025,6 +2016,7 @@ export const createRunnerViewPool = (
       applyExpressionToVrm(rig.vrm, expr);
       rig.vrm.update(safeDt);
     }
+    return beat;
   };
 
   return {
@@ -2116,7 +2108,7 @@ export const createRunnerViewPool = (
             ? poseOverride.elapsedSec
             : elapsedSec;
 
-        applyRigPoseAndPhysics(
+        const beat = applyRigPoseAndPhysics(
           rig,
           speed,
           phase01,
@@ -2137,7 +2129,6 @@ export const createRunnerViewPool = (
           i * 1.13,
           isOverridden,
           isOverridden && poseOverride.phase01 !== undefined ? undefined : r,
-          reducedMotion,
           preparing,
         );
         const athlete = performers?.get(r.id);
@@ -2152,6 +2143,23 @@ export const createRunnerViewPool = (
             lean: leanAngle, mode: modeTag, reduced: reducedMotion,
             finishDrive: finishDrive && r === focus,
           });
+        }
+        // Sample the displayed leg after the shoe contact solve.
+        if (isFinished || preparing) {
+          rig.wake.paint(null, phase01, reducedMotion);
+        } else if (modeTag === 'zone') {
+          // A debug pose can preview the mode without a running ZONE timer.
+          const zone = {
+            runner: r,
+            speed,
+            release: beat?.release ?? 1,
+            remainingTicks: r.locomotion.tag === 'zone' ? r.locomotion.remainingTicks : ZONE_TICKS,
+            leg: athlete?.probe.leg,
+          };
+          rig.wake.paint(zone, phase01, reducedMotion);
+        } else {
+          const burst = aeroTag === 'slingshot_burst' ? 'slingshot' : null;
+          rig.wake.paint(modeTag === 'last_spurt' ? 'spurt' : burst, phase01, reducedMotion);
         }
       }
     },
