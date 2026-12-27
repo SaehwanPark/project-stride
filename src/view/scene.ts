@@ -288,6 +288,7 @@ export const createBasicScene = (
         frustum,
         options?.preparing,
       );
+      trackHandle.shade(snapshot.runners, performers);
       vfx.consume(snapshot, snapshot.events, dt, options?.reducedMotion);
       if (options?.ghostPos) {
         pbBounds.center.copy(options.ghostPos);

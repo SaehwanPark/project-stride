@@ -2140,6 +2140,7 @@ export const createRunnerViewPool = (
           preparing,
         );
         const athlete = performers?.get(r.id);
+        rig.contactShadow.visible = !athlete;
         if (athlete) {
           const launching = !isOverridden && r.stridePhase < 0.84 * Math.PI * 2 && effElapsed < 2;
           const cue = (isOverridden ? poseOverride.cue : undefined) ?? (preparing ? 'grid' :

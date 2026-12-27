@@ -31,6 +31,7 @@ import {
 } from '@sim/track-math';
 import { createAnimeToonMaterial } from './toon-utils';
 import { gravel } from './ground/gravel';
+import { soleShade } from './ground/sole-shade';
 import { steps } from './ground/steps';
 import { dryCourse } from './ground/drawing';
 import { createFoliageCardAssets } from './foliage-cards';
@@ -78,6 +79,7 @@ const createPropPlacementMatrix = (
 export interface BuiltTrackHandle {
   readonly group: THREE.Group;
   readonly loadedPropKinds: number;
+  readonly shade: ReturnType<typeof soleShade>;
   readonly reflect: ReturnType<typeof floodFilm>['mirror']['draw'];
   update(race: WorldSnapshot, reducedMotion?: boolean, signal?: Signal): void;
   dispose(): void;
@@ -112,6 +114,7 @@ export const buildTrackWorld = (
   const pattern = underTrees(track, crowns, surfaceMaterials, flowers);
   applyDirection(Object.values(surfaceMaterials));
   linePaint(track, surfaceMaterials.asphalt);
+  const shade = soleShade(Object.values(surfaceMaterials));
   const wheel = harbor ? buildHarbor(group, track) : undefined;
   if (track.biome === 'coastal_shrine') {
     buildIslands(group);
@@ -261,6 +264,7 @@ export const buildTrackWorld = (
 
   return {
     group,
+    shade,
     reflect(renderer, stage, camera, focus) {
       pattern?.paint(renderer, stage);
       water.mirror.draw(renderer, stage, camera, focus);

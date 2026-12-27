@@ -17,15 +17,16 @@ const readPads = (part: THREE.SkinnedMesh) => {
     throw new Error('Missing shoe landmark ' + id);
   };
   const locate = (side: 'L' | 'R') => {
-    const medial = find('BallMedial' + side);
-    const lateral = find('BallLateral' + side);
-    const inner = find('TipMedial' + side);
-    const outer = find('TipLateral' + side);
-    return (out: THREE.Vector3, tip: boolean) => {
-      part.getVertexPosition(tip ? inner : medial, out);
-      part.getVertexPosition(tip ? outer : lateral, spare);
-      return out.lerp(spare, 0.5).applyMatrix4(part.matrixWorld);
+    const points = (station: string) => {
+      const a = find(station + 'Medial' + side);
+      const b = find(station + 'Lateral' + side);
+      return (out: THREE.Vector3) => {
+        part.getVertexPosition(a, out);
+        part.getVertexPosition(b, spare);
+        return out.lerp(spare, 0.5).applyMatrix4(part.matrixWorld);
+      };
     };
+    return { heel: points('Heel'), ball: points('Ball'), tip: points('Tip') };
   };
   return { left: locate('L'), right: locate('R') };
 };
@@ -59,7 +60,7 @@ export const createProbe = (root: THREE.Group, shoes: ReadonlyMap<string, THREE.
   const foot = (side: 'left' | 'right', out: THREE.Vector3) => {
     const rubber = pads.get(current.runner.shoeId);
     if (!rubber) throw new Error('Missing shoe landmarks');
-    return rubber[side](out, side === toe);
+    return rubber[side][side === toe ? 'tip' : 'ball'](out);
   };
   return {
     update(frame: AthleteFrame, run: number) {
@@ -74,6 +75,19 @@ export const createProbe = (root: THREE.Group, shoes: ReadonlyMap<string, THREE.
       }
     },
     foot,
+    shade(
+      side: 'left' | 'right',
+      rear: THREE.Vector3,
+      middle: THREE.Vector3,
+      front: THREE.Vector3,
+    ) {
+      const sole = pads.get(current.runner.shoeId)?.[side];
+      if (!sole) return false;
+      sole.heel(rear);
+      sole.ball(middle);
+      sole.tip(front);
+      return true;
+    },
     bounds(bottom: THREE.Vector3, top: THREE.Vector3) {
       foot('left', left);
       foot('right', right);
