@@ -30,6 +30,7 @@ import {
   type SplineSample,
 } from '@sim/track-math';
 import { createAnimeToonMaterial, createViewRng } from './toon-utils';
+import { dryCourse } from './ground/drawing';
 import { createFoliageCardAssets } from './foliage-cards';
 
 type StadiumPropKind = PropKind | 'scoreboard' | 'light_tower' | 'distance_pole';
@@ -82,64 +83,7 @@ const createSurfaceTextures = (): Record<SurfaceType, THREE.CanvasTexture> => {
   const size = 1024;
   const rng = createViewRng(1337);
 
-  // 1. Asphalt (crisp sunlit coastal Grand Prix blue-slate tarmac with lane grooves!)
-  const asphaltCanvas = document.createElement('canvas');
-  asphaltCanvas.width = size;
-  asphaltCanvas.height = size;
-  const aCtx = asphaltCanvas.getContext('2d')!;
-  aCtx.fillStyle = '#55647c';
-  aCtx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 24000; i++) {
-    const x = rng() * size;
-    const y = rng() * size;
-    const v = 69 + Math.floor(rng() * 31);
-    aCtx.fillStyle = `rgb(${v},${v + 11},${v + 24})`;
-    aCtx.fillRect(x, y, 2, 2);
-  }
-  // Distinct subtle racing lane optical-flow wear tracks
-  aCtx.fillStyle = 'rgba(255,255,255,0.045)';
-  aCtx.fillRect(size * 0.18, 0, 120, size);
-  aCtx.fillRect(size * 0.7, 0, 120, size);
-  aCtx.fillStyle = 'rgba(15,23,42,0.16)';
-  aCtx.fillRect(size * 0.44, 0, 120, size);
-  drawCurbsAndLines(aCtx, size, '#ef4444', '#fffdf8', true);
-
-  // 2. Turf (Uma Musume signature rich vibrant emerald-jade mowed stripes + blade grain!)
-  const turfCanvas = document.createElement('canvas');
-  turfCanvas.width = size;
-  turfCanvas.height = size;
-  const tCtx = turfCanvas.getContext('2d')!;
-  const stripeH = 128;
-  for (let y = 0; y < size; y += stripeH) {
-    tCtx.fillStyle = (y / stripeH) % 2 === 0 ? '#6eb65a' : '#86c964';
-    tCtx.fillRect(0, y, size, stripeH);
-  }
-  for (let i = 0; i < 16000; i++) {
-    const x = rng() * size;
-    const y = rng() * size;
-    tCtx.fillStyle = rng() > 0.45 ? 'rgba(198,255,156,0.22)' : 'rgba(12,68,30,0.2)';
-    tCtx.fillRect(x, y, 2.5, 11);
-  }
-  drawCurbsAndLines(tCtx, size, '#ffffff', '#16a34a', false);
-
-  // 3. Dirt (warm golden-ochre groomed track with linear harrow rakes!)
-  const dirtCanvas = document.createElement('canvas');
-  dirtCanvas.width = size;
-  dirtCanvas.height = size;
-  const dCtx = dirtCanvas.getContext('2d')!;
-  dCtx.fillStyle = '#c98842';
-  dCtx.fillRect(0, 0, size, size);
-  for (let x = 0; x < size; x += 14) {
-    dCtx.fillStyle = (x / 14) % 2 === 0 ? 'rgba(248,214,158,0.12)' : 'rgba(112,62,22,0.12)';
-    dCtx.fillRect(x, 0, 7, size);
-  }
-  for (let i = 0; i < 20000; i++) {
-    const x = rng() * size;
-    const y = rng() * size;
-    dCtx.fillStyle = rng() > 0.48 ? 'rgba(255,226,176,0.24)' : 'rgba(104,54,20,0.22)';
-    dCtx.fillRect(x, y, 2.2, 3.2);
-  }
-  drawCurbsAndLines(dCtx, size, '#ea580c', '#fef3c7', false);
+  const { asphalt, turf, dirt } = dryCourse();
 
   // Underwater gravel. The moving reflection belongs to the film above it.
   const waterCanvas = document.createElement('canvas');
@@ -186,9 +130,7 @@ const createSurfaceTextures = (): Record<SurfaceType, THREE.CanvasTexture> => {
   drawCurbsAndLines(sCtx, size, '#dc2626', '#fef3c7', false);
 
   return {
-    asphalt: configureCanvasTex(asphaltCanvas),
-    turf: configureCanvasTex(turfCanvas),
-    dirt: configureCanvasTex(dirtCanvas),
+    asphalt, turf, dirt,
     shallow_water: configureCanvasTex(waterCanvas),
     stairs: configureCanvasTex(stairCanvas),
   };
