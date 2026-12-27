@@ -4,7 +4,10 @@ import { plantGardens } from './court-gardens';
 import { colonnade } from './colonnade';
 import { buildHarbor } from './harbor';
 import { cheering } from './arena/cheering';
+import { timing, type Signal } from './arena/timing';
+import { linePaint } from './arena/line-paint';
 import { grandstand } from './arena/stand';
+import { arenaLights } from './arena/lights';
 import { createScoreboard } from './scoreboard';
 import { metersLeft } from './race-calls';
 import type { WorldSnapshot } from '@shared/index';
@@ -20,7 +23,6 @@ import { growWood } from './grove/wood';
 import { addSupports } from './course-supports';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MAIN_BRANCH_ID } from '@shared/branded';
 import type { PropKind, SurfaceType } from '@shared/index';
 import {
   sampleTrackAtNormalizedT,
@@ -192,61 +194,6 @@ const createSurfaceTextures = (): Record<SurfaceType, THREE.CanvasTexture> => {
   };
 };
 
-const createCheckeredLineTexture = (): THREE.CanvasTexture => {
-  const w = 512;
-  const h = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-  const cell = 32;
-  for (let y = 0; y < h; y += cell) {
-    for (let x = 0; x < w; x += cell) {
-      ctx.fillStyle = (x / cell + y / cell) % 2 === 0 ? '#ffffff' : '#0f172a';
-      ctx.fillRect(x, y, cell, cell);
-    }
-  }
-  return configureCanvasTex(canvas, false);
-};
-
-const createStartBannerTexture = (): THREE.CanvasTexture => {
-  const w = 1024;
-  const h = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-  const grad = ctx.createLinearGradient(0, 0, w, 0);
-  grad.addColorStop(0, '#02468a');
-  grad.addColorStop(0.5, '#0284c7');
-  grad.addColorStop(1, '#02468a');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-
-  const sq = 16;
-  for (let side = 0; side < 2; side++) {
-    const startX = side === 0 ? 0 : w - sq * 4;
-    for (let r = 0; r < h / sq; r++) {
-      for (let c = 0; c < 4; c++) {
-        ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#0f172a';
-        ctx.fillRect(startX + c * sq, r * sq, sq, sq);
-      }
-    }
-  }
-
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(64, 8, w - 128, 7);
-  ctx.fillRect(64, h - 15, w - 128, 7);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'italic 900 54px system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('PROJECT STRIDE  ·  GRAND PRIX', w * 0.5, h * 0.52);
-
-  return configureCanvasTex(canvas, false);
-};
-
 const buildTexturedTrackRibbons = (
   track: CompiledTrack,
   materials: Record<SurfaceType, THREE.Material>,
@@ -289,7 +236,7 @@ export interface BuiltTrackHandle {
   readonly group: THREE.Group;
   readonly loadedPropKinds: number;
   readonly reflect: ReturnType<typeof floodFilm>['mirror']['draw'];
-  update(race: WorldSnapshot, reducedMotion?: boolean): void;
+  update(race: WorldSnapshot, reducedMotion?: boolean, signal?: Signal): void;
   dispose(): void;
 }
 
@@ -316,26 +263,12 @@ export const buildTrackWorld = (
 
   buildTexturedTrackRibbons(track, surfaceMaterials, group, water.material);
 
-  const checkerTex = createCheckeredLineTexture();
-  const checkerMat = new THREE.MeshBasicMaterial({ map: checkerTex, side: THREE.DoubleSide });
-  for (const tLine of [0.0085, 1]) {
-    const ls = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tLine);
-    const decal = new THREE.Mesh(
-      new THREE.PlaneGeometry((ls.width as number) - 1.2, 3.0),
-      checkerMat,
-    );
-    decal.position.set(ls.position.x, ls.position.y + 0.055, ls.position.z);
-    decal.rotation.order = 'YXZ';
-    decal.rotation.y = Math.atan2(ls.forward.x, ls.forward.z);
-    decal.rotation.x = -Math.PI / 2;
-    group.add(decal);
-  }
-
   const foliage = createFoliageCardAssets();
   const crowns = growWood(track, group, foliage);
   const flowers = plantGardens(track, group, foliage);
   const pattern = underTrees(track, crowns, surfaceMaterials, flowers);
   applyDirection(Object.values(surfaceMaterials));
+  linePaint(track, surfaceMaterials.asphalt);
   const wheel = harbor ? buildHarbor(group, track) : undefined;
   if (track.biome === 'coastal_shrine') {
     buildIslands(group);
@@ -358,10 +291,9 @@ export const buildTrackWorld = (
   const propGroup = new THREE.Group();
   group.add(propGroup);
 
-  const bannerTex = createStartBannerTexture();
+  const gates = timing(harbor);
   const dress = grandstand(harbor);
   const board = createScoreboard();
-  const jumbotronTex = board.texture;
   let loadedPropKinds = 0;
   const loader = new GLTFLoader();
   const propKinds: readonly StadiumPropKind[] = [
@@ -397,12 +329,18 @@ export const buildTrackWorld = (
                 if (m instanceof THREE.MeshStandardMaterial) {
                   m.metalness = Math.min(m.metalness, 0.25);
                   m.roughness = Math.max(m.roughness, 0.42);
-                  if (kind === 'grandstand' && obj.name.includes('stand_lights')) {
+                  if (kind === 'start_gate' && obj.name.includes('arena_glow')) {
+                    m.emissive.setHex(0xffd18e);
+                    m.emissiveIntensity = harbor ? 1.245 : 0.52;
+                  } else if (kind === 'grandstand' && obj.name.includes('stand_lights')) {
                     m.emissive.setHex(0xffd583);
                     m.emissiveIntensity = harbor ? 1.34 : 0.47;
                   } else if (kind === 'lantern' && obj.name.includes('glow')) {
                     m.emissive = new THREE.Color(0xffb703);
                     m.emissiveIntensity = 1.49;
+                  } else if (kind === 'scoreboard' && obj.name.includes('lamps')) {
+                    m.emissive.setHex(0xffd58e);
+                    m.emissiveIntensity = harbor ? 1.4 : 0.34;
                   } else if (kind === 'light_tower' && obj.name.includes('lamps')) {
                     m.emissive = new THREE.Color(0xfff8dc);
                     m.emissiveIntensity = 1.6;
@@ -453,36 +391,7 @@ export const buildTrackWorld = (
       }
       propGroup.add(clone);
 
-      const yaw = Math.atan2(sample.forward.x, sample.forward.z) + (anchor.yawOffset as number);
-
-      // Dress start_gate with crisp dual Grand Prix banners + glowing race start signal lights!
-      if (anchor.kind === 'start_gate') {
-        const bannerMat = new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.FrontSide });
-        const frontPlane = new THREE.Mesh(new THREE.PlaneGeometry(16.2, 1.38), bannerMat);
-        frontPlane.position.set(sample.position.x, sample.position.y + 8.15, sample.position.z);
-        frontPlane.rotation.y = yaw;
-        frontPlane.translateZ(0.86);
-
-        const rearPlane = new THREE.Mesh(new THREE.PlaneGeometry(16.2, 1.38), bannerMat);
-        rearPlane.position.set(sample.position.x, sample.position.y + 8.15, sample.position.z);
-        rearPlane.rotation.y = yaw + Math.PI;
-        rearPlane.translateZ(0.86);
-        propGroup.add(frontPlane, rearPlane);
-
-        // Glowing racing gantry green light pods
-        const lightGeo = new THREE.SphereGeometry(0.24, 10, 8);
-        const lightMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
-        for (let l = -2; l <= 2; l++) {
-          for (const dir of [-1, 1]) {
-            const pod = new THREE.Mesh(lightGeo, lightMat);
-            pod.position.set(sample.position.x, sample.position.y + 7.22, sample.position.z);
-            pod.rotation.y = yaw;
-            pod.translateX(l * 2.8);
-            pod.translateZ(dir * 0.92);
-            propGroup.add(pod);
-          }
-        }
-      }
+      if (anchor.kind === 'start_gate') gates.mount(clone, anchor.t >= 0.5);
 
       if (anchor.kind === 'grandstand') {
         dress(clone);
@@ -490,70 +399,7 @@ export const buildTrackWorld = (
       }
     }
 
-    // Giant Bob LED Jumbotron Scoreboards flanking the start/finish arena (grounded on bay piers!)
-    const boardTpl = templates.get('scoreboard');
-    const pierMat = createAnimeToonMaterial(0xdbe3ec);
-    if (boardTpl) {
-      const screenMat = new THREE.MeshBasicMaterial({ map: jumbotronTex, side: THREE.FrontSide });
-      const legPierGeo = new THREE.BoxGeometry(2.6, 21, 2.6);
-      for (const [tPos, lat] of [
-        [0.088, -21.5],
-        [0.935, -21.5],
-        [0.995, 14.72],
-      ] as const) {
-        const bs = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tPos);
-        const bx = bs.position.x + bs.right.x * lat;
-        const bz = bs.position.z + bs.right.z * lat;
-        const yaw = Math.atan2(-bs.forward.x, -bs.forward.z) - Math.sign(lat) * 0.34;
-        const holder = new THREE.Group();
-        holder.position.set(bx, bs.position.y + (tPos > 0.99 ? 6.72 : 0), bz);
-        holder.rotation.y = yaw;
-        holder.scale.setScalar(0.92);
-        holder.add(boardTpl.clone(true));
-
-        for (const legX of [-4.6, 4.6]) {
-          const pier = new THREE.Mesh(legPierGeo, pierMat);
-          pier.position.set(legX, -10.47, 0);
-          holder.add(pier);
-        }
-
-        const frontScreen = new THREE.Mesh(new THREE.PlaneGeometry(13.8, 5.9), screenMat);
-        frontScreen.position.set(0, 12.65, 0.58);
-        const backScreen = new THREE.Mesh(new THREE.PlaneGeometry(13.8, 5.9), screenMat);
-        backScreen.position.set(0, 12.65, -0.58);
-        backScreen.rotation.y = Math.PI;
-        holder.add(frontScreen, backScreen);
-        propGroup.add(holder);
-      }
-    }
-
-    // Bob sculpted stadium floodlight pylons framing start/finish straight (grounded on bay piers!)
-    const towerTpl = templates.get('light_tower');
-    if (towerTpl) {
-      const towerPierGeo = new THREE.BoxGeometry(2.3, 12.1, 2.3);
-      for (const [tPos, lat] of [
-        [0.04, -22],
-        [0.06, 22],
-        [0.95, -22],
-        [0.95, 22],
-      ] as const) {
-        const ts = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tPos);
-        const holder = new THREE.Group();
-        holder.position.set(
-          ts.position.x + ts.right.x * lat,
-          ts.position.y,
-          ts.position.z + ts.right.z * lat,
-        );
-        // tower_lamps faces local -Z in glTF Y-up; point local +Z away from track center
-        holder.rotation.y = Math.atan2(ts.right.x * Math.sign(lat), ts.right.z * Math.sign(lat));
-        holder.add(towerTpl.clone(true));
-        const pier = new THREE.Mesh(towerPierGeo, pierMat);
-        pier.position.set(0, -6.02, 0);
-        holder.add(pier);
-        propGroup.add(holder);
-      }
-    }
-
+    arenaLights(track, propGroup, board.texture, templates.get('scoreboard'), templates.get('light_tower'));
     markers.install(templates.get('distance_pole'));
 
     festival?.update(0, 0, 0);
@@ -579,10 +425,11 @@ export const buildTrackWorld = (
     get loadedPropKinds() {
       return loadedPropKinds;
     },
-    update(race, reducedMotion) {
+    update(race, reducedMotion, signal = 0) {
       const { elapsedSec } = race;
       const player = race.runners.find(r => r.isPlayer);
       board.update(race);
+      gates.update(signal);
       water.update(elapsedSec);
       wheel?.(reducedMotion ? 0 : elapsedSec);
       markers.wind(elapsedSec);

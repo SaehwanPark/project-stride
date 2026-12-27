@@ -1,28 +1,34 @@
-# Start/Finish racing gantry arch (inner span 16m, clear height 7.5m)
-# Rotate diagonal braces around their local origin BEFORE moving into position!
-_col_base = box(1.9, 1.9, 0.85, z0=0)
-_col_shaft = box(1.08, 1.08, 7.6, z0=0.8)
-_col_fin = box(0.32, 2.35, 8.6, z0=0.4)
-_top_beam = box(19.6, 1.5, 1.25, z0=7.55)
-_top_crown = box(20.6, 1.95, 0.42, z0=8.7)
-_brace_l = box(2.5, 0.55, 0.55) | rot(0, -40, 0) | move(-7.55, 0, 6.95)
-_brace_r = box(2.5, 0.55, 0.55) | rot(0, 40, 0) | move(7.55, 0, 6.95)
+# Victory arch, cap and the entry signal pod. Piers are fitted on site.
+_s = [-1,1]
+def _beam(x,y,z,w,d,h) = box(w,d,h,at=(x,y,z)) | bevel(all,0.035)
+def _span(y) = [(x,y,8.226+3.114*sqrt(1-(x/10.212)**2)) for x in linspace(-9.896,9.896,57)]
+def _bow(s,y) = tube([(9.64*s,y,0.643),(9.64*s,y,5.848),(9.454*s,y,6.448),(8.596*s,y,7.331),(6.458*s,y,8.164)],r=0.372)
 
-gantry_frame = _top_beam
-  | add(_top_crown)
-  | add(_col_base, at=(-8.6, 0, 0))
-  | add(_col_shaft, at=(-8.6, 0, 0))
-  | add(_col_fin, at=(-9.15, 0, 0))
-  | add(_col_base, at=(8.6, 0, 0))
-  | add(_col_shaft, at=(8.6, 0, 0))
-  | add(_col_fin, at=(9.15, 0, 0))
-  | add(_brace_l)
-  | add(_brace_r)
-  | mat(color=(0.94, 0.96, 0.99), metallic=0.18, roughness=0.42)
+feet = join([_beam(s*9.65,0,0.64,1.846,2.812,1.368) for s in _s],
+  [_beam(s*9.648,0,6.388,0.994,1.499,7.123) for s in _s])
+  | mat(color=(0.104,0.198,0.357),roughness=0.57,metallic=0.18)
+frame = join([_bow(s,0.566) for s in _s],[_bow(s,-0.566) for s in _s],
+  [tube(_span(y),r=0.206) for y in [-0.451,0.451]],
+  [_beam(9.65*s,0,1.614,1.513,2.29,0.861) for s in _s],
+  [_beam(9.65*s,0,7.941,1.337,1.864,2.496) for s in _s])
+  | mat(color=(0.19,0.5,0.614),metallic=0.38,roughness=0.36)
 
-gantry_banner = box(16.6, 1.65, 1.45, z0=7.45)
-  | mat(color=(0.04, 0.48, 0.82), metallic=0.1, roughness=0.45)
+def _spoke(x) = tube([(x,-0.224,8.826),(1.043*x,-0.441,8.226+3.114*sqrt(1-(1.043*x/10.212)**2))],0.061)
+tie = join([_spoke(x) for x in linspace(-8.613,8.613,21)],
+  [tube([(x,-0.456,8.226+3.114*sqrt(1-(x/10.212)**2)),(x,0.456,8.226+3.114*sqrt(1-(x/10.212)**2))],0.119) for x in linspace(-9.688,9.688,29)],
+  [_beam(9.648*s,0,2.181,1.446,2.214,0.41) for s in _s],
+  [_beam(9.648*s,0,6.544,1.324,2.119,0.224) for s in _s],
+  _beam(0,0,8.826,20.596,2.047,0.29))
+  | mat(color=(1,0.729,0.242),metallic=0.26,roughness=0.44)
 
-gantry_trim = box(17.4, 1.72, 0.22, z0=7.35)
-  | add(box(17.4, 1.72, 0.22, z0=8.82))
-  | mat(color=(0.98, 0.78, 0.14), metallic=0.25, roughness=0.38)
+panel = join(_beam(0,0,7.835,18.794,1.958,1.83),
+  _beam(0,0,6.919,18.87,2.063,0.24),
+  _beam(0,0,6.387,4.194,1.464,1.132),
+  [_beam(s*9.646,0,4.52,1.157,1.952,4.88) for s in _s])
+  | mat(color=(0.044,0.106,0.221),metallic=0.17,roughness=0.39)
+
+arena_glow = join(_beam(0,0,8.673,20.151,2.12,0.1),
+  [_beam(5.975*s,0,6.864,7.477,2.156,0.094) for s in _s],
+  [_beam(9.645*s,0,4.442,0.114,1.991,3.939) for s in _s],
+  [tube(_span(y),0.077) for y in [-0.629,0.629]])
+  | mat(color=(1,0.845,0.521),roughness=0.41)

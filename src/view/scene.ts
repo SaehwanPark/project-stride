@@ -1,3 +1,4 @@
+import { litSignals } from '@shared/start-signal';
 import type { Cast } from './athlete';
 import { createRunOut } from './run-out';
 import { sceneryAt } from './scenery';
@@ -214,7 +215,12 @@ export const createBasicScene = (
     },
     render(snapshot, dt, options) {
       snapshot = runOut(snapshot, options?.coastSeconds ?? 0);
-      trackHandle.update(snapshot, options?.reducedMotion);
+      const signal = options?.preparing
+        ? litSignals(snapshot.elapsedSec)
+        : options?.overrideCameraMode === 'showcase'
+          ? 0
+          : 'go';
+      trackHandle.update(snapshot, options?.reducedMotion, signal);
       const focus =
         (options?.focusRunnerId
           ? snapshot.runners.find((r) => r.id === options.focusRunnerId)
