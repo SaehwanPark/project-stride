@@ -39,6 +39,10 @@ const POST_VERT = /* glsl */ `
 const POST_FRAG = /* glsl */ `
   #include <packing>
 
+  uniform sampler2D pbDepth;
+  uniform sampler2D pbInk;
+  uniform float pbStrength;
+  uniform float pbRecorded;
   uniform sampler2D tColor;
   uniform sampler2D tDepth;
   uniform vec2 uResolution;
@@ -137,6 +141,36 @@ const POST_FRAG = /* glsl */ `
     }
     col=mix(sheet,ink,focus);
 
+    if(pbStrength>.001){
+      float front=texture2D(pbDepth,vUv).x;
+      float base=texture2D(tDepth,vUv).x;
+      if(front<base && front<1.){
+        vec4 ink=texture2D(pbInk,vUv);
+        vec3 reveal=ink.rgb;
+        float light=dot(reveal,vec3(.26,.62,.12));
+        vec2 stroke=vec2(2.15)/uResolution;
+        float outline=0.;
+        for(int i=0;i<6;i++){
+          float angle=float(i)*1.047198;
+          float neighbor=texture2D(pbDepth,vUv+vec2(cos(angle),sin(angle))*stroke).r;
+          outline=max(outline,step(.999995,neighbor));
+        }
+        vec3 air=mix(vec3(.066,.291,.457),vec3(.346,1.42,1.31),light);
+        vec3 tint=mix(air,reveal,.64*pbRecorded)+vec3(.028,.189,.242);
+        vec3 edge=vec3(.36,1.92,1.96);
+        vec3 echo=mix(tint,edge,.82*outline);
+        float density=mix(.57,.82,outline)*(1.-.71*focus);
+        // The detached actor writes body 0, shoe .35, badge 1.
+        float shoe=step(.21,ink.a)*pbRecorded;
+        echo=mix(echo,reveal,shoe*(.939-.287*outline));
+        density+=shoe*.14*(1.-focus);
+        if(ink.a>.7){
+          echo=reveal;
+          density=1.-focus;
+        }
+        col=mix(col,echo,density*pbStrength);
+      }
+    }
     // Darken just the frame corners.
     float vig = 1.0 - smoothstep(0.46, 0.94, edgeDist) * uVignette;
     col *= vig;
@@ -172,6 +206,10 @@ export const createCinematicPostFx = (
     fragmentShader: POST_FRAG,
     uniforms: {
       venue: { value: venue },
+      pbStrength: { value: 0 },
+      pbRecorded: { value: 0 },
+      pbDepth: { value: null },
+      pbInk: { value: null },
       tColor: { value: sceneTarget.texture },
       tDepth: { value: depthTexture },
       uResolution: { value: new THREE.Vector2(safeW, safeH) },

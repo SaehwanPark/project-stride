@@ -120,7 +120,11 @@ const fragmentShader = /* glsl */ `
     #endif
     #endif
     // Opaque pass. Alpha marks the silhouette for postfx-pass.
+    #ifdef PERSONAL_BEST
+    gl_FragColor = vec4(shade, .35);
+    #else
     gl_FragColor = vec4(shade, 0.);
+    #endif
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }

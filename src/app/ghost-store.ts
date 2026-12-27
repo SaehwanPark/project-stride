@@ -1,4 +1,5 @@
 import type { ReplayTape, StageId, Vec3 } from '@shared/index';
+import { readRun, type RecordedRun } from './personal-record';
 import { SIM_DT } from '@sim/constants';
 
 export interface GhostSample extends Vec3 {
@@ -14,6 +15,7 @@ export interface GhostRecord {
   readonly samples: readonly GhostSample[];
   /** Earlier saves start at 0.1 s. New saves also include the starting position. */
   readonly startAt?: number;
+  readonly personal?: RecordedRun;
 }
 
 export const parseGhostRecord = (stageId: StageId, raw: string | null): GhostRecord | null => {
@@ -40,6 +42,10 @@ export const parseGhostRecord = (stageId: StageId, raw: string | null): GhostRec
       savedAtIso: typeof parsed.savedAtIso === 'string' ? parsed.savedAtIso : '',
       samples: parsed.samples,
       startAt: parsed.startAt === 0 ? 0 : 0.1,
+      personal:
+        parsed.startAt === 0
+          ? readRun(parsed.personal, parsed.samples.length, parsed.bestTimeSec)
+          : undefined,
     };
   } catch {
     return null;

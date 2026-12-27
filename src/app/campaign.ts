@@ -1,11 +1,7 @@
-import {
-  asShoeId,
-  asSkillId,
-  parseStageDefinition,
-  type StageDefinition,
-  type TuningLoadout,
-} from '@shared/index';
-import { DEFAULT_LOADOUT, resolveTuning, STYLE_CATALOG, TEST_OVAL_STAGE } from '@sim/index';
+import { parseStageDefinition, type StageDefinition, type TuningLoadout } from '@shared/index';
+import { DEFAULT_LOADOUT, TEST_OVAL_STAGE } from '@sim/index';
+import { savedKit } from './saved-kit';
+import type { RecordedRun } from './personal-record';
 import { parseGhostRecord, type GhostRecord, type GhostSample } from './ghost-store';
 
 type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;
@@ -20,17 +16,7 @@ interface Entry {
 const parseKit = (raw: string | null): TuningLoadout => {
   if (!raw) return DEFAULT_LOADOUT;
   try {
-    const { style, shoeId, skillIds } = JSON.parse(raw) as Partial<TuningLoadout>;
-    if (
-      typeof style !== 'string' ||
-      !Object.hasOwn(STYLE_CATALOG, style) ||
-      typeof shoeId !== 'string' ||
-      !Array.isArray(skillIds) ||
-      !skillIds.every((id) => typeof id === 'string')
-    )
-      return DEFAULT_LOADOUT;
-    const kit = { style, shoeId: asShoeId(shoeId), skillIds: skillIds.map(asSkillId) };
-    return resolveTuning(kit).ok ? kit : DEFAULT_LOADOUT;
+    return savedKit(JSON.parse(raw)) ?? DEFAULT_LOADOUT;
   } catch {
     return DEFAULT_LOADOUT;
   }
@@ -108,7 +94,7 @@ export const createCampaign = (
       active.loadout = loadout;
       if (active.round) save(kitKey(active.stage), JSON.stringify(loadout));
     },
-    finish(time: number | null, samples: readonly GhostSample[]) {
+    finish(time: number | null, samples: readonly GhostSample[], personal?: RecordedRun) {
       // A different tab can set a faster record while this race is running.
       if (active.round && time !== null) {
         const saved = parseGhostRecord(active.stage.id, read(pbKey(active.stage)));
@@ -125,6 +111,7 @@ export const createCampaign = (
         savedAtIso: new Date().toISOString(),
         samples,
         startAt: 0,
+        personal,
       };
       if (active.round) save(pbKey(active.stage), JSON.stringify(active.ghost));
       return previous;

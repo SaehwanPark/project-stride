@@ -165,6 +165,7 @@ const dress = (glb: GLTF, library: THREE.Group, model: AthleteModel): Athlete | 
 const numbers = castModels.map((_, i) => String(i + 1).padStart(2, '0'));
 
 export interface Cast {
+  readonly personalBest: Athlete | null;
   get(id: string): Athlete | undefined;
   remove(id: string): void;
   dispose(): void;
@@ -172,6 +173,7 @@ export interface Cast {
 
 export const loadCast = async (): Promise<Cast | null> => {
   const loader = new GLTFLoader();
+  let personal: Promise<GLTF | null> = Promise.resolve(null);
   const load = async (key: string) => {
     const get = async (cache: RequestCache) => {
       const response = await fetch('/assets/characters/' + key + '.glb', {
@@ -180,13 +182,20 @@ export const loadCast = async (): Promise<Cast | null> => {
         signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) throw new Error('Runner asset unavailable');
-      return loader.parseAsync(await response.arrayBuffer(), '/assets/characters/');
+      const bytes = await response.arrayBuffer();
+      const path = '/assets/characters/';
+      const glb = await loader.parseAsync(bytes, path);
+      // Same source bytes, independent armature, action mixer and shoe palette.
+      if (key === '01') personal = loader.parseAsync(bytes, path).catch(() => null);
+      return glb;
     };
     // Retry only the damaged part. No late replacements during a race.
     return get('default').catch(() => get('reload'));
   };
   const [library, ...runners] = await Promise.allSettled([load('shoes'), ...numbers.map(load)]);
+  const previous = await personal;
   if (library?.status !== 'fulfilled') {
+    if (previous) release(previous.scene);
     for (const runner of runners) if (runner.status === 'fulfilled') release(runner.value.scene);
     return null;
   }
@@ -201,8 +210,10 @@ export const loadCast = async (): Promise<Cast | null> => {
     const athlete = dress(result.value, library.value.scene, model);
     if (athlete) cast.set(index ? 'rival_' + index : 'player', athlete);
   });
+  const personalBest = previous && dress(previous, library.value.scene, castModels[0]);
   release(library.value.scene);
   return {
+    personalBest,
     get(id) {
       return cast.get(id);
     },
@@ -211,6 +222,7 @@ export const loadCast = async (): Promise<Cast | null> => {
       cast.delete(id);
     },
     dispose() {
+      personalBest?.dispose();
       for (const athlete of cast.values()) athlete.dispose();
       cast.clear();
     },

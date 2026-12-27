@@ -1,3 +1,4 @@
+import { personalBestView, type PersonalBest } from './personal-best';
 import { litSignals } from '@shared/start-signal';
 import type { Cast } from './athlete';
 import { createRunOut } from './run-out';
@@ -50,6 +51,7 @@ export interface BasicSceneHandle {
       preparing?: boolean;
       coastSeconds?: number;
       snapCamera?: boolean;
+      previousRun?: PersonalBest;
       ghostPos?: { x: number; y: number; z: number } | null;
       ghostYaw?: number;
       ghostPhase?: number;
@@ -188,6 +190,9 @@ export const createBasicScene = (
     cast,
     performers,
   );
+  const pb = performers?.personalBest
+    ? personalBestView(performers.personalBest, postFx)
+    : undefined;
   warmTrack(scene);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
@@ -290,18 +295,27 @@ export const createBasicScene = (
       );
       trackHandle.shade(snapshot.runners, performers);
       vfx.consume(snapshot, snapshot.events, dt, options?.reducedMotion);
-      if (options?.ghostPos) {
-        pbBounds.center.copy(options.ghostPos);
+      const record = options?.previousRun;
+      const origin = record?.player.worldPos ?? options?.ghostPos;
+      let fade = 0;
+      if (origin && focus) {
+        pbBounds.center.copy(origin);
         pbBounds.center.y += 1;
+        if (frustum.intersectsSphere(pbBounds)) {
+          const gap = scratchFocusPos.copy(origin).distanceTo(focus.worldPos);
+          const distance = scratchFocusPos.distanceTo(cameraRig.camera.position);
+          fade = THREE.MathUtils.smoothstep(gap, 1.25, 1.94) *
+            THREE.MathUtils.smoothstep(distance, 2.8, 3.42);
+        }
       }
-      if (
-        options?.ghostPos &&
-        focus &&
-        frustum.intersectsSphere(pbBounds) &&
-        scratchFocusPos.copy(options.ghostPos).distanceTo(focus.worldPos) > 1.25 &&
-        scratchFocusPos.distanceTo(cameraRig.camera.position) > 2.8
-      ) {
-        runners.updateGhost(options.ghostPos, options.ghostYaw ?? 0, options.ghostPhase ?? 0);
+      pb?.show(record, fade, track, snapshot.elapsedSec, dt, !!options?.reducedMotion);
+      if (fade > 0 && origin && (!pb || !record)) {
+        runners.updateGhost(
+          origin,
+          record?.player.headingYaw ?? options?.ghostYaw ?? 0,
+          record?.player.stridePhase ?? options?.ghostPhase ?? 0,
+          record?.player.shoeId,
+        );
       } else {
         runners.updateGhost(null, 0, 0);
       }
@@ -345,6 +359,7 @@ export const createBasicScene = (
             (isZone ? 0.65 : isSpurt ? 0.44 : activeAngle === 'side_profile' ? 0.24 : 0.28);
       const vignette = isZone ? 0.26 : activeAngle === 'showcase' ? 0.15 : 0.12;
 
+      pb?.draw(renderer, cameraRig.camera);
       envFx.reflect(renderer, scene, cameraRig.camera);
       trackHandle.reflect(renderer, scene, cameraRig.camera, focus);
       postFx.renderSceneAndFx(renderer, scene, cameraRig.camera, composer.readBuffer, {
@@ -420,6 +435,7 @@ export const createBasicScene = (
       runners.dispose();
       vfx.dispose();
       envTex.dispose();
+      pb?.dispose();
       postFx.dispose();
       composer.dispose();
       renderer.dispose();
