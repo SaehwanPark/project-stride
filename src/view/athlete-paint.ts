@@ -23,6 +23,11 @@ const vertexShader = /* glsl */ `
   uniform float crownOffset;
   void main() {
     vUv = uv;
+    #ifdef HAIR
+      // Every lock closes its last ring segment at u = 0. Interpolate
+      // directions across this seam instead of wrapping through every strand.
+      vUv = vec2(cos(uv.x*6.2831853), sin(uv.x*6.2831853));
+    #endif
     vLocal = position;
     vLocal.y -= crownOffset;
     #include <color_vertex>
@@ -79,6 +84,19 @@ const fragmentShader = /* glsl */ `
     }
     return smoothstep(0.,10.8,k);
   }
+  #ifdef HAIR
+    // A taper in metres, anchored to the undeformed head.
+    float gouache(vec2 p,vec2 start,vec2 delta,float width){
+      vec2 d=p-start;
+      float t=dot(d,delta)/dot(delta,delta)+.5;
+      vec2 axis=normalize(delta);
+      float lateral=abs(dot(d,vec2(axis.y,-axis.x)));
+      float radius=width*clamp(min(t*2.3,1.49-t*1.49),0.,1.);
+      float slope=clamp(fwidth(lateral)*.49,.00048,.021);
+      float cover=smoothstep(.0,.16,t)*(1.-smoothstep(.81,1.,t));
+      return (1.-smoothstep(radius-slope,radius+slope,lateral))*cover;
+    }
+  #endif
   uniform float lid;
   uniform sampler2D atlas;
   void main() {

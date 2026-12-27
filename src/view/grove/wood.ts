@@ -5,6 +5,7 @@ import { coastModels, type Point } from '../coast/coast-models';
 import { createViewRng } from '../toon-utils';
 import type { FoliageCardAssets } from '../foliage-cards';
 import type { Crown } from './leaf-light';
+import { cherryBark } from './bark';
 import { plantTrees } from './orchard-tree';
 import { arches } from './vault';
 import { verge, orchardLimits } from './verge';
@@ -20,7 +21,7 @@ export const growWood = (track: CompiledTrack, group: THREE.Group, assets: Folia
     trees = paintedFaces();
   const dusk = track.biome === 'sunset_harbor';
   const roll = createViewRng(5519);
-  const crown = (pos: Point, w: number, h: number, pink: boolean, deep: boolean) => {
+  const crown = (pos: Point, w: number, h: number, pink: boolean, deep: boolean, dice = roll) => {
     const mat = pink
       ? deep
         ? assets.sakuraMat
@@ -30,8 +31,8 @@ export const growWood = (track: CompiledTrack, group: THREE.Group, assets: Folia
         : assets.forestMat;
     const mesh = new THREE.Mesh(assets.clusterGeo, mat);
     mesh.position.set(...pos);
-    mesh.scale.set(w, h, w * (1.18 + 0.33 * roll()));
-    mesh.rotation.set(0.236 * (roll() - 0.5), roll() * tau, 0.414 * (roll() - 0.5), 'YXZ');
+    mesh.scale.set(w, h, w * (1.18 + 0.33 * dice()));
+    mesh.rotation.set(0.236 * (dice() - 0.5), dice() * tau, 0.414 * (dice() - 0.5), 'YXZ');
     if (w > 1.615) canopy.push({ position: mesh.position, radius: w });
     group.add(mesh);
   };
@@ -75,7 +76,7 @@ export const growWood = (track: CompiledTrack, group: THREE.Group, assets: Folia
     }
   }
   p.install(group);
-  trees.install(group);
+  trees.install(group, cherryBark());
   rail.install(group);
   return canopy;
 };

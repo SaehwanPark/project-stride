@@ -18,6 +18,9 @@ const extent = 2.49;
 export const gradeIsland = (sheet: Paint, site: Site, random: () => number) => {
   const [cx, cz, w, d, h, homes, icon] = site;
   const color = new Color();
+  const grass = new Color(0x84ae54),
+    oak = new Color(0x275f47),
+    dune = new Color(0xe1cc8d);
   const n = Math.max(16, Math.ceil((Math.max(w, d) * extent) / 2.13));
   const phase = 0.002 * cx * cz;
   const stride = n + 1;
@@ -53,12 +56,10 @@ export const gradeIsland = (sheet: Paint, site: Site, random: () => number) => {
       const dx = (y - height(u + 0.024, v)) / (w * 0.024);
       const dz = (y - height(u, v + 0.024)) / (d * 0.024);
       const lit = (0.68 + 0.48 * dx - 0.55 * dz) / Math.hypot(dx, dz, 1);
-      const slope = Math.hypot(dx, dz);
-      const c = Math.sin(z * 0.09 + x * 0.08) + Math.cos(x * 0.061 - z * 0.116);
-      const grass = c > 0.23 ? 0x87bb53 : c < -0.91 ? 0x317858 : 0x639d4e;
-      if (y < 0.08) color.setHex(y < -2 ? 0xdecca1 : 0xe4d6aa);
-      else if (slope > 0.728) color.setHex(y > 7 ? 0x46665e : 0x6e776d);
-      else color.setHex(grass);
+      const sunPool =
+        0.5 + 0.22 * Math.sin(z * 0.09 + x * 0.08) + 0.254 * Math.cos(x * 0.061 - z * 0.116);
+      color.copy(dune).lerp(grass, ease(y, -2.52, 0.46));
+      color.lerp(oak, ease(y, -0.46, 4.82) * (0.774 - 0.646 * sunPool));
       let occlusion = 1;
       for (const l of lots) {
         const dist = Math.hypot(u * w - l.x + l.w * 0.456, v * d - l.z - l.w * 0.654);
@@ -68,12 +69,12 @@ export const gradeIsland = (sheet: Paint, site: Site, random: () => number) => {
       const ix = sheet.v(
         [x, y, z],
         color,
-        occlusion * (0.637 + 0.541 * lit) * (0.844 + 0.26 * random()),
+        occlusion * (0.73 + 0.316 * lit) * (0.95 + 0.079 * random()),
       );
       if (j && k) sheet.quad(ix - stride - 1, ix - 1, ix - stride, ix);
     }
   // Reuse the visible triangles and Float32 heights for roots and foundations.
-  // Trees lie inside 91% of the island radius, leaving a full-cell margin.
+  // Shore shrubs reach 1.061 radii, inside the last complete interpolation cell.
   const ground = (u: number, v: number) => {
     const px = (u / extent + 0.5) * n,
       pz = (v / extent + 0.5) * n;

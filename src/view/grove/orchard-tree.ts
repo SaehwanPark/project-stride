@@ -1,50 +1,18 @@
-import * as THREE from 'three';
+import { createViewRng } from '../toon-utils';
+import { woodcut } from './bark';
 import type { Paint } from '../coast/painted-faces';
 import type { Point } from '../coast/coast-models';
-type Knot = readonly [Point, number];
 type Locate = (d: number, h: number, f?: number) => Point;
-type Crown = (p: Point, w: number, h: number, pink: boolean, deep: boolean) => void;
+type Crown = (
+  p: Point,
+  w: number,
+  h: number,
+  pink: boolean,
+  deep: boolean,
+  dice?: () => number,
+) => void;
 export const plantTrees = (ink: Paint, dusk: boolean, random: () => number, leaf: Crown) => {
-  const count = 9;
-  const sun = new THREE.Vector3(
-    ...(dusk ? ([-1, 0.19, -0.1] as const) : ([0.48, 0.68, -0.55] as const)),
-  ).normalize();
-  const face = new THREE.Vector3();
-  const bark = new THREE.Color();
-  const color = new THREE.Color();
-  const line = (path: Knot[], stamp: number) => {
-    let prev = -1;
-    const side = new THREE.Vector3();
-    const along = new THREE.Vector3();
-    const other = new THREE.Vector3();
-    for (const [j, [pt, beam]] of path.entries()) {
-      along
-        .fromArray(path[j + 1]?.[0] ?? pt)
-        .sub(other.fromArray(path[j - 1]?.[0] ?? pt))
-        .normalize();
-      // Carry the previous ring's orientation past each fork to avoid twisting the bark.
-      if (!j) other.set(0, 0, 1);
-      else other.crossVectors(along, side);
-      side.crossVectors(other, along).normalize();
-      other.crossVectors(along, side);
-      const points: Point[] = [];
-      const shades: number[] = [];
-      for (let i = 0; i < count; i++) {
-        const a = (Math.PI * 2 * i) / count + stamp + j * 0.127;
-        face.copy(side).multiplyScalar(Math.cos(a)).addScaledVector(other, Math.sin(a));
-        const width =
-          beam * (1.025 + 0.082 * Math.sin(a * 3 - stamp) + 0.031 * Math.cos(a * 4.2 + j));
-        points.push([pt[0] + face.x * width, pt[1] + face.y * width, pt[2] + face.z * width]);
-        const exposure =
-          0.812 +
-          0.349 * face.dot(sun) +
-          0.117 * Math.sin(14 * a) +
-          0.163 * Math.sin(pt[1] * 1.124 + stamp);
-        shades.push(exposure);
-      }
-      prev = ink.band(points, (i) => color.copy(bark).multiplyScalar(shades[i] ?? 1), prev);
-    }
-  };
+  const { line, bark } = woodcut(ink, dusk);
   return (aim: Locate, pink: boolean) => {
     const bend = random() * 2 - 1;
     const angle = random() * Math.PI * 2;
@@ -52,20 +20,37 @@ export const plantTrees = (ink: Paint, dusk: boolean, random: () => number, leaf
     const height = 11.125 + random() * 3.781 + (pink ? 0 : 1.24);
     const reach = 5.774 + random() * 4.916;
     const trunk = 5.523 + random() * 1.657;
-    const start = aim(trunk, 0.079);
-    const one = aim(trunk + 0.42 * bend, 1.146, -0.227);
-    const two = aim(trunk + 0.916 * bend, 2.949, bend * 0.74);
-    const knot = aim(trunk + bend, 4.188, bend);
-    const arm = aim(trunk - reach * 0.295, height * 0.603, 1.843 * bend);
-    const end = aim(2.92 - reach * 0.467, height * 0.788, bend);
-    bark.setHex(dusk ? 0x643b48 : pink ? 0x664344 : 0x604338);
+    const sprout = createViewRng(781 + Math.floor(angle * 1092));
+    const fork = 2.97 + sprout() * 3.23;
+    const curve = (sprout() - 0.5) * 2;
+    const drift = (sprout() - 0.5) * 2;
+    const start = aim(trunk, -0.19);
+    const one = aim(trunk - 0.286 * curve, 1.374, -0.4 * drift);
+    const two = aim(trunk + 0.651 * bend, fork * 0.631, bend * 0.84);
+    const knot = aim(trunk + bend + 0.271 * curve, fork, bend * 0.51 + drift * 0.731);
+    const shift = trunk - reach * (0.162 + sprout() * 0.322);
+    const arm = aim(shift, height * 0.544, 2.41 * drift);
+    const end = aim(3.17 - reach * 0.476, height * 0.769, bend);
+    const shoulder = aim(
+      (trunk + bend + shift) * 0.5 + 0.482 * curve,
+      fork * 0.49 + height * 0.282,
+      bend * 0.2 + drift * 1.6,
+    );
+    const wrist = aim(
+      (shift + 3.17 - reach * 0.476) * 0.5 - 0.649,
+      height * 0.656,
+      drift + 2 * bend,
+    );
+    bark.setHex(dusk ? (pink ? 0x82464f : 0x524050) : pink ? 0x7d5352 : 0x5b4b37);
     line(
       [
         [start, radius * 1.82],
         [one, radius * 1.09],
         [two, radius * 0.922],
         [knot, radius * 0.819],
-        [arm, radius * 0.606],
+        [shoulder, radius * 0.71],
+        [arm, radius * 0.547],
+        [wrist, radius * 0.484],
         [end, radius * 0.423],
       ],
       angle,
@@ -78,19 +63,57 @@ export const plantTrees = (ink: Paint, dusk: boolean, random: () => number, leaf
         [
           [one, radius * 0.54],
           [aim(trunk + u * 1.54, 0.532, v * 1.47), radius * 0.37],
-          [aim(trunk + u * 2.81, 0.36, v * 2.53), 0.074],
+          [aim(trunk + u * 2.81, 0.245, v * 2.53), 0.074],
         ],
         a,
       );
     }
-    const off = aim(trunk + 1.736, height * 0.491, -0.79);
+    const off = aim(
+      trunk + 1.03 + sprout() * 2.4,
+      height * (0.439 + sprout() * 0.171),
+      -2.253 * drift,
+    );
+    const spur = curve < 0 ? two : knot;
+    const elbow = aim(
+      trunk + 1.6 + curve,
+      0.5 * (spur[1] + off[1]) - start[1] + 0.332 * bend,
+      -1.33 * drift + bend,
+    );
     line(
       [
-        [knot, radius * 0.627],
-        [off, radius * 0.479],
+        [spur, radius * 0.602],
+        [elbow, radius * 0.489],
+        [off, radius * 0.366],
       ],
-      angle + 0.83,
+      angle + 0.736,
     );
+    for (let j = 0; j < 3; j++) {
+      const side = j === 1 ? -1 : 1;
+      const base = j === 0 ? elbow : j === 1 ? shoulder : knot;
+      const d = trunk + (j === 0 ? 2.472 : j === 1 ? -4.62 : -0.79) + sprout() * 1.1;
+      const h = base[1] - start[1] + 1.06 + sprout() * 1.808;
+      const f = side * (1.48 + sprout() * 2.57) * Math.sign(drift || 1);
+      const tip = aim(d, h, f),
+        b = aim(0.48 * (d + trunk + bend * 2), h - 0.88, f * 0.542 + drift * 0.537);
+      line(
+        [
+          [base, radius * 0.337],
+          [b, 0.123],
+          [tip, 0.044],
+        ],
+        angle + j,
+      );
+      const out = aim(d + 1.5 * side, h - 0.49, f + 0.679);
+      line(
+        [
+          [b, 0.098],
+          [out, 0.04],
+        ],
+        angle + j + 0.2,
+      );
+      leaf(tip, 1.29 + sprout() * 0.292, 0.84 + sprout() * 0.49, pink, true, sprout);
+      leaf(out, 0.86, 0.68, pink, sprout() > 0.57, sprout);
+    }
     const limbs = 9;
     for (let j = 0; j < limbs; j++) {
       const side = j < 4 ? 1 : -1;
@@ -105,9 +128,9 @@ export const plantTrees = (ink: Paint, dusk: boolean, random: () => number, leaf
       const h = height * (j < 4 ? 0.746 + random() * 0.21 : 0.876 + random() * 0.224);
       const bud = aim(d, h, f);
       const bridge: Point = [
-        0.441 * origin[0] + 0.559 * bud[0] + 0.231 * bend,
-        0.491 * origin[1] + 0.509 * bud[1],
-        0.512 * origin[2] + 0.488 * bud[2] + 0.11 * bend,
+        0.441 * origin[0] + 0.559 * bud[0] + 0.698 * (sprout() - 0.5),
+        0.491 * origin[1] + 0.509 * bud[1] + 0.761 * (sprout() - 0.5),
+        0.512 * origin[2] + 0.488 * bud[2] + 1.25 * (sprout() - 0.5),
       ];
       line(
         [

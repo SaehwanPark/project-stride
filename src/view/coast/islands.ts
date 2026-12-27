@@ -1,3 +1,4 @@
+import { islandShade } from './island-shade';
 import type { Group } from 'three';
 import { createViewRng } from '../toon-utils';
 import { coastModels } from './coast-models';
@@ -32,13 +33,42 @@ const sites: Site[] = [
 ];
 export const buildIslands = (group: Group) => {
   const art = coastModels();
-  const sheet = paintedFaces();
+  const sheet = paintedFaces(),
+    groundPaint = paintedFaces();
+  const shade = islandShade();
   const groveTrees = grove();
   const random = createViewRng(3986);
   haze(sheet);
   const island = (site: Site) => {
     const [cx, cz, w, d, , , icon] = site;
-    const { lots, phase, ground } = gradeIsland(sheet, site, random);
+    const { lots, phase, ground } = gradeIsland(groundPaint, site, random);
+    const scatter = createViewRng(1533 + Math.abs(cx * cz));
+    for (let q = 0; q < Math.floor(w * d * 0.148); q++) {
+      const a = scatter() * Math.PI * 2;
+      const r = 0.608 + scatter() * 0.453;
+      const u = r * Math.cos(a),
+        v = r * Math.sin(a);
+      const y = ground(u, v);
+      if (
+        y < -0.694 ||
+        y > 9.21 ||
+        lots.some((l) => Math.hypot(u * w - l.x, v * d - l.z) < l.w * 1.66 + 1.3)
+      )
+        continue;
+      const c = scatter();
+      const pine = c > 0.864;
+      const height = pine ? 1.87 + scatter() * 4.75 : 1.21 + c * 1.61;
+      const width = pine ? height * 0.74 : height * 2.23;
+      shade.under(cx + w * u, cz + d * v, height, width);
+      groveTrees.plant(
+        [cx + w * u, y - 0.637, cz + d * v],
+        height,
+        width,
+        y < 0.63 ? 0xf9df85 : 0xffefa4,
+        a * 9.67,
+        pine,
+      );
+    }
     const dome = ground(0, 0);
     if (icon === 'lighthouse') lighthouse(sheet, art, cx, dome, cz);
     if (icon === 'pagoda') pagoda(sheet, art, cx, dome, cz);
@@ -58,10 +88,12 @@ export const buildIslands = (group: Group) => {
         continue;
       const fir = 0.61 * Math.sin(a * 5 + phase) + r < 0.78;
       const size = 3.19 + random() * (fir ? 8.57 : 6.24);
+      const width = size * (fir ? 0.47 : 0.917);
+      shade.under(x, z, size, width);
       groveTrees.plant(
         [x, y - 0.638, z],
         size,
-        size * (fir ? 0.47 : 0.917),
+        width,
         random() > 0.46 ? 0xffffff : 0xbaddbc,
         a,
         fir,
@@ -69,6 +101,7 @@ export const buildIslands = (group: Group) => {
     }
   };
   sites.forEach(island);
+  shade.install(group, groundPaint);
   sheet.install(group);
   groveTrees.install(group);
   art.install(group);
