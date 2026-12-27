@@ -1,5 +1,7 @@
 import { batchScenery, disposeScenery } from './static-scenery';
 import { includeInBay, SEA_LEVEL } from './bay-reflection';
+import { plantGardens } from './court-gardens';
+import { colonnade } from './colonnade';
 import { buildHarbor } from './harbor';
 import { createScoreboard } from './scoreboard';
 import { metersLeft } from './race-calls';
@@ -24,7 +26,7 @@ import {
   type SplineSample,
 } from '@sim/track-math';
 import { createAnimeToonMaterial, createViewRng } from './toon-utils';
-import { createFoliageCardAssets, type FoliageCardAssets } from './foliage-cards';
+import { createFoliageCardAssets } from './foliage-cards';
 
 type StadiumPropKind = PropKind | 'scoreboard' | 'light_tower' | 'distance_pole';
 
@@ -367,8 +369,6 @@ const buildTexturedTrackRibbons = (
 const buildFestivalDetails = (
   track: CompiledTrack,
   group: THREE.Group,
-  foliage: FoliageCardAssets,
-  supports: ReturnType<typeof addSupports>,
 ): {
   update: (elapsedSec: number, excitement: number) => void;
 } => {
@@ -449,46 +449,6 @@ const buildFestivalDetails = (
     }
     tufts.instanceMatrix.needsUpdate = true;
     group.add(tufts);
-  }
-
-  // Blooming painterly alpha-cutout sakura avenues framing shrine torii stairs!
-  const trunkMat = createAnimeToonMaterial(0x4e3228);
-
-  const tGeo = new THREE.CylinderGeometry(0.28, 0.48, 5.2, 8);
-  for (let t = 0.78; t <= 0.92; t += 0.028) {
-    const s = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
-    const hw = (s.width as number) * 0.5 + 3.4;
-    for (const side of [-1, 1]) {
-      const bx = s.position.x + s.right.x * side * hw;
-      const bz = s.position.z + s.right.z * side * hw;
-      // Keep the full branch envelope free even where the alley rejoins the avenue.
-      if (track.branchList.some(branch => branch.samples.some(p =>
-        Math.hypot(p.position.x - bx, p.position.z - bz) < p.width / 2 + 3.5))) continue;
-      const ground = s.position.y + s.right.y * side * hw;
-      supports.planter(bx, ground, bz);
-      const trunk = new THREE.Mesh(tGeo, trunkMat);
-      trunk.position.set(bx, ground + 2.4, bz);
-      group.add(trunk);
-
-      const cx = s.position.x + s.right.x * side * (hw - 0.5);
-      const cz = s.position.z + s.right.z * side * (hw - 0.5);
-      const c1 = new THREE.Mesh(
-        foliage.clusterGeo,
-        side > 0 ? foliage.sakuraMat : foliage.sakuraBrightMat,
-      );
-      c1.position.set(cx, ground + 5.7, cz);
-      c1.rotation.y = rng() * Math.PI * 2;
-      c1.scale.set(2.35, 1.65, 2.35);
-      const c2 = new THREE.Mesh(foliage.clusterGeo, foliage.sakuraBrightMat);
-      c2.position.set(cx - s.right.x * side * 1.2, ground + 6.45, cz - s.right.z * side * 1.2);
-      c2.rotation.y = rng() * Math.PI * 2;
-      c2.scale.set(1.78, 1.3, 1.78);
-      const c3 = new THREE.Mesh(foliage.clusterGeo, foliage.sakuraMat);
-      c3.position.set(cx + s.right.x * side * 1.05, ground + 5.1, cz + s.right.z * side * 1.05);
-      c3.rotation.y = rng() * Math.PI * 2;
-      c3.scale.set(1.9, 1.26, 1.9);
-      group.add(c1, c2, c3);
-    }
   }
 
   const scratchM = new THREE.Matrix4();
@@ -613,7 +573,8 @@ export const buildTrackWorld = (
 
   const supports = addSupports(group, track);
   supports.piers(track.serviceRoad);
-  const festival = buildFestivalDetails(track, group, foliage, supports);
+  plantGardens(track, group, foliage);
+  const festival = buildFestivalDetails(track, group);
   guides(track, group);
   const markers = raceMarkers(track, group, rails);
   const propGroup = new THREE.Group();
@@ -661,7 +622,7 @@ export const buildTrackWorld = (
                   m.roughness = Math.max(m.roughness, 0.42);
                   if (kind === 'lantern' && obj.name.includes('glow')) {
                     m.emissive = new THREE.Color(0xffb703);
-                    m.emissiveIntensity = 2.6;
+                    m.emissiveIntensity = 1.49;
                   } else if (kind === 'light_tower' && obj.name.includes('lamps')) {
                     m.emissive = new THREE.Color(0xfff8dc);
                     m.emissiveIntensity = 1.6;
@@ -682,8 +643,10 @@ export const buildTrackWorld = (
 
     // A player can switch again before all GLBs arrive. Never install the stale scene.
     if (disposed) return;
+    colonnade(track, propGroup, templates.get('torii_gate'), templates.get('lantern'));
     let standIdx = 0;
     for (const anchor of track.props) {
+      if (anchor.kind === 'torii_gate' || anchor.kind === 'lantern') continue;
       const tpl = templates.get(anchor.kind);
       if (!tpl) continue;
       const sample = sampleTrackAtNormalizedT(track, anchor.branchId, anchor.t);
@@ -802,48 +765,6 @@ export const buildTrackWorld = (
         pierDeck.position.set(baseX, baseY - 6.02, baseZ);
         pierDeck.rotation.y = yaw;
         propGroup.add(pierDeck);
-      }
-
-      // Dress torii_gate with sacred braided shimenawa rope & white shide paper zigzags!
-      if (anchor.kind === 'torii_gate') {
-        const rope = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.22, 0.22, 11.2, 10),
-          createAnimeToonMaterial(0xd6be82),
-        );
-        rope.rotation.z = Math.PI * 0.5;
-        rope.position.set(sample.position.x, sample.position.y + 5.65 * anchor.scale, sample.position.z);
-        rope.rotation.y = yaw;
-        propGroup.add(rope);
-
-        const shideMat = createAnimeToonMaterial(0xfefefe, { side: THREE.DoubleSide });
-        for (let sh = -2; sh <= 2; sh++) {
-          const shide = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.85), shideMat);
-          shide.position.set(sample.position.x, sample.position.y + 5.1 * anchor.scale, sample.position.z);
-          shide.rotation.y = yaw;
-          shide.translateX(sh * 2.1);
-          shide.translateZ(0.28);
-          propGroup.add(shide);
-        }
-      }
-
-      if (anchor.kind === 'lantern') {
-        supports.base(clone.position.x, clone.position.y, clone.position.z, 0.82);
-        const glow = new THREE.Mesh(
-          new THREE.SphereGeometry(0.45, 10, 10),
-          new THREE.MeshBasicMaterial({
-            color: 0xffd166,
-            transparent: true,
-            opacity: 0.48,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-          }),
-        );
-        glow.position.set(
-          sample.position.x + sample.right.x * (anchor.lateralOffset as number),
-          clone.position.y + 1.85 * anchor.scale,
-          sample.position.z + sample.right.z * (anchor.lateralOffset as number),
-        );
-        propGroup.add(glow);
       }
     }
 

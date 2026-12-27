@@ -1,0 +1,1490 @@
+{
+  "protocol": "Courtyard and shoreline. Number of triangles tested before batching. inRoad uses compiled decks, +1mm to +2.62m. under starts -1.98m. blocked is on-screen rays to the head, rib, pelvis, hands and feet (not full-body raster coverage). Poles include marker bases. Clusters count touching closed Bob elements. Seat units are mm engaged at top of pedestal and m above water at its foot. minMooring uses horizontal distance to 15 boat anchors at time zero. root includes ground cover. soil checks stone alone.",
+  "views": [
+    "win",
+    "turn",
+    "loss",
+    "mirror",
+    "sky24"
+  ],
+  "attempts": {
+    "terrace35": {
+      "X": {
+        "seams": {
+          "torii_gate": {
+            "solids": 147,
+            "clusters": [
+              {
+                "count": 147,
+                "names": [
+                  "torii_granite",
+                  "torii_lacquer",
+                  "torii_shadow",
+                  "torii_tile",
+                  "torii_seal",
+                  "torii_leaf",
+                  "torii_flower",
+                  "torii_straw",
+                  "torii_braid",
+                  "torii_papers",
+                  "torii_tassels"
+                ],
+                "min": [
+                  -11.8801,
+                  -0.0001,
+                  -0.9691
+                ],
+                "max": [
+                  11.8801,
+                  10.0023,
+                  0.9691
+                ]
+              }
+            ]
+          },
+          "lantern": {
+            "solids": 26,
+            "clusters": [
+              {
+                "count": 26,
+                "names": [
+                  "lantern_column",
+                  "lantern_band",
+                  "lantern_grille",
+                  "lantern_glow",
+                  "lantern_roof"
+                ],
+                "min": [
+                  -0.5849,
+                  -0.0001,
+                  -0.5849
+                ],
+                "max": [
+                  0.5849,
+                  3.0701,
+                  0.5849
+                ]
+              }
+            ]
+          }
+        },
+        "court": {
+          "seated": [
+            [
+              "torii_gate",
+              14.7,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              14.7,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              14.7,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ]
+          ],
+          "markers": {
+            "shapes": [
+              219,
+              222
+            ],
+            "hits": 0,
+            "examples": []
+          },
+          "triangles": 80966,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0
+        }
+      },
+      "Y": {
+        "seams": {
+          "torii_gate": {
+            "solids": 108,
+            "clusters": [
+              {
+                "count": 108,
+                "names": [
+                  "torii_rock",
+                  "torii_lacquer",
+                  "torii_white",
+                  "torii_slate",
+                  "torii_gilt",
+                  "torii_crest",
+                  "torii_center",
+                  "torii_fabric",
+                  "torii_knots"
+                ],
+                "min": [
+                  -12.0116,
+                  -0.0001,
+                  -1.2601
+                ],
+                "max": [
+                  12.0116,
+                  10.2036,
+                  1.2601
+                ]
+              }
+            ]
+          },
+          "lantern": {
+            "solids": 26,
+            "clusters": [
+              {
+                "count": 26,
+                "names": [
+                  "lantern_stone",
+                  "lantern_red",
+                  "lantern_glow",
+                  "lantern_trim",
+                  "lantern_brass"
+                ],
+                "min": [
+                  -0.6341,
+                  -0.0001,
+                  -0.6341
+                ],
+                "max": [
+                  0.6341,
+                  3.4241,
+                  0.6341
+                ]
+              }
+            ]
+          }
+        },
+        "court": {
+          "seated": [
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.78,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.78,
+              -1.42
+            ]
+          ],
+          "markers": {
+            "shapes": [
+              165,
+              222
+            ],
+            "hits": 0,
+            "examples": []
+          },
+          "triangles": 32592,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0
+        }
+      }
+    },
+    "cove35": {
+      "X": {
+        "seams": {
+          "torii_gate": {
+            "solids": 180,
+            "clusters": [
+              {
+                "count": 180,
+                "names": [
+                  "torii_granite",
+                  "torii_lacquer",
+                  "torii_shadow",
+                  "torii_tile",
+                  "torii_seal",
+                  "torii_leaf",
+                  "torii_flower",
+                  "torii_straw",
+                  "torii_braid",
+                  "torii_papers",
+                  "torii_tassels"
+                ],
+                "min": [
+                  -11.8801,
+                  -0.0001,
+                  -0.9691
+                ],
+                "max": [
+                  11.8801,
+                  10.1697,
+                  0.9691
+                ]
+              }
+            ]
+          },
+          "lantern": {
+            "solids": 26,
+            "clusters": [
+              {
+                "count": 26,
+                "names": [
+                  "lantern_column",
+                  "lantern_band",
+                  "lantern_grille",
+                  "lantern_glow",
+                  "lantern_roof"
+                ],
+                "min": [
+                  -0.5849,
+                  -0.0001,
+                  -0.5849
+                ],
+                "max": [
+                  0.5849,
+                  3.0701,
+                  0.5849
+                ]
+              }
+            ]
+          }
+        },
+        "court": {
+          "seated": [
+            [
+              "torii_gate",
+              14.7,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              14.7,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              14.7,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ]
+          ],
+          "markers": {
+            "shapes": [
+              219,
+              222
+            ],
+            "hits": 0,
+            "examples": []
+          },
+          "triangles": 84530,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0
+        },
+        "win-gardens": {
+          "triangles": 89682,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0,
+          "halls": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "poles": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "edge": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "minMooring": 30.162,
+          "under": 0
+        },
+        "sky24-gardens": {
+          "triangles": 99744,
+          "inRoad": 0,
+          "joints": 55226,
+          "blocked": 0,
+          "port": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "poles": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "edge": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "under": 0
+        }
+      },
+      "Y": {
+        "seams": {
+          "torii_gate": {
+            "solids": 109,
+            "clusters": [
+              {
+                "count": 109,
+                "names": [
+                  "torii_rock",
+                  "torii_lacquer",
+                  "torii_white",
+                  "torii_slate",
+                  "torii_gilt",
+                  "torii_crest",
+                  "torii_center",
+                  "torii_fabric",
+                  "torii_knots"
+                ],
+                "min": [
+                  -12.0116,
+                  -0.0001,
+                  -1.2601
+                ],
+                "max": [
+                  12.0116,
+                  10.2036,
+                  1.2601
+                ]
+              }
+            ]
+          },
+          "lantern": {
+            "solids": 26,
+            "clusters": [
+              {
+                "count": 26,
+                "names": [
+                  "lantern_stone",
+                  "lantern_red",
+                  "lantern_glow",
+                  "lantern_trim",
+                  "lantern_brass"
+                ],
+                "min": [
+                  -0.6341,
+                  -0.0001,
+                  -0.6341
+                ],
+                "max": [
+                  0.6341,
+                  3.4241,
+                  0.6341
+                ]
+              }
+            ]
+          }
+        },
+        "court": {
+          "seated": [
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.78,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.78,
+              -1.42
+            ]
+          ],
+          "markers": {
+            "shapes": [
+              165,
+              222
+            ],
+            "hits": 0,
+            "examples": []
+          },
+          "triangles": 32652,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0
+        },
+        "win-gardens": {
+          "triangles": 32604,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0,
+          "halls": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "poles": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "edge": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "minMooring": 29.521,
+          "under": 0
+        },
+        "sky24-gardens": {
+          "triangles": 25080,
+          "inRoad": 0,
+          "joints": 55226,
+          "blocked": 0,
+          "port": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "poles": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "edge": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "under": 0
+        }
+      }
+    },
+    "azalea35": {
+      "X": {
+        "seams": {
+          "torii_gate": {
+            "solids": 180,
+            "clusters": [
+              {
+                "count": 180,
+                "names": [
+                  "torii_granite",
+                  "torii_lacquer",
+                  "torii_shadow",
+                  "torii_tile",
+                  "torii_seal",
+                  "torii_leaf",
+                  "torii_flower",
+                  "torii_straw",
+                  "torii_braid",
+                  "torii_papers",
+                  "torii_tassels"
+                ],
+                "min": [
+                  -11.8801,
+                  -0.0001,
+                  -0.9691
+                ],
+                "max": [
+                  11.8801,
+                  10.1697,
+                  0.9691
+                ]
+              }
+            ]
+          },
+          "lantern": {
+            "solids": 26,
+            "clusters": [
+              {
+                "count": 26,
+                "names": [
+                  "lantern_column",
+                  "lantern_band",
+                  "lantern_grille",
+                  "lantern_glow",
+                  "lantern_roof"
+                ],
+                "min": [
+                  -0.5849,
+                  -0.0001,
+                  -0.5849
+                ],
+                "max": [
+                  0.5849,
+                  3.0701,
+                  0.5849
+                ]
+              }
+            ]
+          }
+        },
+        "court": {
+          "seated": [
+            [
+              "torii_gate",
+              14.7,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              14.7,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              14.7,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ],
+            [
+              "lantern",
+              17.25,
+              -1.42
+            ]
+          ],
+          "markers": {
+            "shapes": [
+              219,
+              222
+            ],
+            "hits": 0,
+            "examples": []
+          },
+          "triangles": 84530,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0
+        },
+        "win-gardens": {
+          "triangles": 51360,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0,
+          "halls": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "poles": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "edge": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "minMooring": 27.9,
+          "under": 0
+        },
+        "sky24-gardens": {
+          "triangles": 58500,
+          "inRoad": 0,
+          "joints": 55226,
+          "blocked": 0,
+          "port": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "poles": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "edge": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "under": 0
+        },
+        "win-root": {
+          "trees": 16,
+          "rootHits": [
+            47,
+            49,
+            55,
+            59,
+            41,
+            65,
+            44,
+            47,
+            51,
+            40,
+            51,
+            47,
+            42,
+            52,
+            45,
+            57
+          ],
+          "missed": 0
+        },
+        "sky24-root": {
+          "trees": 18,
+          "rootHits": [
+            43,
+            65,
+            46,
+            42,
+            47,
+            55,
+            59,
+            48,
+            55,
+            38,
+            48,
+            61,
+            62,
+            41,
+            38,
+            49,
+            37,
+            47
+          ],
+          "missed": 0
+        }
+      },
+      "Y": {
+        "seams": {
+          "torii_gate": {
+            "solids": 109,
+            "clusters": [
+              {
+                "count": 109,
+                "names": [
+                  "torii_rock",
+                  "torii_lacquer",
+                  "torii_white",
+                  "torii_slate",
+                  "torii_gilt",
+                  "torii_crest",
+                  "torii_center",
+                  "torii_fabric",
+                  "torii_knots"
+                ],
+                "min": [
+                  -12.0116,
+                  -0.0001,
+                  -1.2601
+                ],
+                "max": [
+                  12.0116,
+                  10.2036,
+                  1.2601
+                ]
+              }
+            ]
+          },
+          "lantern": {
+            "solids": 26,
+            "clusters": [
+              {
+                "count": 26,
+                "names": [
+                  "lantern_stone",
+                  "lantern_red",
+                  "lantern_glow",
+                  "lantern_trim",
+                  "lantern_brass"
+                ],
+                "min": [
+                  -0.6341,
+                  -0.0001,
+                  -0.6341
+                ],
+                "max": [
+                  0.6341,
+                  3.4241,
+                  0.6341
+                ]
+              }
+            ]
+          }
+        },
+        "court": {
+          "seated": [
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.78,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.78,
+              -1.42
+            ]
+          ],
+          "markers": {
+            "shapes": [
+              165,
+              222
+            ],
+            "hits": 0,
+            "examples": []
+          },
+          "triangles": 32652,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0
+        },
+        "win-gardens": {
+          "triangles": 99998,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0,
+          "halls": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "poles": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "edge": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "minMooring": 28.694,
+          "under": 0
+        },
+        "sky24-gardens": {
+          "triangles": 103338,
+          "inRoad": 0,
+          "joints": 55226,
+          "blocked": 0,
+          "port": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "poles": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "edge": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "under": 0
+        },
+        "win-root": {
+          "trees": 9,
+          "rootHits": [
+            50,
+            25,
+            29,
+            29,
+            49,
+            29,
+            29,
+            29,
+            43
+          ],
+          "missed": 0
+        },
+        "sky24-root": {
+          "trees": 8,
+          "rootHits": [
+            68,
+            29,
+            29,
+            29,
+            29,
+            29,
+            96,
+            29
+          ],
+          "missed": 0
+        },
+        "win-soil": {
+          "trees": 9,
+          "rootHits": [
+            23,
+            25,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29
+          ],
+          "missed": 0
+        },
+        "sky24-soil": {
+          "trees": 8,
+          "rootHits": [
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            22,
+            29
+          ],
+          "missed": 0
+        }
+      },
+      "final": {
+        "seams": {
+          "torii_gate": {
+            "solids": 109,
+            "clusters": [
+              {
+                "count": 109,
+                "names": [
+                  "torii_rock",
+                  "torii_lacquer",
+                  "torii_white",
+                  "torii_slate",
+                  "torii_gilt",
+                  "torii_crest",
+                  "torii_center",
+                  "torii_fabric",
+                  "torii_knots"
+                ],
+                "min": [
+                  -12.0116,
+                  -0.0001,
+                  -1.2601
+                ],
+                "max": [
+                  12.0116,
+                  10.2036,
+                  1.2601
+                ]
+              }
+            ]
+          },
+          "lantern": {
+            "solids": 26,
+            "clusters": [
+              {
+                "count": 26,
+                "names": [
+                  "lantern_stone",
+                  "lantern_red",
+                  "lantern_glow",
+                  "lantern_trim",
+                  "lantern_brass"
+                ],
+                "min": [
+                  -0.6341,
+                  -0.0001,
+                  -0.6341
+                ],
+                "max": [
+                  0.6341,
+                  3.4241,
+                  0.6341
+                ]
+              }
+            ]
+          }
+        },
+        "court": {
+          "seated": [
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "torii_gate",
+              8.33,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.78,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.77,
+              -1.42
+            ],
+            [
+              "lantern",
+              9.78,
+              -1.42
+            ]
+          ],
+          "markers": {
+            "shapes": [
+              165,
+              222
+            ],
+            "hits": 0,
+            "examples": []
+          },
+          "triangles": 32652,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0
+        },
+        "win-gardens": {
+          "triangles": 99998,
+          "inRoad": 0,
+          "joints": 292185,
+          "blocked": 0,
+          "halls": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "poles": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "edge": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "minMooring": 28.694,
+          "under": 0
+        },
+        "sky24-gardens": {
+          "triangles": 103338,
+          "inRoad": 0,
+          "joints": 55226,
+          "blocked": 0,
+          "port": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "poles": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "edge": {
+            "contact": 0,
+            "filter": {},
+            "first": null
+          },
+          "under": 0
+        },
+        "win-root": {
+          "trees": 9,
+          "rootHits": [
+            50,
+            25,
+            29,
+            29,
+            49,
+            29,
+            29,
+            29,
+            43
+          ],
+          "missed": 0
+        },
+        "sky24-root": {
+          "trees": 8,
+          "rootHits": [
+            68,
+            29,
+            29,
+            29,
+            29,
+            29,
+            96,
+            29
+          ],
+          "missed": 0
+        },
+        "win-soil": {
+          "trees": 9,
+          "rootHits": [
+            23,
+            25,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            29
+          ],
+          "missed": 0
+        },
+        "sky24-soil": {
+          "trees": 8,
+          "rootHits": [
+            29,
+            29,
+            29,
+            29,
+            29,
+            29,
+            22,
+            29
+          ],
+          "missed": 0
+        }
+      },
+      "switch": {
+        "records": [
+          {
+            "stage": "sunset-harbor",
+            "id": "harbor:e73c5471-dedb-40e6-80e5-2cf9e0832243",
+            "sky": "e21dfae5-768c-47c3-b7ce-43735c164a6c",
+            "mask": "01e23a26-dadc-4205-a9e1-cede92fe202f",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 284,
+            "wet": 5,
+            "oldDisposals": 0
+          },
+          {
+            "stage": "coastal-shrine",
+            "id": "coast:106966cf-4ce0-42da-96a3-299296820bcd",
+            "sky": "e86ba53b-9bed-45a2-9e8a-2d5b976750aa",
+            "mask": "4ec61771-e86f-42da-81da-c3905ce3f7a3",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 451,
+            "wet": 3,
+            "oldDisposals": 4
+          },
+          {
+            "stage": "sunset-harbor",
+            "id": "harbor:686c9a11-a469-4b54-9610-c408ca3042d3",
+            "sky": "c259aa7a-eab4-43de-b7ce-9142ab02fce8",
+            "mask": "f8afa32a-a60f-48bc-a170-6d8d77381505",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 284,
+            "wet": 5,
+            "oldDisposals": 8
+          },
+          {
+            "stage": "coastal-shrine",
+            "id": "coast:d9d1d0f7-669f-4f65-ab50-37bbfedf99c9",
+            "sky": "28be3fb8-9f5f-420c-99ae-22e7ffd42aeb",
+            "mask": "3bb7d981-5bc6-4155-9c73-716dc43df701",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 451,
+            "wet": 3,
+            "oldDisposals": 12
+          }
+        ],
+        "errors": []
+      },
+      "races": {
+        "win": {
+          "rank": 1,
+          "t": 4035,
+          "equal": true
+        },
+        "turn": {
+          "rank": 8,
+          "t": 4566,
+          "equal": true
+        },
+        "mirror": {
+          "rank": 1,
+          "t": 4002,
+          "equal": true
+        },
+        "sky24": {
+          "rank": 1,
+          "t": 3877,
+          "equal": true
+        },
+        "burn": {
+          "rank": 7,
+          "t": 4494,
+          "equal": true
+        },
+        "cruise": {
+          "rank": 8,
+          "t": 4440,
+          "equal": true
+        },
+        "loss": {
+          "rank": 1,
+          "t": 4061,
+          "equal": true
+        },
+        "surge": {
+          "rank": 8,
+          "t": 4484,
+          "equal": true
+        },
+        "coast": {
+          "rank": 8,
+          "t": 4833,
+          "equal": true
+        },
+        "alt0": {
+          "rank": 8,
+          "t": 4293,
+          "equal": true
+        },
+        "alt1": {
+          "rank": 8,
+          "t": 4584,
+          "equal": true
+        },
+        "alt2": {
+          "rank": 2,
+          "t": 4004,
+          "equal": true
+        },
+        "alt3": {
+          "rank": 1,
+          "t": 3947,
+          "equal": true
+        },
+        "alt4": {
+          "rank": 8,
+          "t": 4869,
+          "equal": true
+        },
+        "alt5": {
+          "rank": 8,
+          "t": 4648,
+          "equal": true
+        },
+        "alt6": {
+          "rank": 1,
+          "t": 3989,
+          "equal": true
+        },
+        "alt7": {
+          "rank": 6,
+          "t": 4283,
+          "equal": true
+        },
+        "alt8": {
+          "rank": 6,
+          "t": 4465,
+          "equal": true
+        },
+        "alt9": {
+          "rank": 1,
+          "t": 4227,
+          "equal": true
+        },
+        "alt10": {
+          "rank": 8,
+          "t": 4684,
+          "equal": true
+        },
+        "alt11": {
+          "rank": 7,
+          "t": 4515,
+          "equal": true
+        },
+        "alt12": {
+          "rank": 6,
+          "t": 4448,
+          "equal": true
+        },
+        "alt13": {
+          "rank": 8,
+          "t": 4744,
+          "equal": true
+        },
+        "alt14": {
+          "rank": 2,
+          "t": 4069,
+          "equal": true
+        },
+        "alt15": {
+          "rank": 1,
+          "t": 3992,
+          "equal": true
+        }
+      }
+    }
+  }
+}
