@@ -27,7 +27,6 @@ export const batchScenery = (root: THREE.Group, foliage: THREE.BufferGeometry) =
       item instanceof THREE.SkinnedMesh ||
       item.children.length ||
       item.morphTargetInfluences ||
-      item.userData.baseRotY !== undefined ||
       !item.visible ||
       item.matrixWorld.determinant() <= 0
     )

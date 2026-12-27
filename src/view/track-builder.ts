@@ -6,6 +6,7 @@ import { metersLeft } from './race-calls';
 import type { WorldSnapshot } from '@shared/index';
 import { applyDirection } from './turn-paint';
 import { guides } from './route-signs';
+import { raceMarkers } from './race-markers';
 import { buildRoadEdges } from './road-edges';
 import { floodFilm, roadMesh } from './road-materials';
 import { underTrees } from './grove/road-light';
@@ -344,55 +345,6 @@ const createGrandstandBannerTexture = (label: string, bgHex: string, accentHex: 
   return configureCanvasTex(canvas, false);
 };
 
-const createDistanceDiscTexture = (digit: string): THREE.CanvasTexture => {
-  const discCanvas = document.createElement('canvas');
-  discCanvas.width = 128;
-  discCanvas.height = 128;
-  const dCtx = discCanvas.getContext('2d')!;
-  dCtx.fillStyle = '#ffffff';
-  dCtx.beginPath();
-  dCtx.arc(64, 64, 58, 0, Math.PI * 2);
-  dCtx.fill();
-  dCtx.strokeStyle = '#ef4444';
-  dCtx.lineWidth = 10;
-  dCtx.stroke();
-  dCtx.fillStyle = '#0f172a';
-  dCtx.font = '900 44px system-ui, sans-serif';
-  dCtx.textAlign = 'center';
-  dCtx.textBaseline = 'middle';
-  dCtx.fillText(digit, 64, 66);
-  return configureCanvasTex(discCanvas, false);
-};
-
-const createGraphicFlagTexture = (baseHex: string, stripeHex: string, badge: string): THREE.CanvasTexture => {
-  const w = 256;
-  const h = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = stripeHex;
-  ctx.fillRect(0, h * 0.66, w, h * 0.18);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, h * 0.16, w, h * 0.1);
-  // Crisp racing diamond crest
-  ctx.beginPath();
-  ctx.moveTo(w * 0.36, h * 0.48);
-  ctx.lineTo(w * 0.48, h * 0.24);
-  ctx.lineTo(w * 0.6, h * 0.48);
-  ctx.lineTo(w * 0.48, h * 0.72);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = baseHex;
-  ctx.font = '900 32px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(badge, w * 0.48, h * 0.49);
-  return configureCanvasTex(canvas, false);
-};
-
 const buildTexturedTrackRibbons = (
   track: CompiledTrack,
   materials: Record<SurfaceType, THREE.Material>,
@@ -411,7 +363,7 @@ const buildTexturedTrackRibbons = (
   }
 };
 
-/** Scatter graphic Grand Prix flags, animated cheering crowds, sakura avenues & 3D grass tufts! */
+/** Crowd and planting. */
 const buildFestivalDetails = (
   track: CompiledTrack,
   group: THREE.Group,
@@ -421,47 +373,6 @@ const buildFestivalDetails = (
   update: (elapsedSec: number, excitement: number) => void;
 } => {
   const rng = createViewRng(2026);
-  const poleMat = createAnimeToonMaterial(0xf8fafc);
-  const flagTextures = [
-    createGraphicFlagTexture('#0284c7', '#facc15', 'GP'),
-    createGraphicFlagTexture('#0f766e', '#fde047', 'SR'),
-    createGraphicFlagTexture('#2563eb', '#38bdf8', '01'),
-    createGraphicFlagTexture('#7c3aed', '#facc15', '⚡'),
-  ];
-  const flagMaterials = flagTextures.map(
-    (tex) => new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }),
-  );
-  const flags: THREE.Mesh[] = [];
-  const flagGeo = new THREE.PlaneGeometry(1.9, 0.98, 4, 1);
-  const poleGeo = new THREE.CylinderGeometry(0.055, 0.07, 4.6, 8);
-
-  for (let i = 0; i < track.samples.length - 1; i += 10) {
-    const s = track.samples[i]!;
-    if (track.tunnels.some((tunnel) => s.t > tunnel.startT && s.t < tunnel.endT)) continue;
-    if (track.biome === 'sunset_harbor' && s.t > 0.24 && s.t < 0.405) continue;
-    const hw = (s.width as number) * 0.5 + 0.72;
-    for (const side of [-1, 1]) {
-      const nearFork = track.branchList.some(
-        (b) => b.side === side && s.t >= b.forkT - 0.025 && s.t <= b.mergeT + 0.025,
-      );
-      if (nearFork) continue;
-      const pole = new THREE.Mesh(poleGeo, poleMat);
-      const px = s.position.x + s.right.x * side * hw;
-      const pz = s.position.z + s.right.z * side * hw;
-      pole.position.set(px, s.position.y + 2.3, pz);
-      group.add(pole);
-
-      const fMat = flagMaterials[(i + (side > 0 ? 1 : 0)) % flagMaterials.length]!;
-      const flag = new THREE.Mesh(flagGeo, fMat);
-      flag.position.set(px + s.right.x * side * 0.95, s.position.y + 4.05, pz + s.right.z * side * 0.95);
-      flag.rotation.y = Math.atan2(s.forward.x, s.forward.z) + Math.PI * 0.5;
-      flag.userData.baseRotY = flag.rotation.y;
-      flag.userData.phase = i * 0.7 + side;
-      group.add(flag);
-      flags.push(flag);
-    }
-  }
-
   // Animated cheering crowd silhouettes tucked inside every grandstand!
   const crowdGeo = new THREE.CapsuleGeometry(0.18, 0.36, 4, 8);
   const crowdMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -589,11 +500,6 @@ const buildFestivalDetails = (
 
   return {
     update(elapsedSec, excitement) {
-      for (const f of flags) {
-        const base = f.userData.baseRotY as number;
-        const ph = f.userData.phase as number;
-        f.rotation.y = base + Math.sin(elapsedSec * 5.2 + ph) * (0.22 + 0.34 * Math.max(0, excitement));
-      }
       if (crowdMesh && excitement >= 0) {
         for (let i = 0; i < crowdBase.length; i++) {
           const c = crowdBase[i]!;
@@ -660,7 +566,7 @@ export const buildTrackWorld = (
   let disposed = false;
   const harbor = track.biome === 'sunset_harbor';
   const water = floodFilm(harbor);
-  buildRoadEdges(track, group);
+  const rails = buildRoadEdges(track, group);
   const surfaceMaterials: Record<SurfaceType, THREE.Material> = {
     asphalt: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.asphalt, side: THREE.DoubleSide }),
     turf: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.turf, side: THREE.DoubleSide }),
@@ -709,6 +615,7 @@ export const buildTrackWorld = (
   supports.piers(track.serviceRoad);
   const festival = buildFestivalDetails(track, group, foliage, supports);
   guides(track, group);
+  const markers = raceMarkers(track, group, rails);
   const propGroup = new THREE.Group();
   group.add(propGroup);
 
@@ -1004,43 +911,12 @@ export const buildTrackWorld = (
       }
     }
 
-    // Bob beveled distance marker poles (200m, 400m, 600m, 800m, 1000m, 1200m)
-    const poleTpl = templates.get('distance_pole');
-    if (poleTpl) {
-      const totalLen = track.totalLength as number;
-      for (let distRem = 200; distRem <= totalLen - 150; distRem += 200) {
-        const tMarker = 1 - distRem / totalLen;
-        if (tMarker <= 0.04 || tMarker >= 0.96) continue;
-        const ms = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, tMarker);
-        const hw = (ms.width as number) * 0.5 + 0.95;
-        const holder = new THREE.Group();
-        holder.position.set(
-          ms.position.x - ms.right.x * hw,
-          ms.position.y,
-          ms.position.z - ms.right.z * hw,
-        );
-        holder.rotation.y = Math.atan2(-ms.forward.x, -ms.forward.z);
-        holder.add(poleTpl.clone(true));
+    markers.install(templates.get('distance_pole'));
 
-        const discTex = createDistanceDiscTexture(String(Math.round(distRem / 100)));
-        const discMat = new THREE.MeshBasicMaterial({ map: discTex, side: THREE.FrontSide });
-        // Bob _disc spans local z ∈ [-0.09, +0.09] after Y-up export; mount faces strictly outside
-        const frontDisc = new THREE.Mesh(new THREE.CircleGeometry(0.54, 20), discMat);
-        frontDisc.position.set(0, 3.92, 0.115);
-        const backDisc = new THREE.Mesh(new THREE.CircleGeometry(0.54, 20), discMat);
-        backDisc.position.set(0, 3.92, -0.115);
-        backDisc.rotation.y = Math.PI;
-        holder.add(frontDisc, backDisc);
-        propGroup.add(holder);
-      }
-    }
-
-    // Only flags use animated object transforms. Crowd and foliage animate
-    // via instances and shader uniforms, leaving the world matrices fixed.
+    // Animate only the cloth vertices, crowd instances and foliage shaders.
     batchScenery(group, foliage.clusterGeo);
     pattern?.finish();
     group.traverse((part) => {
-      if (part.userData.baseRotY !== undefined) return;
       if (track.biome !== 'test_oval') includeInBay(part);
       part.matrixAutoUpdate = false;
       part.matrixWorldAutoUpdate = false;
@@ -1064,6 +940,7 @@ export const buildTrackWorld = (
       const player = race.runners.find(r => r.isPlayer);
       board.update(race);
       water.update(elapsedSec);
+      markers.wind(elapsedSec);
       foliage.updateTime(elapsedSec);
       pattern?.update(elapsedSec);
       const left = player ? metersLeft(race, player.progress01) : Infinity;

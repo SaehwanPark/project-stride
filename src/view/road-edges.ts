@@ -32,11 +32,11 @@ export const buildRoadEdges = (track: CompiledTrack, group: THREE.Group) => {
       bottom.tri(base + indices[i]!, base + indices[i + 1]!, base + indices[i + 2]!);
   }
   bottom.install(group).name = 'Girders';
-  for (const loop of contours(track.decks)) {
-    const points = frames(loop);
+  const rails = contours(track.decks).map(frames);
+  for (const points of rails) {
     let meter = 0,
       serial = 0;
-    const perimeter = loop.reduce((a, b) => a + b.length, 0);
+    const perimeter = points.reduce((a, b) => a + b.length, 0);
     const pitch = perimeter / Math.max(1, Math.round(perimeter / 3.346));
     let next = pitch * 0.517;
     points.forEach((p, i) => {
@@ -147,4 +147,5 @@ export const buildRoadEdges = (track: CompiledTrack, group: THREE.Group) => {
     if (v instanceof THREE.Mesh) v.layers.enable(FURNITURE_LAYER);
   });
   group.add(root);
+  return rails;
 };

@@ -1,0 +1,327 @@
+{
+  "scope": "Both courses, 60 Hz inclusive for 75 s. Each flag replaced with a box enclosing the entire motion at sampled times plus 1 mm on each side for collision and sight lines. Six metre markers use the actual distance_pole GLB. minPins counts non-moving vertices from row 0 and column 0 combined. range is peak travel among just these edges, not the motion of all cloth. minOutside is minimum absolute x in local cloth space including offset. repeatError in vertex metres compares time 17.813 before and after the sequence. inRoad counts triangles 1 mm to 2.62 m above each deck. blocked counts segments to tracked joints, whose scope is defined with the rim review.",
+  "bunting35": {
+    "X": {
+      "win": {
+        "posts": [
+          "Remaining 200",
+          "Remaining 400",
+          "Remaining 600",
+          "Remaining 800",
+          "Remaining 1000",
+          "Remaining 1200"
+        ],
+        "flags": 28,
+        "minPins": 9,
+        "range": 1.0054096470233334,
+        "repeatError": 0,
+        "minOutside": 0.063,
+        "signs": {
+          "shapes": [
+            398,
+            32
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "triangles": 16608,
+        "inRoad": 0,
+        "joints": 292185,
+        "blocked": 0
+      },
+      "sky24": {
+        "posts": [
+          "Remaining 200",
+          "Remaining 400",
+          "Remaining 600",
+          "Remaining 800",
+          "Remaining 1000",
+          "Remaining 1200"
+        ],
+        "flags": 23,
+        "minPins": 9,
+        "range": 1.0307558745010175,
+        "repeatError": 0,
+        "minOutside": 0.063,
+        "signs": {
+          "shapes": [
+            343,
+            32
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "harbor": {
+          "shapes": [
+            343,
+            1043
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "triangles": 14688,
+        "inRoad": 0,
+        "joints": 55226,
+        "blocked": 0
+      }
+    },
+    "Y": {
+      "win": {
+        "posts": [
+          "Remaining 200",
+          "Remaining 400",
+          "Remaining 600",
+          "Remaining 800",
+          "Remaining 1000",
+          "Remaining 1200"
+        ],
+        "flags": 22,
+        "minPins": 11,
+        "range": 1.1027003216667326,
+        "repeatError": 0,
+        "minOutside": 0.128,
+        "signs": {
+          "shapes": [
+            286,
+            32
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "triangles": 11472,
+        "inRoad": 4,
+        "joints": 292185,
+        "blocked": 0
+      },
+      "sky24": {
+        "posts": [
+          "Remaining 200",
+          "Remaining 400",
+          "Remaining 600",
+          "Remaining 800",
+          "Remaining 1000",
+          "Remaining 1200"
+        ],
+        "flags": 18,
+        "minPins": 11,
+        "range": 1.1027003216667326,
+        "repeatError": 0,
+        "minOutside": 0.128,
+        "signs": {
+          "shapes": [
+            246,
+            32
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "harbor": {
+          "shapes": [
+            246,
+            1043
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "triangles": 9984,
+        "inRoad": 10,
+        "joints": 55226,
+        "blocked": 0
+      }
+    }
+  },
+  "streamer35": {
+    "X": {
+      "win": {
+        "posts": [
+          "Remaining 200",
+          "Remaining 400",
+          "Remaining 600",
+          "Remaining 800",
+          "Remaining 1000",
+          "Remaining 1200"
+        ],
+        "flags": 18,
+        "minPins": 33,
+        "range": 0,
+        "repeatError": 0,
+        "minOutside": 0.128,
+        "signs": {
+          "shapes": [
+            324,
+            32
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "triangles": 10920,
+        "inRoad": 0,
+        "joints": 292185,
+        "blocked": 0
+      },
+      "sky24": {
+        "posts": [
+          "Remaining 200",
+          "Remaining 400",
+          "Remaining 600",
+          "Remaining 800",
+          "Remaining 1000",
+          "Remaining 1200"
+        ],
+        "flags": 16,
+        "minPins": 33,
+        "range": 0,
+        "repeatError": 0,
+        "minOutside": 0.128,
+        "signs": {
+          "shapes": [
+            296,
+            32
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "harbor": {
+          "shapes": [
+            296,
+            1043
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "triangles": 10080,
+        "inRoad": 0,
+        "joints": 55226,
+        "blocked": 0
+      }
+    },
+    "Y": {
+      "win": {
+        "posts": [
+          "Remaining 200",
+          "Remaining 400",
+          "Remaining 600",
+          "Remaining 800",
+          "Remaining 1000",
+          "Remaining 1200"
+        ],
+        "flags": 12,
+        "minPins": 9,
+        "range": 0.8745662646274501,
+        "repeatError": 0,
+        "minOutside": 0.03373343775479315,
+        "signs": {
+          "shapes": [
+            222,
+            32
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "triangles": 10464,
+        "inRoad": 0,
+        "joints": 292185,
+        "blocked": 0
+      },
+      "sky24": {
+        "posts": [
+          "Remaining 200",
+          "Remaining 400",
+          "Remaining 600",
+          "Remaining 800",
+          "Remaining 1000",
+          "Remaining 1200"
+        ],
+        "flags": 5,
+        "minPins": 9,
+        "range": 0.8780722911979484,
+        "repeatError": 0,
+        "minOutside": 0.04182677042908607,
+        "signs": {
+          "shapes": [
+            145,
+            32
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "harbor": {
+          "shapes": [
+            145,
+            1043
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "triangles": 7776,
+        "inRoad": 0,
+        "joints": 55226,
+        "blocked": 0
+      }
+    },
+    "final": {
+      "win": {
+        "posts": [
+          "Remaining 200",
+          "Remaining 400",
+          "Remaining 600",
+          "Remaining 800",
+          "Remaining 1000",
+          "Remaining 1200"
+        ],
+        "flags": 12,
+        "minPins": 9,
+        "range": 0.8745662646274501,
+        "repeatError": 0,
+        "minOutside": 0.03373343775479315,
+        "signs": {
+          "shapes": [
+            222,
+            32
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "triangles": 10464,
+        "inRoad": 0,
+        "joints": 292185,
+        "blocked": 0
+      },
+      "sky24": {
+        "posts": [
+          "Remaining 200",
+          "Remaining 400",
+          "Remaining 600",
+          "Remaining 800",
+          "Remaining 1000",
+          "Remaining 1200"
+        ],
+        "flags": 5,
+        "minPins": 9,
+        "range": 0.8780722911979484,
+        "repeatError": 0,
+        "minOutside": 0.04182677042908607,
+        "signs": {
+          "shapes": [
+            145,
+            32
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "harbor": {
+          "shapes": [
+            145,
+            1043
+          ],
+          "hits": 0,
+          "examples": []
+        },
+        "triangles": 7776,
+        "inRoad": 0,
+        "joints": 55226,
+        "blocked": 0
+      }
+    }
+  }
+}

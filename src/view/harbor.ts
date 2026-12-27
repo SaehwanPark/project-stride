@@ -38,7 +38,8 @@ const suspensionBridge = (track: CompiledTrack, structure: Batch, lights: Batch)
     const { position: p, right } = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
     return [p.x + offset * right.x, p.y + lift, p.z + offset * right.z];
   };
-  const a = 0.302;
+  // Leave space for the 1000 m marker just before the first tower.
+  const a = 0.3045;
   const b = 0.384;
   for (const t of [a, b]) {
     for (const side of [-1, 1]) {
