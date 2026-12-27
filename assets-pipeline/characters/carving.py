@@ -37,7 +37,7 @@ class Carving:
       z + self.bridge * bridge + 0.18 * jaw * front - 0.158 * eye + 0.127 * lip,
     )
 
-  def draw(self, arm, frame, file, skin, ink, brow, wing, extras, breath=1):
+  def draw(self, arm, frame, file, features, skin, ink, brow, wing, extras, breath=1):
     hair, lip, rim, inside = ink
 
     def marks(p, d):
@@ -46,10 +46,15 @@ class Carving:
       i = len(p.points)
       line(p, d, brow, "21132a")
       p.colors[i:] = [linear(hair)] * (len(p.colors) - i)
-      for trail, shade in extras:
+      tip, lower, *accents = extras
+      line(p, d, *tip)
+      line(p, d, *lower, lower=True)
+      for trail, shade in accents:
         line(p, d, trail, shade)
       if d > 0:
-        line(p, d, [(-0.37, 146.05, 0.019), (-0.14, 146.18, 0.115), (0.19, 146.34, 0.024)], "ffecd4")
+        line(
+          p, d, [(-0.37, 146.05, 0.019), (-0.14, 146.18, 0.115), (0.19, 146.34, 0.024)], "ffecd4"
+        )
         line(p, d, [(-0.03, 145.28, 0.016), (0.25, 145.26, 0.091), (0.67, 145.41, 0.012)], rim)
 
     def pose(head, _pen):
@@ -58,11 +63,12 @@ class Carving:
         p.y *= breath
 
     iris = Path(file).with_name("iris.png")
-    cx, cy, _ = self.map(4.11, 149.13, 10)
+    fitted = features.fit(self.map)
+    cx, cy, _ = fitted(4.11, 149.13, 10)
     sculpt(
       arm,
       frame,
-      self.map,
+      fitted,
       marks,
       iris,
       skin,

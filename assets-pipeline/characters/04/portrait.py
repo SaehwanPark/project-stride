@@ -1,7 +1,15 @@
+from features import Features
 from mask import Mask
 
 face = Mask(
-  cheeks=0.11, jaw=-0.13, nose=0.594, cheekbone=0.61, eye=-0.027, rise=0.084, bow=0.117, corners=0.328
+  cheeks=0.11,
+  jaw=-0.13,
+  nose=0.594,
+  cheekbone=0.61,
+  eye=-0.027,
+  rise=0.084,
+  bow=0.117,
+  corners=0.328,
 )
 brow = [
   (1.62, 152.26, 0.081),
@@ -13,19 +21,30 @@ brow = [
 lash = [
   (5.63, 150.66, 0.126),
   (6.67, 150.3, 0.49),
-  (7.42, 150.29, 0.632),
-  (8.09, 150.73, 0.336),
-  (8.98, 151.47, 0.041),
+  (7.43, 150.35, 0.486),
+  (8.31, 150.67, 0.189),
+  (8.88, 151.66, 0.009),
 ]
 lower = [(5.18, 147.53, 0.017), (6.38, 148.05, 0.147), (7.62, 148.94, 0.028)]
 spots = [(6.94, 146.8, 0.132)]
 
 
 def paint(arm, frame):
+  features = Features(
+    spacing=-0.105,
+    tip=-0.23,
+    arch=-0.096,
+    bowl=-0.16,
+    cheek=0.22,
+    jaw=0.039,
+    chin=0.077,
+    bridge=-0.59,
+  )
   face.paint(
     arm,
     frame,
     __file__,
+    features,
     ["fff7ff", "4f2d69", "1f0822", "8a2f52", "a35967", "530e2a"],
     brow,
     lash,

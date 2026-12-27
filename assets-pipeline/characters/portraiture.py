@@ -4,20 +4,25 @@ from cloth import tan
 from expression import act, trace
 from face import ear, form, lid, material, panel, ridge
 from mathutils import Vector
-from model import Surface, spline
+from model import Surface, spline, unit
 
 
-def line(pen, side, path, colour, depth=0.068):
+def line(pen, side, path, colour, depth=0.068, lower=False):
   first = len(pen.points)
   last = None
   for x, y, w in spline(path, 6):
+    if lower:
+      # The secondary stroke leaves the outer rim, not a second eyelid.
+      lower_edge, _ = lid(unit((x - 1.26) / 6.2))
+      y = lower_edge - 0.047 + (y - lower_edge) * 0.23
+      w *= 0.68
     strip = []
     for k in (-1, 1):
       h = y + k * w
       strip.append(pen.vertex((side * x, h, ridge(x, h) + depth), colour, "Head"))
     pen.link(last, strip, False, side > 0)
     last = strip
-  trace(pen, first, colour, ridge)
+  trace(pen, first, "lower" if lower else colour, ridge)
 
 
 def warp(surface, model, centre):
