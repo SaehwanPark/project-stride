@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { CompiledTrack, SplineSample } from '@sim/track-math';
+import { orchardLimits } from './grove/verge';
 import { createAnimeToonMaterial } from './toon-utils';
 
 export const addSupports = (group: THREE.Group, track: CompiledTrack) => {
@@ -43,9 +44,12 @@ export const addSupports = (group: THREE.Group, track: CompiledTrack) => {
   };
   if (track.biome !== 'test_oval') {
     for (const branch of track.branchList) piers(branch.samples);
-    piers(track.biome === 'sunset_harbor'
-      ? track.samples
-      : track.samples.filter((s) => s.t < 0.12 || s.t > 0.69));
+    const spans = track.tunnels.map(orchardLimits);
+    piers(
+      track.biome === 'sunset_harbor'
+        ? track.samples.filter((s) => !spans.some(({ from, to }) => s.t >= from && s.t <= to))
+        : track.samples.filter((s) => s.t < 0.12 || s.t > 0.69),
+    );
   }
   return { base, piers, planter };
 };

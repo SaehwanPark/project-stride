@@ -1,0 +1,403 @@
+{
+  "unit": "metre",
+  "courses": {
+    "win": "coastal_shrine",
+    "sky24": "sunset_harbor"
+  },
+  "method": "Intersect each world-space triangle with the road triangle's vertical prism. Exclude upright road risers. Count obstructing triangles once per object instance. Aqueduct adds XZ bounds at the same margin and the maximum wind offset to the foliage side and top margins.",
+  "margin": {
+    "ground": [
+      0,
+      -0.04,
+      3.44
+    ],
+    "structure": [
+      0.09,
+      -0.24,
+      3.44
+    ],
+    "bark": [
+      0.09,
+      -0.24,
+      3.44
+    ],
+    "crown": [
+      0.16,
+      -0.24,
+      4.25
+    ]
+  },
+  "underside": "Downward ray at each centre sample plus supplied offsets times deck width. Signed gap = road skirt underside minus vault. Positive is air.",
+  "offsets": [
+    -0.48,
+    -0.034,
+    0.037,
+    0.48
+  ],
+  "outcome": [
+    {
+      "stage": "thicket35",
+      "id": "X",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 57,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "thicket35",
+      "id": "X",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 43,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "thicket35",
+      "id": "Y",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 0,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "thicket35",
+      "id": "Y",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 1,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "upland35",
+      "id": "X",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 0,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "upland35",
+      "id": "X",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 0,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "upland35",
+      "id": "Y",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 0,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "upland35",
+      "id": "Y",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 0,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "truss35",
+      "id": "X",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 5,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "truss35",
+      "id": "X",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 0,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "truss35",
+      "id": "Y",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 22,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "truss35",
+      "id": "Y",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 10,
+      "ground": 0,
+      "structure": 0
+    },
+    {
+      "stage": "orchid35",
+      "id": "X",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 0,
+      "ground": 0,
+      "structure": 53,
+      "connection": {
+        "total": 244,
+        "lo": 0.4164665924072537,
+        "hi": 0.6658730451301018,
+        "air": 244,
+        "missing": 0
+      }
+    },
+    {
+      "stage": "orchid35",
+      "id": "X",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 0,
+      "ground": 0,
+      "structure": 56,
+      "connection": {
+        "total": 124,
+        "lo": 0.466813558222821,
+        "hi": 0.6162609224128408,
+        "air": 124,
+        "missing": 0
+      }
+    },
+    {
+      "stage": "orchid35",
+      "id": "Y",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 0,
+      "ground": 0,
+      "structure": 0,
+      "connection": {
+        "total": 244,
+        "lo": 0.1825777761748988,
+        "hi": 0.3447622754823172,
+        "air": 244,
+        "missing": 0
+      }
+    },
+    {
+      "stage": "orchid35",
+      "id": "Y",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 0,
+      "ground": 0,
+      "structure": 0,
+      "connection": {
+        "total": 124,
+        "lo": 0.2146951226887026,
+        "hi": 0.3127115846890538,
+        "air": 124,
+        "missing": 0
+      }
+    },
+    {
+      "stage": "aqueduct35",
+      "id": "X",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 0,
+      "ground": 0,
+      "bark": 0,
+      "structure": 0,
+      "connection": {
+        "total": 244,
+        "lo": -0.3170513795313319,
+        "hi": -0.289428779170418,
+        "air": 0,
+        "missing": 0
+      }
+    },
+    {
+      "stage": "aqueduct35",
+      "id": "X",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 0,
+      "ground": 0,
+      "bark": 0,
+      "structure": 0,
+      "connection": {
+        "total": 124,
+        "lo": -0.31772456807042904,
+        "hi": -0.29471669673128886,
+        "air": 0,
+        "missing": 0
+      }
+    },
+    {
+      "stage": "aqueduct35",
+      "id": "Y",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 0,
+      "ground": 0,
+      "bark": 0,
+      "structure": 0,
+      "connection": {
+        "total": 244,
+        "lo": -0.4951871715611489,
+        "hi": -0.40535537691819457,
+        "air": 0,
+        "missing": 0
+      }
+    },
+    {
+      "stage": "aqueduct35",
+      "id": "Y",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 0,
+      "ground": 0,
+      "bark": 0,
+      "structure": 0,
+      "connection": {
+        "total": 124,
+        "lo": -0.47833305768295187,
+        "hi": -0.42281368469087166,
+        "air": 0,
+        "missing": 0
+      }
+    },
+    {
+      "stage": "aqueduct35",
+      "id": "final",
+      "course": "win",
+      "roadTriangles": 2430,
+      "risers": 294,
+      "crown": 0,
+      "ground": 0,
+      "bark": 0,
+      "structure": 0,
+      "connection": {
+        "total": 244,
+        "lo": -0.4951871715611489,
+        "hi": -0.40535537691819457,
+        "air": 0,
+        "missing": 0
+      },
+      "finalMeshes": {
+        "crown": {
+          "meshes": 1662,
+          "items": 1662,
+          "faces": 39888,
+          "proximity": 0,
+          "intrusions": 0,
+          "examples": []
+        },
+        "ground": {
+          "meshes": 1,
+          "items": 1,
+          "faces": 64840,
+          "proximity": 17224,
+          "intrusions": 0,
+          "examples": []
+        },
+        "bark": {
+          "meshes": 1,
+          "items": 1,
+          "faces": 58302,
+          "proximity": 50,
+          "intrusions": 0,
+          "examples": []
+        },
+        "structure": {
+          "meshes": 3,
+          "items": 3690,
+          "faces": 111432,
+          "proximity": 334,
+          "intrusions": 0,
+          "examples": []
+        }
+      }
+    },
+    {
+      "stage": "aqueduct35",
+      "id": "final",
+      "course": "sky24",
+      "roadTriangles": 2650,
+      "risers": 184,
+      "crown": 0,
+      "ground": 0,
+      "bark": 0,
+      "structure": 0,
+      "connection": {
+        "total": 124,
+        "lo": -0.47833305768295187,
+        "hi": -0.42281368469087166,
+        "air": 0,
+        "missing": 0
+      },
+      "finalMeshes": {
+        "crown": {
+          "meshes": 870,
+          "items": 870,
+          "faces": 20880,
+          "proximity": 0,
+          "intrusions": 0,
+          "examples": []
+        },
+        "ground": {
+          "meshes": 1,
+          "items": 1,
+          "faces": 32584,
+          "proximity": 11105,
+          "intrusions": 0,
+          "examples": []
+        },
+        "bark": {
+          "meshes": 1,
+          "items": 1,
+          "faces": 30258,
+          "proximity": 0,
+          "intrusions": 0,
+          "examples": []
+        },
+        "structure": {
+          "meshes": 3,
+          "items": 1966,
+          "faces": 58584,
+          "proximity": 220,
+          "intrusions": 0,
+          "examples": []
+        }
+      }
+    }
+  ]
+}

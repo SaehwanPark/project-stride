@@ -9,6 +9,7 @@ import type { Deck } from '@sim/junctions';
 import { floodFilm, roadMesh } from './road-materials';
 import { canopy, coastalMarkers } from './coast-course';
 import { buildIslands } from './coast/islands';
+import { growWood } from './grove/wood';
 import { addSupports } from './course-supports';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -495,145 +496,6 @@ const buildDeckSkirt = (
   return mesh;
 };
 
-const SUNBEAM_VERT = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const SUNBEAM_FRAG = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    float vFade = smoothstep(0.0, 0.45, vUv.y) * smoothstep(1.0, 0.15, vUv.y);
-    float edgeFade = sin(vUv.x * 3.14159) * 0.65;
-    float alpha = vFade * edgeFade * 0.085;
-    gl_FragColor = vec4(1.0, 0.94, 0.72, alpha);
-  }
-`;
-
-/** Lush organic woodland canopy tunnel with painterly alpha-cutout foliage cards + golden sunbeams! */
-const buildLushForestTunnel = (
-  track: CompiledTrack,
-  group: THREE.Group,
-  foliage: FoliageCardAssets,
-): void => {
-  const rng = createViewRng(777);
-  const bankMat = createAnimeToonMaterial(0x46883e);
-  const trunkMat = createAnimeToonMaterial(0x5a3e2e);
-
-  const trunkGeo = new THREE.CylinderGeometry(0.42, 0.72, 19, 8);
-  const beamGeo = new THREE.ConeGeometry(4.2, 23, 14, 1, true);
-  const beamMat = new THREE.ShaderMaterial({
-    vertexShader: SUNBEAM_VERT,
-    fragmentShader: SUNBEAM_FRAG,
-    transparent: true,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-
-  const bankPositions: number[] = [];
-  const bankIndices: number[] = [];
-
-  for (const tunnel of track.tunnels) {
-    const steps = 42;
-    for (let i = 0; i <= steps; i++) {
-      const t = tunnel.startT + ((tunnel.endT - tunnel.startT) * i) / steps;
-      const s = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
-      const hw = (s.width as number) * 0.5 + 0.35;
-      // Smoothly taper earth banks down at tunnel entry/exit (eliminates abrupt vertical cliff cuts!)
-      const edgeTaper = Math.min(1, Math.min(i, steps - i) / 5);
-      const bankTopY = s.position.y - 0.1 - (1 - edgeTaper) * 4.5;
-      const bankOutY = s.position.y - 14.0;
-
-      for (const side of [-1, 1]) {
-        const innerX = s.position.x + s.right.x * side * hw;
-        const innerZ = s.position.z + s.right.z * side * hw;
-        const outerX = s.position.x + s.right.x * side * (hw + 22);
-        const outerZ = s.position.z + s.right.z * side * (hw + 22);
-        bankPositions.push(
-          innerX, bankTopY, innerZ,
-          outerX, bankOutY, outerZ,
-        );
-      }
-
-      if (i < steps) {
-        const b = i * 4;
-        const n = (i + 1) * 4;
-        bankIndices.push(b, n, b + 1, b + 1, n, n + 1);
-        bankIndices.push(b + 2, b + 3, n + 2, b + 3, n + 3, n + 2);
-      }
-
-      if (i % 2 === 0) {
-        for (const side of [-1, 1]) {
-          const offset = hw + 2.5 + rng() * 1.4;
-          const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-          trunk.position.set(
-            s.position.x + s.right.x * side * offset,
-            s.position.y + 1.65,
-            s.position.z + s.right.z * side * offset,
-          );
-          trunk.rotation.z = side * (0.14 + rng() * 0.12);
-          trunk.castShadow = true;
-          group.add(trunk);
-        }
-      }
-
-      // Layered alpha-cutout painted woodland canopy clusters
-      const archPuffs = 7;
-      for (let k = 0; k < archPuffs; k++) {
-        const frac = k / (archPuffs - 1);
-        const ang = frac * Math.PI;
-        const rX = hw + 6.8 + (rng() - 0.5) * 1.4;
-        const rY = 11.2 + Math.sin(ang) * 3.0 + (rng() - 0.5) * 1.2;
-        const rPick = rng();
-        const mat =
-          rPick > 0.85
-            ? foliage.sakuraMat
-            : rPick > 0.4
-              ? foliage.forestMat
-              : foliage.forestDeepMat;
-        const puff = new THREE.Mesh(foliage.clusterGeo, mat);
-        puff.position.set(
-          s.position.x + s.right.x * Math.cos(ang) * rX,
-          s.position.y + Math.sin(ang) * rY + 2.9,
-          s.position.z + s.right.z * Math.cos(ang) * rX,
-        );
-        puff.rotation.y = rng() * Math.PI * 2;
-        const sc = 3.1 + rng() * 1.9;
-        puff.scale.set(sc * 1.2, sc * 0.88, sc * 1.22);
-        group.add(puff);
-      }
-
-      // Diagonal dappled sunlit golden shafts slicing down through forest tunnel!
-      if (i % 6 === 3) {
-        const beam = new THREE.Mesh(beamGeo, beamMat);
-        beam.position.set(
-          s.position.x + s.right.x * (rng() - 0.5) * 4,
-          s.position.y + 6.5,
-          s.position.z + s.right.z * (rng() - 0.5) * 4,
-        );
-        beam.rotation.z = -0.34;
-        beam.rotation.x = 0.12;
-        group.add(beam);
-      }
-    }
-  }
-
-  if (bankPositions.length > 0) {
-    const bankGeo = new THREE.BufferGeometry();
-    bankGeo.setAttribute('position', new THREE.Float32BufferAttribute(bankPositions, 3));
-    bankGeo.setIndex(bankIndices);
-    bankGeo.computeVertexNormals();
-    const bankMesh = new THREE.Mesh(bankGeo, bankMat);
-    bankMesh.receiveShadow = true;
-    bankMesh.material.side = THREE.DoubleSide;
-    group.add(bankMesh);
-  }
-};
-
 /** Scatter graphic Grand Prix flags, animated cheering crowds, sakura avenues & 3D grass tufts! */
 const buildFestivalDetails = (
   track: CompiledTrack,
@@ -955,7 +817,7 @@ export const buildTrackWorld = (
   }
 
   const foliage = createFoliageCardAssets();
-  buildLushForestTunnel(track, group, foliage);
+  growWood(track, group, foliage);
   const shade = canopy();
   for (const tunnel of track.tunnels) {
     if (tunnel.style !== 'forest_canopy') continue;

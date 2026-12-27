@@ -13,6 +13,7 @@ export const paintedFaces = () => {
     colors.push(color.r * light, color.g * light, color.b * light);
     return pos.length / 3 - 1;
   };
+  const tri = (a: number, b: number, c: number) => indices.push(a, b, c);
   const quad = (a: number, b: number, c: number, d: number) => indices.push(a, b, c, c, b, d);
   const band = (list: Point[], tints: (k: number) => number | THREE.Color, prev = -1) => {
     const offset = pos.length / 3;
@@ -40,7 +41,7 @@ export const paintedFaces = () => {
     group.add(mesh);
     return mesh;
   };
-  return { v, band, quad, install };
+  return { v, band, tri, quad, install };
 };
 export type Paint = ReturnType<typeof paintedFaces>;
 // Walk each side of a rectangular eave in order so adjoining strips share their corners.
