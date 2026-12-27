@@ -3,7 +3,19 @@
 from fit import Frame
 from model import smooth
 
-frame = Frame(knee=48.81, hip=87.18, shoulder=131.78, neck=142.86, reach=0.84, elbow=105.06, wrist=82.74)
+frame = Frame(
+  knee=48.47,
+  hip=87.18,
+  shoulder=131.78,
+  neck=142.86,
+  reach=0.53,
+  elbow=104.31,
+  wrist=82.24,
+  slope=0.94,
+  setback=1.37,
+  ribs=-0.008,
+  pelvis=0.026,
+)
 
 
 def tailor(x, y, z, arm):

@@ -44,8 +44,10 @@ def shin(panel, d, s, side):
     (41.44, 4.84, -0.77, 5.57, 8.09, "Skin"),
     (44.02, 4.55, -0.29, 5.02, 8.12, "Skin"),
     (46.21, 4.51, 0.21, 5.25, 8.17, "Skin"),
+    (46.94, 4.63, 0.22, 5.32, 8.2, "Skin"),
     (47.54, 4.73, 0.23, 5.48, 8.23, "Skin"),
     (48.66, 4.84, 0.29, 5.57, 8.25, "Skin"),
+    (49.48, 4.87, 0.32, 5.68, 8.24, "Skin"),
     (50.32, 4.91, 0.33, 5.82, 8.24, "Skin"),
     (52.6, 5.31, 0.48, 6.22, 8.17, "Skin"),
     (55.27, 5.53, 0.64, 6.77, 8.13, "Skin"),
@@ -61,7 +63,8 @@ def shin(panel, d, s, side):
     row = []
     for i in range(17):
       a = i * pi / 16
-      y = h + 0.87 * sin(a) * s * exp(-(((h - 48.5) / 4.8) ** 2))
+      arch = exp(-(((h - 48.5) / 5.1) ** 2))
+      y = h + (0.72 * s + 0.33 * cos(a)) * sin(a) * arch
       depth = z + s * r * sin(a)
       at = (d * (x - w * cos(a)), y, depth)
       if h < 55:
@@ -117,7 +120,8 @@ def breast(panel, d, s, side, prev):
 def arm(panel, d, s, side):
   prev = None
   for y, x, z, w, r, zone in [
-    (72.57, 22.1, 0.32, 1.29, 3.34, "Skin"),
+    (72.23, 22.06, 0.24, 0.86, 3.33, "Skin"),
+    (72.84, 22.01, 0.23, 1.31, 3.58, "Skin"),
     (73.77, 22.04, 0.21, 1.55, 3.78, "Skin"),
     (75.68, 21.87, 0.17, 1.89, 3.86, "Skin"),
     (78.16, 21.66, 0.23, 1.77, 3.17, "Skin"),
@@ -128,7 +132,9 @@ def arm(panel, d, s, side):
     (97.48, 19.76, 0.28, 3.66, 3.83, "Skin"),
     (101.29, 19.39, -0.01, 3.32, 3.46, "Skin"),
     (103.25, 19.27, -0.23, 3.18, 3.41, "Skin"),
+    (104.03, 19.21, -0.32, 3.24, 3.53, "Skin"),
     (104.58, 19.18, -0.36, 3.33, 3.58, "Skin"),
+    (105.41, 19.1, -0.18, 3.44, 3.66, "Skin"),
     (106.28, 19.03, 0.07, 3.51, 3.75, "Skin"),
     (108.8, 18.75, 0.21, 3.78, 4.16, "Skin"),
     (113.64, 18.2, 0.36, 4.11, 4.41, "Skin"),
@@ -148,7 +154,17 @@ def arm(panel, d, s, side):
       )
       if i == 0 and y == 122.12:
         q = "Rib"
-      row.append(panel.point((d * (x - w * cos(theta)), y, z + r * s * sin(theta)), q))
+      # Run the inner crease above the tip of the elbow without a hard ring.
+      fold = 0.68 * s * sin(theta) * exp(-(((y - 104.5) / 4.16) ** 2))
+      u = s * sin(theta)
+      end = smooth(75.6, 72.31, y)
+      web = 0.61 * u * u - 0.28 * u + 0.22 * cos((u + 0.069) * 4 * pi)
+      row.append(panel.point((d * (x - w * cos(theta)), y + fold + end * web, z + r * u), q))
+    if prev is None:
+      # Close the palm at the base of the knuckles, under the four pads.
+      center = panel.point((d * 22.01, 72.11, 0.22), "Hand" + side)
+      for a, b in zip(row, row[1:]):
+        panel.skin.faces.append((b, a, center) if d * s > 0 else (a, b, center))
     panel.join(prev, row, zone, d * s)
     prev = row
   return prev
@@ -162,6 +178,7 @@ def shoulder(panel, d, s, side, torso, sleeve):
     (126.23, 23.2, 9.74, 0.04, 14.24),
     (128.37, 22.85, 8.96, -0.16, 14.64),
     (130.46, 22.11, 8.53, -0.34, 14.85),
+    (131.44, 21.77, 8.07, -0.41, 14.92),
     (132.48, 21.31, 7.63, -0.45, 14.93),
     (134.09, 20.57, 6.67, -0.37, 14.72),
     (135.44, 18.92, 5.83, -0.23, 14.39),
@@ -188,7 +205,7 @@ def shoulder(panel, d, s, side, torso, sleeve):
       if y == 136.09 and i >= 6:
         depth = 0
       rise = smooth(126, 135, y)
-      lift = y - rise * (0.142 * max(0, x - 4) + 0.043 * max(0, x - 13) ** 2)
+      lift = y - rise * (0.165 * max(0, x - 4) + 0.034 * max(0, x - 13) ** 2)
       q = weights("Rib", "Clavicle" + side, smooth(4, 15, x))
       if x >= 13:
         alpha = smooth(12.97, 17.43, x) * smooth(135.7, 125, y)
@@ -236,5 +253,5 @@ def figure(rig):
   return panels.skin
 
 
-def tailor(rig):
-  figure(rig).finish(rig)
+def tailor(rig, plan):
+  figure(rig).finish(rig, plan)

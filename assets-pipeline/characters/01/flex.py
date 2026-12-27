@@ -29,9 +29,12 @@ def support(arm):
 
 def arc(stem, side, f):
   n = DIVISIONS[stem]
-  src = {"Shin": "Thigh" + side, "Forearm": "Arm" + side, "Arm": "Clavicle" + side, "Thigh": "Pelvis"}[
-    stem
-  ]
+  src = {
+    "Shin": "Thigh" + side,
+    "Forearm": "Arm" + side,
+    "Arm": "Clavicle" + side,
+    "Thigh": "Pelvis",
+  }[stem]
 
   def name(k):
     if k == 0:
@@ -88,11 +91,11 @@ def dress(body):
     arm = any(n.startswith(("Forearm", "Arm", "Hand", "Clavicle")) for n in q)
     sign = 1 if p.x > 0 else -1
     if arm and 86 < y <= 117:
-      body.weights[i] = arc("Forearm", side, bend(y - 104.5, z, 1.27, 8.17))
+      body.weights[i] = arc("Forearm", side, bend(y - 104.5, z, 1.32, 10.46))
     elif not arm and y < 75.3:
       # A knee sits slightly in front of the calf at the fold.
       p.z += 1.35 * smooth(28, 6, abs(y - 48.5)) * smooth(1.2, -5, z)
-      f = bend(y - 48.5, -p.z, 1.391, 9.26)
+      f = bend(y - 48.5, -p.z, 1.41, 11.67)
       body.weights[i] = arc("Shin", side, f)
     elif not arm and 75.3 <= y < 116:
       # The pelvis bridge shares the front crease. The waist stays with the ribs.
@@ -127,9 +130,9 @@ def dress(body):
         x = abs(p.x)
       if not arm:
         p.x -= sign * smooth(114, 121, y) * smooth(127, 123, y) * smooth(8, 13, x) * 0.82
-      mix_rib = smooth(7.92, 15.7, x)
-      target = unit(0.5 - (y - 129.8) / 18.63)
-      flexion = target * smooth(10.71, 19.83, x)
+      mix_rib = smooth(6.64, 16.72, x)
+      target = unit(0.5 - (y - 128.4) / 20.7)
+      flexion = target * smooth(10.33, 20.63, x)
       if sleeve and y < 122.64:
         flexion = mix(1.0, flexion, armhole)
         mix_rib = mix(1.0, mix_rib, armhole)
@@ -160,6 +163,8 @@ def diffuse(body):
     update = []
     for i, (p, q) in enumerate(zip(body.points, body.weights)):
       spread = max(
+        0.21 * smooth(6.4, 1.4, abs(p.y - 104.5)) * smooth(14.8, 17.6, abs(p.x)),
+        0.16 * smooth(7.3, 1.3, abs(p.y - 48.5)),
         smooth(116, 124, p.y) * smooth(5, 11, abs(p.x)),
         smooth(15, 7, abs(p.y - 87)) * smooth(17, 9, abs(p.x)),
       )

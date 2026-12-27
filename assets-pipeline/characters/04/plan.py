@@ -2,7 +2,17 @@ from fit import Frame
 from form import Form
 
 frame = Frame(
-  knee=52.54, hip=96.48, shoulder=137.33, neck=149.22, reach=-0.27, elbow=109.31, wrist=82.36
+  knee=52.08,
+  hip=96.48,
+  shoulder=137.33,
+  neck=149.22,
+  reach=-0.66,
+  elbow=107.98,
+  wrist=81.24,
+  slope=2.02,
+  setback=0.54,
+  ribs=-0.021,
+  pelvis=0.024,
 )
 tailor = Form(
   deltoid=-0.082,

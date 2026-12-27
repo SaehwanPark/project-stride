@@ -130,7 +130,7 @@ const dress = (
     const effort = createEffort(body);
     const fatigue = createFatigue(body);
     const finish = createFinishMotion(body);
-    const swing = createHandSwing(root, body);
+    const swing = createHandSwing(root, body, model);
     const contact = soleController(root, shoes);
     const probe = createProbe(root, shoes);
     let current: THREE.SkinnedMesh | undefined;

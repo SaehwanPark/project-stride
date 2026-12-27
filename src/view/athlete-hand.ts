@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Body } from './athlete-body';
-import type { AthleteFrame } from './athlete-cue';
+import type { AthleteFrame, AthleteModel } from './athlete-cue';
 const { smoothstep, clamp } = THREE.MathUtils;
 
 // Lift the hand past the shorts as the blended drive and sprint
@@ -22,7 +22,19 @@ const clearHip = (b: Body, phase: number, fade: number) => {
 
 // Probe the inside curl of the fist relative to the wrist in its bind frame.
 // A jog can pass closer to the hip than either of the faster actions.
-export const createHandSwing = (root: THREE.Group, b: Body) => {
+export const createHandSwing = (root: THREE.Group, b: Body, model: AthleteModel) => {
+  // Late turn of the wrist in cutting strides, earlier in a long backswing.
+  const turns = {
+    Iseol: [6.9, 0.41],
+    Aoi: [4.6, 0.65],
+    Mina: [7.9, 0.38],
+    Ren: [6.1, 0.23],
+    Kai: [5.4, 0.27],
+    Sora: [7.2, 0.71],
+    Yuzu: [8.2, 0.48],
+    Aki: [4.8, 0.59],
+  } as const satisfies Record<AthleteModel, readonly [number, number]>;
+  const [angle, lag] = turns[model];
   const pelvis = root.getObjectByName('Pelvis')!;
   const p = new THREE.Vector3(),
     v = p.clone();
@@ -41,6 +53,18 @@ export const createHandSwing = (root: THREE.Group, b: Body) => {
   const l = probe('HandL', 1),
     r = probe('HandR', -1);
   return (frame: AthleteFrame, fade: number) => {
+    const run =
+      frame.cue === 'launch' || frame.cue === 'run'
+        ? smoothstep(frame.time, 0, 0.19) *
+          (1 - smoothstep(frame.runner.afterLineSec ?? 0, 0.34, 1.52))
+        : 0;
+    if (run) {
+      const sweep = Math.sin(frame.phase * 2 * Math.PI - lag);
+      const turn = Math.cos(frame.phase * 2 * Math.PI - lag);
+      b.start();
+      b.left.hand(2.8 * sweep * run, angle * turn * run, 2.6 * turn * run);
+      b.right.hand(-2.8 * sweep * run, angle * turn * run, 2.6 * turn * run);
+    }
     clearHip(b, frame.phase, fade);
     if (frame.cue !== 'run') return;
     root.worldToLocal(pelvis.getWorldPosition(p));

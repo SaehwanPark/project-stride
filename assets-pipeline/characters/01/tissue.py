@@ -17,14 +17,16 @@ def correct(mesh):
       mesh.morph(key + s, i, (d * dx, dy, dz))
 
     if 37.1 < y < 59.6:
-      k = band(48.43, 11.05)
-      pose("Knee", 0.084 * (x - 8.43) * k, 0.11 * k, smooth(-0.1, 4.0, z) * 0.513 * k)
+      k = band(48.67, 9.12)
+      cap = smooth(-1.63, 4.44, z)
+      pose("Knee", 0.119 * (x - 8.3) * k, (0.26 * cap - 0.13) * k, cap * 0.72 * k)
     if 92.5 < y < 117 and x > 15.04:
-      k = band(104.3, 11.4) * smooth(15, 17, x)
-      pose("Curl", (x - 19.42) * k * 0.101, 0.084 * k, -0.49 * k * smooth(0.4, -3.31, z))
+      k = band(104.18, 8.76) * smooth(14.4, 16.21, x)
+      tip = smooth(1.67, -3.31, z)
+      pose("Curl", (x - 19.24) * k * 0.143, -0.18 * k * tip, -0.67 * k * tip)
     if 115.4 < y < 137 and x > 11.36:
       k = band(129.6, 11.0) * smooth(11.4, 18.1, x)
-      pose("Sleeve", 0.568 * k, 0.36 * k, 0.093 * z * k)
+      pose("Sleeve", 0.43 * k, 0.12 * k, 0.085 * z * k)
     if (
       74.5 < y < 101
       and 3 < x < 18.02

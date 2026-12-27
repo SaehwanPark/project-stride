@@ -11,6 +11,7 @@ OUTPUT = HERE.parents[1] / "public/assets/characters"
 sys.path[:0] = [str(SOURCE), str(HERE)]
 
 import coast  # noqa: E402
+import plan  # noqa: E402
 import power  # noqa: E402
 import pressing  # noqa: E402
 from body import tailor  # noqa: E402
@@ -24,9 +25,9 @@ from rig import make_rig, save  # noqa: E402
 
 def build():
   bpy.ops.wm.read_factory_settings(use_empty=True)
-  arm = make_rig("Iseol")
+  arm = make_rig("Iseol", plan.frame)
   sculpt(arm)
-  tailor(arm)
+  tailor(arm, plan)
   groom(arm)
   race(arm, "Piston", pressing)
   race(arm, "Drive", coast)

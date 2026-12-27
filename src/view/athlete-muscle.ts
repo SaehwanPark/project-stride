@@ -4,10 +4,10 @@ import type { Effort } from './athlete-effort';
 import { rhythmFor } from './athlete-rhythm';
 
 const flexions = [
-  ['Knee', 'Shin', 0.77, 2.51],
-  ['Curl', 'Forearm', 0.63, 1.98],
-  ['Sleeve', 'Arm', 0.41, 1.59],
-  ['Crease', 'Thigh', 0.66, 1.73],
+  ['Knee', 'Shin', 1.53, 2.44],
+  ['Curl', 'Forearm', 1.17, 2.12],
+  ['Sleeve', 'Arm', 0.79, 1.71],
+  ['Crease', 'Thigh', 1.02, 1.85],
 ] as const;
 
 // The same corrections work on both Blender Actions and layered motion.
@@ -47,10 +47,12 @@ export const createMuscleKeys = (root: THREE.Group, model: AthleteModel) => {
   const digits = (side: 'L' | 'R') => {
     const grip = shapes.get('Grip' + side) ?? [];
     const release = shapes.get('Free' + side) ?? [];
+    const thumbIn = shapes.get('ThumbGrip' + side) ?? [];
+    const thumbOut = shapes.get('ThumbFree' + side) ?? [];
     const hand = root.getObjectByName('Hand' + side)!;
     const point = new THREE.Vector3(),
       center = point.clone();
-    return ({ time, cue, runner }: AthleteFrame, effort: Effort) => {
+    return ({ time, cue, runner, phase }: AthleteFrame, effort: Effort) => {
       const { smoothstep, lerp, clamp } = THREE.MathUtils;
       root.worldToLocal(hand.getWorldPosition(point));
       root.worldToLocal(sternum.getWorldPosition(center));
@@ -79,8 +81,16 @@ export const createMuscleKeys = (root: THREE.Group, model: AthleteModel) => {
       const celebrate = runner.rank === 1 && side === 'L';
       const ease = celebrate ? lerp(1, -0.48, lower) : -0.84;
       tension = lerp(tension, ease, lift);
-      for (const set of grip) set(Math.max(0, tension));
-      for (const set of release) set(Math.max(0, -tension));
+      // Phase rather than the last rendered pose also works across replay cuts.
+      const turn = phase * 2 * Math.PI + (side === 'L' ? 0 : Math.PI);
+      const swing = cue === 'run' || cue === 'launch' ? smoothstep(time, 0, 0.22) : 0;
+      const rolling = swing * (1 - lift);
+      const curl = clamp(0.96 * tension + 0.215 * rolling * Math.sin(turn - 0.53), -1, 1);
+      const thumb = clamp(0.87 * tension + 0.292 * rolling * Math.sin(turn - 1.21), -1, 1);
+      for (const set of grip) set(Math.max(0, curl));
+      for (const set of release) set(Math.max(0, -curl));
+      for (const set of thumbIn) set(Math.max(0, thumb));
+      for (const set of thumbOut) set(Math.max(0, -thumb));
     };
   };
   const left = digits('L'),

@@ -23,13 +23,21 @@ class Frame:
   reach: float
   elbow: float
   wrist: float
+  slope: float
+  setback: float
+  ribs: float
+  pelvis: float
 
   @property
   def rise(self):
     return self.neck - 142
 
   def joint(self, name, point):
-    return self.position(*point, name.startswith(("Hand", "Forearm", "Arm", "Clavicle")))
+    if name.startswith(("Hand", "Forearm", "Arm", "Clavicle")):
+      return self.position(*point, True)
+    # The stance solver starts from a vertical hip–knee–ankle line.
+    x, y, z = point
+    return x, self.position(x, y, z, False)[1], z
 
   def position(self, x, y, z, arm):
     if arm:
@@ -37,11 +45,26 @@ class Frame:
         y, [(67, self.wrist - 14), (81, self.wrist), (104.5, self.elbow), (131, self.shoulder)]
       )
       side = 1 if x > 0 else -1
-      return x + side * self.reach * smooth(3, 15, abs(x)), h, z
+      # Anchor the inner clavicle. Carry the lateral slope and elbow
+      # setback through both ends of the bone and its overlying skin.
+      outer = smooth(3, 16.4, abs(x))
+      h -= self.slope * outer * smooth(104.5, 131, y)
+      z -= self.setback * smooth(23.5, 0, abs(y - 104.5))
+      return x + side * self.reach * outer, h, z
     if y < 12:
       return x, y, z
-    h = between(y, [(12, 12), (48.5, self.knee), (90, self.hip), (131, self.shoulder), (142, self.neck)])
-    return x, h, z
+    h = between(
+      y, [(12, 12), (48.5, self.knee), (90, self.hip), (131, self.shoulder), (142, self.neck)]
+    )
+    # Preserve the inner thigh and the height of the hip and ankle.
+    flare = self.pelvis * smooth(18, 0, abs(y - 87.2)) * smooth(5, 15, abs(x))
+    back = self.ribs * smooth(18.3, 0, abs(y - 117.6))
+    waist = smooth(12.7, 0, abs(y - 103.5))
+    return (
+      x * (1 + flare + back - 0.045 * waist),
+      h,
+      z * (1 + 0.39 * flare + 0.67 * back - 0.027 * waist),
+    )
 
   def fit(self, body, tailor):
     for i, (p, bones) in enumerate(zip(body.points, body.weights)):
@@ -66,6 +89,13 @@ class Frame:
         result.z += 1.02 * blend
         result.x *= 1 - 0.07 * blend
         body.weights[i] = {"Neck": 1 - blend, "Head": blend}
+      # Transfer deltas in pattern space, before adding local muscle contours.
+      for channel in body.shapes.values():
+        if i in channel:
+          target = p + channel[i]
+          at = Vector(self.position(*target, False)) - core
+          to = Vector(self.position(*target, True)) - seam
+          channel[i] = at.lerp(to, t)
       body.points[i] = result + Vector(tailor(x, y, z, a))
 
   def raise_head(self, mesh):
