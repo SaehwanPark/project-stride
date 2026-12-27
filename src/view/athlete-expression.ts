@@ -11,7 +11,7 @@ const smooth = THREE.MathUtils.smoothstep;
 const pulse = (t: number, a: number, peak: number, end: number) =>
   smooth(t, a, peak) * (1 - smooth(t, peak, end));
 
-const keys = ['Ease', 'Blink', 'Set', 'Inhale', 'Win', 'Drain'] as const;
+const keys = ['Ease', 'Blink', 'Set', 'Inhale', 'Win', 'Drain', 'OpenLips', 'MouthDepth'] as const;
 type Key = (typeof keys)[number];
 
 const blinkAt = (time: number, center: number) =>
@@ -49,9 +49,18 @@ export const createExpression = (root: THREE.Group, aoi: boolean, face?: FaceTim
       part.material.uniforms.lid = lid;
     }
   });
-  const value: Record<Key, number> = { Ease: 0, Blink: 0, Set: 0, Inhale: 0, Win: 0, Drain: 0 };
+  const value: Record<Key, number> = {
+    Ease: 0,
+    Blink: 0,
+    Set: 0,
+    Inhale: 0,
+    Win: 0,
+    Drain: 0,
+    OpenLips: 0,
+    MouthDepth: 0,
+  };
   return (
-    { runner, time, cue, mode, lean }: AthleteFrame,
+    { runner, time, cue, mode, lean, finishDrive }: AthleteFrame,
     { look, breath, shelter, check }: DraftMotion,
     { sprint, burst, crush, hold, shout }: Effort,
     { drag, haze, air }: Fatigue,
@@ -160,6 +169,14 @@ export const createExpression = (root: THREE.Group, aoi: boolean, face?: FaceTim
       value.Set = THREE.MathUtils.lerp(value.Set, open, reply.resist);
       value.Ease *= 1 - reply.force;
     }
+    // Only Iseol has these two keys. During the drive, reach raises the
+    // chest even between breaths. Let the lips meet on the runner's own beat.
+    value.OpenLips = grid
+      ? smooth(value.Inhale, 0.42, 0.91)
+      : finishDrive && finish
+        ? smooth(finish.air, 0.12, 0.94)
+        : smooth(value.Inhale, 0.16, 0.96);
+    value.MouthDepth = smooth(value.OpenLips, 0.46, 1);
     for (const binding of channels) binding.weights[binding.index] = value[binding.key];
     return value.Inhale;
   };
