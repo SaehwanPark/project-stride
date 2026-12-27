@@ -177,10 +177,11 @@ const bootstrap = async (): Promise<void> => {
   uiRoot.appendChild(caption);
   let commentary = createCommentary();
   let speaking: RaceCall | null = null;
-  const announce = (cue: RaceCall | null) => {
+  const announce = (cue: RaceCall | null, playerName?: string) => {
     if (speaking === cue) return;
     speaking = cue;
-    caption.textContent = cue ? calls[cue][0] : '';
+    const line = cue ? calls[cue][0] : '';
+    caption.textContent = cue === 'lead' && playerName ? `${playerName}, 선두로!` : line;
     caption.classList.toggle('start-call', cue === 'start' && mode === 'running');
     audio.announce(cue);
   };
@@ -759,7 +760,8 @@ const bootstrap = async (): Promise<void> => {
     // The finish tick may change the overlay before the next paint.
     if (pendingEvents.length || mode === 'running' || mode === 'broadcast_replay') {
       if (!document.hidden) {
-        if (mode === 'running' || activeCut) announce(commentary(snapshot));
+        if (mode === 'running') announce(commentary(snapshot), player?.name);
+        else if (activeCut) announce(commentary(snapshot));
         audio.update(snapshot, pendingEvents, track, activeCut ? sceneHandle.camera : undefined);
       }
       if (mode === 'finished') audio.reset();
