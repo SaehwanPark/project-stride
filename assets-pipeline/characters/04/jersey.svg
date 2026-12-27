@@ -40,4 +40,10 @@
 <use href="#arms" x="640" y="640"/>
 <use href="#socks" x="1280" y="512"/>
 <use href="#socks" x="1664" y="512"/>
+<!-- Triple loop seams, stepped binding and a stitched lining. -->
+<path fill="#3e1c62" d="M100 361Q210 427 320 386Q430 427 540 361V476Q423 511 320 482Q217 511 100 476Z"/>
+<path fill="none" stroke="#fdedff" stroke-width="15" d="M115 356Q171 453 239 392Q318 497 402 392Q459 440 524 356M766 357Q831 447 875 388Q958 474 1040 388Q1110 440 1154 357"/>
+<path fill="none" stroke="#d798ff" stroke-width="5" d="M119 391Q174 483 239 421Q320 523 399 421Q465 479 521 391"/>
+<path fill="#702589" d="M1281 295Q1561 374 1664 307Q1833 361 2047 295V339Q1816 399 1664 351Q1450 398 1281 339Z"/>
+<path fill="none" stroke="#f9d6ff" stroke-width="6" d="M1281 345Q1526 405 1664 357Q1829 407 2047 345"/>
 </svg>

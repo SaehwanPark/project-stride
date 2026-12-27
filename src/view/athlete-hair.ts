@@ -8,7 +8,7 @@ const { clamp, smoothstep, DEG2RAD } = THREE.MathUtils;
 
 // Angles in the illustrator's +Y-up, +Z-forward frame. The parent carries the
 // accumulated bends. A link contributes only its own part of the curve.
-const swivel = (bone: THREE.Object3D) => {
+export const swivel = (bone: THREE.Object3D) => {
   const bind = bone.getWorldQuaternion(new THREE.Quaternion());
   const basis = bone.quaternion.clone().multiply(bind.clone().invert());
   const angles = new THREE.Euler(0, 0, 0, 'YZX');
@@ -115,5 +115,8 @@ export const createHair = (root: THREE.Group, model: AthleteModel) => {
       roll,
       wind,
     });
+    return { dt, reset, flow, shelter: cover, lift, amt };
   };
 };
+
+export type GarmentWind = ReturnType<ReturnType<typeof createHair>>;

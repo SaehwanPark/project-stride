@@ -40,4 +40,11 @@
 <g transform="translate(640 640)" clip-path="url(#sleeve)"><rect width="640" height="384" fill="#193fbc"/><path d="M172 6L371 115L306 155L414 293L340 263L362 311L237 163L287 114Z" fill="#285fe9" opacity="1"/><path d="M170 88L274 151L263 155L380 300" stroke="#59f2ff" fill="none" stroke-width="9" opacity="1"/><path d="M0 289H640" stroke="#0a245b" fill="none" stroke-width="7" opacity="1"/><path d="M0 0H640V384H0Z" fill="url(#jersey)" opacity="1"/></g>
 <use href="#socks" x="1280" y="512"/>
 <use href="#socks" x="1664" y="512"/>
+<!-- The left knot and the opposite folded cuff cross on the diagonal. -->
+<path fill="#0e2765" d="M67 324L387 442 546 404 558 470 413 526 71 387Z"/>
+<path fill="#36dff9" d="M103 333L385 443 532 402 407 472Z"/>
+<path fill="#edffff" d="M231 414L396 469 459 447 398 498Z"/>
+<path stroke="#67e7ff" fill="none" stroke-width="7" d="M776 374L1059 453 1127 428M722 387L1062 481"/>
+<path stroke="#82eaff" fill="none" stroke-width="12" d="M1281 310L1620 336 2046 311"/>
+<path stroke="#f1ffff" fill="none" stroke-width="5" d="M1281 330L1620 356 2046 331M641 864H1279M641 879H1279"/>
 </svg>

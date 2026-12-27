@@ -215,8 +215,17 @@ export const paintAthlete = (
     stencilRef: 1,
     stencilZPass: THREE.ReplaceStencilOp,
     vertexColors:
-      ['Complexion', 'Skin', 'Auricle', 'Fringe', 'Ink', 'InkPalate', 'Sunray'].includes(name) ||
-      channel === 'SHOE',
+      [
+        'Complexion',
+        'Skin',
+        'Auricle',
+        'Fringe',
+        'Ink',
+        'InkPalate',
+        'Sunray',
+        'Yoke',
+        'Flaps',
+      ].includes(name) || channel === 'SHOE',
     defines: {
       [channel]: 1,
       ...(light && channel !== 'DETAIL' ? { FORM_LIGHT: 1 } : {}),

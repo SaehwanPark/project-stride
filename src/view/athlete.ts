@@ -15,6 +15,7 @@ import { createStride } from './athlete-stride';
 import { createMuscleKeys } from './athlete-muscle';
 import { createProbe } from './athlete-probe';
 import { createHair } from './athlete-hair';
+import { createHem } from './athlete-hem';
 import { createExpression } from './athlete-expression';
 import { shoeModels } from './shoes';
 import { paintAthlete } from './athlete-paint';
@@ -123,6 +124,7 @@ const dress = (
     const expression = createExpression(root, model, rhythm?.face);
     const correct = createMuscleKeys(root, model);
     const hair = createHair(root, model);
+    const hem = createHem(root, model);
     const body = createBody(root);
     const corner = createCorner(body);
     const draft = createDraft(root, body);
@@ -154,7 +156,8 @@ const dress = (
         swing(frame, fade);
         contact(frame);
         correct(expression(frame, wind, force, load, reaction, reply), frame, force);
-        hair(frame, wind.shelter, force, load.drag);
+        const air = hair(frame, wind.shelter, force, load.drag);
+        hem(frame, air);
         probe.update(frame, fade);
       },
       dispose() {

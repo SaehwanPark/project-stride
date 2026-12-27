@@ -40,4 +40,11 @@
 <use href="#arms" x="640" y="640"/>
 <use href="#socks" x="1280" y="512"/>
 <use href="#socks" x="1664" y="512"/>
+<!-- Fan vents open in opposing arcs over the dark undersuit. -->
+<path fill="#201224" d="M60 333Q129 435 315 442Q481 430 580 321V600H60Z"/>
+<path fill="#f9940a" d="M97 373Q192 432 307 438L171 478ZM541 365Q422 431 347 437L474 471Z"/>
+<path fill="#ffcf39" d="M112 392L234 440 207 449ZM510 392L399 438 431 448ZM189 456L298 449 213 490ZM449 456L336 449 414 490Z"/>
+<path fill="#fff0a2" d="M93 342Q322 520 545 342L541 361Q322 545 95 363Z"/>
+<path fill="#21121d" d="M770 378L952 405 1154 378V462L959 482 770 457Z"/>
+<path stroke="#fca422" stroke-width="9" d="M1280 406L1664 372 2048 406M1280 423L1664 389 2048 423" fill="none"/>
 </svg>

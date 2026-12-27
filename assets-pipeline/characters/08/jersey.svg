@@ -40,4 +40,12 @@
 <use href="#arms" x="640" y="640"/>
 <use href="#socks" x="1280" y="512"/>
 <g transform="translate(1664 512)" clip-path="url(#hose)"><rect width="384" height="512" fill="#400d2c"/><path d="M0 250Q192 162 384 78" stroke="#ff1c68" fill="none" stroke-width="42" opacity="1"/></g>
+<!-- Horizontal zip guards, two plum tabs and a short, square back. -->
+<path fill="#4c1233" d="M55 337H587V428H55ZM729 345H1187V430H729Z"/>
+<path fill="#fc528f" d="M53 348H585V385H53ZM737 350H1185V387H737Z"/>
+<path fill="#ffeee5" d="M93 355H548V365H93ZM762 357H1157V366H762Z"/>
+<path fill="#38132c" d="M255 328H311V406L284 423 255 406ZM326 328H382V406L354 423 326 406Z"/>
+<path fill="#29d4ce" d="M276 353H294V400H276ZM346 353H364V400H346Z"/>
+<path stroke="#ffdef1" stroke-width="6" d="M0 725H1280M0 735H1280M1281 347H2046"/>
+<path stroke="#561537" stroke-width="11" d="M1280 332H2046"/>
 </svg>

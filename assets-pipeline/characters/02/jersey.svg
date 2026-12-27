@@ -45,4 +45,13 @@
 <rect x="1080" y="593" width="520" height="175" fill="#c91333"/>
 <path d="M1080 619H1600M1080 707H1600" stroke="#7d0c25" stroke-width="5"/>
 <path fill="#ffcb37" d="M1339 620L1304 664L1330 661L1316 699L1370 646H1343L1361 620Z"/>
+<!-- Copper speed wedges under the bib and a cream turnback on each leg. -->
+<path fill="#750d31" d="M45 299L288 422 521 301V367L322 496 110 446Z"/>
+<path fill="#ff6230" d="M74 311L281 410 471 332 295 452Z"/>
+<path fill="#ffd299" d="M106 331L307 426 161 381 190 416Z"/>
+<path fill="#fff4dd" d="M339 373L466 319 376 391 316 407Z"/>
+<path fill="#660f2f" d="M598 387L809 430 1046 340 1006 412 810 465 657 432Z"/>
+<path fill="#ffb547" d="M618 365L804 421 999 358 819 446Z"/>
+<path fill="#fff4e0" d="M1140 316L1518 334 1554 345 1148 340ZM1138 352H1555V358H1138Z"/>
+<path stroke="#ffae3f" stroke-width="8" d="M1081 642H1599M1081 713H1599"/>
 </svg>

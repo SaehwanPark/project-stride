@@ -16,6 +16,16 @@ def section(t, p):
   return end
 
 
+def undercurl(t, p):
+  # The short second fan springs from the tie lower than the main sweep.
+  # Carry its tips on link two while the long plume continues to link three.
+  if t < 0.18:
+    return weights("Head", "Tail0", smooth(0, 0.18, t))
+  if t < 0.57:
+    return weights("Tail0", "Tail1", smooth(0.18, 0.57, t))
+  return weights("Tail1", "Tail2", smooth(0.57, 0.94, t))
+
+
 def set_barrettes(hair, ornament):
   # Fit across the locks from outside, picking the first hit, in authoring cm.
   tree = BVHTree.FromPolygons(hair.points, hair.faces)
