@@ -1,0 +1,75 @@
+import type { Group } from 'three';
+import { createViewRng } from '../toon-utils';
+import { coastModels } from './coast-models';
+import { paintedFaces } from './painted-faces';
+import { grove } from './grove';
+import { pagoda, lighthouse } from './landmark';
+import { lodge } from './lodging';
+import { gradeIsland, type Site } from './island-heights';
+import { haze } from './haze';
+
+const sites: Site[] = [
+  [-143, -323, 77, 84, 45, 11],
+  [-179, -211, 91, 71, 57, 20],
+  [-151, -88, 104, 59, 25, 24],
+  [-172, 71, 103, 81, 46, 27],
+  [138, 219, 112, 91, 38, 28],
+  [254, 191, 82, 79, 24, 4],
+  [364, -39, 73, 66, 24, 23, 'pagoda'],
+  [478, -103, 85, 66, 42, 13],
+  [391, -216, 106, 101, 36, 25],
+  [356, -321, 53, 49, 27, 7, 'lighthouse'],
+  [154, -186, 57, 73, 29, 11],
+  [89, -96, 54, 48, 14, 6],
+  [281, -526, 71, 63, 42, 24],
+  [158, -572, 69, 62, 34, 9],
+  [463, -402, 62, 64, 27, 14],
+  [-39, -558, 76, 72, 32, 15],
+  [18, -511, 27, 29, 17, 1],
+  [167, -303, 22, 16, 9, 0],
+  [168, 392, 173, 83, 66, 14],
+  [-301, -185, 137, 125, 99, 26],
+];
+export const buildIslands = (group: Group) => {
+  const art = coastModels();
+  const sheet = paintedFaces();
+  const groveTrees = grove();
+  const random = createViewRng(3986);
+  haze(sheet);
+  const island = (site: Site) => {
+    const [cx, cz, w, d, , , icon] = site;
+    const { lots, phase, ground } = gradeIsland(sheet, site, random);
+    const dome = ground(0, 0);
+    if (icon === 'lighthouse') lighthouse(sheet, art, cx, dome, cz);
+    if (icon === 'pagoda') pagoda(sheet, art, cx, dome, cz);
+    for (const lot of lots) {
+      lodge(sheet, art, cx, cz, lot);
+    }
+    for (let i = 0; i < Math.floor(w * d * 0.059); i++) {
+      const a = i * 2.39996;
+      const r = 0.04 + Math.sqrt(random()) * 0.868;
+      if (icon && r < 0.31) continue;
+      const u = r * Math.cos(a),
+        v = r * Math.sin(a);
+      const x = cx + w * u,
+        z = cz + d * v,
+        y = ground(u, v);
+      if (y < 0.415 || lots.some((l) => Math.hypot(x - cx - l.x, z - cz - l.z) < l.w * 1.67 + 1.91))
+        continue;
+      const fir = 0.61 * Math.sin(a * 5 + phase) + r < 0.78;
+      const size = 3.19 + random() * (fir ? 8.57 : 6.24);
+      groveTrees.plant(
+        [x, y - 0.638, z],
+        size,
+        size * (fir ? 0.47 : 0.917),
+        random() > 0.46 ? 0xffffff : 0xbaddbc,
+        a,
+        fir,
+      );
+    }
+  };
+  sites.forEach(island);
+  sheet.install(group);
+  groveTrees.install(group);
+  art.install(group);
+};

@@ -7,7 +7,8 @@ import type { WorldSnapshot } from '@shared/index';
 import { buildRoadEdges } from './road-edges';
 import type { Deck } from '@sim/junctions';
 import { floodFilm, roadMesh } from './road-materials';
-import { canopy, coastalMarkers, seaStacks } from './coast-course';
+import { canopy, coastalMarkers } from './coast-course';
+import { buildIslands } from './coast/islands';
 import { addSupports } from './course-supports';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -633,182 +634,6 @@ const buildLushForestTunnel = (
   }
 };
 
-/** Coastal islands with sandy beach -> cliff rock strata -> vibrant emerald meadow vertex colors! */
-const buildSculptedIslands = (group: THREE.Group, foliage: FoliageCardAssets): void => {
-  const rng = createViewRng(5512);
-  const sandMat = createAnimeToonMaterial(0xf5dfad);
-  const cedarMat = createFoliageMaterial(0x88e662, 0x329e4c, 0x1d5f42);
-  const trunkMat = createAnimeToonMaterial(0x593d2e);
-  const cliffMat = createAnimeToonMaterial(0x7e8899);
-  const grassStrataMat = new THREE.MeshToonMaterial({ vertexColors: true });
-
-  const cSand = new THREE.Color(0xf0d8a5);
-  const cRock = new THREE.Color(0x90877a);
-  const cGrassMid = new THREE.Color(0x3a9a44);
-  const cGrassTop = new THREE.Color(0x6dd257);
-  const tmpCol = new THREE.Color();
-
-  const buildIsland = (
-    cx: number,
-    cz: number,
-    radius: number,
-    height: number,
-    addLighthouse = false,
-    addShrineHall = false,
-  ): void => {
-    const segs = 32;
-    const geo = new THREE.PlaneGeometry(radius * 2, radius * 2, segs, segs);
-    geo.rotateX(-Math.PI / 2);
-    const pos = geo.attributes.position as THREE.BufferAttribute;
-    const colors = new Float32Array(pos.count * 3);
-
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const d = Math.hypot(x, z) / radius;
-      const ridge =
-        Math.sin(x * 0.045 + cx * 0.1) * 0.2 +
-        Math.cos(z * 0.055 + cz * 0.1) * 0.16;
-      const mound = Math.max(0, 1 - d * d) * (1 + ridge);
-      const y = -5.5 + mound * (height + 5.5);
-      pos.setY(i, y);
-
-      // Height + slope coastal strata coloring!
-      const hNorm = Math.max(0, Math.min(1, (y + 3.5) / (height + 2)));
-      if (hNorm < 0.12) tmpCol.copy(cSand);
-      else if (hNorm < 0.28) tmpCol.copy(cRock).lerp(cGrassMid, (hNorm - 0.12) / 0.16);
-      else tmpCol.copy(cGrassMid).lerp(cGrassTop, Math.min(1, (hNorm - 0.28) / 0.65));
-
-      colors[i * 3] = tmpCol.r;
-      colors[i * 3 + 1] = tmpCol.g;
-      colors[i * 3 + 2] = tmpCol.b;
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    geo.computeVertexNormals();
-    const island = new THREE.Mesh(geo, grassStrataMat);
-    island.position.set(cx, 0, cz);
-    island.receiveShadow = true;
-    group.add(island);
-
-    const shore = new THREE.Mesh(
-      new THREE.CylinderGeometry(radius * 0.9, radius * 1.02, 2.2, 28),
-      sandMat,
-    );
-    shore.position.set(cx, -3.5, cz);
-    group.add(shore);
-
-    // Painterly alpha-cutout card cluster trees
-    const treeCount = Math.min(28, Math.floor(radius * 0.36));
-    const trunkGeo = new THREE.CylinderGeometry(0.4, 0.65, 5.2, 6);
-    for (let t = 0; t < treeCount; t++) {
-      const ang = rng() * Math.PI * 2;
-      const dist = radius * (0.12 + rng() * 0.62);
-      const lx = Math.cos(ang) * dist;
-      const lz = Math.sin(ang) * dist;
-      const d = dist / radius;
-      const ly = -3.8 + Math.max(0, 1 - d * d) * (height + 4.2);
-      if (ly < 0.2) continue;
-
-      const isSakura = rng() > 0.72;
-      const mat = isSakura ? foliage.sakuraMat : rng() > 0.4 ? foliage.forestMat : foliage.forestDeepMat;
-      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-      trunk.position.set(cx + lx, ly + 1.5, cz + lz);
-      group.add(trunk);
-
-      const sc = 3.0 + rng() * 2.5;
-      const c1 = new THREE.Mesh(foliage.clusterGeo, mat);
-      c1.position.set(cx + lx, ly + 4.8 + sc * 0.35, cz + lz);
-      c1.rotation.y = rng() * Math.PI * 2;
-      c1.scale.set(sc * 1.15, sc * 0.88, sc * 1.12);
-      const c2 = new THREE.Mesh(foliage.clusterGeo, mat);
-      c2.position.set(cx + lx + sc * 0.55, ly + 4.4 + sc * 0.2, cz + lz - sc * 0.3);
-      c2.rotation.y = rng() * Math.PI * 2;
-      c2.scale.set(sc * 0.78, sc * 0.68, sc * 0.78);
-      group.add(c1, c2);
-    }
-
-    if (addLighthouse) {
-      const base = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.6, 3.6, 15, 16),
-        createAnimeToonMaterial(0xffffff),
-      );
-      base.position.set(cx, height + 5.0, cz);
-      const band = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.85, 3.1, 3.8, 16),
-        createAnimeToonMaterial(0xdc2626),
-      );
-      band.position.set(cx, height + 8.5, cz);
-      const lantern = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.9, 1.9, 2.2, 12),
-        new THREE.MeshBasicMaterial({ color: 0xfff59d }),
-      );
-      lantern.position.set(cx, height + 13.5, cz);
-      const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(2.8, 2.6, 16),
-        createAnimeToonMaterial(0xdc2626),
-      );
-      roof.position.set(cx, height + 15.8, cz);
-      group.add(base, band, lantern, roof);
-    }
-
-    if (addShrineHall) {
-      // Iconic coastal shrine pavilion roof crowning the island behind the torii stairs!
-      const wall = new THREE.Mesh(
-        new THREE.BoxGeometry(16, 6.5, 10),
-        createAnimeToonMaterial(0xfcf4e3),
-      );
-      wall.position.set(cx, height + 2.5, cz);
-      const trim = new THREE.Mesh(
-        new THREE.BoxGeometry(16.5, 1.2, 10.4),
-        createAnimeToonMaterial(0xdc2626),
-      );
-      trim.position.set(cx, height + 4.8, cz);
-      const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(13.5, 6.5, 4),
-        createAnimeToonMaterial(0x1f2937),
-      );
-      roof.rotation.y = Math.PI * 0.25;
-      roof.scale.set(1.15, 0.85, 0.78);
-      roof.position.set(cx, height + 8.4, cz);
-      group.add(wall, trim, roof);
-    }
-  };
-
-  buildIsland(-105, -240, 82, 34);
-  buildIsland(-130, -110, 74, 24);
-  buildIsland(345, -230, 86, 32, true);
-  buildIsland(320, -20, 72, 22, false, true);
-  buildIsland(150, 185, 92, 18);
-  buildIsland(-115, 115, 72, 20);
-
-  const stacks: [number, number, number, number][] = [
-    [15, -425, 18, 22],
-    [140, -520, 22, 26],
-    [290, -470, 20, 24],
-    [195, -295, 13, 15],
-  ];
-  for (const [x, z, r, h] of stacks) {
-    const rockGeo = new THREE.IcosahedronGeometry(r, 2);
-    const rp = rockGeo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < rp.count; i++) {
-      const vx = rp.getX(i);
-      const vy = rp.getY(i);
-      const vz = rp.getZ(i);
-      const noise = 0.85 + 0.28 * Math.sin(vx * 0.25 + x) * Math.cos(vz * 0.25 + z);
-      rp.setXYZ(i, vx * noise, vy * (h / r) * 0.58 * (vy > 0 ? 1.15 : 0.7), vz * noise);
-    }
-    rockGeo.computeVertexNormals();
-    const stack = new THREE.Mesh(rockGeo, cliffMat);
-    stack.position.set(x, h * 0.12 - 3.0, z);
-    group.add(stack);
-
-    const moss = new THREE.Mesh(new THREE.SphereGeometry(r * 0.55, 12, 8), cedarMat);
-    moss.position.set(x, h * 0.45 - 2.0, z);
-    moss.scale.set(1.12, 0.35, 1.0);
-    group.add(moss);
-  }
-};
-
 /** Scatter graphic Grand Prix flags, animated cheering crowds, sakura avenues & 3D grass tufts! */
 const buildFestivalDetails = (
   track: CompiledTrack,
@@ -1148,9 +973,8 @@ export const buildTrackWorld = (
     group.add(strip);
   }
   if (track.biome === 'coastal_shrine') {
-    seaStacks(group);
     coastalMarkers(group, track);
-    buildSculptedIslands(group, foliage);
+    buildIslands(group);
   } else if (harbor) {
     buildHarbor(group, track);
   } else {

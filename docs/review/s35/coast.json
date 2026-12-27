@@ -1,0 +1,98 @@
+{
+  "unit": "metre",
+  "footprint": "gradeIsland.triangle - plot height at the four rotated corners (+/-1.115w, +/-0.99w), abs < 0.014",
+  "trackClearance": "swept deck AABBs expanded by margin in metres vs island triangles",
+  "X": {
+    "biome": "coastal_shrine",
+    "footings": {
+      "homes": 208,
+      "corners": 832,
+      "lowest": -0.000002115833112270593,
+      "highest": 0.0000018761834823521895,
+      "bad": 0
+    },
+    "margin": {
+      "xz": 0.7,
+      "below": 0.8,
+      "above": 2.75
+    },
+    "decks": 1362,
+    "meshes": 6,
+    "instances": 24500,
+    "faces": 640454,
+    "close": 0,
+    "touches": 0,
+    "bad": []
+  },
+  "Y": {
+    "biome": "coastal_shrine",
+    "footings": {
+      "homes": 82,
+      "corners": 328,
+      "lowest": 0,
+      "highest": 0,
+      "bad": 0
+    },
+    "margin": {
+      "xz": 0.7,
+      "below": 0.8,
+      "above": 2.75
+    },
+    "decks": 1362,
+    "meshes": 6,
+    "instances": 21943,
+    "faces": 301456,
+    "close": 0,
+    "touches": 0,
+    "bad": []
+  },
+  "installed": {
+    "biome": "coastal_shrine",
+    "footings": {
+      "homes": 208,
+      "corners": 832,
+      "lowest": -0.000002115833112270593,
+      "highest": 0.0000018761834823521895,
+      "bad": 0
+    },
+    "margin": {
+      "xz": 0.7,
+      "below": 0.8,
+      "above": 2.75
+    },
+    "decks": 1362,
+    "meshes": 6,
+    "instances": 24500,
+    "faces": 640454,
+    "close": 0,
+    "touches": 0,
+    "bad": []
+  },
+  "comparison": {
+    "id": "X",
+    "sameCaptures": [
+      "pier",
+      "rush",
+      "head",
+      "sweep",
+      "light",
+      "swell",
+      "drape",
+      "rope",
+      "rock",
+      "forest",
+      "lamp",
+      "roof",
+      "array",
+      "hill",
+      "pagoda",
+      "block",
+      "skyline",
+      "cut",
+      "fold",
+      "arch"
+    ],
+    "stillMatch": 20,
+    "movieMatch": 20
+  }
+}
