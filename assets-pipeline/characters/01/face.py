@@ -1,10 +1,11 @@
 """Orbital panel. Edge loops follow the two lids to the hairline and chin."""
 
+from itertools import pairwise
 from math import cos, exp, pi, sin, sqrt
 from pathlib import Path
 
 import bpy
-from model import Surface, linear, mix, smooth, spline
+from model import Surface, linear, mix, smooth, spline, unit
 
 # x and z on each horizontal cross section are cubic quadrants.
 CAGE = list(
@@ -35,7 +36,7 @@ def shape(x, y):
 
 
 def contour(y):
-  for a, b in zip(CAGE, CAGE[1:]):
+  for a, b in pairwise(CAGE):
     if a[0] <= y <= b[0]:
       return a.lerp(b, (y - a[0]) / (b[0] - a[0]))
   return CAGE[0]
@@ -256,18 +257,19 @@ def details(pen, d):
   dark = "1a1024"
   stroke(
     [
-      (5.69, 150.77, 0.024),
-      (6.82, 150.52, 0.335),
-      (7.68, 150.29, 0.52),
-      (8.27, 150.52, 0.22),
-      (8.78, 150.98, 0.011),
+      (5.52, 150.96, 0.025),
+      (6.48, 150.78, 0.241),
+      (7.18, 150.39, 0.367),
+      (7.83, 150.43, 0.17),
+      (8.27, 150.78, 0.012),
     ],
     dark,
   )
-  stroke([(6.93, 149.72, 0.128), (7.63, 149.39, 0.232), (8.28, 149.51, 0.01)], dark)
-  stroke([(2.08, 151.36, 0.009), (3.75, 152.05, 0.06), (5.92, 152.25, 0.01)], "b46852")
+  stroke([(6.91, 149.71, 0.085), (7.48, 149.49, 0.15), (8.06, 149.78, 0.01)], dark)
+  stroke([(2.11, 151.13, 0.009), (3.88, 151.81, 0.06), (5.87, 151.96, 0.01)], "b46852")
   stroke(
-    [(1.53, 151.39, 0.149), (3.76, 152.79, 0.365), (5.66, 153.53, 0.28), (7.39, 153.59, 0.013)], "21132a"
+    [(1.59, 151.86, 0.135), (3.79, 153.09, 0.296), (5.38, 153.49, 0.193), (7.14, 153.36, 0.01)],
+    "21132a",
   )
   for j in range(3):
     x = 5.22 + j * 0.41
@@ -277,15 +279,37 @@ def details(pen, d):
     stroke([(-0.09, 145.4, 0.017), (0.33, 145.4, 0.057), (0.6, 145.59, 0.013)], "cb6b59")
 
 
+def iseol(x, y, z):
+  # Tip both lids and their ink together around the iris. Fade out before the hairline.
+  side = abs(x)
+  u = unit((side - 1.26) / 6.2)
+  dy = y - (148.67 + 0.95 * u)
+  eye = smooth(0.26, 1.26, side) * smooth(9.52, 7.54, side) * smooth(4.68, 1.72, abs(dy))
+  lift = 0.26 - 0.73 * u + 0.25 * dy * sin(pi * u) ** 0.65
+  chin = smooth(142.44, 138.92, y)
+  cheek = shape((side - 6.3) / 3.2, (y - 144.41) / 1.98)
+  front = smooth(0, 7, z)
+  return (
+    x * (1 + 0.071 * chin + 0.033 * cheek * smooth(2.2, 5.68, side)),
+    y + 0.47 * chin + eye * lift * front,
+    z + front * (0.29 * cheek - 0.24 * shape(x / 1.23, (y - 145.89) / 0.85)),
+  )
+
+
 def sculpt(arm):
   face, ear_mesh, pen = map(Surface, ["Complexion", "Auricle", "Ink"])
   polygons, palette = form(face)
   from expression import act
+  from portraiture import warp
 
   act(face, panel(), lid, ridge)
-  material(face.build(arm), polygons, palette)
+
   for d in [1, -1]:
     ear(ear_mesh, d)
     details(pen, d)
+
+  for part in (face, pen):
+    warp(part, iseol, (4.14, 149.10))
+  material(face.build(arm), polygons, palette)
   ear_mesh.build(arm)
   pen.build(arm)
