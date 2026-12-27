@@ -56,11 +56,16 @@ def lengths(rig):
   return tuple(round(bones[name].length * 100, 4) for name in ("ThighL", "ShinL"))
 
 
-def leg(hip, h, z, d, target, thigh, shin):
+def leg(hip, h, z, d, target, thigh, shin, across):
   y, reach, pitch, fold = target
   offset = hip @ blender((8.3 * d, 0, 0))
   length = h + 100 * offset.z - y
   span = reach - z + 100 * offset.y
+  # Keep the ankle on its original rail while weight crosses over the
+  # planted shoe. Tilt the whole flexion plane, then undo it at the foot.
+  lateral = d * 8.3 - offset.x * 100 - across
+  bank = delta((0, 0, degrees(atan2(lateral, length))))
+  length = hypot(length, lateral)
   distance = hypot(span, length)
   reach = thigh + shin - 0.01
   if distance > reach:
@@ -74,16 +79,20 @@ def leg(hip, h, z, d, target, thigh, shin):
   )
   b = degrees(acos(max(-1.0, (distance * distance - thigh**2 - shin**2) / (2 * thigh * shin))))
   return (
-    hip.inverted() @ delta((a, 0, 0)),
+    hip.inverted() @ bank @ delta((a, 0, 0)),
     delta((b, 0, 0)),
-    delta((pitch - b - a, 0, 0)),
+    delta((-b - a, 0, 0)) @ bank.inverted() @ delta((pitch, 0, 0)),
     delta((fold, 0, 0)),
   )
 
 
-def arm(rib, d, pose, shrug, brace):
+def arm(rib, d, pose, shrug, brace, collar, elbow, wrist):
   a, b, clear, bend = pose
-  shoulder = delta((0, (a - 13) * 0.072 * d, (shrug - 0.05 * a) * d))
+  b += d * elbow
+  bend += d * wrist
+  shoulder = delta(
+    (d * collar, (a - 13) * 0.072 * d + 0.57 * collar, (shrug - 0.05 * a) * d + 0.41 * collar)
+  )
   upper = delta((0, -clear * 0.68 * d, clear * d)) @ delta((a, 0, 0))
   # Open the forearm path as the hand passes the high knee on the grid.
   turn = brace * smooth(107, 78, abs(b)) * smooth(61, 28, abs(a))
@@ -96,8 +105,12 @@ def arm(rib, d, pose, shrug, brace):
   )
 
 
-def row(rig, frame, core, limbs, plume, brace=0):
+def row(rig, frame, core, limbs, plume, carry, brace=0):
   h, z, tilt, twist, pitch, roll, yaw, look, glance, shrug = core
+  # Centimetres across, then relative rotation in degrees. The collar
+  # can reverse before the forearm, with a smaller counterturn at the wrist.
+  across, recoil, collar, elbow, wrist = carry
+  yaw += recoil
   hip = delta((tilt, twist, -roll * 0.29))
   spine = delta((mix(tilt, pitch, 0.57), mix(twist, yaw, 0.53), roll * 0.45))
   rib = delta((pitch, yaw, roll))
@@ -114,8 +127,8 @@ def row(rig, frame, core, limbs, plume, brace=0):
     plume = {k: tuple(0.19 * a for a in angles) for k, angles in plume.items()}
   rot.update(plume)
   for (s, d), (foot, hand) in zip(SIDES, limbs):
-    leg_rot = leg(hip, h, z, d, foot, *lengths(rig))
-    arm_rot = arm(rib, d, hand, shrug, brace)
+    leg_rot = leg(hip, h, z, d, foot, *lengths(rig), across)
+    arm_rot = arm(rib, d, hand, shrug, brace, collar, elbow, wrist)
     for name, q in zip(
       ["Thigh", "Shin", "Foot", "Toe", "Clavicle", "Arm", "Forearm", "Hand"], leg_rot + arm_rot
     ):
@@ -124,7 +137,7 @@ def row(rig, frame, core, limbs, plume, brace=0):
         for i in range(1, DIVISIONS[name]):
           rot[name + str(i) + s] = Quaternion().slerp(q, i / DIVISIONS[name])
   rest = round(rig.data.bones["Pelvis"].head_local.z * 100, 4)
-  key_pose(rig, frame, (0, h - rest, z), rot)
+  key_pose(rig, frame, (across, h - rest, z), rot)
 
 
 def start(rig, pose):
@@ -134,7 +147,7 @@ def start(rig, pose):
   for i in range(391):
     t = min(i, 312) / 60
     release = max(0, (i - 312) / 60)
-    core, limbs = pose(t, release)
+    core, limbs, carry = pose(t, release)
     tail = {
       "Tail0": (-19, -12, 2),
       "Tail1": (-23, -6, 1),
@@ -143,5 +156,5 @@ def start(rig, pose):
       "BowL": (-14, -14, 0),
       "BowR": (-11, 14, 0),
     }
-    row(rig, i + 1, core, limbs, tail, smooth(1.3, 1.19, release))
+    row(rig, i + 1, core, limbs, tail, carry, smooth(1.3, 1.19, release))
   return action

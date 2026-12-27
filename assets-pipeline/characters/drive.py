@@ -65,11 +65,16 @@ def breeze(t):
 def race(rig, name, keys):
   action = new_action(rig, name, 144, 60)
   reach_limit = sum(lengths(rig)) - 0.58
+  # The loaded side changes at 36. Mirror the travel and the opposed
+  # shoulder/forearm beats without changing either support window.
+  carry = keys.carry + [(k + 36, -x, -y, -a, -b, -c) for k, x, y, a, b, c in keys.carry]
   for i in range(145):
     t = i / 2
     trunk = core(keys, t)
     h, z, tilt, twist, _, roll, *_ = trunk
     hip = delta((tilt, twist, -roll * 0.29))
-    limbs = [limb(keys, hip, h, z, d, (t + j * 36) % 72, reach_limit) for j, (_, d) in enumerate(SIDES)]
-    row(rig, 1 + i, trunk, limbs, breeze(t))
+    limbs = [
+      limb(keys, hip, h, z, d, (t + j * 36) % 72, reach_limit) for j, (_, d) in enumerate(SIDES)
+    ]
+    row(rig, 1 + i, trunk, limbs, breeze(t), cycle(carry, t, 72))
   return action

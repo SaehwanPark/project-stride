@@ -1,4 +1,4 @@
-from inhale import pose as gather
+from inhale import carry, pose as gather
 from model import smooth
 from press import read, support
 
@@ -33,7 +33,7 @@ def pose(t, u):
         (1, *la),
         (1.049, 19, -69, 12, 6),
         (1.11, 65, -14, 15, 1),
-        (1.185, 98, 44, 14, -3),
+        (1.197, 94, 46, 14, -3),
         (1.303, 111, 55, 13, -3),
       ],
       u,
@@ -52,7 +52,7 @@ def pose(t, u):
       [
         (1, *lf),
         (1.086, 54, -6, 75, -9),
-        (1.144, 47, 18, 37, -4),
+        (1.14, 50, 20, 41, -4),
         (1.22, 43, 49, 12, -1),
         (1.3, 37, 51, 9, 0),
       ],
@@ -69,4 +69,4 @@ def pose(t, u):
         ],
         u,
       )
-  return core, [(lf, la), (rf, ra)]
+  return core, [(lf, la), (rf, ra)], read(carry, t + u)
