@@ -1,0 +1,1171 @@
+{
+  "method": "Bridge only, sky24. Collision with compiled road at +0.001 to +2.62 m, triangle pairs with marker geometry including bob and junction signage, touching groups at 0.1mm to y<=-3.8. Onscreen probes to head, rib, pelvis, hands and feet in race and full. noon casts to the sunset disc centre from the same cameras, independent of screen bounds. Panel uses a 19x9 grid on the first fork, projected face under sign threshold excluded. towers35 was an engineering preflight with identifiers, not a visual review. piers35 was separately shuffled after the engineering correction.",
+  "runs": {
+    "bridgeBase35": {
+      "final": {
+        "sky24-bridge": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 348,
+            "triangles": 4176,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 344,
+              "names": [
+                "bridge"
+              ],
+              "min": [
+                -222.3818,
+                -4.0001,
+                -377.4348
+              ],
+              "max": [
+                -30.1843,
+                65.9309,
+                -334.4276
+              ]
+            }
+          ],
+          "detached": 4,
+          "loose": [
+            {
+              "count": 1,
+              "names": [
+                "bridge"
+              ],
+              "min": [
+                -90.2399,
+                65.3027,
+                -354.5569
+              ],
+              "max": [
+                -88.5897,
+                66.0229,
+                -352.9067
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "bridge"
+              ],
+              "min": [
+                -86.3938,
+                65.3027,
+                -372.1133
+              ],
+              "max": [
+                -84.7436,
+                66.0229,
+                -370.4631
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "bridge"
+              ],
+              "min": [
+                -200.7058,
+                66.2015,
+                -356.0268
+              ],
+              "max": [
+                -199.0556,
+                66.9217,
+                -354.3766
+              ]
+            },
+            {
+              "count": 1,
+              "names": [
+                "bridge"
+              ],
+              "min": [
+                -202.6601,
+                66.2015,
+                -373.916
+              ],
+              "max": [
+                -201.0099,
+                66.9217,
+                -372.2658
+              ]
+            }
+          ],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 270,
+            "hidden": 271,
+            "by": {
+              "bridge": 271
+            },
+            "longest": 189,
+            "start": 1586
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-panel": {
+          "n": 107,
+          "points": 171,
+          "first": {
+            "tick": 1578,
+            "d": 65.977,
+            "gold": 63,
+            "letter": 9,
+            "blocked": 72
+          },
+          "last": {
+            "tick": 1684,
+            "d": 24.531,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          },
+          "clear": 64,
+          "clear40": 38,
+          "n40": 38,
+          "peak": {
+            "tick": 1582,
+            "d": 64.474,
+            "gold": 63,
+            "letter": 9,
+            "blocked": 72
+          },
+          "near": {
+            "tick": 1620,
+            "d": 50.126,
+            "gold": 3,
+            "letter": 0,
+            "blocked": 3
+          }
+        }
+      }
+    },
+    "towers35": {
+      "X": {
+        "sky24-bridge": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 738,
+            "triangles": 18264,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 738,
+              "names": [
+                "Catenary beam",
+                "Catenary rod",
+                "Catenary beam light",
+                "Catenary rod light"
+              ],
+              "min": [
+                -225.374,
+                -8.3728,
+                -379.4992
+              ],
+              "max": [
+                -26.7183,
+                67.8853,
+                -330.4837
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 341,
+            "hidden": 200,
+            "by": {
+              "Catenary beam": 160,
+              "Catenary rod": 40
+            },
+            "longest": 210,
+            "start": 1565
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        }
+      },
+      "Y": {
+        "sky24-bridge": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 634,
+            "triangles": 18080,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 634,
+              "names": [
+                "Wings beam",
+                "Wings rod",
+                "Wings rod light"
+              ],
+              "min": [
+                -228.4177,
+                -9.4566,
+                -379.1442
+              ],
+              "max": [
+                -32.2978,
+                76.9694,
+                -334.3654
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 334,
+            "hidden": 207,
+            "by": {
+              "Wings rod": 128,
+              "Wings beam": 79
+            },
+            "longest": 151,
+            "start": 1624
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 34,
+              "filter": {
+                "Wings rod/BoxGeometry": 34
+              },
+              "first": {
+                "point": [
+                  -211.77,
+                  35.4,
+                  -353.042
+                ],
+                "key": "Wings rod/BoxGeometry",
+                "one": [
+                  9,
+                  144
+                ],
+                "two": [
+                  12,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "piers35": {
+      "X": {
+        "sky24-bridge": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 738,
+            "triangles": 18264,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 738,
+              "names": [
+                "Catenary beam",
+                "Catenary rod",
+                "Catenary beam light",
+                "Catenary rod light"
+              ],
+              "min": [
+                -225.374,
+                -8.3728,
+                -379.4992
+              ],
+              "max": [
+                -26.7183,
+                67.8853,
+                -330.4837
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 341,
+            "hidden": 200,
+            "by": {
+              "Catenary beam": 160,
+              "Catenary rod": 40
+            },
+            "longest": 210,
+            "start": 1565
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-panel": {
+          "n": 107,
+          "points": 171,
+          "first": {
+            "tick": 1578,
+            "d": 65.977,
+            "gold": 18,
+            "letter": 0,
+            "blocked": 18
+          },
+          "last": {
+            "tick": 1684,
+            "d": 24.531,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          },
+          "clear": 94,
+          "clear40": 38,
+          "n40": 38,
+          "peak": {
+            "tick": 1582,
+            "d": 64.474,
+            "gold": 18,
+            "letter": 0,
+            "blocked": 18
+          },
+          "near": {
+            "tick": 1590,
+            "d": 61.468,
+            "gold": 4,
+            "letter": 0,
+            "blocked": 4
+          }
+        }
+      },
+      "Y": {
+        "sky24-bridge": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 598,
+            "triangles": 16976,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 598,
+              "names": [
+                "Wings beam",
+                "Wings rod",
+                "Wings rod light"
+              ],
+              "min": [
+                -228.4177,
+                -9.4566,
+                -379.1442
+              ],
+              "max": [
+                -32.2978,
+                76.9694,
+                -334.3654
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 340,
+            "hidden": 201,
+            "by": {
+              "Wings rod": 121,
+              "Wings beam": 80
+            },
+            "longest": 151,
+            "start": 1624
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-panel": {
+          "n": 107,
+          "points": 171,
+          "first": {
+            "tick": 1578,
+            "d": 65.977,
+            "gold": 50,
+            "letter": 0,
+            "blocked": 50
+          },
+          "last": {
+            "tick": 1684,
+            "d": 24.531,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          },
+          "clear": 50,
+          "clear40": 38,
+          "n40": 38,
+          "peak": {
+            "tick": 1578,
+            "d": 65.977,
+            "gold": 50,
+            "letter": 0,
+            "blocked": 50
+          },
+          "near": {
+            "tick": 1634,
+            "d": 44.766,
+            "gold": 1,
+            "letter": 0,
+            "blocked": 1
+          }
+        }
+      }
+    },
+    "pylons35": {
+      "X": {
+        "sky24-bridge": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 638,
+            "triangles": 15664,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 638,
+              "names": [
+                "Catenary beam",
+                "Catenary rod",
+                "Catenary beam light",
+                "Catenary rod light"
+              ],
+              "min": [
+                -225.7045,
+                -8.3728,
+                -381.9324
+              ],
+              "max": [
+                -25.5495,
+                67.9495,
+                -328.5632
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 272,
+            "hidden": 269,
+            "by": {
+              "Catenary beam": 243,
+              "Catenary rod": 26
+            },
+            "longest": 222,
+            "start": 1553
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-panel": {
+          "n": 107,
+          "points": 171,
+          "first": {
+            "tick": 1578,
+            "d": 65.977,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          },
+          "last": {
+            "tick": 1684,
+            "d": 24.531,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          },
+          "clear": 107,
+          "clear40": 38,
+          "n40": 38,
+          "peak": {
+            "tick": 1684,
+            "d": 24.531,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          }
+        }
+      },
+      "Y": {
+        "sky24-bridge": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 742,
+            "triangles": 18424,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 742,
+              "names": [
+                "Catenary beam",
+                "Catenary rod",
+                "Catenary beam light",
+                "Catenary rod light"
+              ],
+              "min": [
+                -225.6484,
+                -8.3728,
+                -381.5196
+              ],
+              "max": [
+                -26.7183,
+                67.8874,
+                -330.4837
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 452,
+            "hidden": 89,
+            "by": {
+              "Catenary beam": 41,
+              "Catenary rod": 48
+            },
+            "longest": 269,
+            "start": 1506
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-panel": {
+          "n": 107,
+          "points": 171,
+          "first": {
+            "tick": 1578,
+            "d": 65.977,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          },
+          "last": {
+            "tick": 1684,
+            "d": 24.531,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          },
+          "clear": 107,
+          "clear40": 38,
+          "n40": 38,
+          "peak": {
+            "tick": 1684,
+            "d": 24.531,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          }
+        }
+      },
+      "final": {
+        "sky24-bridge": {
+          "aligned": {
+            "deck": 2650,
+            "instances": 742,
+            "triangles": 18424,
+            "bad": 0,
+            "invaders": {},
+            "first": null
+          },
+          "zeros": 0,
+          "roots": 1,
+          "example": [
+            {
+              "count": 742,
+              "names": [
+                "West strait beam",
+                "West strait rod",
+                "West strait beam light",
+                "West strait rod light"
+              ],
+              "min": [
+                -225.6484,
+                -8.3728,
+                -381.5196
+              ],
+              "max": [
+                -26.7183,
+                67.8874,
+                -330.4837
+              ]
+            }
+          ],
+          "detached": 0,
+          "loose": [],
+          "sight": {
+            "play": {
+              "by": {
+                "1": {
+                  "on": 3876,
+                  "joints": 27132,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 73,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            },
+            "full": {
+              "by": {
+                "1": {
+                  "on": 3877,
+                  "joints": 27136,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                },
+                "2": {
+                  "on": 77,
+                  "joints": 479,
+                  "blocked": 0,
+                  "lost": 0,
+                  "views": {}
+                }
+              },
+              "covered": []
+            }
+          },
+          "noon": {
+            "visible": 452,
+            "hidden": 89,
+            "by": {
+              "West strait beam": 41,
+              "West strait rod": 48
+            },
+            "longest": 269,
+            "start": 1506
+          },
+          "cut": {
+            "marks": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            },
+            "guides": {
+              "contact": 0,
+              "filter": {},
+              "first": null
+            }
+          }
+        },
+        "sky24-panel": {
+          "n": 107,
+          "points": 171,
+          "first": {
+            "tick": 1578,
+            "d": 65.977,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          },
+          "last": {
+            "tick": 1684,
+            "d": 24.531,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          },
+          "clear": 107,
+          "clear40": 38,
+          "n40": 38,
+          "peak": {
+            "tick": 1684,
+            "d": 24.531,
+            "gold": 0,
+            "letter": 0,
+            "blocked": 0
+          }
+        }
+      },
+      "switch": {
+        "records": [
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "7ee873f3-e30e-4e66-996c-fbb5687f1fd1",
+                4096,
+                2048
+              ],
+              [
+                "6fc7cc8c-7abb-4bdc-996f-d2974f01178d",
+                1393,
+                625
+              ]
+            ],
+            "stage": "sunset-harbor",
+            "id": "harbor:8d6829c0-ecab-4111-acc0-7208e8eac630",
+            "sky": "474fb4cf-579d-4417-ba65-48f4b500a708",
+            "mask": "c32fc30a-3620-40e4-8615-2d3f34f36956",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 292,
+            "wet": 5,
+            "oldDisposals": 0
+          },
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "d98040a1-c28d-4eef-872a-93c1217456eb",
+                4096,
+                3072
+              ],
+              [
+                "7fc9e263-d875-4b60-8851-f53cc04001ea",
+                1354,
+                2284
+              ]
+            ],
+            "stage": "coastal-shrine",
+            "id": "coast:6d04a504-fd22-4365-9d6a-73b715ab62d1",
+            "sky": "04cc4073-015d-4794-a98c-3a298ec6ed14",
+            "mask": "adc4586d-ff60-4c12-8b13-f26c327014da",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 451,
+            "wet": 3,
+            "oldDisposals": 6
+          },
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "dbbc1386-c118-4b5a-a883-456223833a69",
+                4096,
+                2048
+              ],
+              [
+                "215254b1-1301-487a-916d-08b8a6a93a23",
+                1393,
+                625
+              ]
+            ],
+            "stage": "sunset-harbor",
+            "id": "harbor:70587f90-ea5b-4519-8d32-713fe536712f",
+            "sky": "c6554a8b-de03-449a-8972-bdf0c649f785",
+            "mask": "721b06c0-3643-4265-a536-bfe3592364a2",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 292,
+            "wet": 5,
+            "oldDisposals": 12
+          },
+          {
+            "litMeshes": 17,
+            "maps": [
+              [
+                "122772d0-547e-4f49-8027-c58fcd6a3f71",
+                4096,
+                3072
+              ],
+              [
+                "546ed844-9b37-4176-877c-2a4d845459a9",
+                1354,
+                2284
+              ]
+            ],
+            "stage": "coastal-shrine",
+            "id": "coast:bdb9de52-d101-4f4b-b786-ff977dc84443",
+            "sky": "9939863b-b2d3-4791-816b-ab4498cf19c7",
+            "mask": "1e5a9e78-bb7a-4263-9589-3e9b29d757b5",
+            "bodies": 306,
+            "duplicate": 0,
+            "structures": 451,
+            "wet": 3,
+            "oldDisposals": 18
+          }
+        ],
+        "errors": []
+      }
+    }
+  }
+}

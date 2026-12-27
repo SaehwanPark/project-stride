@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { MAIN_BRANCH_ID } from '@shared/branded';
-import { sampleTrackAtNormalizedT, type CompiledTrack } from '@sim/track-math';
+import type { CompiledTrack } from '@sim/track-math';
+import { bridge } from './port/bridge';
 import { skyline } from './port/district';
 
 type Point = [number, number, number];
@@ -32,50 +32,6 @@ const steel = 0x3a4466;
 const red = 0xf9442d;
 const gold = 0xffca51;
 const white = 0xffefe3;
-
-const suspensionBridge = (track: CompiledTrack, structure: Batch, lights: Batch) => {
-  const at = (t: number, offset: number, lift: number): Point => {
-    const { position: p, right } = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, t);
-    return [p.x + offset * right.x, p.y + lift, p.z + offset * right.z];
-  };
-  // Leave space for the 1000 m marker just before the first tower.
-  const a = 0.3045;
-  const b = 0.384;
-  for (const t of [a, b]) {
-    for (const side of [-1, 1]) {
-      const base = at(t, 10 * side, 0);
-      box(structure, steel, [base[0], 11, base[2]], [6.2, 30, 6.2]);
-      box(structure, 0xc8b9ae, [base[0], 26, base[2]], [6.7, 3.2, 6.7]);
-      span(structure, red, at(t, 10 * side, -5), at(t, 9 * side, 34), 2.25);
-      span(structure, 0xff6540, at(t, 9.1 * side, 8), at(t, 4 * side, 15), 1.45);
-      span(structure, red, at(t, 9 * side, 27), at(t, -9 * side, 16), 0.78);
-      box(lights, gold, at(t, 9 * side, 35), [1.65, 0.72, 1.65]);
-      span(lights, white, at(t, 8.9 * side, 0), at(t, 8.65 * side, 9.5), 0.14);
-    }
-    for (const h of [-2, 15, 27, 31]) {
-      span(structure, red, at(t, -10, h), at(t, 10, h), 1.68);
-      span(lights, gold, at(t + 0.00067, -9, h), at(t + 0.00067, 9, h), 0.19);
-    }
-  }
-  // The two ends are anchored outside the running line, before the port fork.
-  for (const side of [-1, 1]) {
-    const cable = (t: number) => {
-      const arc = ((t - a) / (b - a)) * 2 - 1;
-      return at(t, 9 * side, 4.1 + 28 * arc * arc);
-    };
-    span(structure, red, at(0.265, side * 9, 0), cable(a), 0.56);
-    span(structure, red, cable(b), at(0.398, side * 9, 0), 0.56);
-    for (let j = 1; j <= 30; j++) {
-      const t = a + ((b - a) * j) / 30;
-      const prev = t - (b - a) / 30;
-      span(structure, red, cable(prev), cable(t), 0.55);
-      span(structure, 0xb33736, at(t, side * 9, -1.2), cable(t), 0.18);
-      span(structure, red, at(prev, side * 9, -0.55), at(t, side * 9, -0.55), 1.5);
-      span(lights, gold, at(prev, side * 8.16, -0.12), at(t, side * 8.16, -0.12), 0.24);
-      box(lights, white, cable(t), [0.38, 0.38, 0.38]);
-    }
-  }
-};
 
 const freightTerminal = (x: number, z: number, direction: number, frame: Batch, light: Batch) => {
   box(frame, 0x56617c, [x, -1, z], [52, 8, 122]);
@@ -167,7 +123,7 @@ export const buildHarbor = (group: THREE.Group, track: CompiledTrack) => {
   const frame: Batch = [],
     lights: Batch = [];
   skyline(group);
-  suspensionBridge(track, frame, lights);
+  bridge(track, group);
   freightTerminal(-395, -34, 1, frame, lights);
   freightTerminal(-183, -221, -1, frame, lights);
   observationWheel(frame, lights);
