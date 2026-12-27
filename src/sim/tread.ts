@@ -47,7 +47,8 @@ export const deckStrip = (
 ) => {
   const vertices: number[] = [],
     indices: number[] = [],
-    rows: number[] = [];
+    rows: number[] = [],
+    stations: number[] = [];
   const length = samples[samples.length - 1]!.s;
   const row = (sample: SplineSample, v: number, center?: number) => {
     const x = Math.min(1, Math.max(0, (Math.min(sample.s, length - sample.s) - 11) / 17));
@@ -58,6 +59,7 @@ export const deckStrip = (
         center === undefined ? trackToWorldPos(sample, d) : treadPoint(samples, sample, d, center);
       vertices.push(p.x, p.y + offset, p.z);
     }
+    stations.push(sample.s);
     rows.push(v);
     const b = vertices.length / 3 - 4;
     if (b >= 0) indices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
@@ -92,7 +94,7 @@ export const deckStrip = (
     }
     row(lane[lane.length - 1]!, i / 16);
   }
-  return { vertices, indices, rows };
+  return { vertices, indices, rows, stations };
 };
 
 // Allow space for the entire sole behind the toe. An anchor on the very

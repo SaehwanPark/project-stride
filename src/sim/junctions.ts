@@ -16,6 +16,7 @@ type Lane = readonly SplineSample[];
 type Side = -1 | 1;
 export type Deck = ReturnType<typeof deckStrip> & {
   readonly surface: SurfaceType;
+  readonly branch: boolean;
   readonly seamSide?: Side;
   readonly seamU?: readonly number[];
 };
@@ -139,10 +140,11 @@ const junction = (path: Lane, branch: CompiledBranch, direction: Side) => {
   return { main: join(start, a, side), branch: join(local, b, side === 1 ? -1 : 1) };
 };
 
-const halfDeck = (path: Lane, join: Join): Deck => {
+const halfDeck = (path: Lane, join: Join, branch: boolean): Deck => {
   const vertices: number[] = [],
     indices: number[] = [],
     rows: number[] = [],
+    stations: number[] = [],
     seamU: number[] = [];
   const surface = interpolateSampleAtS(path, (join.start + join.end) / 2).surface;
   const at = (t: number) => lerp(join.start, join.end, t);
@@ -160,6 +162,7 @@ const halfDeck = (path: Lane, join: Join): Deck => {
     }
     const k = rows.length * 2;
     if (k) indices.push(k - 2, k - 1, k, k - 1, k + 1, k);
+    stations.push(at(t));
     rows.push(v);
   };
   if (surface === 'stairs') fanSteps(join, rim, row);
@@ -168,7 +171,7 @@ const halfDeck = (path: Lane, join: Join): Deck => {
     // outerRim keeps a point for every section, in the same order.
     join.divider.forEach((shared, i) => row(i / last, shared, rim[i]!, at(i / last) * repeat));
   }
-  return { vertices, indices, rows, seamU, surface, seamSide: join.side };
+  return { vertices, indices, rows, stations, branch, seamU, surface, seamSide: join.side };
 };
 
 const sections = (path: Lane, joins: Join[], branch: boolean): Deck[] => {
@@ -203,12 +206,12 @@ const sections = (path: Lane, joins: Join[], branch: boolean): Deck[] => {
         const outer = edge(interpolateSampleAtS(path, entering ? at : start), -join.side);
         strip.vertices[row + (join.side === 1 ? 1 : 4)] = outer.y + DECK_LIFT;
       }
-      decks.push({ surface, ...strip });
+      decks.push({ surface, branch, ...strip });
     };
     for (const join of ordered) {
       if (join.start < start || join.end > end) continue;
       regular(join.start);
-      decks.push(halfDeck(path, join));
+      decks.push(halfDeck(path, join, branch));
       start = join.end;
     }
     regular(end);

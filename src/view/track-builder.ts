@@ -4,8 +4,9 @@ import { buildHarbor } from './harbor';
 import { createScoreboard } from './scoreboard';
 import { metersLeft } from './race-calls';
 import type { WorldSnapshot } from '@shared/index';
+import { applyDirection } from './turn-paint';
+import { guides } from './route-signs';
 import { buildRoadEdges } from './road-edges';
-import type { Deck } from '@sim/junctions';
 import { floodFilm, roadMesh } from './road-materials';
 import { underTrees } from './grove/road-light';
 import { FURNITURE_LAYER } from './static-shade';
@@ -393,16 +394,16 @@ const createGraphicFlagTexture = (baseHex: string, stripeHex: string, badge: str
 };
 
 const buildTexturedTrackRibbons = (
-  decks: readonly Deck[],
+  track: CompiledTrack,
   materials: Record<SurfaceType, THREE.Material>,
   group: THREE.Group,
   water: THREE.Material,
 ): void => {
-  for (const strip of decks) {
+  for (const strip of track.decks) {
     const { surface } = strip;
-    group.add(roadMesh(strip, materials[surface]));
+    group.add(roadMesh(strip, materials[surface], track));
     if (surface === 'shallow_water') {
-      const film = roadMesh(strip, water);
+      const film = roadMesh(strip, water, track);
       film.position.y = 0.051;
       film.renderOrder = 1;
       group.add(film);
@@ -579,47 +580,6 @@ const buildFestivalDetails = (
     }
   }
 
-  // Shortcut chevron signboards
-  for (const branch of track.branchList) {
-    const forkSample = sampleTrackAtNormalizedT(track, MAIN_BRANCH_ID, branch.forkT - 0.012);
-    const hw = (forkSample.width as number) * 0.5;
-    const signCanvas = document.createElement('canvas');
-    signCanvas.width = 256;
-    signCanvas.height = 96;
-    const ctx = signCanvas.getContext('2d')!;
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, 256, 96);
-    ctx.strokeStyle = '#fb923c';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(4, 4, 248, 88);
-    ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 34px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(branch.side < 0 ? '◀ 지름길' : '지름길 ▶', 128, 48);
-
-    const signTex = configureCanvasTex(signCanvas, false);
-    const signMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.8, 1.4),
-      new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }),
-    );
-    signMesh.position.set(
-      forkSample.position.x + forkSample.right.x * branch.side * (hw + 1.8),
-      forkSample.position.y + 3.2,
-      forkSample.position.z + forkSample.right.z * branch.side * (hw + 1.8),
-    );
-    signMesh.rotation.y = Math.atan2(-forkSample.forward.x, -forkSample.forward.z);
-    const postHeight = 3.2 - forkSample.right.y * branch.side * (hw + 1.8);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.15, postHeight, 8), poleMat);
-    post.position.copy(signMesh.position);
-    post.position.y -= postHeight / 2;
-    post.position.x += forkSample.forward.x * 0.2;
-    post.position.z += forkSample.forward.z * 0.2;
-    supports.base(post.position.x, signMesh.position.y - postHeight, post.position.z, 0.72);
-    group.add(post);
-    group.add(signMesh);
-  }
-
   const scratchM = new THREE.Matrix4();
   const scratchP = new THREE.Vector3();
   const scratchQ = new THREE.Quaternion();
@@ -709,8 +669,7 @@ export const buildTrackWorld = (
     stairs: createAnimeToonMaterial(0xffffff, { map: surfaceTextures.stairs, side: THREE.DoubleSide }),
   };
 
-  const { decks } = track;
-  buildTexturedTrackRibbons(decks, surfaceMaterials, group, water.material);
+  buildTexturedTrackRibbons(track, surfaceMaterials, group, water.material);
 
   const checkerTex = createCheckeredLineTexture();
   const checkerMat = new THREE.MeshBasicMaterial({ map: checkerTex, side: THREE.DoubleSide });
@@ -730,6 +689,7 @@ export const buildTrackWorld = (
   const foliage = createFoliageCardAssets();
   const crowns = growWood(track, group, foliage);
   const pattern = underTrees(track, crowns, surfaceMaterials);
+  applyDirection(Object.values(surfaceMaterials));
   if (track.biome === 'coastal_shrine') {
     buildIslands(group);
   } else if (harbor) {
@@ -748,6 +708,7 @@ export const buildTrackWorld = (
   const supports = addSupports(group, track);
   supports.piers(track.serviceRoad);
   const festival = buildFestivalDetails(track, group, foliage, supports);
+  guides(track, group);
   const propGroup = new THREE.Group();
   group.add(propGroup);
 

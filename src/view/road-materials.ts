@@ -1,18 +1,23 @@
+import { signCoordinates } from './turn-paint';
+import type { CompiledTrack } from '@sim/track-math';
 import { waterReflection } from './water-reflection';
 import * as THREE from 'three';
 import type { Deck } from '@sim/junctions';
 
-export const roadMesh = (strip: Deck, material: THREE.Material) => {
+export const roadMesh = (strip: Deck, material: THREE.Material, track: CompiledTrack) => {
   const { vertices: positions, indices, rows } = strip;
   const uvs = rows.flatMap((v, i) => [
-    strip.seamSide === -1 ? strip.seamU![i]! : 0, v,
-    strip.seamSide === 1 ? strip.seamU![i]! : 1, v,
+    strip.seamSide === -1 ? strip.seamU![i]! : 0,
+    v,
+    strip.seamSide === 1 ? strip.seamU![i]! : 1,
+    v,
   ]);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
+  signCoordinates(geometry, track, strip);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.receiveShadow = true;
   return mesh;
@@ -29,10 +34,12 @@ export const floodFilm = (dusk: boolean) => {
     side: THREE.DoubleSide,
     uniforms: { time: clock, ...mirror.uniform },
     vertexShader: `
+      attribute vec2 junction;varying vec2 route;
       varying vec3 point;
       varying vec3 axis;
       varying float edge;
       void main(){
+        route=junction;
         point=(modelMatrix*vec4(position,1.)).xyz;
         axis=normalize(mat3(modelMatrix)*normal);
         edge=uv.x * 2. - 1.;
@@ -43,6 +50,7 @@ export const floodFilm = (dusk: boolean) => {
       uniform sampler2D silhouette;
       uniform mat4 reflected;
       uniform float reflection;
+      varying vec2 route;
       varying vec3 point;
       varying vec3 axis;
       varying float edge;
@@ -73,7 +81,10 @@ export const floodFilm = (dusk: boolean) => {
         }
         float crest=smoothstep(.042,.061,wave+ripple)*exp(-.057*length(cameraPosition-point));
         water=mix(water,vec3(.008,.039,.081),image*.9);
-        gl_FragColor=vec4(water+glint*.48+foam*vec3(.14,.23,.25)+crest*.28,.49+.31*f+.13*image);
+        float u=edge*sign(route.y)*.5;
+        // Let the submerged paint read through the water without hiding reflections.
+        float clear=smoothstep(.997,.999,abs(route.y))*smoothstep(.098,.168,u)*(1.-smoothstep(.421,.478,u))*smoothstep(-.09,.53,route.x)*(1.-smoothstep(31.,41.,route.x));
+        gl_FragColor=vec4(water+glint*.48+foam*vec3(.14,.23,.25)+crest*.28,.49+.31*f+.13*image-clear*0.162);
       }`,
   });
   return {
