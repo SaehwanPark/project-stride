@@ -1,122 +1,14 @@
 import type { StageDefinition } from '@shared/index';
+import { createSky } from './sky';
 import { buildDriftingPetals } from './petals';
 import { disposeScenery } from './static-scenery';
 import * as THREE from 'three';
-import { createViewRng } from './toon-utils';
 
 export interface EnvironmentFxHandle {
   readonly group: THREE.Group;
   update(elapsedSec: number, cameraPos: THREE.Vector3): void;
   dispose(): void;
 }
-
-const SKY_VERT = /* glsl */ `
-  varying vec3 vWorldDir;
-  void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldDir = normalize(position);
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`;
-
-// Outputs TRUE LINEAR colors so EffectComposer + OutputPass encodes crisp sRGB without milky washout!
-const SKY_FRAG = /* glsl */ `
-  uniform vec3 uSunDir;
-  varying vec3 vWorldDir;
-
-  vec3 toLin(vec3 srgb) {
-    return pow(max(srgb, vec3(0.0)), vec3(2.2));
-  }
-
-  void main() {
-    vec3 dir = normalize(vWorldDir);
-    float h = clamp(dir.y, 0.0, 1.0);
-
-    #ifdef DUSK
-    float sunlight = max(0.0, dot(dir, uSunDir));
-    vec3 peach = mix(vec3(1.,.61,.55), vec3(1.,.82,.45), sunlight * sunlight);
-    vec3 dusk = mix(peach, vec3(.98,.46,.53), smoothstep(.015,.18,h));
-    dusk = mix(dusk, vec3(.43,.34,.70), smoothstep(.12,.42,h));
-    dusk = mix(dusk, vec3(.09,.15,.43), smoothstep(.34,.8,h));
-    vec3 col = toLin(dusk);
-    col += vec3(1.,.37,.11) * (.24 * pow(sunlight, 14.) + .62 * pow(sunlight, 85.));
-    col += vec3(2.,1.48,.58) * smoothstep(.9977,.99798,sunlight);
-    #else
-    // Vivid Uma Musume / Shinkai summer racing sky (defined in sRGB, converted to linear!)
-    vec3 horizonColor = toLin(vec3(0.72, 0.91, 1.00));
-    vec3 warmHaze = toLin(vec3(1.00, 0.94, 0.80));
-    vec3 midColor = toLin(vec3(0.18, 0.62, 0.98));
-    vec3 zenithColor = toLin(vec3(0.05, 0.31, 0.82));
-
-    vec3 col = mix(horizonColor, midColor, smoothstep(0.0, 0.30, h));
-    col = mix(col, zenithColor, smoothstep(0.24, 0.88, h));
-
-    float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
-    float horizonBand = exp(-h * 8.0);
-    col = mix(col, warmHaze, horizonBand * 0.48 * (0.35 + 0.65 * pow(sunDot, 2.0)));
-
-    // Crisp solar halo + HDR disc (exceeds bloom threshold 1.18 so only the sun gently blooms!)
-    float halo = pow(sunDot, 22.0) * 0.36;
-    float tightGlow = pow(sunDot, 180.0) * 0.92;
-    float disc = smoothstep(0.9985, 0.9993, sunDot) * 2.1;
-    col += toLin(vec3(1.0, 0.93, 0.72)) * (halo + tightGlow) + vec3(1.95, 1.88, 1.65) * disc;
-
-    if (dir.y < 0.0) {
-      col = mix(horizonColor, toLin(vec3(0.32, 0.70, 0.88)), smoothstep(0.0, -0.25, dir.y));
-    }
-
-    #endif
-    gl_FragColor = vec4(col, 1.0);
-  }
-`;
-
-const CLOUD_VERT = /* glsl */ `
-  varying vec3 vNormal;
-  varying vec3 vWorldPos;
-  void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldPos = wp.xyz;
-    vNormal = normalize(mat3(modelMatrix) * normal);
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`;
-
-// Crisp Shinkai-style anime cumulus shader (warm sunlit cream crests + vibrant azure bellies!)
-const CLOUD_FRAG = /* glsl */ `
-  uniform vec3 uSunDir;
-  varying vec3 vNormal;
-  varying vec3 vWorldPos;
-
-  vec3 toLin(vec3 srgb) {
-    return pow(max(srgb, vec3(0.0)), vec3(2.2));
-  }
-
-  void main() {
-    vec3 N = normalize(vNormal);
-    vec3 L = normalize(uSunDir);
-    float ndl = dot(N, L) * 0.5 + 0.5;
-    float topGrad = smoothstep(-0.35, 0.65, N.y);
-    float shadeMix = smoothstep(0.28, 0.72, ndl * 0.58 + topGrad * 0.42);
-
-    vec3 deepShadow = toLin(vec3(0.56, 0.76, 0.96));
-    vec3 midShade = toLin(vec3(0.81, 0.90, 0.99));
-    vec3 litWhite = toLin(vec3(1.00, 0.995, 0.98));
-
-    #ifdef DUSK
-      deepShadow = toLin(vec3(.40,.29,.58));
-      midShade = toLin(vec3(.89,.48,.58));
-      litWhite = toLin(vec3(1.,.75,.47));
-    #endif
-    vec3 col = mix(deepShadow, midShade, smoothstep(0.0, 0.48, shadeMix));
-    col = mix(col, litWhite, smoothstep(0.38, 0.78, shadeMix));
-
-    // Soft silver-lining rim toward sun
-    float rim = pow(max(0.0, dot(N, L)), 3.0) * 0.14;
-    col += toLin(vec3(1.0, 0.97, 0.9)) * rim;
-
-    gl_FragColor = vec4(col, 1.0);
-  }
-`;
 
 const OCEAN_VERT = /* glsl */ `
   uniform float uTime;
@@ -209,7 +101,7 @@ const OCEAN_FRAG = /* glsl */ `
       baseCol += toLin(vec3(1.0, 0.97, 0.86)) * specPath;
     #endif
 
-    // Atmospheric horizon blend matching SKY_FRAG horizon color
+    // Atmospheric horizon blend matching the sky gradient
     float fogFactor = smoothstep(460.0, 1280.0, dist);
     baseCol = mix(baseCol, horizon, fogFactor * 0.86);
 
@@ -217,57 +109,6 @@ const OCEAN_FRAG = /* glsl */ `
   }
 `;
 
-/** Builds towering Shinkai-style summer cumulus cloud banks framing the horizon! */
-const buildAnimeClouds = (sunDir: THREE.Vector3, dusk: boolean): THREE.Group => {
-  const clouds = new THREE.Group();
-  const rng = createViewRng(4242);
-
-  const puffGeo = new THREE.SphereGeometry(1, 14, 12);
-  const cloudMat = new THREE.ShaderMaterial({
-    vertexShader: CLOUD_VERT,
-    fragmentShader: CLOUD_FRAG,
-    defines: dusk ? { DUSK: 1 } : {},
-    uniforms: { uSunDir: { value: sunDir.clone().normalize() } },
-    fog: false,
-  });
-
-  const clusterCount = 24;
-  for (let i = 0; i < clusterCount; i++) {
-    const angle = (i / clusterCount) * Math.PI * 2 + (rng() - 0.5) * 0.2;
-    const dist = 590 + rng() * 420;
-    const height = 88 + rng() * 140;
-    const cluster = new THREE.Group();
-    cluster.position.set(Math.cos(angle) * dist, height, Math.sin(angle) * dist);
-    cluster.rotation.y = -angle + Math.PI * 0.5;
-
-    const puffs = 5 + Math.floor(rng() * 4);
-    for (let j = 0; j < puffs; j++) {
-      const centerFactor = 1 - Math.abs(j / (puffs - 1) - 0.5) * 1.65;
-      const sx = 28 + rng() * 34;
-      const sy = 18 + centerFactor * 28 + rng() * 16;
-      const sz = 20 + rng() * 20;
-      const px = (j - (puffs - 1) * 0.5) * 26 + (rng() - 0.5) * 10;
-      const py = centerFactor * 24 + (rng() - 0.5) * 8;
-      const pz = (rng() - 0.5) * 10;
-
-      const puff = new THREE.Mesh(puffGeo, cloudMat);
-      puff.position.set(px, py, pz);
-      puff.scale.set(sx, sy, sz);
-      if (dusk) puff.scale.multiply(new THREE.Vector3(1.6, 0.46, 1));
-      cluster.add(puff);
-    }
-
-    // Keep clean sky margin in front of sun disc
-    const dirToCloud = cluster.position.clone().normalize();
-    if (dirToCloud.dot(sunDir) > 0.91) {
-      cluster.position.y += 75;
-    }
-    clouds.add(cluster);
-  }
-  return clouds;
-};
-
-/** Gentle ambient coastal sailboats gliding on the turquoise bay. */
 const buildCoastalSailboats = (): {
   group: THREE.Group;
   update: (elapsedSec: number) => void;
@@ -336,22 +177,8 @@ export const createEnvironmentFx = (
   const dusk = biome === 'sunset_harbor';
   const sunDirNorm = sunDirection.clone().normalize();
 
-  const skyGeo = new THREE.SphereGeometry(1450, 32, 20);
-  const skyUniforms = { uSunDir: { value: sunDirNorm } };
-  const skyMat = new THREE.ShaderMaterial({
-    vertexShader: SKY_VERT,
-    fragmentShader: SKY_FRAG,
-    defines: dusk ? { DUSK: 1 } : {},
-    uniforms: skyUniforms,
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-  });
-  const skyMesh = new THREE.Mesh(skyGeo, skyMat);
-  group.add(skyMesh);
-
-  const clouds = buildAnimeClouds(sunDirNorm, dusk);
-  group.add(clouds);
+  const sky = createSky(sunDirNorm, dusk);
+  group.add(sky.mesh);
 
   let oceanMesh: THREE.Mesh | null = null;
   let oceanMat: THREE.ShaderMaterial | null = null;
@@ -373,7 +200,6 @@ export const createEnvironmentFx = (
     oceanMesh.rotation.x = -Math.PI / 2;
     oceanMesh.position.y = -3.8;
     group.add(oceanMesh);
-
   }
   if (!dusk && oceanMesh) {
     sailboats = buildCoastalSailboats();
@@ -386,9 +212,7 @@ export const createEnvironmentFx = (
   return {
     group,
     update(elapsedSec, cameraPos) {
-      skyMesh.position.set(cameraPos.x, 0, cameraPos.z);
-      clouds.position.set(cameraPos.x * 0.65, 0, cameraPos.z * 0.65);
-      clouds.rotation.y = elapsedSec * 0.004;
+      sky.update(elapsedSec, cameraPos);
       if (oceanMat) {
         oceanMat.uniforms.uTime!.value = elapsedSec;
       }
@@ -396,6 +220,7 @@ export const createEnvironmentFx = (
       petals?.update(elapsedSec, cameraPos);
     },
     dispose() {
+      sky.dispose();
       disposeScenery(group);
     },
   };
