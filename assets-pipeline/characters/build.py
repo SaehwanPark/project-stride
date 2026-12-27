@@ -16,7 +16,7 @@ import power  # noqa: E402
 import pressing  # noqa: E402
 from body import tailor  # noqa: E402
 from drive import race  # noqa: E402
-from face import sculpt  # noqa: E402
+from head import sculpt  # noqa: E402
 from fringe import groom  # noqa: E402
 from launch import pose  # noqa: E402
 from press import start  # noqa: E402

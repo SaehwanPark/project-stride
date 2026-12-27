@@ -188,6 +188,8 @@ const dress = (
 // Check the slot before mounting shoes or creating the personal-best copy.
 const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
   if (scene.getObjectByName('Pelvis')?.parent?.name !== model) return false;
+  if (model === 'Iseol' && scene.getObjectByName('Complexion')?.userData.portrait !== 'Iseol52')
+    return false;
   const joints = ['Head', 'Tail3', 'BowL', 'BowR', 'HemL', 'HemR', 'EdgeL', 'EdgeR'];
   if (!joints.every((name) => scene.getObjectByName(name) instanceof THREE.Bone)) return false;
   const layers = new Set(['Complexion', 'Eyes', 'InkPalate', 'Fringe', 'Suit', 'Yoke', 'Flaps']);
@@ -201,7 +203,11 @@ const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
     if ((name === 'Eyes' || name === 'Suit') && !map) return;
     if (
       name === 'Complexion' &&
-      !expressionKeys.every((k) => part.morphTargetDictionary?.[k] !== undefined)
+      (!expressionKeys.every((k) => part.morphTargetDictionary?.[k] !== undefined) ||
+        (model === 'Iseol' &&
+          !['normal', 'uv', 'skinIndex', 'skinWeight'].every((key) =>
+            part.geometry.hasAttribute(key),
+          )))
     )
       return;
     layers.delete(name);
@@ -228,7 +234,8 @@ export const loadCast = async (): Promise<Cast | null> => {
   const load = async (slot: CastSlot | 'shoes') => {
     const key = slot === 'shoes' ? slot : slot.asset;
     const get = async (cache: RequestCache) => {
-      const response = await fetch('/assets/characters/' + key + '.glb', {
+      const revision = key === '01' ? '?portrait=52' : '';
+      const response = await fetch('/assets/characters/' + key + '.glb' + revision, {
         cache,
         // All eight models share the same connection during the opening.
         signal: AbortSignal.timeout(15000),

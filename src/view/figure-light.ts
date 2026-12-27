@@ -112,7 +112,11 @@ export const figureTint = /* glsl */ `
     float inShade=direction*reflected;
     float halfShade=.61*direction+.39*reflected;
     float level=.46*halfShade+.54*inShade;
-    #ifdef FACE
+    #ifdef ISOL_FACE
+      // Only the fringe contact turns warm. The centre is deliberately open.
+      float underBangs=smoothstep(1.476,1.532,vLocal.y);
+      shade*=mix(vec3(1.),vec3(.98,.786,.81),level*underBangs);
+    #elif defined(FACE)
       float lips=1.-smoothstep(.052,.109,length((vLocal.xy-vec2(0.,1.454))*vec2(.93,1.)));
       shade*=mix(vec3(1.),vec3(.851,.499,.524),level*(1.-.78*lips));
     #elif defined(SKIN)
