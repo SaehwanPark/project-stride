@@ -2,17 +2,17 @@
 
 **현재 제작 우선 기준** · [S58–S69 원화 기반 전면 리빌드](review/isol-from-scratch.md) — 이전 01 모델은 기각됐다. 02–08 동결. [마스터 및 파츠 시트](review/isol-reference-sheets.md) → 각 파츠별 제작/검수 → S67 정적 전신 → S68 리깅/동작 → S69 실제 게임 인수. 하나라도 미달/미확인되면 원인 단계부터 재작업한다. 기존 PR 병합 및 수치만으로 미감 합격 판단 금지.
 
-직접 선행은 S52 #138 → S53 #139 → {S54 #140, S55 #141} → S56 #142 → S57 #143이다. S56은 두 갈래가 모두 완료돼야 한다. [전문가 의견](review/expert-feedback-2.md)과 제작 문서의 단계별 인수 조건을 따른다.
+**현행 직접 선행** · #149 → #150–151 (S58–59 시트) → #152–158 (S60–66 개별 신규 파츠) → #159 (S67 정적 전신) → #160 (S68 신규 리깅·동작) → #161 (S69 게임 통합). [정본 DAG](review/isol-from-scratch.md#순차-이슈-dag)와 [원화·전문가 의견](review/expert-feedback-2.md)을 따른다. 기존 #138–143은 대체됐으며 새 작업으로 재개하지 않는다.
 
 v0.14.3에서 출발해 v0.58.0까지 51개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
-**P9 제작 완료** · [S35 · #80](https://github.com/SaehwanPark/project-stride/issues/80)에서 [해안 신사](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4)와 [노을항](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4)의 8인 주행을 확인했다. [일반 레이스 비교와 남은 반례](review/S35.md#p9-통합-판정)는 제작 중 AI 자체 판정이다.
+**당시 P9 제작 완료 기록 (현행 미감 합격 아님)** · [S35 · #80](https://github.com/SaehwanPark/project-stride/issues/80)에서 [해안 신사](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4)와 [노을항](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4)의 8인 주행을 확인했다. [일반 레이스 비교와 남은 반례](review/S35.md#p9-통합-판정)는 제작 중 AI 자체 판정이다.
 
 **Pass Gate** — PC Chrome 1280×720, DPR 1, WebGL2, 게임 기본 그래픽·효과와 기본 스테레오 믹스에서 변경된 기능의 정상 작동과 화면·소리 품질만 판정한다. 메모리·FPS·프레임 시간·드로콜 수치는 승인과 분리한다. 모든 단계에서 [최우선 지침](../AGENTS.md#s25-이후-최우선-지침)을 따른다. P1~P5의 증거는 완료 이력으로 보존한다. 사람 검수는 전체 제작이 끝난 뒤 비동기로 진행한다.
 
 [P1~P3의 AI 판독과 대표 구간](review/AI-review.md) · [P4의 두 경기와 중계](review/S23.md) · [P5의 두 대회와 저장·균형 검증](review/S24.md)
 
-S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 항목은 병행 가능하다. 다음 단계의 제작 조사는 미리 할 수 있으나 승인에는 이전 단계 전체와 직접 선행 항목이 필요하다. 미달 항목은 이슈에 증거를 남기고 같은 범위에서 개선한다.
+아래 P1–P9 및 11차까지의 표는 **당시 작업·인수 이력**이다. [검수·감사 인덱스](review/INDEX.md)에서 필요한 증거만 찾아본다. 과거 단계의 병행, 성능, 다중 환경 및 8인 확대 기준을 다시 실행하지 않는다. 현행 계획은 순차 S58–69이며 미달이나 미확인은 원인 단계로 회귀한다.
 
 ## P1 · 기존 경기의 구도와 사운드 복구
 
@@ -147,7 +147,7 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 
 ## 검증 계층
 
-문서·스킬만 바뀌면 링크와 참조 정합성만 검토한다. 테스트·CI는 실행하지 않는다. 코드 변경 시 `pnpm typecheck && pnpm lint && pnpm test && pnpm build`를 실행하고 아래에서 영향받는 계층의 증거를 더한다.
+[정본 Pass Gate](06-review-guide.md#pass-gate)와 [테스트 전략](engineering/testing-strategy.md)을 따른다. S58–67은 시트·정적 파츠/전신 인수, S68은 Blender 리깅·동작, S69에서만 실제 게임 통합 인수를 평가한다. 문서·스킬 변경에서 테스트·CI를 실행하지 않으며 코드 변경분에 기본 검증 명령을 한 번 적용하고 영향받는 계층만 추가한다.
 
 1. **계약** — 동일 시드·입력의 최종 좌표와 순위, 이벤트 순서, 성공·실패 경계를 확인한다. 주행 변경 시 정규·두 분기 완주에서 끼임과 추락 0건. 대량 밸런스 조사는 별도 과제로 둔다.
 2. **에셋** — 출처·사용 조건·변환 설정과 로딩 실패 대안을 기록한다. 리그·표정·밑창, GLB 단위·UV·bbox·앵커, 음원 루프·채널·피크를 해당 자산별로 확인한다.

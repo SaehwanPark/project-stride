@@ -5,7 +5,7 @@ description: Write or refactor contract unit tests, run Tier 1 Vitest headless s
 
 # Stride Headless QA
 
-S25부터 각 설계·구현 단계에 [독립 두 안과 시각 판정](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)을 적용한다. AI가 서로 다른 가정으로 독립 제작하고 두 안을 가림 평가한 뒤 우마무스메 일반 경기와 시각 비교한다. 우세한 안이 없으면 두 안을 다시 만든다. 사람 입력·승인을 요구하거나 기다리지 않는다.
+[현행 Pass Gate](../../../docs/06-review-guide.md#pass-gate)와 [01 신규 제작 순서](../../../docs/review/isol-from-scratch.md)를 따른다. 독립안 비교는 해당 단계에 실질적인 대안 가설이 있을 때만 [절차](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)를 적용한다. 도메인·음향 계약을 관련 없는 시각 비교로 판정하지 않는다.
 
 `project-stride`의 3계층 검증 중 Tier 1(Vitest Headless)과 Tier 3(Playwright MCP + 디버그 브릿지)을 저비용·고신뢰도로 수행한다. 테스트 원칙은 [testing-strategy.md](../../../docs/engineering/testing-strategy.md), 마일스톤 게이트는 [03-roadmap-qa-strategy.md](../../../docs/03-roadmap-qa-strategy.md)를 따른다.
 
@@ -24,6 +24,8 @@ S25부터 각 설계·구현 단계에 [독립 두 안과 시각 판정](../../.
 - **과도한 테스트 금지 & 리팩토링:** 타입이 보장하는 사실이나 중복 케이스는 제거하고, 취성 테스트는 공개 계약 단위로 재작성한다.
 
 ## 3. Tier 3 — Playwright MCP + `?testMode=1` 시각·E2E QA
+
+신규 01에서는 S69의 런타임 통합 후 관련 장면에만 적용한다. S58–67은 시트/정적 Blender, S68은 Blender 리깅·동작 단계로 이 QA를 의무화하지 않는다.
 
 1. **수동 결정론 스텝 모드:** `?testMode=1`로 자동 `requestAnimationFrame` 루프를 멈춘 상태에서 `window.__GAME_DEBUG__.advance(ticks)`로 정확히 지정 틱만 진행하고 1회 렌더링한다.
 2. **진단:** 실제 플레이에서 문제가 보이면 해당 순간의 화면과 `window.__GAME_DEBUG__.getTelemetry()`를 대조한다.

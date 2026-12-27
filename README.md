@@ -9,7 +9,9 @@
 
 ![해안 신사 하이라이트에서 한이솔이 두 선수를 앞지르는 순간](docs/review/s35/breakaway.jpg)
 
-[한이솔 01 재설계 계획과 판정 기준](docs/review/isol-rebuild.md) · [단계별 적용 현황](docs/review/isol-progress.md)
+[현재 01 원화 기반 파츠별 완전 신규 리빌드 S58–69](docs/review/isol-from-scratch.md) · [참조 시트](docs/review/isol-reference-sheets.md) · [현행 검수](docs/06-review-guide.md#pass-gate) · [과거 개발 이력](docs/review/INDEX.md)
+
+01의 기존 모델은 미적 품질 목표 미달로 기각됐으며 현재 게임의 역사적 비교본이다. 02–08은 새 01 기준점이 완성될 때까지 동결한다.
 
 ## 첫 경기에서 다음 대회까지
 

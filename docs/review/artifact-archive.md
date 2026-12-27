@@ -4,13 +4,13 @@
 
 - 보관 기준: [230451b 전체 검수 자료](https://github.com/SaehwanPark/project-stride/tree/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review)
 - 이전 S 단계와 1~5차 일반 레이스 감사의 검수 미디어 885개(1,901,310,731 바이트)는 최신 트리에서만 제외했다. 기존 보고서의 해당 955개 상대 링크는 위 기준 커밋의 개별 파일 고정 링크로 전환했다.
-- S40–S42 및 6~7차 감사의 대표 검수 자료, README 대표 이미지, 사람 검수 화면에서 직접 사용하는 S24 미디어는 유지한다. 보고서, 작은 입력·로그·표와 제작 원본은 남겼다.
+- 1차 정리에서 S40–S42 및 6~7차 감사의 대표 검수 자료, README 대표 이미지, 사람 검수 화면에서 직접 사용하는 S24 미디어는 유지했다. 아래 2차 추가 보관 기록을 적용하며, 현재도 README 대표 영상·인간 검수 화면·작은 증거·보고서·제작 원본을 보존한다.
 - 과거 검수 기록을 재사용해야 할 때는 해당 보고서의 링크를 열거나 원래 경로에 대해 `git show 230451b:<path>`로 개별 파일을 확인한다. 링크는 기존 저장소 접근 권한을 따르며, 이전 커밋이 보존되는 한 유효하다.
 - Git 이력은 재작성하지 않았다. 최신 트리의 용량은 줄지만 기존 Git 객체는 과거 커밋에 남아 있다. 이력을 재작성하거나 영구 삭제하기 전에 별도 보관 계획 및 승인 필요.
 
 ## 삭제된 산출물과 다룬 내용 찾아보기
 
-[파일별 인덱스 CSV](artifact-archive-index.csv)는 최신 트리에서 제외한 885개 전부에 대해 원래 경로, 크기, 단계, 이 파일을 설명한 기존 보고서·절 제목·링크 문구, 그리고 이전 커밋의 복구 URL을 기록한다. 단계별 내용은 원래 보고서 제목으로 요약한다. 자료를 추가로 확인해야 할 때에만 해당 파일 하나를 열며, 아래의 제목이나 인덱스는 영상 내용을 새로 재판정했다는 뜻이 아니다.
+[파일별 인덱스 CSV](artifact-archive-index.csv)는 1차 885개 및 아래 2차 5개(총 890개)에 대해 원래 경로, 크기, 단계, 이 파일을 설명한 기존 보고서·절 제목·링크 문구, 그리고 이전 커밋의 복구 URL을 기록한다. 단계별 내용은 원래 보고서 제목으로 요약한다. 자료를 추가로 확인해야 할 때에만 해당 파일 하나를 열며, 아래의 제목이나 인덱스는 영상 내용을 새로 재판정했다는 뜻이 아니다.
 
 | 검수 단계 | 제외한 파일 | MiB | 검수에서 다룬 주제 |
 | --- | ---: | ---: | --- |
@@ -55,6 +55,18 @@
 | [S39](S39.md) | 4 | 10.5 | 이전 추종 상대를 놓친 뒤의 조향 |
 | [AUDIT047](race-audit-047.md) | 5 | 1.0 | 5차 일반 레이스: 도움말과 Space 스퍼트 입력 충돌, ZONE 후류 개선 확인 |
 | [RACE-AUDIT-046](race-audit-046.md) | 1 | 4.1 | 4차 일반 레이스: 팔·발 접지·헤어와 ZONE 후류의 자연스러움 |
+
+## 2차 추가 보관 · 2026-12-27
+
+고정 기준은 [6a8a079](https://github.com/SaehwanPark/project-stride/tree/6a8a079d391c20ed09a6e7a16ca6bebafd65dd2b/docs/review)이다. 기존 885개 인덱스와 이력을 그대로 보존하고, 2차로 과거 S40/S42 영상 5개 **19,351,290바이트(18.45 MiB)**를 현재 트리에서 제외했다. 각 파일의 원격 고정 커밋과 blob 해시·바이트 일치 확인 후 해당 보고서 링크를 고정 URL로 바꿨다. 아래 기록과 인덱스는 영상이나 자체 판독 결과를 새로 승인했다는 뜻이 아니다.
+
+| 자료 | 내용 | 자료 보존 방법 |
+| --- | --- | --- |
+| S40 X/Y (6,273,457B) | 동일 해안 조향·가속 조건에서 후류의 독립안 비교 | [X](https://github.com/SaehwanPark/project-stride/blob/6a8a079d391c20ed09a6e7a16ca6bebafd65dd2b/docs/review/s40/X.mp4), [Y](https://github.com/SaehwanPark/project-stride/blob/6a8a079d391c20ed09a6e7a16ca6bebafd65dd2b/docs/review/s40/Y.mp4) 및 [S40](S40.md), [5차](race-audit-047.md) |
+| S40 side/start (4,149,216B) | 측면 발걸음·팔·골반·ZONE 후류, 시작 직후 스퍼트 | [측면](https://github.com/SaehwanPark/project-stride/blob/6a8a079d391c20ed09a6e7a16ca6bebafd65dd2b/docs/review/s40/side.mp4), [시작](https://github.com/SaehwanPark/project-stride/blob/6a8a079d391c20ed09a6e7a16ca6bebafd65dd2b/docs/review/s40/start.mp4) 및 [S40](S40.md) |
+| S42 recovery (8,928,617B) | 탈진·회복 후 키 해제/재입력 및 스테레오 타격·기합 | [회복 영상](https://github.com/SaehwanPark/project-stride/blob/6a8a079d391c20ed09a6e7a16ca6bebafd65dd2b/docs/review/s42/recovery.mp4), [S42](S42.md), [7차](race-audit-049.md) |
+
+대표 [해안 영상](s40/coast.mp4)은 README에서 직접 쓰므로 최신 트리에 남겨 둔다. [사람 검수](session.html)의 `s24-equal.wav`, `s24-direction.mp3`, `s24-blind.mp4`, `s24-mono.mp3`와 실제 게임 애셋, Blender 원본, 정본 원화/파생 시트도 정리 대상이 아니다. 1·2차 총 보관 파일은 890개, 1,920,662,021바이트다. 과거 Git 객체는 그대로 유지하므로 이 수치는 현재 트리 비압축 절감량이지 .git 절감량이 아니다.
 
 ## 이후 개발자가 유의할 점
 
