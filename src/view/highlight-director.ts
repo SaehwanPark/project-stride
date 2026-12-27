@@ -1,6 +1,13 @@
 import { duels, type Duel } from './duel-cuts';
 import { asRunnerId, asTick } from '@shared/branded';
-import type { CameraCut, CameraCutAngle, DomainEvent, ReplayTape, RunnerId } from '@shared/index';
+import type {
+  CameraCut,
+  CameraCutAngle,
+  DomainEvent,
+  ReplayTape,
+  RunnerId,
+  Tick,
+} from '@shared/index';
 
 const player = asRunnerId('player');
 const shot = (
@@ -131,14 +138,29 @@ const candidate = (event: DomainEvent): Sequence | null => {
 };
 
 /** Omitted intervals remain explicit. Only the full broadcast plays them. */
-export const buildHighlightCuts = (tape: ReplayTape, full = false): CameraCut[] => {
+export const buildHighlightCuts = (
+  tape: ReplayTape,
+  full = false,
+  lastPackTick?: Tick,
+): CameraCut[] => {
   const total = Math.max(1, tape.totalTicks);
   const photo = Math.max(0, total - 64);
   const runIn = Math.max(0, total - 254);
+  // Reserve the same final 64 ticks for judging. Tapes without spacing evidence stay wide.
+  const drive = photo - 96;
+  const solo = runIn > 0 && lastPackTick !== undefined && lastPackTick < drive;
   const start = Math.min(runIn, 146);
   const cuts = [
     shot(0, start, 'chase', '출발', 1),
-    shot(runIn, photo, 'chase', '결승 직선', 9),
+    shot(runIn, solo ? drive : photo, 'chase', '결승 직선', 9),
+    ...(solo
+      ? [
+          {
+            ...shot(drive, photo, 'finish_drive', '마지막 질주', 9),
+            lensStartTick: asTick(drive),
+          },
+        ]
+      : []),
     shot(photo, total, 'finish_photo', '결승 판정', 10),
   ].filter((c) => c.endTick > c.startTick);
   const events = tape.eventTimeline;

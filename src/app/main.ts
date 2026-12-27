@@ -250,7 +250,7 @@ const bootstrap = async (): Promise<void> => {
   const startBroadcastReplay = (full = false): void => {
     if (!latestTape || latestTape.finalPlayerTimeSec === null || mode !== 'finished') return;
     fullBroadcast = full;
-    replayCuts = buildHighlightCuts(latestTape, full);
+    replayCuts = buildHighlightCuts(latestTape, full, replayIndex.lastPackTick);
     replayRank = createReplayRank();
     replayLength = durationFrames(replayCuts);
     playedFrames = 0;
@@ -575,7 +575,8 @@ const bootstrap = async (): Promise<void> => {
       showResults();
       return;
     }
-    highlightSeconds = Math.round(durationFrames(buildHighlightCuts(latestTape)) * SIM_DT);
+    const highlights = buildHighlightCuts(latestTape, false, replayIndex.lastPackTick);
+    highlightSeconds = Math.round(durationFrames(highlights) * SIM_DT);
     mode = 'finish_review';
     finishTime = 0;
     syncOverlays();

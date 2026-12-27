@@ -292,6 +292,7 @@ export const createBasicScene = (
         focus,
         frustum,
         options?.preparing,
+        options?.broadcastAngle === 'finish_drive',
       );
       trackHandle.shade(snapshot.runners, performers);
       vfx.consume(snapshot, snapshot.events, dt, options?.reducedMotion);
@@ -343,6 +344,7 @@ export const createBasicScene = (
         activeAngle === 'corner_front45' ||
         activeAngle === 'side_45' ||
         activeAngle === 'low_hero' ||
+        activeAngle === 'finish_drive' ||
         activeAngle === 'finish_photo'
       ) {
         dofStrength = 0.0082;

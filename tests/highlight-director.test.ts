@@ -1,10 +1,52 @@
 import { describe, expect, it } from 'vitest';
-import { asBranchId, asRunnerId, asStageId, asTick } from '@shared/branded';
+import { asBranchId, asMeters, asRunnerId, asStageId, asTick } from '@shared/branded';
 import type { ReplayTape } from '@shared/index';
 import { DEFAULT_LOADOUT } from '@sim/catalog';
+import { buildReplayTape, compileTrack, createInitialSimState, TEST_OVAL_STAGE } from '@sim/index';
+import { createReplayIndex } from '@app/replay-index';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 
 describe('Tier 1 — Broadcast Highlight Director', () => {
+  it('uses the same finish window and keeps both runners in view even for a late challenge', () => {
+    const track = compileTrack(TEST_OVAL_STAGE);
+    const initial = createInitialSimState({
+      track,
+      seed: 1,
+      playerLoadout: DEFAULT_LOADOUT,
+      rivalCount: 1,
+    });
+    const index = createReplayIndex(initial);
+    const player = initial.runners[0]!;
+    const rival = initial.runners[1]!;
+    const tape = buildReplayTape(track.id, 1, DEFAULT_LOADOUT, 1, [], [], {
+      tick: 4035,
+      playerRank: 1,
+      playerFinishTick: 4035,
+      playerPos: player.worldPos,
+    });
+    const record = (tick: number, gap: number) =>
+      index.record({
+        ...initial,
+        tick: asTick(tick),
+        runners: [
+          { ...player, s: asMeters(100) },
+          { ...rival, s: asMeters(100 - gap) },
+        ],
+      });
+    record(3875, 40);
+    const solo = buildHighlightCuts(tape, false, index.lastPackTick);
+    expect(findActiveCut(solo, 3874)?.angle).toBe('chase');
+    expect(findActiveCut(solo, 3875)).toMatchObject({ angle: 'finish_drive', endTick: 3971 });
+    expect(findActiveCut(solo, 3971)?.angle).toBe('finish_photo');
+    record(4013, 0.7);
+    const close = buildHighlightCuts(tape, false, index.lastPackTick);
+    expect(findActiveCut(close, 3875)?.angle).toBe('chase');
+    expect(findActiveCut(close, 4035)).toEqual(findActiveCut(solo, 4035));
+    const length = (cuts: typeof solo) => cuts.reduce((n, c) => n + c.endTick - c.startTick, 0);
+    expect(length(close)).toBe(length(solo));
+    expect(findActiveCut(buildHighlightCuts(tape, true), 3875)?.angle).toBe('chase');
+  });
+
   it('produces ordered non-overlapping cuts prioritizing Zone, overtake, and finish', () => {
     const playerId = asRunnerId('player');
     const tape: ReplayTape = {

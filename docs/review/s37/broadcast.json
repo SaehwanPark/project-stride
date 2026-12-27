@@ -1,0 +1,210 @@
+{
+  "commit": "d6f2130",
+  "input": "s24-runs.json · 해안 신사 20261362 win18 · 밸런스/템포",
+  "recording": "last-drive.mp4",
+  "selection": "Y",
+  "schema": {
+    "src": [
+      "seed",
+      "ticks",
+      "finishRank",
+      "seconds"
+    ],
+    "marks": [
+      "clipSeconds",
+      "tick",
+      "caption",
+      "cut",
+      "rank"
+    ],
+    "margins": [
+      "tick",
+      "nearestProgressGapMeters",
+      "locomotion",
+      "camera",
+      "rank"
+    ],
+    "changes": [
+      "tick",
+      "rank",
+      "overtakes",
+      "cue"
+    ],
+    "return": "Same summary, tape, finished race state and localStorage after automatic return. Hidden refers to the replay bar."
+  },
+  "browser": "159.0.8154.113",
+  "width": 1280,
+  "height": 720,
+  "dpr": 1,
+  "webgl2": true,
+  "stereo": 2,
+  "audio": "running",
+  "src": [
+    20261362,
+    4035,
+    1,
+    67.25
+  ],
+  "plan": [
+    {
+      "startTick": 3534,
+      "endTick": 3713,
+      "angle": "chase",
+      "reason": "코너 탈출",
+      "priority": 5,
+      "focusRunnerId": "player"
+    },
+    {
+      "startTick": 3781,
+      "endTick": 3875,
+      "angle": "chase",
+      "reason": "결승 직선",
+      "priority": 9,
+      "focusRunnerId": "player"
+    },
+    {
+      "startTick": 3875,
+      "endTick": 3971,
+      "angle": "finish_drive",
+      "reason": "마지막 질주",
+      "priority": 9,
+      "focusRunnerId": "player",
+      "lensStartTick": 3875
+    },
+    {
+      "startTick": 3971,
+      "endTick": 4035,
+      "angle": "finish_photo",
+      "reason": "결승 판정",
+      "priority": 10,
+      "focusRunnerId": "player"
+    }
+  ],
+  "return": {
+    "mode": "finished",
+    "summary": true,
+    "tape": true,
+    "result": true,
+    "storage": true,
+    "focus": "replay",
+    "hidden": true
+  },
+  "changes": [],
+  "margins": [
+    [
+      3782,
+      31.76,
+      "corner_lean",
+      "chase",
+      1
+    ],
+    [
+      3806,
+      33.34,
+      "corner_lean",
+      "chase",
+      1
+    ],
+    [
+      3831,
+      33.25,
+      "cruising",
+      "chase",
+      1
+    ],
+    [
+      3855,
+      35,
+      "cruising",
+      "chase",
+      1
+    ],
+    [
+      3879,
+      38.23,
+      "cruising",
+      "finish_drive",
+      1
+    ],
+    [
+      3903,
+      42.22,
+      "cruising",
+      "finish_drive",
+      1
+    ],
+    [
+      3927,
+      46.24,
+      "cruising",
+      "finish_drive",
+      1
+    ],
+    [
+      3951,
+      50.25,
+      "cruising",
+      "finish_drive",
+      1
+    ],
+    [
+      3975,
+      49.84,
+      "cruising",
+      "finish_photo",
+      1
+    ],
+    [
+      3999,
+      48.09,
+      "cruising",
+      "finish_photo",
+      1
+    ],
+    [
+      4023,
+      46.33,
+      "cruising",
+      "finish_photo",
+      1
+    ],
+    [
+      4035,
+      45.42,
+      "cruising",
+      "finish_photo",
+      1
+    ]
+  ],
+  "errors": [],
+  "marks": [
+    [
+      -0.021,
+      3693,
+      "하이라이트 · 코너 탈출 1위",
+      "chase",
+      1
+    ],
+    [
+      0.319,
+      3782,
+      "하이라이트 · 결승 직선 1위",
+      "chase",
+      1
+    ],
+    [
+      1.886,
+      3875,
+      "하이라이트 · 마지막 질주 1위",
+      "finish_drive",
+      1
+    ],
+    [
+      3.486,
+      3971,
+      "하이라이트 · 결승 판정 1위",
+      "finish_photo",
+      1
+    ]
+  ]
+}
