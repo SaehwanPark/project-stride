@@ -1,0 +1,53 @@
+{
+  "units": "metre",
+  "period": {
+    "seconds": 120,
+    "hz": 6
+  },
+  "mooring": "6-sided cylinders in world space, separating axes of convex hulls of first line segment against all masts and bars of the same craft. Visible segments intersect.",
+  "clearance": "For each boat enclose all transformed meshes at all samples (including instanced parts and morph bounds). Minimum horizontal gap to other envelopes, stitched road sections, loaded bridge pillars and island triangle boxes with top >= this boat envelope bottom.",
+  "attempts": {
+    "one": {
+      "bars": 24,
+      "links": 2,
+      "gaps": 3141,
+      "match": 7674,
+      "first": [
+        2,
+        0
+      ],
+      "ships": 15,
+      "samples": 721,
+      "gapToOtherBoats": 5.5187820900884414,
+      "road": 16.63630832803207,
+      "islands": 5.212129501832457,
+      "piers": 84.93138477740628
+    },
+    "two": {
+      "bars": 24,
+      "links": 2,
+      "gaps": 0,
+      "match": 10815,
+      "first": null,
+      "ships": 15,
+      "samples": 721,
+      "gapToOtherBoats": 5.499610614875731,
+      "road": 16.783202788675258,
+      "islands": 5.374605108652645,
+      "piers": 84.85189484087235
+    },
+    "installed": {
+      "bars": 24,
+      "links": 2,
+      "gaps": 0,
+      "match": 10815,
+      "first": null,
+      "ships": 15,
+      "samples": 721,
+      "gapToOtherBoats": 5.499610614875731,
+      "road": 16.783202788675258,
+      "islands": 5.374605108652645,
+      "piers": 84.85189484087235
+    }
+  }
+}
