@@ -13,6 +13,7 @@ export interface CinematicPostFxHandle {
     params: {
       focusDist: number;
       dofStrength: number;
+      showcase: boolean;
       motionBlur: number;
       vignette: number;
       elapsedSec: number;
@@ -50,6 +51,7 @@ const POST_FRAG = /* glsl */ `
   uniform float uCameraFar;
   uniform float uFocusDist;
   uniform float uDofStrength;
+  uniform bool uShowcase;
   uniform float uMotionBlur;
   uniform float uVignette;
   uniform float uTime;
@@ -80,8 +82,25 @@ const POST_FRAG = /* glsl */ `
 
     vec3 col = texture2D(tColor, vUv).rgb;
 
-    // 1. Depth-aware Bokeh DOF (8-tap golden-angle disc; suppresses foreground halo bleeding!)
-    if (coc > 0.0002) {
+    // Garage portraits dwell on the same backdrop. Fill the disc between distant
+    // lights and reject the foreground runner by depth and coverage.
+    if (uShowcase && coc > .0002) {
+      vec2 radius=coc*vec2(uResolution.y/uResolution.x,1.);
+      vec3 acc=col*.3;
+      float total=.3;
+      for(int i=0;i<72;i++){
+        float f=float(i)+.5;
+        float d=sqrt(f/72.);
+        vec2 uv=vUv+radius*d*vec2(cos(f*2.3999632),sin(f*2.3999632));
+        vec4 tap=texture2D(tColor,uv);
+        float visibility=smoothstep(uFocusDist+1.4,uFocusDist+8.,linearViewDepth(uv));
+        float factor=visibility*tap.a*(1.-.86*d*d);
+        acc+=factor*tap.rgb;
+        total+=factor;
+      }
+      col=acc/total;
+    } else if (coc > 0.0002) {
+      // Broadcast lens.
       vec2 aspect = vec2(uResolution.y / max(1.0, uResolution.x), 1.0);
       vec3 acc = col;
       float wSum = 1.0;
@@ -101,7 +120,7 @@ const POST_FRAG = /* glsl */ `
       col = acc / wSum;
     }
 
-    // 2. Smooth 12-tap interleaved Radial Speed Motion Blur (silky streak, zero ghost echoes!)
+    // 2. Radial speed blur.
     float blurMask = smoothstep(0.2, 0.68, edgeDist) * uMotionBlur*(1.-focus);
     if (blurMask > 0.001) {
       vec2 dir = normalize(centerVec + vec2(1e-5)) * blurMask * 0.011;
@@ -247,6 +266,7 @@ export const createCinematicPostFx = (
       uCameraFar: { value: 2000 },
       uFocusDist: { value: 3.6 },
       uDofStrength: { value: 0.002 },
+      uShowcase: { value: false },
       uMotionBlur: { value: 0.0 },
       uVignette: { value: 0.14 },
       uTime: { value: 0.0 },
@@ -278,6 +298,7 @@ export const createCinematicPostFx = (
       material.uniforms.uCameraFar!.value = camera.far;
       material.uniforms.uFocusDist!.value = params.focusDist;
       material.uniforms.uDofStrength!.value = params.dofStrength;
+      material.uniforms.uShowcase!.value = params.showcase;
       material.uniforms.uMotionBlur!.value = params.motionBlur;
       material.uniforms.uVignette!.value = params.vignette;
       material.uniforms.uTime!.value = params.elapsedSec;

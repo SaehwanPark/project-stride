@@ -128,14 +128,17 @@ export const createGarageOverlay = (
         })
         .join('');
     }
-    if (panel === 1)
-      return SHOE_CATALOG.map(
+    if (panel === 1) {
+      const items = SHOE_CATALOG.map(
         (shoe) =>
-          `<label class="kit-option">
-        <input type="radio" name="shoe-id" value="${shoe.id}" ${loadout.shoeId === shoe.id ? 'checked' : ''}>
-        <span><strong>${shoe.nameKo}</strong><small>${shoe.descriptionKo}</small></span>
-      </label>`,
+          `<label class="kit-option shoe-pick">
+            <input type="radio" name="shoe-id" value="${shoe.id}" ${loadout.shoeId === shoe.id ? 'checked' : ''}>
+            <img width="102" height="54" alt="" src="/assets/characters/shoes/${shoe.id}.png">
+            <span><strong>${shoe.nameKo}</strong><small>${shoe.descriptionKo}</small></span>
+          </label>`,
       ).join('');
+      return `<div class="shoe-pairs">${items}</div>`;
+    }
     if (panel === 2)
       return SKILL_CATALOG.map(
         (skill) =>

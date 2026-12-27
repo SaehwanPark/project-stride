@@ -365,6 +365,7 @@ export const createBasicScene = (
       postFx.renderSceneAndFx(renderer, scene, cameraRig.camera, composer.readBuffer, {
         focusDist,
         dofStrength,
+        showcase: activeAngle === 'showcase',
         motionBlur: options?.reducedMotion ? 0 : motionBlur,
         vignette,
         elapsedSec: snapshot.elapsedSec,

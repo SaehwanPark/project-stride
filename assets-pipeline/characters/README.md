@@ -74,6 +74,12 @@ blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/chara
 blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_trainers.py
 ```
 
+러닝화 원본이 달라지면 [개러지 카드](shoe_cards.py)도 만든다. 위 명령으로 저장한 파일을 Blender에서 읽어 오른발에 조명을 비춘다. 좌우를 나누는 작업은 렌더링하는 동안에만 유효하며 원본에는 저장하지 않는다. [네 투명 PNG](../../public/assets/characters/shoes)는 게임용 메시와 같은 식별자를 쓴다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/shoe_cards.py
+```
+
 - 좌우의 Shin, Foot, Toe 여섯 뼈의 순서를 보존한다. 로드 후 선수의 실제 무릎 높이에 맞춰 바인드 역행렬을 다시 만들며 각 스킨과 신발을 독립적으로 해제한다. 뒤꿈치 지지대는 양말을 따라 휘고 앞코는 발끝을 따라 움직인다.
 - 각 신발 메시의 glTF extras에 Heel, Ball, Tip과 Medial, Lateral 및 L, R을 조합한 열두 좌표를 넣었다. 예를 들어 `BallMedialL`은 왼쪽 앞꿈치 안쪽 고무 정점의 바인드 위치다. 단위는 m이다. 경사와 코너에서 스키닝된 실제 바닥을 검사할 때 출발점으로 쓴다.
 - 신발의 인쇄가 없는 면은 내보낸 UV의 V가 0.96이다. U에 8을 곱하면 0 니트, 1 필름, 2 끈, 3 중창, 4 트레드, 5 판이다. 인쇄 영역은 V 0~0.823을 쓴다. UV가 같은 면 안에서 다른 재질로 넘어가지 않게 한다.

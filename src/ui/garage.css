@@ -382,6 +382,53 @@
   margin-top: 10px;
   font-size: 14px;
 }
+.shoe-pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(206px, 100%), 1fr));
+  gap: 9px;
+}
+.shoe-pairs .shoe-pick {
+  position: relative;
+  padding: 6px 11px 9px;
+  margin-top: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  text-align: center;
+  background-image: radial-gradient(
+    ellipse 62% 57% at 50% 28%,
+    #b7d7ff29,
+    transparent 75%
+  );
+}
+.shoe-pairs .shoe-pick:has(:checked) {
+  background-image: radial-gradient(
+    ellipse at 50% 27%,
+    #4ee9ff30,
+    transparent 71%
+  );
+}
+.shoe-pairs .shoe-pick:has(:focus-visible) {
+  outline-offset: -3px;
+}
+.shoe-pick input {
+  position: absolute;
+  left: 11px;
+  top: 11px;
+}
+.shoe-pick img {
+  filter: drop-shadow(0 5px 6px #0007);
+}
+.shoe-pick strong {
+  font-size: 15px;
+}
+.shoe-pick small {
+  font-size: 12px;
+  line-height: 1.32;
+  margin-top: 3px;
+  text-align: left;
+}
 .kit-dev input {
   margin-left: 10px;
 }
