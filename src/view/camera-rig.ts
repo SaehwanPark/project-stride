@@ -367,6 +367,19 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
           }
           break;
         }
+        case 'finish_drive': {
+          // Stay inside the raised hands as the runner closes on the tracking camera.
+          const push = reducedMotion ? 0.5 : THREE.MathUtils.smoothstep(shotAge ?? 0, 0.08, 1.53);
+          desiredTarget.copy(focus.worldPos).addScaledVector(forward, 0.28);
+          desiredTarget.y += 1.246 + 0.055 * push;
+          desiredPos.copy(desiredTarget)
+            .addScaledVector(forward, 2.98 - 0.41 * push)
+            .addScaledVector(right, 0.22);
+          desiredPos.y -= 0.094;
+          targetFov = 23.6;
+          snapImmediate = true;
+          break;
+        }
         case 'finish_photo': {
           const close = rival && Math.hypot(rival.worldPos.x-focus.worldPos.x, rival.worldPos.z-focus.worldPos.z) < 3;
           const side = close ? (rival.d < focus.d ? 1 : -1) : focus.d > 0 ? -1 : 1;

@@ -140,6 +140,7 @@ export type CameraCutAngle =
   | 'side_track'
   | 'low_hero'
   | 'helicopter'
+  | 'finish_drive'
   | 'finish_photo';
 
 export interface CameraCut {

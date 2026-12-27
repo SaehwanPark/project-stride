@@ -1471,6 +1471,7 @@ export interface RunnerViewPool {
     focus?: RunnerSnapshot,
     frustum?: THREE.Frustum,
     preparing?: boolean,
+    finishDrive?: boolean,
   ): void;
   updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number, shoe?: RunnerSnapshot['shoeId']): void;
   getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
@@ -2027,7 +2028,7 @@ export const createRunnerViewPool = (
   };
 
   return {
-    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum, preparing) {
+    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum, preparing, finishDrive) {
       const soloShot = poseOverride?.soloShot === true;
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
@@ -2149,6 +2150,7 @@ export const createRunnerViewPool = (
             runner: isOverridden && poseOverride.phase01 !== undefined ? { ...r, lastContact: undefined } : r,
             track: course(), field: runners, cue, phase: phase01, speed, time: effElapsed, dt,
             lean: leanAngle, mode: modeTag, reduced: reducedMotion,
+            finishDrive: finishDrive && r === focus,
           });
         }
       }

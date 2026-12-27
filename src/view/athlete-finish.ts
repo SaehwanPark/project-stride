@@ -1,20 +1,26 @@
 import { MathUtils } from 'three';
 import type { Body } from './athlete-body';
 import type { AthleteFrame } from './athlete-cue';
+import { driveToLine } from './finish-drive';
 
 const { smoothstep, lerp } = MathUtils;
 const leadIn = 6.3;
 
 export const createFinishMotion =
   (body: Body) =>
-  ({ runner: r, phase, track, cue }: AthleteFrame) => {
+  ({ runner: r, phase, track, cue, mode, finishDrive }: AthleteFrame) => {
     if (cue !== 'run') return;
     const after = r.afterLineSec ?? 0;
     const remaining =
       r.afterLineSec !== undefined || r.finishTick !== null
         ? 0
         : (1 - r.progress01) * track.totalLength * track.laps;
-    if (remaining > leadIn) return;
+    if (remaining > leadIn) {
+      // Preserve actual spurt, fatigue and ZONE acting, even in a solo close-up.
+      if (!finishDrive || mode !== 'cruising' || r.recovery > 0.68) return;
+      const drive = smoothstep(r.speed, 11, 20) * (1 - 0.58 * smoothstep(remaining, 21, 61));
+      return driveToLine(body, phase, r.breathCount, drive);
+    }
     const winner = r.rank === 1;
     const p = phase * 2 * Math.PI;
     const breath = r.breathCount * 2 * Math.PI;
