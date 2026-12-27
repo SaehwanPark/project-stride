@@ -1,6 +1,6 @@
 # 구현 순서와 품질 승인
 
-v0.14.3에서 출발해 v0.53.0까지 46개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
+v0.14.3에서 출발해 v0.54.0까지 47개 슬라이스를 구현했다. **S 번호는 고정 식별자**, P는 제작 단계다. 진행 상태와 담당자는 연결된 GitHub 이슈에서 관리한다. 상세 조건은 [게임 기획](01-game-design-proposal.md) · [V 화면](04-visual-animation-spec.md) · [A 소리](05-audio-spec.md) · [검수표](06-review-guide.md)에 둔다.
 
 **P9 제작 완료** · [S35 · #80](https://github.com/SaehwanPark/project-stride/issues/80)에서 [해안 신사](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4)와 [노을항](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4)의 8인 주행을 확인했다. [일반 레이스 비교와 남은 반례](review/S35.md#p9-통합-판정)는 제작 중 AI 자체 판정이다.
 
@@ -130,7 +130,7 @@ S01·S02·S03부터 시작했다. 같은 단계에서 직접 선행이 없는 �
 | [S44 · #120 조명 속에서 살아나는 얼굴과 전신 윤곽](https://github.com/SaehwanPark/project-stride/issues/120) | S34, S43 | V2 · [숲길과 해안 추월](review/S44.md) |
 | [S45 · #121 눈매와 홍채로 구별되는 여덟 얼굴](https://github.com/SaehwanPark/project-stride/issues/121) | S44 | V2 · [눈매와 홍채](review/S45.md) |
 | [S46 · #122 추격의 호흡부터 결승의 감정까지](https://github.com/SaehwanPark/project-stride/issues/122) | S45 | V4 · [경기 중 호흡과 감속](review/S46.md) |
-| [S47 · #123 첫 발과 팔치기에서 유연한 관절과 손](https://github.com/SaehwanPark/project-stride/issues/123) | S44 | V2·V3 |
+| [S47 · #123 첫 발과 팔치기에서 유연한 관절과 손](https://github.com/SaehwanPark/project-stride/issues/123) | S44 | V2·V3 · [관절과 손](review/S47.md) |
 | [S48 · #124 주법마다 다른 반발과 결승 뒤 이완](https://github.com/SaehwanPark/project-stride/issues/124) | S46, S47 | V3·V4 |
 | [S49 · #125 머리부터 옷단까지 이어지는 경기복과 바람](https://github.com/SaehwanPark/project-stride/issues/125) | S48 | V2·V4 |
 | [S50 · #126 밀집 추월과 중계에서도 이어지는 개인차](https://github.com/SaehwanPark/project-stride/issues/126) | S49 | V1·V2·V3·V4·V6 |
