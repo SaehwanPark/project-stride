@@ -178,6 +178,10 @@ def material(obj, polygons, palette, iris=None):
       tex.image = bpy.data.images.load(str(iris or Path(__file__).with_name("iris.png")))
       tex.image.pack()
       tree.links.new(tex.outputs[0], base)
+    elif part == "Palate":
+      attr = tree.nodes.new("ShaderNodeVertexColor")
+      attr.layer_name = "Pigment"
+      tree.links.new(attr.outputs[0], base)
     else:
       base.default_value = (*linear(palette[part]), 1.0)
     slots[part] = len(obj.data.materials)
@@ -297,19 +301,21 @@ def iseol(x, y, z):
 
 
 def sculpt(arm):
-  face, ear_mesh, pen = map(Surface, ["Complexion", "Auricle", "Ink"])
-  polygons, palette = form(face)
   from expression import act
+  from lips import sculpt_lips
   from portraiture import warp
 
-  act(face, panel(), lid, ridge)
-
+  face, ear_mesh, pen = map(Surface, ["Complexion", "Auricle", "Ink"])
+  polygons, palette = form(face)
+  rows = panel()
+  act(face, rows, lid, ridge)
   for d in [1, -1]:
     ear(ear_mesh, d)
     details(pen, d)
 
   for part in (face, pen):
     warp(part, iseol, (4.14, 149.10))
+  sculpt_lips(face, rows, polygons, palette)
   material(face.build(arm), polygons, palette)
   ear_mesh.build(arm)
   pen.build(arm)
