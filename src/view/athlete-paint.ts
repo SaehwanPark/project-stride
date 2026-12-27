@@ -72,7 +72,8 @@ const fragmentShader = /* glsl */ `
     vec3 n = normalize(vNormalWorld);
     vec3 view = normalize(cameraPosition - vWorld);
     ${palette}
-    gl_FragColor = vec4(shade, 1.);
+    // Opaque pass. Alpha marks the silhouette for postfx-pass.
+    gl_FragColor = vec4(shade, 0.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }

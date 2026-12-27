@@ -334,9 +334,7 @@ export const createEnvironmentFx = (
 ): EnvironmentFxHandle => {
   const group = new THREE.Group();
   const dusk = biome === 'sunset_harbor';
-  const sunDirNorm = dusk
-    ? new THREE.Vector3(-1, 0.14, -0.1).normalize()
-    : sunDirection.clone().normalize();
+  const sunDirNorm = sunDirection.clone().normalize();
 
   const skyGeo = new THREE.SphereGeometry(1450, 32, 20);
   const skyUniforms = { uSunDir: { value: sunDirNorm } };

@@ -49,6 +49,7 @@ const POST_FRAG = /* glsl */ `
   uniform float uMotionBlur;
   uniform float uVignette;
   uniform float uTime;
+  uniform vec4 venue;
 
   varying vec2 vUv;
 
@@ -68,7 +69,10 @@ const POST_FRAG = /* glsl */ `
     float backBlur = clamp(distFromFocus / 48.0, 0.0, 1.0);
     // Gentle near-lens softening only if very close (< 40% focus dist)
     float nearBlur = clamp((uFocusDist * 0.42 - depth) / max(1.0, uFocusDist * 0.42), 0.0, 1.0) * 0.45;
-    float coc = max(backBlur, nearBlur) * uDofStrength;
+    // In the opaque HDR target the athletes store zero in alpha.
+    // This keeps their edges out of both lens filters.
+    float focus=1.-smoothstep(.06,.804,texture2D(tColor,vUv).a);
+    float coc=max(backBlur,nearBlur)*uDofStrength*(1.-focus);
 
     vec3 col = texture2D(tColor, vUv).rgb;
 
@@ -94,7 +98,7 @@ const POST_FRAG = /* glsl */ `
     }
 
     // 2. Smooth 12-tap interleaved Radial Speed Motion Blur (silky streak, zero ghost echoes!)
-    float blurMask = smoothstep(0.2, 0.68, edgeDist) * uMotionBlur;
+    float blurMask = smoothstep(0.2, 0.68, edgeDist) * uMotionBlur*(1.-focus);
     if (blurMask > 0.001) {
       vec2 dir = normalize(centerVec + vec2(1e-5)) * blurMask * 0.011;
       float jitter = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
@@ -110,11 +114,30 @@ const POST_FRAG = /* glsl */ `
       col = mix(col, mAcc / mSum, 0.88);
     }
 
-    // 3. Subtle Broadcast Color Vibrance (preserves crisp whites!)
+    // Fade scenery into the local air colour while keeping the pack distinct.
     float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    col = mix(vec3(luma), col, 1.09);
+    float dist=1.-exp(-distFromFocus*.021);
+    float farPlane=1.-smoothstep(450.,800.,depth);
+    vec3 hue=mix(vec3(.351,.639,.968),vec3(.821,.387,.547),venue.w);
+    vec3 sheet=mix(vec3(luma),col,.84+.07*venue.w-.048*venue.x);
+    sheet*=mix(.99,.862,smoothstep(.48,1.03,luma));
+    sheet=mix(sheet,hue,(.24+.223*venue.x)*farPlane*dist);
+    sheet+=mix(vec3(.004,.011,.023),vec3(.014,.007,.023),venue.w);
+    vec3 ink=mix(vec3(luma),col,1.102)*1.086;
+    float line=0.;
+    if(focus>.001){
+      vec2 texel=vec2(1.46)/uResolution;
+      float width=clamp(depth*.019,.046,.217);
+      for(int i=0;i<4;i++){
+        float a=float(i)*1.570796;
+        float next=linearViewDepth(vUv+vec2(cos(a),sin(a))*texel);
+        line+=smoothstep(width,width*1.65,next-depth);
+      }
+      ink=mix(ink,ink*.29+vec3(.012,.009,.028),.481*smoothstep(.5,2.72,line));
+    }
+    col=mix(sheet,ink,focus);
 
-    // 4. Gentle warm-sunny anime edge vignette
+    // Darken just the frame corners.
     float vig = 1.0 - smoothstep(0.46, 0.94, edgeDist) * uVignette;
     col *= vig;
 
@@ -125,6 +148,7 @@ const POST_FRAG = /* glsl */ `
 export const createCinematicPostFx = (
   width: number,
   height: number,
+  venue: THREE.Vector4,
 ): CinematicPostFxHandle => {
   const safeW = Math.max(1, Math.floor(width));
   const safeH = Math.max(1, Math.floor(height));
@@ -147,6 +171,7 @@ export const createCinematicPostFx = (
     vertexShader: POST_VERT,
     fragmentShader: POST_FRAG,
     uniforms: {
+      venue: { value: venue },
       tColor: { value: sceneTarget.texture },
       tDepth: { value: depthTexture },
       uResolution: { value: new THREE.Vector2(safeW, safeH) },

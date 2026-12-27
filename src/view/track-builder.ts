@@ -144,12 +144,12 @@ const createSurfaceTextures = (): Record<SurfaceType, THREE.CanvasTexture> => {
   asphaltCanvas.width = size;
   asphaltCanvas.height = size;
   const aCtx = asphaltCanvas.getContext('2d')!;
-  aCtx.fillStyle = '#334155';
+  aCtx.fillStyle = '#55647c';
   aCtx.fillRect(0, 0, size, size);
   for (let i = 0; i < 24000; i++) {
     const x = rng() * size;
     const y = rng() * size;
-    const v = 42 + Math.floor(rng() * 28);
+    const v = 69 + Math.floor(rng() * 31);
     aCtx.fillStyle = `rgb(${v},${v + 11},${v + 24})`;
     aCtx.fillRect(x, y, 2, 2);
   }
@@ -168,7 +168,7 @@ const createSurfaceTextures = (): Record<SurfaceType, THREE.CanvasTexture> => {
   const tCtx = turfCanvas.getContext('2d')!;
   const stripeH = 128;
   for (let y = 0; y < size; y += stripeH) {
-    tCtx.fillStyle = (y / stripeH) % 2 === 0 ? '#1e9644' : '#2eb854';
+    tCtx.fillStyle = (y / stripeH) % 2 === 0 ? '#6eb65a' : '#86c964';
     tCtx.fillRect(0, y, size, stripeH);
   }
   for (let i = 0; i < 16000; i++) {

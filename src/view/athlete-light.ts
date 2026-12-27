@@ -6,7 +6,7 @@ export const palette = /* glsl */ `
   float nl=dot(n,sun);
   float side=dot(n,rim);
   float north=clamp(.58+.42*n.y,0.,1.);
-  float key=smoothstep(-.05,.031,nl);
+  float key=smoothstep(.074,.155,nl);
   float highlight=smoothstep(.61,.691,nl*.71+eye*.29);
   float silhouette=smoothstep(.358,.56,side)*(1.-smoothstep(.23,.41,eye));
   float lower=(1.-smoothstep(-.66,-.59,nl));
@@ -71,5 +71,36 @@ export const palette = /* glsl */ `
     shade+=line*(.065*silhouette+.142*trim*smoothstep(.825,.88,.57*eye+.43*nl));
     contour*=.42;
   #endif
-  shade=mix(shade,ink,.838*contour);
+  // The rim follows the course sun. The shoulder and sole get a narrower
+  // reflection than skin so they remain distinct when two runners overlap.
+  float sunlit=smoothstep(-.086,.025,side);
+  float horizon=smoothstep(.23,.85,1.-eye);
+  float luster=max(.0,dot(n,normalize(view+.88*rim)));
+  vec3 ambience=mix(vec3(.34,.724,1.15),vec3(1.26,.544,.323),sky.w);
+  vec3 glimmer=mix(vec3(.897,.93,1.),vec3(1.52,.86,.52),sky.w);
+  float foil=smoothstep(.915,.951,luster);
+  float hem=1.-smoothstep(.043,.145,abs(vLocal.y-1.31));
+  #ifdef FACE
+    shade+=vec3(.04,.043,.06)*depth;
+    shade+=glimmer*(.075*silhouette+.087*foil);
+  #endif
+  #ifdef HAIR
+    vec3 s=normalize(view+.44*rim);
+    float tanLight=abs(dot(n,s));
+    shade+=.52*base*(field+highlight);
+    shade+=.058*ambience*field+.071*glimmer*smoothstep(.84,.94,tanLight)*root;
+    shade+=glimmer*(.142*foil*tail+.206*horizon*sunlit);
+  #endif
+  #ifdef GEAR
+    shade=shade*(1.164+.157*key+.142*hem)+.127*base*(1.-key);
+    shade+=ambience*horizon*sunlit*.123;
+    shade+=glimmer*(.034*foil+hem*.062*sunlit);
+  #endif
+  #ifdef SHOE
+    shade+=base*.39+ambience*(.117*foil+.092*silhouette);
+  #endif
+  #ifndef DETAIL
+    shade+=ambience*horizon*.027+glimmer*sunlit*.116*horizon;
+  #endif
+  shade=mix(shade,ink,.67*contour);
 `;
