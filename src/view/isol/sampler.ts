@@ -1,24 +1,37 @@
 import type * as THREE from 'three';
 import { joint, panel, takes, type Take } from './slot';
 
+type Region = 'lower' | 'leftLeg' | 'rightLeg' | 'torso' | 'head' | 'loose' | 'upper';
+
 export interface Layer {
   readonly name: Take;
   readonly seconds: number;
   readonly weight: number;
   readonly lower?: number;
+  readonly regions?: Partial<Record<Region, number>>;
   readonly reference?: Take;
 }
 
 type Curve = { at(time: number): ArrayLike<number> };
 type Samples = Partial<Record<Take, Curve>>;
 
-const lowerBody =
-  /^(Pelvis|Thigh|Shin|Foot|Toe|Yoke|Fold|Edge|Loop|Slider|Feather|Pouch|Bail|Stride)/;
-const weight = (layer: Layer, lower: boolean) =>
-  lower ? layer.weight * (layer.lower ?? 1) : layer.weight;
+// Bind once. The same mask drives the sleeve sections and their shape keys.
+function region(name: string): Region {
+  if (/^(Thigh|Shin|Foot|Toe)/.test(name)) return name.endsWith('L') ? 'leftLeg' : 'rightLeg';
+  if (/^(Pelvis|Yoke|Fold|Edge|Loop|Slider|Feather|Pouch|Bail|Stride)/.test(name)) return 'lower';
+  if (name === 'Rib') return 'torso';
+  if (name === 'Head') return 'head';
+  if (/^(TailKnot|Lock|Silk|Wing|Hood|Wake|Pull|Cord|Indigo)/.test(name)) return 'loose';
+  return 'upper';
+}
+
+function weight(layer: Layer, part: Region) {
+  const lower = part === 'lower' || part === 'leftLeg' || part === 'rightLeg';
+  return layer.weight * (layer.regions?.[part] ?? (lower ? (layer.lower ?? 1) : 1));
+}
 
 function rotation(bone: THREE.Bone, curves: Samples) {
-  const lower = lowerBody.test(bone.name);
+  const part = region(bone.name);
   const value = bone.quaternion;
   const from = value.clone(),
     to = value.clone(),
@@ -30,7 +43,7 @@ function rotation(bone: THREE.Bone, curves: Samples) {
   return (layers: readonly Layer[]) => {
     value.identity();
     for (const layer of layers) {
-      const w = weight(layer, lower);
+      const w = weight(layer, part);
       if (!w) continue;
       sample(layer.name, layer.seconds, to);
       if (layer.reference) {
@@ -45,7 +58,7 @@ function rotation(bone: THREE.Bone, curves: Samples) {
 }
 
 function translation(bone: THREE.Bone, curves: Samples) {
-  const lower = lowerBody.test(bone.name);
+  const part = region(bone.name);
   const value = bone.position;
   const rest = value.clone(),
     to = rest.clone(),
@@ -57,7 +70,7 @@ function translation(bone: THREE.Bone, curves: Samples) {
   return (layers: readonly Layer[]) => {
     value.copy(rest);
     for (const layer of layers) {
-      const w = weight(layer, lower);
+      const w = weight(layer, part);
       if (!w) continue;
       sample(layer.name, layer.seconds, to);
       if (layer.reference) {
@@ -71,11 +84,11 @@ function translation(bone: THREE.Bone, curves: Samples) {
 function shapes(mesh: THREE.SkinnedMesh, curves: Samples) {
   const values = mesh.morphTargetInfluences;
   if (!values) throw new Error('Missing Iseol keys on ' + mesh.name);
-  const lower = lowerBody.test(mesh.name);
+  const part = region(mesh.name);
   return (layers: readonly Layer[]) => {
     values.fill(0);
     for (const layer of layers) {
-      const w = weight(layer, lower);
+      const w = weight(layer, part);
       if (!w) continue;
       // Faces and corrective shapes are absolute poses. Adding one mouth
       // to another would double the aperture and expose the inner seam.
