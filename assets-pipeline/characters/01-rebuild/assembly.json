@@ -396,43 +396,51 @@
     },
     {
       "file": "upper-arms.blend",
-      "sha256": "d92af319c79c331a03d986b0c28e20a8a12deb81fffb078ceb487c35ce0513bf",
-      "source": "S64"
+      "sha256": "3950be92fb3765d14dc7fba5cd4ac96718dcc17fda053ac061eb22f2cf8c2b0b",
+      "source": "S67",
+      "revision": "deltoid-v5"
     },
     {
       "file": "forearms.blend",
-      "sha256": "d0272aaf94b938096e0db2adb0c6366e1eba7f120b258b8f80f7f3b84dead5f6",
-      "source": "S64"
+      "sha256": "4f10f599ae9375f3cc4220c7ba23feaaeed43fa3b40ac208969e4f84f4aed5ed",
+      "source": "S67",
+      "revision": "forearm-v4"
     },
     {
       "file": "palms.blend",
-      "sha256": "c803c4a3e16e8f92ea976371a8f392f953bd335077867c0c66d61365d0a78725",
-      "source": "S64"
+      "sha256": "c3fb4af79a61b247ce349894bc43c376f82edc56e2ddd34b483f68dc2c182b26",
+      "source": "S67",
+      "revision": "palms-v5"
     },
     {
       "file": "thumbs.blend",
-      "sha256": "1ea8c69ac9631b595f72b27122ce82f0f1fa68dbe5b74d8dcc697472914725d6",
-      "source": "S64"
+      "sha256": "be7ed6a0d9f112e185b237bb590562207fb02c796ca25d3fd592694fbb32ef2a",
+      "source": "S67",
+      "revision": "thumbs-v4"
     },
     {
       "file": "index.blend",
-      "sha256": "d1182e1951bc26cf1fd2cc322acdb1cf45e00be1805c98266b548f5d53b1b3b3",
-      "source": "S64"
+      "sha256": "cc06f3c7a8244f98545dcddd5e67aff4751ec827663f42dcca4632d30f84a67d",
+      "source": "S67",
+      "revision": "index-v4"
     },
     {
       "file": "middle.blend",
-      "sha256": "e7dc0e96844cfb09cf6adfd763dda2bec287f36b7dae6152a302cc90b59a23e9",
-      "source": "S64"
+      "sha256": "ffd5d4609ae1605154dc7804558cfcc56cc2fd592a01835827836ef337e6198c",
+      "source": "S67",
+      "revision": "middle-v4"
     },
     {
       "file": "ring.blend",
-      "sha256": "3dee46b588d9b3dcd07cd9fd29c446fc309b0fc5f8ad1603a00d72083cb64d34",
-      "source": "S64"
+      "sha256": "a185352cffc0cc175653986b7b6b0f3372d3280fcc9c37bc2f2c19f28a9b4b2f",
+      "source": "S67",
+      "revision": "ring-v3"
     },
     {
       "file": "little.blend",
-      "sha256": "bcb055a993641dadd6aaf128e1efcb6ca4e88407879cb4e21d53ba6e066e8f4f",
-      "source": "S64"
+      "sha256": "e6ba80234deb7a05bc7d864d3918d282f22debf1cb0ef2cfb3219d2b5144e007",
+      "source": "S67",
+      "revision": "little-v3"
     },
     {
       "file": "thighs.blend",
@@ -771,33 +779,39 @@
     },
     {
       "file": "wrist-bands.blend",
-      "sha256": "50f8dc6322c8f5daf0946cf71f82eb025dd01b736cfdba0a40b4c3155143056a",
-      "source": "S66"
+      "sha256": "1aa78950abfc904b8ce39a1d902d1159ba7e648e669221c024ae75d5207956eb",
+      "source": "S67",
+      "revision": "terry-v2"
     },
     {
       "file": "wrist-binding.blend",
-      "sha256": "d91cfde1130978bce0bfe22e9ec82b2c0f0e16e43d8c013b914b992c7a30331a",
-      "source": "S66"
+      "sha256": "e939d8c6527a5dab4649e2a2b695e5ea7a2d2eafe2d32ed27ac35c3c269d4f68",
+      "source": "S67",
+      "revision": "welting-v2"
     },
     {
       "file": "wrist-emblem.blend",
-      "sha256": "2e364ed49cf866e18c9429f9602be60c7664a6cf34b6d84125790b8290534ef1",
-      "source": "S66"
+      "sha256": "e079cf4c43d8a1c051b9e077ded748634b11664a0ab5045f071d1e4c309a2498",
+      "source": "S67",
+      "revision": "embroidery-v6"
     },
     {
       "file": "wrist-quill.blend",
-      "sha256": "a28cd9ab55223fb313d2bef7111672429f923e80937101b080f721cb4a9b2149",
-      "source": "S66"
+      "sha256": "0a2e72e1620526353adf540fb41df79f68a43b604eaffad2bee81e8d8957ad79",
+      "source": "S67",
+      "revision": "vane-v2"
     },
     {
       "file": "wrist-plume.blend",
-      "sha256": "64c0dff5d84a259cdc4deeb1a1c02c53b94964cd0f36d4fc004fefb52c038829",
-      "source": "S66"
+      "sha256": "a44bd40390ffb1b8abd774929a9ec99d98ee83ed34bfec1b0ef9798e71840102",
+      "source": "S67",
+      "revision": "fan-v2"
     },
     {
       "file": "wrist-tuft.blend",
-      "sha256": "7e08409d9e66879dc0cf88247defed5fb16f74b6770d4efd82fa08bea92bf9d8",
-      "source": "S66"
+      "sha256": "838ad55d211c44bc0ff36b457a83748bd6a11d497678daedf6614a53fad5107a",
+      "source": "S67",
+      "revision": "tuft-v2"
     },
     {
       "file": "knee-socks.blend",
