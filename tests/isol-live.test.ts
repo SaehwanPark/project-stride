@@ -3,8 +3,8 @@ import { Group } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { expect, it } from 'vitest';
-import { asMeters, asMps, asShoeId, asTick } from '@shared/branded';
-import { BONK_TICKS } from '@shared/index';
+import { asMeters, asMps, asRadians, asShoeId, asTick, clampRatio01 } from '@shared/branded';
+import { BONK_TICKS, type RunnerSnapshot } from '@shared/index';
 import {
   buildWorldSnapshot,
   compileTrack,
@@ -75,18 +75,62 @@ it('rejects stale 01 and restores the displayed feet, face and hair after a repl
   expect(visible()).toEqual([runner.shoeId]);
   expect(Object.keys(expected.fieldModel.face)).not.toHaveLength(0);
 
-  // Exhaustion changes the returning foot without shortening its next plant.
+  // In a settled bonk the new gait lowers the returning heel and
+  // absorbs the load at the hip. The same stamped pad must still hold.
+  const zero = clampRatio01(0);
   const spent: AthleteFrame = {
     ...frame,
     mode: 'bonk',
-    runner: { ...runner, locomotion: { tag: 'bonk', recoveryTicks: asTick(BONK_TICKS - 20) } },
+    runner: {
+      ...runner,
+      locomotion: { tag: 'bonk', recoveryTicks: asTick(BONK_TICKS - 20) },
+      strideLoad: {
+        shelter: zero,
+        spurt: zero,
+        accelerate: zero,
+        brake: zero,
+        fatigue: clampRatio01(0.86),
+      },
+    },
   };
   athlete.pose(spent);
   expect(read().toeLWorld.y).toBeLessThan(expected.toeLWorld.y);
-  athlete.pose({ ...frame, phase: 0.05 });
-  const plant = read().toeLWorld;
-  athlete.pose({ ...spent, phase: 0.05 });
-  expect(read().toeLWorld).toEqual(plant);
+  const lastContact: NonNullable<RunnerSnapshot['lastContact']> = {
+    tag: 'footstep',
+    tick: asTick(300),
+    cycle: 10,
+    foot: 'left',
+    stance: 0.23,
+    surface: runner.surface,
+    shoeId: runner.shoeId,
+    surfaceBoost: false,
+    pushOff: null,
+    runnerId: runner.id,
+    up: runner.up,
+    forward: runner.forward,
+    intensity: clampRatio01(0.7),
+    contact: {
+      x: runner.worldPos.x - 0.072 * runner.right.x,
+      y: runner.worldPos.y - 0.072 * runner.right.y,
+      z: runner.worldPos.z - 0.072 * runner.right.z,
+    },
+  };
+  const plant = (input: AthleteFrame) => {
+    const phase = 0.097;
+    const stridePhase = asRadians((lastContact.cycle + phase) * Math.PI * 2);
+    athlete.pose({
+      ...input,
+      phase,
+      runner: { ...input.runner, lastContact, stridePhase, speed: asMps(input.speed) },
+    });
+    const sample = athlete.probe.read();
+    expect(sample.supportErrorCm).toBeLessThan(0.1);
+    return sample;
+  };
+  const fresh = plant(frame);
+  const tired = plant(spent);
+  expect(tired.hipHeightM).toBeLessThan(fresh.hipHeightM);
+  expect(tired.toeLWorld.y).toBeCloseTo(fresh.toeLWorld.y, 2);
 
   const next = { ...runner, rank: 2, shoeId: asShoeId('hydro_runner'), afterLineSec: 1.6 };
   athlete.pose({ ...frame, runner: next, time: 79, phase: 0.04, speed: 7 });
