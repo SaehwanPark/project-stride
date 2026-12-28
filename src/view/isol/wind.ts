@@ -67,7 +67,9 @@ function response() {
     previous = time;
 
     const { jog, runDrive, fullSprint } = pose.gait;
-    const ambient = jog * 4.8 + runDrive * 12.6 + fullSprint * 20.976;
+    const ambient = frame.flyingStraight
+      ? pose.gait.bodyStride * pose.gait.nominalCps
+      : jog * 4.8 + runDrive * 12.6 + fullSprint * 20.976;
     const active = pose.fade * (frame.reduced ? 0.37 : 1);
     const pulse = active * Math.min(speed / 18, 1);
     // The run-out key already hangs under gravity. Unload the springs as

@@ -73,6 +73,10 @@ const bootstrap = async (): Promise<void> => {
   ]));
   if (cast === 'atelier' && !performers?.get('player')) throw new Error('Player unavailable');
   loading.show('경기장 준비 중', '경기장 준비에 실패했습니다. 연결 상태와 WebGL 2 지원 여부를 확인해 주세요.');
+  if (performers && new URLSearchParams(window.location.search).get('isol') === 'straight') {
+    const { showStraight } = await import('./straight');
+    return showStraight(canvas, uiRoot, performers, loading);
+  }
   const campaign = await loadCampaign();
   await loading.paint();
   let track = compileTrack(campaign.current.stage);

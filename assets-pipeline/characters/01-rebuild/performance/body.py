@@ -3,17 +3,26 @@ from math import cos, pi, radians, sin
 
 from mathutils import Quaternion, Vector
 
-from chart import ARM, CORE
+from chart import ARM, CORE, STRAIGHT_CORE, STRAIGHT_ARM
 from space import IDENTITY, FORWARD, blend, link, origin, orient, plane, position, ray, spline, turn
 from support import handed
 
-BOTH = CORE + [
-  (t + .5, -x, f, z, pp, -pr, -py, cp, -cr, -cy, hp, -hr, -hy)
-  for t, x, f, z, pp, pr, py, cp, cr, cy, hp, hr, hy in CORE
-]
+def mirrored(core):
+  return core + [
+    (t + .5, -x, f, z, pp, -pr, -py, cp, -cr, -cy, hp, -hr, -hy)
+    for t, x, f, z, pp, pr, py, cp, cr, cy, hp, hr, hy in core
+  ]
+
+
+BOTH = mirrored(CORE)
+FLYING = mirrored(STRAIGHT_CORE)
 
 
 def spine(t, gait, name, launch=0.):
+  if name == 'Straight':
+    x, f, z, pp, pr, py, cp, cr, cy, hp, hr, hy = spline(FLYING, t, True)
+    return (position(x, f, z) * .001, turn(pp, pr, py), turn(gait.pitch + cp, cr, cy),
+            turn(6 + hp, hr, hy))
   x, f, z, pp, pr, py, cp, cr, cy, hp, hr, hy = spline(BOTH, t, True)
   spent = name == 'Tired'
   push = name in ('Release', 'Last')
@@ -143,7 +152,8 @@ def arm(pose, side, values):
 def stroke(t, side, gait, name, launch=0.):
   d = handed(side)
   u = t - (.009 if d < 0 else 0)
-  a, b, out, inside, lift, reach, flex, pronate, grip = spline(ARM, u, True)
+  drawing = STRAIGHT_ARM if name == 'Straight' else ARM
+  a, b, out, inside, lift, reach, flex, pronate, grip = spline(drawing, u, True)
   spent = name == 'Tired'
   effort = gait.effort
   attack = 1 if name in ('Last', 'Release') else 0
@@ -180,7 +190,7 @@ def stroke(t, side, gait, name, launch=0.):
   near = blend(abs(a + 49), 48., 12.)
   out += near * (5 if d > 0 else 7) + 1.6 * spent + launch * 2.3
   inside += near * 5 + 1.7 * spent + launch * 3.5
-  last = spline(ARM, u - .045, True)[-1]
+  last = spline(drawing, u - .045, True)[-1]
   return (a, b, out, inside, lift * scale - 4 * spent, reach * scale, flex,
           pronate, grip, .46 * (grip - last * (.51 if spent else 1.)))
 

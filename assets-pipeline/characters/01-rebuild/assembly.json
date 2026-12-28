@@ -191,8 +191,8 @@
   "materials": [
     {
       "file": "head.blend",
-      "sha256": "ebc10be207a456204564068156398f75e92de0368e0153b09be498309ed29483",
-      "source": "S62"
+      "sha256": "4214b1c2d9bf5b079ea5ea07520115e1607c077effb0fd0590e851011444dfa3",
+      "source": "S88"
     },
     {
       "file": "ears.blend",
@@ -1040,8 +1040,8 @@
     },
     {
       "file": "expressions.blend",
-      "sha256": "72e9095f33376d2e9e31bac0c6cb914be93629770a7e1c03ca41d328118c4834",
-      "source": "S62"
+      "sha256": "4fbf6ada38a5ae41bdf717387ffde2f6fa77172169bb7c68c6222f9a2b857ada",
+      "source": "S88"
     },
     {
       "file": "sweat.blend",

@@ -1,7 +1,7 @@
 import { createWake } from './race-wake';
 import { readDrive } from './isol/drive';
 import type { PresentedRunner } from './run-out';
-import type { AthleteCue } from './athlete-cue';
+import type { AthleteCue, AthleteFrame } from './athlete-cue';
 import type { Cast } from './athlete';
 import { SIM_DT } from '@sim/constants';
 import { push } from '@sim/isol-stride';
@@ -77,6 +77,7 @@ export interface DebugPoseOverride {
   readonly lighting?: 'sun' | 'forest' | 'coast' | 'backlight';
   readonly soloShot?: boolean;
   readonly cue?: AthleteCue;
+  readonly flyingStraight?: AthleteFrame['flyingStraight'];
 }
 
 export interface RunnerVisualMetrics {
@@ -2149,6 +2150,7 @@ export const createRunnerViewPool = (
             lean: leanAngle, mode: modeTag, reduced: reducedMotion,
             finishDrive: finishDrive && r === focus,
             showcase: showcase && r.isPlayer,
+            flyingStraight: isOverridden ? poseOverride.flyingStraight : undefined,
           });
         }
         // Sample the displayed leg after the shoe contact solve.

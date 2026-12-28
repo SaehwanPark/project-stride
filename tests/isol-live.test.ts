@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { Group, Quaternion, Vector3 } from 'three';
 import { isolStride, steps } from '@sim/isol-stride';
+import { straight, straightPass, straightStride } from '@sim/straight';
+import { straightTransfer } from '@view/straight';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { expect, it } from 'vitest';
@@ -20,15 +22,46 @@ import { dressIsol } from '@view/isol/runner';
 import { isField } from '@view/isol/slot';
 import { shoeModels } from '@view/shoes';
 
+it('keeps the 1:1 flying pass outside the race clock and pins each impact in world space', () => {
+  const { sample } = straightPass();
+  const at = (time: number) => sample(time).runners[0]!;
+  const start = at(0);
+  const end = at(2 / straight.cyclesPerSec);
+  expect(start.worldPos.z - end.worldPos.z).toBeCloseTo(2 * straightStride.strideLen);
+  expect(end.s - start.s).toBeCloseTo(start.worldPos.z - end.worldPos.z);
+  expect(end.stridePhase).toBeCloseTo(4 * Math.PI);
+  expect(end.finishTick).toBeNull();
+  for (const step of [0, 1, 2, 3]) {
+    const time = step / (2 * straight.cyclesPerSec);
+    const foot = at(time).lastContact!;
+    expect(foot.foot).toBe(step % 2 ? 'right' : 'left');
+    expect(at(time + straight.contactSec).lastContact?.contact).toEqual(foot.contact);
+    expect(at(time).worldPos.z - foot.contact.z).toBeCloseTo(straight.lead);
+  }
+});
+
 it('rejects stale 01 and restores the displayed feet, face and hair after a replay seek', async () => {
   const data = await readFile('public/assets/characters/01.glb');
   const asset = await new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), '');
   expect(isField(asset)).toBe(true);
+  expect(asset.scene.userData.gait.Straight).toMatchObject({
+    metres: straightStride.bodyStride,
+    hz: straight.cyclesPerSec,
+    support: straightStride.stance,
+    plantForward: straight.lead,
+    plantLateral: straight.width,
+  });
+  const transfer = straightTransfer(asset.scene);
+  expect(transfer.left.z).toBeCloseTo(transfer.right.z);
+  expect(transfer.left.z).toBeGreaterThan(0);
   // Freeze out a stale bake, a discontinuous loop or a one-key joint
   // flip. A bounded rotation is not a verdict on the acting.
-  for (const [name, gait] of Object.entries(steps)) {
+  for (const [name, gait] of Object.entries({
+    ...steps,
+    Straight: { hz: straight.cyclesPerSec },
+  })) {
     const clip = asset.animations.find((take) => take.name === name)!;
     expect(clip.duration * gait.hz).toBeCloseTo(1, 3);
     for (const curve of clip.tracks) {

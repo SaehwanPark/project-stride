@@ -12,13 +12,15 @@ from mathutils import Quaternion, Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from chart import BASE, GROUPS, ROLL
+from chart import BASE, GROUPS, ROLL, STRAIGHT_ROLL
+from portrait import sculpt
+from support import handoff
 from sequence import run
 from push import BACK, PUSH, FIRST, push
 from space import RIG, bind, blend, turn
 
 RATE = 60
-EDITION = '01.87.1'
+EDITION = '01.88.1'
 SCENE = bpy.context.scene
 SIGNAL = 5.2
 
@@ -117,15 +119,21 @@ def cycle(name, gait, book):
   book['clips'][name]['seconds'] = duration
   events = [(0, 'Strike'), (.40 * gait.support, 'Load'), (.71 * gait.support, 'Extend'),
             (gait.support, 'Toe off'), (.385, 'Fold'), (.452, 'Sweep opposite')]
+  if name == 'Straight':
+    events = [(0., 'Strike'), (.084, 'Load'), (.76 * gait.support, 'Transfer'),
+              (gait.support, 'Toe off'), (.414, 'Fold'), (.452, 'Sweep opposite')]
   beats = [(round((offset + t) * duration, 7), label + ' ' + side)
            for offset, side in [(0., 'L'), (.5, 'R')] for t, label in events]
   annotate(action, beats)
-  if name in BASE:
+  if name in BASE or name == 'Straight':
     book['clips'][name]['beats'] = beats
     book['gait'][name].update(metres=gait.metres, hz=gait.hz, support=gait.support,
                               plantForward=gait.lead, plantLateral=gait.width)
   # Preserve roll and toe hinges even when contact is below two frames.
-  knots = [t for t, _ in events] + [u * gait.support for u, *_ in ROLL if u <= 1]
+  roll = STRAIGHT_ROLL if name == 'Straight' else ROLL
+  knots = [t for t, _ in events] + [u * gait.support for u, *_ in roll if u <= 1]
+  if name == 'Straight':
+    knots += [.70 * gait.support, .83 * gait.support]
   knots += [.5 - .003, .003, gait.support + .003]
   times = np.unique(np.round(np.r_[np.linspace(0., 1., 97),
                                    [u + t for u in (0., .5) for t in knots]], 6))
@@ -185,7 +193,18 @@ def main(dest):
     raise ValueError('Use the 01.73.1 bind and secondary art tracks from 835133c')
   book = json.loads((HERE.parent / 'motion.json').read_text())
   book['base'] = '835133cd0eef7df2ff5cc44a89112aaeea16bd48'
+  sculpt()
   for name, gait in GROUPS.items():
+    if name == 'Straight':
+      # Keep the independent locks, bow, jacket and mouth tracks. The
+      # race never samples this flying pass, even at an identical speed.
+      action = bpy.data.actions['Sprint'].copy()
+      action.name = name
+      action.use_fake_user = True
+      book['clips'][name] = dict(loop=True)
+      book['gait'][name] = dict(left=0, right=.5, transfer={
+        side: [handoff(side).x, -handoff(side).y] for side in 'LR'
+      })
     if name == 'Brake':
       # Borrow fitted garment tracks and the action slot, then replace
       # the whole locomotor chain and its bend and pad channels.
@@ -195,6 +214,8 @@ def main(dest):
       book['clips'][name] = dict(loop=True, timing='Drive')
     cycle(name, gait, book)
   starting(book)
+  for path in ('assembly.json', 'head.blend', 'expressions.blend'):
+    book['dependencies'][path] = sha256((HERE.parent / path).read_bytes()).hexdigest()
   save(dest, book)
 
 

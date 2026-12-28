@@ -6,7 +6,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from chart import FAST, EASY, ROLL
+from chart import FAST, EASY, ROLL, STRAIGHT_ROLL, STRAIGHT_FREE
 from space import LEFT, FORWARD, blend, spline, origin, link, orient, position, ray, turn
 
 
@@ -64,7 +64,15 @@ def solve(hip, ankle, side, flare):
   return hip + axis * mid + pole * sqrt(max(0., upper ** 2 - mid ** 2))
 
 
-def plant(side, hip, x, forward, pitch, flex, yaw, roll, lift=0.):
+@lru_cache(None)
+def handoff(side):
+  # Survey the worn tread near the middle of the load transfer. Neither
+  # the flat bind span nor a target moving with the free toe is an anchor.
+  pitch, flex = spline(STRAIGHT_ROLL, .76)
+  return sole(side).contact(turn(pitch, 0, 2.6 * handed(side)), turn(flex))[1]
+
+
+def plant(side, hip, x, forward, pitch, flex, yaw, roll, lift=0., transfer=None):
   shoe, toe = turn(pitch, 0, yaw), turn(flex)
   rubber = sole(side)
   ball, span, bottom = rubber.contact(shoe, toe)
@@ -72,8 +80,9 @@ def plant(side, hip, x, forward, pitch, flex, yaw, roll, lift=0.):
   # at the transfer is the anchor for the remaining roll.
   ankle = position(x, forward, lift + .0007 - bottom) - Vector((ball.x, ball.y, 0))
   if roll:
-    _, flat, _ = rubber.contact(turn(17., 0, yaw), turn(-16.4))
-    ankle += Vector((flat.x - span.x, flat.y - span.y, 0)) * roll
+    if transfer is None:
+      _, transfer, _ = rubber.contact(turn(17., 0, yaw), turn(-16.4))
+    ankle += Vector((transfer.x - span.x, transfer.y - span.y, 0)) * roll
   knee = solve(hip, ankle, side, .049)
   return knee, ankle, shoe, toe
 
@@ -82,19 +91,24 @@ def stance(gait, side, hip, t):
   u = t / gait.support
   d = handed(side)
   gain = .74 + gait.effort * .26
+  straight = gait.name == 'Straight'
   if t < 0.:
     # The last FK breakdowns follow the sole down to the incoming tangent.
     # Match horizontal speed at impact, and lose vertical speed as the
     # ball takes weight. Do not extend a straight leg to catch the ground.
-    reach = .155 + .012 * gait.effort
+    reach = .067 if straight else .155 + .012 * gait.effort
     sweep = reach * (1. - exp(t * gait.metres / reach))
     lift = (.056 + .045 * gait.effort) * (-t / .11) ** 1.16
     turn_in = blend(-t, 0., .102)
+    if straight:
+      return plant(side, hip, d * gait.width, gait.lead + sweep, 9 - 14 * turn_in,
+                   -8.1 + 7 * turn_in, d * 2.6, 0., lift * 1.32 + .011 * blend(-t, 0., .042))
     return plant(side, hip, d * gait.width, gait.lead + sweep, (11 - 17 * turn_in) * gain,
                  (-9.8 + 8 * turn_in) * gain, d * 2.6, 0., lift)
-  pitch, flex = spline(ROLL, u)
+  pitch, flex = spline(STRAIGHT_ROLL if straight else ROLL, u)
   return plant(side, hip, d * gait.width, gait.lead - t * gait.metres,
-               pitch * gain, flex * gain, d * 2.6, blend(u, .70, .83))
+               pitch * gain, flex * gain, d * 2.6, blend(u, .70, .83),
+               transfer=handoff(side) if straight else None)
 
 
 def angles(hip, knee, ankle, shoe, toe, side):
@@ -111,7 +125,8 @@ def free_chart(gait, side, edge, spent=False):
   rate = .79 / (1. - gait.support)
   keys = [(.21 + rate * q, *edge(gait.support + q)) for q in (-.003, 0.)]
   power = gait.effort if not spent else -.12
-  for easy, fast in zip(EASY, FAST):
+  free = STRAIGHT_FREE if gait.name == 'Straight' else FAST
+  for easy, fast in zip(EASY, free, strict=True):
     row = [a + (b - a) * power for a, b in zip(easy, fast)]
     u = row[0]
     if side == 'R':

@@ -9,6 +9,8 @@ from support import stance, angles, free_chart, swing, draw_leg
 
 
 def chart_time(t, gait):
+  if gait.name == 'Straight':
+    return t % 1.
   # Peak load is 40% into stance. Let the trunk arrive before the foot
   # and finish extending afterwards, without speeding up arms at strike.
   return (t + .09 - .4 * gait.support) % 1.

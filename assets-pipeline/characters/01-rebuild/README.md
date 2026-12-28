@@ -277,3 +277,24 @@ blender -b "$scratch/bind.blend" --python-exit-code 1 \
 `$scratch`의 새 두 파일을 검토한 뒤 배포할 때만 원본과 동작표를 교체하고 위 내보내기 절차를 따른다. 한 주기 동안 지면이 지나가는 거리는 모델 좌표의 길이다. 게임 기록용 미터와 속도는 사용하지 않는다.
 
 01.83.1의 출발과 11개 주행 루프의 원형은 `4b4d8ed`에서 확인할 수 있다. 01.85.1에는 감속 전신 키 `Brake`와 탈진 중 머리끈의 지연을 더했다. `Brake`는 `Drive`의 지지 시점에 맞아 두 동작의 차이를 가감속 전환에서 쓸 수 있다. 01.86.1은 경합 때 상대 쪽 팔을 모으고 반대 팔꿈치를 여는 좌우 동작이다. 상대의 위치는 선수 자신의 기준을 쓴다. Blender에서 왼쪽은 +X, 전방은 −Y다.
+
+## S88 · 01.88.1 직선 시안과 아래 볼
+
+[원래 사선과 주행 재인수 기준](../../../docs/review/isol-reacceptance.md) · [이전 경기 후보](https://github.com/SaehwanPark/project-stride/tree/b57cf8e/assets-pipeline/characters/01-rebuild)
+
+[portrait.py](performance/portrait.py)는 바인드 좌표에서 하악 옆면을 안으로 옮긴다. 한 파일 안의 중립 피부를 기준으로 같은 정점 이동량을 표정과 잉크에 적용한다. 스플릿 노멀은 국소 변환의 역전치로 옮긴다. 배포된 `head.blend`와 `expressions.blend`에는 이미 반영돼 있다. 개별 조형을 재생성할 때에만 이전 후보의 두 파일을 사용한다.
+
+```sh
+source_dir=assets-pipeline/characters/01-rebuild
+scratch=$(mktemp -d)
+for part in head expressions
+do
+  git show "b57cf8e:$source_dir/$part.blend" > "$scratch/$part.blend"
+  blender -b "$scratch/$part.blend" --python-exit-code 1 \
+    --python "$source_dir/performance/portrait.py" -- "$scratch"
+done
+```
+
+위 결과를 교체하면 `assembly.json`의 해당 두 해시를 갱신한다. 전신은 위 S83–87 절의 835133c 바인드에서 [bake.py](performance/bake.py)를 실행한다. 전신에 누적된 눈가·입가 보정을 유지하기 위해 그 파일의 중립 메시에서 같은 조형 작업을 한 번만 수행한다. 조립본과 개별 조형의 기저 정점은 서로 다르다. 내보내기 전에 `field.blend`와 `motion.json`을 한 쌍으로 바꾸고 [런타임 검사](../../../src/view/isol/slot.ts)의 소스 해시를 맞춘다. 예전 조립 및 비행 포즈 파일은 해당 단계의 기록이다.
+
+`Straight`는 템포 하이브리드 전용 정속 시안이다. 왼발 기준 주기 0에서 착지, 0.084에서 최저 골반, 지지의 76%에서 압력 이전, 주기 0.1938에서 이탈한다. 오른발은 0.5주기 뒤다. [차트](performance/chart.py)의 별도 골반·흉곽, 팔, 회수, 구름 키를 쓴다. [접지](performance/support.py)가 76%에서 실제 밑창의 굽힘선과 발끝 간격을 구해 동작표 `transfer`에 저장한다. 각 배열은 선수 왼쪽과 전방 거리(m)다. 신발이나 키를 바꾸면 이 간격과 [직선 진행량](../../../src/sim/straight.ts)을 함께 검토한다. 경기용 `Sprint`와 속도를 공유하지 않는다.

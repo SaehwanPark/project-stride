@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { SLINGSHOT_TICKS } from '@shared/index';
+import { straightStride } from '@sim/straight';
 import { isolStride, startTime, steps } from '@sim/isol-stride';
 import { launchSeconds, type AthleteFrame } from '../athlete-cue';
 import { attention } from './attention';
@@ -94,7 +95,9 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
   return (frame: AthleteFrame) => {
     layers.length = 0;
     const { cue, time, runner: r, phase } = frame;
-    const gait = isolStride(frame.speed, r.style, r.strideLoad);
+    const gait = frame.flyingStraight
+      ? straightStride
+      : isolStride(frame.speed, r.style, r.strideLoad);
     const event = r.lastContact;
     const support =
       event && event.pushOff !== 'start' && event.foot === (phase < 0.5 ? 'left' : 'right')
@@ -106,7 +109,9 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
     const fade = cue === 'launch' ? smoothstep(launch, 0.79, 1.29) : Number(cue === 'run');
     const timing = (name: Gait) => clock(phase, support, name, native.length(name));
     const cues = raceCues(frame);
-    if (cue === 'idle') {
+    if (frame.flyingStraight) {
+      layers.push({ name: 'Straight', seconds: phase * native.length('Straight'), weight: 1 });
+    } else if (cue === 'idle') {
       layers.push({
         name: 'Ready',
         seconds: THREE.MathUtils.euclideanModulo(time - 3, native.length('Ready')),

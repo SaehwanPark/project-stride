@@ -96,7 +96,8 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
       if (!tip && t > 0.7 * end) {
         const roll = smoothstep(t / end, 0.7, 0.83);
         temp.copy(shoe.end(rotation, flex)).sub(pivot);
-        temp.addScaledVector(forward, -shoe.span.z).addScaledVector(lateral, -shoe.span.x);
+        const span = frame.flyingStraight?.[left ? 'left' : 'right'] ?? shoe.span;
+        temp.addScaledVector(forward, -span.z).addScaledVector(lateral, -span.x);
         pivot.addScaledVector(temp, roll);
       }
       temp.copy(centre).sub(pivot).sub(actual);

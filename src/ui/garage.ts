@@ -163,6 +163,7 @@ export const createGarageOverlay = (
           <div><strong>한이솔</strong><b>01</b></div>
           <span>${STYLE_CATALOG[loadout.style].nameKo} · ${shoe?.nameKo ?? '러닝화 선택'}</span>
         </div>
+        ${callbacks.isolEdition ? '<a class="motion-toggle straight-link" href="?isol=straight">직선 주행 시안 ↗</a>' : ''}
         <button class="motion-toggle" type="button" data-act="preview" aria-pressed="${running}">${running ? 'Ⅱ  정지 자세' : '▷  주법 보기'}</button>
       </section>
       <div class="garage-shell">
@@ -311,7 +312,7 @@ export const createGarageOverlay = (
             ? tabs.length - 1
             : panel + (event.key === 'ArrowLeft' ? -1 : 1),
       );
-    } else if (event.key === 'Enter' && !target.closest('button,details,.mix-panel')) {
+    } else if (event.key === 'Enter' && !target.closest('a,button,details,.mix-panel')) {
       event.preventDefault();
       launch();
     }

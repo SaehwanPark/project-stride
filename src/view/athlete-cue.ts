@@ -33,6 +33,7 @@ export interface AthleteFrame {
   readonly mode: PresentedRunner['locomotion']['tag'];
   readonly finishDrive?: boolean;
   readonly showcase?: boolean;
+  readonly flyingStraight?: Readonly<Record<'left' | 'right', { x: number; z: number }>>;
   readonly reduced: boolean;
 }
 

@@ -1,13 +1,14 @@
 {
-  "revision": "01.87.1",
+  "revision": "01.88.1",
   "base": "835133cd0eef7df2ff5cc44a89112aaeea16bd48",
   "source": "field.blend",
-  "sha256": "ee05f4ec83c542509d899336bc9453e197e76f133df591acc29e530f6f6d976c",
+  "sha256": "14f410b1e7da94914b51196a1ed98f388e48c1a9b4e04b11443c4a31bd6e339a",
   "dependencies": {
-    "assembly.json": "db81e566376b4af82173c17a9389fbbd4dd0dadab9005fa1ad23be34a9fd231d",
+    "assembly.json": "cf1883ca485208487dcd4e65df3ad5911412643166446b7d5fd82a9654f5d8dc",
     "anatomy.blend": "fbe9ead8ef967ce6ffe63d3110b0c2905f341ad7d7d3263478ab3c1ea62ff359",
-    "expressions.blend": "72e9095f33376d2e9e31bac0c6cb914be93629770a7e1c03ca41d328118c4834",
-    "footwear.json": "d5eeb626498254f3b5984ba67a52076ee7fd6ad5faea909e7e11ea03886194ff"
+    "expressions.blend": "4fbf6ada38a5ae41bdf717387ffde2f6fa77172169bb7c68c6222f9a2b857ada",
+    "footwear.json": "d5eeb626498254f3b5984ba67a52076ee7fd6ad5faea909e7e11ea03886194ff",
+    "head.blend": "4214b1c2d9bf5b079ea5ea07520115e1607c077effb0fd0590e851011444dfa3"
   },
   "object": "Iseol",
   "axes": {
@@ -85,6 +86,25 @@
       "right": 0.5,
       "plantForward": 0.365,
       "plantLateral": 0.066
+    },
+    "Straight": {
+      "left": 0,
+      "right": 0.5,
+      "transfer": {
+        "L": [
+          -0.0005741062923334539,
+          0.04051332175731659
+        ],
+        "R": [
+          0.0005741062923334539,
+          0.04051332175731659
+        ]
+      },
+      "metres": 4.605263157894737,
+      "hz": 2.28,
+      "support": 0.1938,
+      "plantForward": 0.439,
+      "plantLateral": 0.062
     }
   },
   "clips": {
@@ -536,6 +556,60 @@
       "loop": true,
       "timing": "Drive",
       "seconds": 0.47619047619047616
+    },
+    "Straight": {
+      "loop": true,
+      "seconds": 0.4385964912280702,
+      "beats": [
+        [
+          0.0,
+          "Strike L"
+        ],
+        [
+          0.0368421,
+          "Load L"
+        ],
+        [
+          0.0646,
+          "Transfer L"
+        ],
+        [
+          0.085,
+          "Toe off L"
+        ],
+        [
+          0.1815789,
+          "Fold L"
+        ],
+        [
+          0.1982456,
+          "Sweep opposite L"
+        ],
+        [
+          0.2192982,
+          "Strike R"
+        ],
+        [
+          0.2561404,
+          "Load R"
+        ],
+        [
+          0.2838982,
+          "Transfer R"
+        ],
+        [
+          0.3042982,
+          "Toe off R"
+        ],
+        [
+          0.4008772,
+          "Fold R"
+        ],
+        [
+          0.4175439,
+          "Sweep opposite R"
+        ]
+      ]
     }
   }
 }

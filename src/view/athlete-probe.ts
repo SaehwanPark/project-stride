@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { computeBlendedStrideMeta } from '@sim/constants';
 import { isolStride } from '@sim/isol-stride';
+import { straightStride } from '@sim/straight';
 import { DECK_LIFT } from '@sim/tread';
 import { toeSupport } from './athlete-stairs';
 import type { AthleteFrame } from './athlete-cue';
@@ -155,19 +156,22 @@ export const createProbe = (
         pressure.copy(ball);
         if (roll) {
           pressure.lerp(sole.tip(tip), roll);
-          anchor.addScaledVector(temp.copy(step.forward), roll * sole.span.z);
+          const span = current.flyingStraight?.[step.foot] ?? sole.span;
+          anchor.addScaledVector(temp.copy(step.forward), roll * span.z);
           anchor.addScaledVector(
             temp.crossVectors(normal, step.forward).normalize(),
-            roll * sole.span.x,
+            roll * span.x,
           );
         }
         temp.subVectors(pressure, anchor);
         supportErrorCm = temp.addScaledVector(normal, -temp.dot(normal)).length() * 100;
       }
       const surface = runner.groundHeight;
-      const player = runner.isPlayer
-        ? isolStride(speed, runner.style, runner.strideLoad)
-        : undefined;
+      const player = current.flyingStraight
+        ? straightStride
+        : runner.isPlayer
+          ? isolStride(speed, runner.style, runner.strideLoad)
+          : undefined;
       const gait = player ?? computeBlendedStrideMeta(speed, runner.style);
       const stance = step?.stance ?? player?.stance ?? Math.min(0.16, 0.84 / gait.strideLen);
       return {
