@@ -1,4 +1,6 @@
 import './garage.css';
+import source from 'virtual:stride-source';
+import { version } from '../../package.json';
 import { courseDetails } from './garage-details';
 import { asShoeId, asSkillId } from '@shared/branded';
 import { AUDIO_CHANNELS, type AudioChannel, type AudioLevels } from '@shared/index';
@@ -26,6 +28,7 @@ const formatTuningError = (error: TuningError): string => {
 };
 
 export interface GarageCallbacks {
+  readonly isolEdition: string | null;
   readonly campaign: () => CampaignStatus;
   readonly onSelectRound: (round: 1 | 2) => void;
   readonly onStartRace: (loadout: TuningLoadout) => void;
@@ -46,6 +49,7 @@ export interface GarageOverlayHandle {
   readonly element: HTMLElement;
   setOpen(open: boolean): void;
   syncMute(muted: boolean): void;
+  syncBuildLabel(): void;
   updateTrack(track: CompiledTrack, bestTimeSec: number | null, loadout: TuningLoadout): void;
   dispose(): void;
 }
@@ -156,6 +160,12 @@ export const createGarageOverlay = (
     return lastValidStats ? courseDetails(track, lastValidStats, prevStats) : '';
   };
 
+  const syncBuildLabel = () => {
+    const model = callbacks.isolEdition ? '한이솔 ' + callbacks.isolEdition : '01 미사용';
+    root.querySelector('.garage-build strong')!.textContent = 'v' + version + ' · ' + model;
+    root.querySelector('.garage-build span')!.textContent = source;
+  };
+
   const render = () => {
     const previousFocus = document.activeElement;
     const focusIndex = Array.from(root.querySelectorAll('input,button')).findIndex(
@@ -174,6 +184,7 @@ export const createGarageOverlay = (
     root.innerHTML = `
       <section class="garage-hero" aria-label="선수 미리보기">
         <div class="stride-wordmark"><i></i>STRIDE</div>
+        <div class="garage-build"><strong></strong><span></span></div>
         <div class="runner-id">
           <div><strong>한이솔</strong><b>01</b></div>
           <span>${STYLE_CATALOG[loadout.style].nameKo} · ${shoe?.nameKo ?? '러닝화 선택'}</span>
@@ -214,6 +225,7 @@ export const createGarageOverlay = (
           <button type="button" class="launch" data-act="start" ${currentError ? 'disabled' : ''}>레이스 출발 <kbd>Enter</kbd><span aria-hidden="true">➜</span></button>
         </footer>
       </div>`;
+    syncBuildLabel();
     root.querySelector('h1')!.textContent = track.nameKo;
     const description = root.querySelector('[data-course-description]');
     if (description) description.textContent = track.descriptionKo;
@@ -352,6 +364,7 @@ export const createGarageOverlay = (
   render();
   return {
     element: root,
+    syncBuildLabel,
     setOpen(open) {
       root.classList.toggle('hidden', !open);
     },
