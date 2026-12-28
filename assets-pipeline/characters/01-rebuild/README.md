@@ -13,7 +13,7 @@
 
 | 단계 | 제작 원본 | 컬렉션 | 접합과 용도 |
 |---|---|---|---|
-| S60 | [head.blend](head.blend) | 60A \| Head | `Orbit.L/R`과 `Labial`의 Rim·Fill 및 주변 루프. Fill은 다음 파츠를 붙이기 전의 닫힌 바탕이다. |
+| S60 | [head.blend](head.blend) | 60A \| Head | `Orbit.L/R`의 눈 자리와 `Labial.Rim` 개구부. S62부터 62B–F와 한 벌로 쓴다. |
 | S60 | [ears.blend](ears.blend) | 60B \| Ears | 양쪽 귓바퀴, 속주름과 외곽선을 분리했다. 머리 중심에 대해 좌우 한 쌍으로 유지한다. |
 | S60 | [neck.blend](neck.blend) | 60C \| Neck | 턱 아래 상단이 두상 안으로 이어진다. `Clavicle seam` 48점을 S64 몸통 접합에 사용한다. |
 | S61 | [sclera.blend](sclera.blend) | 61A \| Sclera | 흰자와 윗눈꺼풀 아래의 회보라색 그늘. 좌우마다 윗변과 아랫변을 구별했다. |
@@ -24,7 +24,19 @@
 | S61 | [eyeliner.blend](eyeliner.blend) | 61F \| Eyeliner | 위쪽 아이라인과 눈 앞머리의 갈라진 획. |
 | S61 | [lashes.blend](lashes.blend) | 61G \| Lashes | 윗속눈썹 네 다발과 짧은 아랫속눈썹. |
 | S61 | [brows.blend](brows.blend) | 61H \| Brows | 가장 두꺼운 부분이 안쪽에 있고 양끝으로 가늘어지는 눈썹. |
+| S62 | [nose.blend](nose.blend) | 62A \| Nose | 미간 아래의 작은 반사와 코끝 표시. 옆모습의 돌출은 60A에 있다. |
+| S62 | [lips.blend](lips.blend) | 62B \| Lips | 입 둘레의 얇은 선과 아랫입술의 빛. 60A의 열린 웃음에 맞췄다. |
+| S62 | [corners.blend](corners.blend) | 62C \| Mouth corners | 웃을 때 양옆으로 살짝 올라가는 짧은 선. |
+| S62 | [cavity.blend](cavity.blend) | 62D \| Oral cavity | 입술 경계에서 안으로 말리는 벽과 후면 윤곽. |
+| S62 | [teeth.blend](teeth.blend) | 62E \| Teeth | 윗니가 연속된 얇은 호. 윙크의 넓은 치열 형상은 62I에 있다. |
+| S62 | [tongue.blend](tongue.blend) | 62F \| Tongue | 구강에 맞물리는 윗면과 혀끝의 가는 외곽. |
+| S62 | [cheeks.blend](cheeks.blend) | 62G \| Cheeks | 좌우 볼의 짧은 획과 작은 빛. 홍조 바탕은 60A에 있다. |
+| S62 | [sweat.blend](sweat.blend) | 62H \| Effort bead | 지친 숨에서만 왼쪽 볼에 맺히는 땀방울과 반사광. |
+| S62 | [expressions.blend](expressions.blend) | 62I \| 표정별 9개 컬렉션 | 각 표정의 두상·목·안면 전체. 62J에는 보통→열린 웃음, 열린 웃음→윙크, 보통→지친 숨의 중간 형태가 있다. |
 
 ## 단계별 접합 메모
 
+
 - S61에서 S60의 `head.blend`를 안와와 관자·이마 접합에 맞춰 갱신했다. 60A는 현재 파일 한 개만 가져온다. S60 당시 해시는 `936b0b1`에 대응한다. 61A–H는 좌우를 선수 본인 기준의 L/R로 구분한다. 눈과 함께 움직이는 재질·가느다란 획도 접합 시 포함한다.
+- S62의 60A는 62B–F와 입구를 공유하며 S61 당시 파일은 `434803d`에 남는다. 열린 웃음은 60A–C, 61A–H, 62A–G를 원점에 겹쳐 쓴다.
+- 다른 표정은 `expressions.blend`에서 이름에 맞는 컬렉션 **하나**를 선택한다. 이때 60–62의 낱개 파일을 추가하지 않는다. `Object.location`은 도판 배치용이므로 0으로 바꾼다. `PartID`를 맞춰 같은 순번의 메시 로컬 점을 대응시킨다. `Expression`과 `Plate`는 표정과 파츠 식별자다. S62의 표정 조형에는 본·셰이프 키·Action이 없다.
