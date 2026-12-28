@@ -1,3 +1,4 @@
+import { isolStride } from '@sim/isol-stride';
 import type { RunnerSnapshot, WorldSnapshot } from '@shared/index';
 import { computeBlendedStrideMeta, SIM_DT } from '@sim/index';
 
@@ -39,7 +40,13 @@ function entryFor(runner: RunnerSnapshot, race: WorldSnapshot): CoastPath {
   const phase =
     runner.finishEntry?.stridePhase ??
     runner.stridePhase +
-      2 * Math.PI * approach * computeBlendedStrideMeta(pace, runner.style).cyclesPerSec;
+      2 *
+        Math.PI *
+        approach *
+        (runner.isPlayer
+          ? isolStride(pace, runner.style, runner.strideLoad)
+          : computeBlendedStrideMeta(pace, runner.style)
+        ).cyclesPerSec;
   const earliest = runner.finishTick === null ? -left : 0;
   return { runner, at, pace, phase, earliest, offset: 0, start: 0, span: 1 };
 }

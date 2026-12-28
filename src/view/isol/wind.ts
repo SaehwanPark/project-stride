@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AthleteFrame } from '../athlete-cue';
 import type { Performance } from './performance';
+import type { Transfer } from './transfer';
 
 const { clamp, lerp } = THREE.MathUtils;
 
@@ -52,7 +53,7 @@ function response() {
   let speed = 0;
   let lateral = 0;
   let bank = 0;
-  return (frame: AthleteFrame, pose: Performance) => {
+  return (frame: AthleteFrame, pose: Performance, weight: Transfer) => {
     const { time, lean, runner } = frame;
     const dt = previous === undefined ? 0 : time - previous;
     const cut = previous === undefined || dt < 0 || dt > 0.12 || frame.dt <= 0;
@@ -72,8 +73,12 @@ function response() {
     // The run-out key already hangs under gravity. Unload the springs as
     // the runner slows, leaving the tips free to swing past their rest angle.
     const surge = Math.max(pose.release, 0.68 * pose.last);
-    const effort = surge * 0.51 - pose.tuck * 0.28;
-    const up = active * clamp((speed - ambient) * 0.105 + forward * 0.037 + effort, -0.7, 1);
+    const shelter = runner.strideLoad?.shelter ?? 0;
+    const effort = surge * 0.34 - shelter * 0.46 + 0.36 * weight.push - 0.28 * weight.load;
+    // First the hood and knot overrun the body, then the long ends fall
+    // as speed comes down. No stored impulse is replayed on a camera seek.
+    const drift = 0.035 * clamp(forward, -12, 12) - 0.21 * weight.brake;
+    const up = active * clamp((speed - ambient) * 0.067 + drift + effort, -0.7, 1);
     const turn = Math.sin((frame.phase - 0.08) * Math.PI * 2) * surge;
     const across =
       active * clamp(lateral * 0.14 + lean + side * 0.014 + turning * 0.08 + turn * 0.16, -1, 1);
@@ -133,9 +138,9 @@ export function wind(root: THREE.Group, clips: readonly THREE.AnimationClip[]) {
   function rotate(p: WindPoint, x: number, y: number, z: number) {
     p.bone.quaternion.multiply(q.setFromEuler(angle.set(x * p.gain, y * p.gain, z * p.gain)));
   }
-  return (frame: AthleteFrame, pose: Performance) => {
+  return (frame: AthleteFrame, pose: Performance, weight: Transfer) => {
     const t = frame.time;
-    const { pulse, root, end, loop, tail, cloth } = sample(frame, pose);
+    const { pulse, root, end, loop, tail, cloth } = sample(frame, pose, weight);
     for (const p of hair) {
       const lag = p.gain * (0.81 + 0.18 * p.side);
       const lift = lerp(root.lift, end.lift, lag);

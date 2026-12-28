@@ -9,7 +9,8 @@ import { contacts } from './contact';
 import { face } from './face';
 import { paint } from './paint';
 import { performance } from './performance';
-import { edition, panel } from './slot';
+import { edition, joint, panel } from './slot';
+import { transfer } from './transfer';
 import { wind } from './wind';
 
 // Every copy owns its skeleton, interpolation cursors, shoes and hair.
@@ -35,11 +36,26 @@ export function dressIsol(
   for (const pair of shoes.values()) pair.visible = false;
   const sample = performance(root, animations);
   const contact = contacts(root, shoes);
+  const balance = transfer(root);
   const expression = face(root);
   const flow = wind(root, animations);
   // Crown above the head pivot in the new bind, excluding the loose ends.
   const probe = createProbe(root, shoes, 0.3073);
+  const pelvis = joint(root, 'Pelvis');
   const portrait = panel(root, 'Portrait');
+  let motion:
+    | {
+        hipBeforeContactM: number;
+        stepTick?: number;
+        stepSide?: string;
+        support: number;
+        shelter: number;
+        fatigue: number;
+        brake: number;
+        extension: number;
+        load: number;
+      }
+    | undefined;
   const gaze = panel(root, 'Gaze');
   const activeKeys = (mesh: THREE.SkinnedMesh) => {
     const weights = mesh.morphTargetInfluences;
@@ -61,6 +77,7 @@ export function dressIsol(
         ...air,
         fieldModel: {
           edition,
+          motion,
           shoe: worn?.name,
           face: activeKeys(portrait),
           eyes: activeKeys(gaze),
@@ -76,9 +93,22 @@ export function dressIsol(
         worn.visible = true;
       }
       const pose = sample(frame);
+      const weight = balance(frame, pose);
+      const step = frame.runner.lastContact;
+      motion = {
+        hipBeforeContactM: pelvis.position.y,
+        stepTick: step?.tick,
+        stepSide: step?.foot,
+        support: step?.stance ?? pose.support,
+        shelter: frame.runner.strideLoad?.shelter ?? 0,
+        fatigue: pose.tired,
+        brake: weight.brake,
+        extension: weight.push,
+        load: weight.load,
+      };
       contact(frame, pose.gait);
       expression(frame, pose);
-      air = flow(frame, pose);
+      air = flow(frame, pose, weight);
       // Footmarks, shadows and the camera read the deformed sole before draw.
       root.updateMatrixWorld(true);
       probe.update(frame, pose.fade);

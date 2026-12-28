@@ -139,7 +139,9 @@ export const createProbe = (
         supportErrorCm = separation(onDeck(anchor, step.contact, runner));
       }
       const surface = runner.groundHeight;
-      const player = runner.isPlayer ? isolStride(speed, runner.style) : undefined;
+      const player = runner.isPlayer
+        ? isolStride(speed, runner.style, runner.strideLoad)
+        : undefined;
       const gait = player ?? computeBlendedStrideMeta(speed, runner.style);
       const stance = player?.stance ?? Math.min(0.16, 0.84 / gait.strideLen);
       return {

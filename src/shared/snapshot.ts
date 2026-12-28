@@ -36,6 +36,16 @@ export interface TreadGoal {
 /** A full gauge can still be blocked by recovery or require a new press. */
 export type ZoneStatus = 'charging' | 'blocked' | 'repress' | 'ready' | 'active';
 
+/** Continuous response to the previous and present loads. These values
+ * never modify the aerodynamic, stamina or propulsion state machines. */
+export interface StrideLoad {
+  readonly shelter: Ratio01;
+  readonly accelerate: Ratio01;
+  readonly brake: Ratio01;
+  readonly spurt: Ratio01;
+  readonly fatigue: Ratio01;
+}
+
 export interface RunnerSnapshot {
   readonly shoeId: ShoeId;
   readonly style: TuningLoadout['style'];
@@ -77,6 +87,7 @@ export interface RunnerSnapshot {
   /** Continuous breath count. The whole part marks a new exhale. */
   readonly breathCount: number;
   readonly recovery: Ratio01;
+  readonly strideLoad?: StrideLoad;
   readonly cornerExitBoostTicks: number;
   readonly cornerExitStep: number | null;
   readonly lastContact?: Extract<DomainEvent, { tag: 'footstep' }>;

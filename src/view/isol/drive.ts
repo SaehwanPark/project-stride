@@ -22,10 +22,21 @@ export function readDrive(r: RunnerSnapshot, time: number): Drive | null {
     const { remainingTicks } = locomotion;
     const age = ZONE_TICKS - remainingTicks;
     const hold = 1 - 0.48 * smoothstep(age, 32, 69);
-    const lift = Math.min(1, 0.64 * beat.drive + beat.release);
+    // The original pulse was drawn for a much shorter contact. Keep
+    // compression until the loaded knee starts to extend, then transfer
+    // pressure through toe-off before sustaining the effort in flight.
+    const step = r.lastContact;
+    const pushing = step?.pushOff === 'zone';
+    const phase = pushing
+      ? Math.max(
+          0,
+          r.stridePhase / (2 * Math.PI) - step.cycle - (step.foot === 'right' ? 0.5 : 0),
+        ) / step.stance
+      : 0;
+    const lift = pushing ? smoothstep(phase, 0.35, 1.13) : beat.release;
     return {
       kind: 'zone',
-      compression: beat.compression,
+      compression: pushing ? 1 - smoothstep(phase, 0.32, 0.96) : beat.compression,
       extension: lift * hold * smoothstep(remainingTicks, 0, 19),
       release: lift,
       remainingTicks,

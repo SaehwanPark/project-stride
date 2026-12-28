@@ -4,6 +4,7 @@ import { BONK_TICKS, SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared
 import type { PassingLine } from './passing-line';
 import { footPath } from './passing-path';
 import { placement, planTread } from './foot-placement';
+import { strideLoad } from './stride-load';
 import { isolStride, push } from '../isol-stride';
 import { stepDraft } from './drafting';
 import { zoneStatus } from './zone';
@@ -102,7 +103,7 @@ export const stepRunner = (
     const nextSpeed = Math.max(3.2, (runner.speed as number) - 7.5 * SIM_DT);
     const sample = sampleTrackAt(track, runner.branchId, runner.s);
     const strideMeta = runner.isPlayer
-      ? isolStride(nextSpeed, runner.stats.style.tag)
+      ? isolStride(nextSpeed, runner.stats.style.tag, runner.strideLoad)
       : computeBlendedStrideMeta(nextSpeed, runner.stats.style.tag);
     return {
       runner: {
@@ -459,7 +460,8 @@ export const stepRunner = (
 
   // Derive footfalls from the completed physics tick. Never feed the
   // presentation distance back into race s, gap, steering or finish ticks.
-  const gait = runner.isPlayer ? isolStride(speed, runner.stats.style.tag) : undefined;
+  const load = runner.isPlayer ? strideLoad(runner, speed, aero, locomotion) : undefined;
+  const gait = load ? isolStride(speed, runner.stats.style.tag, load) : undefined;
   const strideMeta = gait ?? computeBlendedStrideMeta(speed, runner.stats.style.tag);
   const launch = tick === 1 && speed > 0;
   const rising = gait && runner.stridePhase < Math.PI &&
@@ -575,6 +577,7 @@ export const stepRunner = (
       stridePhase: asRadians(stridePhase),
       breathCount: runner.breathCount + breathRate * SIM_DT,
       recovery,
+      strideLoad: load,
       activeSkillTicks: asTick(activeSkillTicks),
       activeSkillSpeedBonus,
       activeSkillStaminaSave,

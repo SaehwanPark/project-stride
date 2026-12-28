@@ -1,4 +1,4 @@
-import { asMeters, asMps, type WorldSnapshot } from '@shared/index';
+import { asMeters, asMps, clampRatio01, type StrideLoad, type WorldSnapshot } from '@shared/index';
 import { SIM_DT, type SimState } from '@sim/index';
 
 const lerpNum = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -35,13 +35,26 @@ export function betweenFrames(
         cr.worldPos.z - pr.worldPos.z,
       );
       if (jumpDist > 6.0) return cr;
+      const load = (key: keyof StrideLoad) =>
+        clampRatio01(lerpNum(pr.strideLoad?.[key] ?? 0, cr.strideLoad?.[key] ?? 0, alpha));
       return {
         ...cr,
+        strideLoad: cr.strideLoad && {
+          shelter: load('shelter'),
+          accelerate: load('accelerate'),
+          brake: load('brake'),
+          spurt: load('spurt'),
+          fatigue: load('fatigue'),
+        },
         // An interpolated shoe can still be approaching the next tick's
         // strike. Keep the previous event until the corresponding half-cycle.
-        lastContact: cr.isPlayer && cr.lastContact?.pushOff !== 'start' &&
+        lastContact:
+          cr.isPlayer &&
+          cr.lastContact?.pushOff !== 'start' &&
           Math.floor(lerpNum(pr.stridePhase, cr.stridePhase, alpha) / Math.PI) <
-          Math.floor(cr.stridePhase / Math.PI) ? pr.lastContact : cr.lastContact,
+            Math.floor(cr.stridePhase / Math.PI)
+            ? pr.lastContact
+            : cr.lastContact,
         // Keep the stance prediction on the same time sample as the visible ankle.
         // A new lap or a branch transition resets the spline coordinate.
         s:

@@ -1,4 +1,10 @@
-import type { RunnerSnapshot, WorldSnapshot } from '@shared/index';
+import {
+  clampRatio01,
+  type RunnerSnapshot,
+  type StrideLoad,
+  type WorldSnapshot,
+} from '@shared/index';
+import { isolStride } from '@sim/isol-stride';
 import { asMeters, asMps, asRadians } from '@shared/branded';
 import { headingYawFromForward, type CompiledTrack } from '@sim/track-math';
 import { interpolateSampleAtS, trackToWorldPos } from '@sim/track-sampling';
@@ -27,6 +33,34 @@ export type Support = Pick<
   'contact' | 'forward' | 'up' | 'stance' | 'surface' | 'foot'
 >;
 
+// A runner in front of the lens may already be on the service road.
+// Derive the catch and release from that runner's own time past the line.
+// This leaves a planted step across the photo and a few gathering strides
+// before the face and arms settle into the result take.
+function afterLine(path: CoastPath, age: number): StrideLoad | undefined {
+  const old = path.runner.strideLoad;
+  if (!path.runner.isPlayer || age <= 0) return old;
+  const ease = (t: number) => {
+    const x = clampRatio01(t);
+    return x * x * (3 - 2 * x);
+  };
+  const carry = 1 - ease(age / 0.41);
+  const remaining = Math.max(0, path.pace - 3.2) / DECELERATION - age;
+  const brake = ease((age - 0.044) / 0.38) * ease(remaining / 0.56);
+  return {
+    shelter: clampRatio01((old?.shelter ?? 0) * carry),
+    spurt: clampRatio01((old?.spurt ?? 0) * carry),
+    accelerate: clampRatio01((old?.accelerate ?? 0) * (1 - ease(age / 0.23))),
+    brake: clampRatio01(Math.max(brake, (old?.brake ?? 0) * carry)),
+    fatigue: clampRatio01((old?.fatigue ?? 0) * (1 - ease(age / 1.92))),
+  };
+}
+
+const strideAt = (path: CoastPath, t: number) =>
+  path.runner.isPlayer
+    ? isolStride(speedAt(path, t), path.runner.style, afterLine(path, t))
+    : computeBlendedStrideMeta(speedAt(path, t), path.runner.style);
+
 // A post-race step is visual only. It must never emit a gameplay event.
 export const coastStep = (
   track: CompiledTrack,
@@ -42,6 +76,33 @@ export const coastStep = (
   const half = Math.floor(r.stridePhase / Math.PI);
   if (last && half === last.cycle * 2 + (last.foot === 'right' ? 1 : 0)) return last;
   const step = phase % 0.5;
+  if (r.isPlayer) {
+    // Integrate back to the last strike in the same changing clock as
+    // cyclesAt. Never drag an old stamp along with the easing torso.
+    const path = roadPoint.path;
+    const age = r.afterLineSec ?? roadPoint.s / Math.max(path.pace, 0.1);
+    let at = age;
+    for (let i = 0; i < 4; i++) {
+      const h = step / 4;
+      const rate = Math.max(0.1, strideAt(path, at).cyclesPerSec);
+      at -= h / Math.max(0.1, strideAt(path, at - h / (2 * rate)).cyclesPerSec);
+    }
+    const strike = isolStride(speedAt(path, at), r.style, afterLine(path, at));
+    const mark = distanceAt(path, at);
+    const target = roadAt(track, mark + strike.reach);
+    const left = phase < 0.5;
+    return {
+      contact: trackToWorldPos(
+        target,
+        acrossAt(path, mark) + (left ? -strike.width : strike.width),
+      ),
+      up: target.up,
+      forward: target.forward,
+      foot: left ? 'left' : 'right',
+      stance: strike.stance,
+      surface: target.surface,
+    };
+  }
   // Midpoint distance in cycle coordinates, split the step as the
   // stride contracts. Evaluate the departing shoe at the sample's tempo.
   const backward = (meters: number) => {
@@ -83,8 +144,7 @@ const roadAt = (track: CompiledTrack, s: number) => {
 // Integrate cadence over the deceleration. Applying the newest speed to
 // the whole run-out can reverse the trailing shoe during a replay.
 function cyclesAt(path: CoastPath, age: number) {
-  const rate = (t: number) =>
-    computeBlendedStrideMeta(speedAt(path, t), path.runner.style).cyclesPerSec;
+  const rate = (t: number) => strideAt(path, t).cyclesPerSec;
   if (age <= 0) return age * rate(0);
   const cool = Math.min(age, Math.max(0, (path.pace - 3.2) / DECELERATION));
   let total = 0;
@@ -123,6 +183,7 @@ function advance(
     lateralVel: asMps((acrossAt(path, s + speed * SIM_DT) - d) / SIM_DT),
     stridePhase: asRadians(path.phase + 2 * Math.PI * cyclesAt(path, age)),
     runOut: { s, path },
+    strideLoad: afterLine(path, age),
     afterLineSec: s < 0 ? undefined : Math.max(0, age),
     breathCount: r.breathCount + seconds * 1.7,
     lastContact: undefined,

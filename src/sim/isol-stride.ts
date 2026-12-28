@@ -1,3 +1,4 @@
+import type { StrideLoad } from '@shared/snapshot';
 import type { StyleTag } from '@shared/types';
 import { GAIT_STRIDE_TABLE } from './constants';
 
@@ -35,10 +36,15 @@ const ease = (v: number, a: number, b: number) => {
  * of the crossfade. In the runner's frame the tread travels only the
  * distance between poses. Both lengths describe the same time interval.
  */
-export function isolStride(speed: number, style: StyleTag) {
+export function isolStride(speed: number, style: StyleTag, load?: StrideLoad) {
   const v = Math.max(speed, 0);
-  const jog = 1 - ease(v, 5.5, 13.5);
-  const fullSprint = ease(v, 14, 22);
+  const fatigue = ease(load?.fatigue ?? 0, 0.04, 0.96);
+  const braking = ease(load?.brake ?? 0, 0.04, 0.96);
+  // Fatigue shortens recovery and keeps more of each step on the ground.
+  // Leave enough knee travel to receive the following foot during braking.
+  const carry = 1 - 0.72 * fatigue;
+  const jog = 1 - ease(v, 5.5, 13.5) * carry;
+  const fullSprint = ease(v, 14, 22) * carry * (1 - 0.52 * braking);
   const runDrive = 1 - jog - fullSprint;
   const mix = (k: keyof typeof steps.Piston) =>
     jog * steps.Piston[k] + runDrive * steps.Drive[k] + fullSprint * steps.Sprint[k];
@@ -53,8 +59,10 @@ export function isolStride(speed: number, style: StyleTag) {
   const strideLen = cyclesPerSec > 0 ? v / cyclesPerSec : metres;
   const scale = metres / strideLen;
   const stance = mix('support');
-  const lead = mix('lead') + 0.5 * stance * (metres - mix('metres'));
+  const lead = mix('lead') + 0.5 * stance * (metres - mix('metres')) + 0.023 * braking;
   return {
+    fatigue,
+    braking,
     jog,
     runDrive,
     fullSprint,

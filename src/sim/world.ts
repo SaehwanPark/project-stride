@@ -401,6 +401,7 @@ export const buildWorldSnapshot = (
       stridePhase: r.stridePhase,
       breathCount: r.breathCount,
       recovery: r.recovery,
+      strideLoad: r.strideLoad,
       cornerExitBoostTicks: r.cornerExitBoostTicks,
       cornerExitStep: r.cornerExitStep,
       lastContact: r.lastContact,

@@ -16,7 +16,7 @@ function offset(d: number) {
 
 export function groundScale(r: RunnerSnapshot) {
   if (!r.isPlayer) return 1;
-  const k = isolStride(r.speed, r.style).scale;
+  const k = isolStride(r.speed, r.style, r.strideLoad).scale;
   if (r.stridePhase >= Math.PI) return k;
   return 1 + (k - 1) * smoothstep(r.stridePhase / (2 * Math.PI), push.stance, 0.5);
 }
