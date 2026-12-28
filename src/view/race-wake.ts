@@ -67,26 +67,33 @@ export const createWake = (root: THREE.Group) => {
     state: ZoneWake | 'spurt' | 'slingshot' | null,
     phase: number,
     reduce: boolean,
+    secondary = false,
   ) => {
     warm.visible = state === 'spurt' || state === 'slingshot';
     mist.visible = false;
     if (!state) return;
     if (typeof state === 'object') {
-      mist.visible = state.release > 0 && state.remainingTicks > 0;
+      mist.visible = state.release > 0 && state.remainingTicks !== 0;
+      mist.scale.set(secondary ? 0.83 : 1, 1, secondary ? 0.49 : 1);
+      mist.material.opacity = secondary ? 0.62 : 1;
       if (mist.visible) zone.paint(state, phase, reduce);
       return;
     }
     const kick = state === 'spurt';
+    // In 01's chase view keep each passing cue within its own lane.
+    // Long paired arcs otherwise meet above the following runner's head.
+    warm.scale.set(secondary ? 0.64 : 1, secondary ? 0.72 : 1, secondary ? 0.36 : 1);
     const swing = reduce ? 0 : Math.sin(phase * Math.PI * 2 + 0.33);
     for (const [i, m] of streaks.entries()) {
       const line = i >> 1;
-      m.visible = !kick || line === 0;
+      m.visible = line === 0 || (!kick && !secondary);
       if (!m.visible) continue;
       const thrust = i % 2 ? swing : -swing;
       const length = kick ? 0.426 + 0.086 * thrust : 0.59 + 0.093 * thrust;
       m.scale.set(0.89, kick ? 0.88 : 0.78, length * (reduce ? 0.66 : 1));
       m.material.color.setHex(kick ? 0xff7131 : line === 1 ? 0xffeda1 : 0xffbf37);
-      m.material.opacity = (0.74 + 0.22 * thrust) * (reduce ? 0.53 : 1);
+      const light = secondary ? 0.38 + 0.23 * thrust : 0.74 + 0.22 * thrust;
+      m.material.opacity = light * (reduce ? 0.53 : 1);
     }
   };
   const dispose = () => {
