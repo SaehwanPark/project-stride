@@ -78,6 +78,7 @@ class Packet:
       self.push('bufferViews', view)
       layout.append(stride)
     meta = json.dumps([self.document, layout], allow_nan=False, separators=(',', ':')).encode()
+    meta += b' ' * (-len(meta) % 4)
     message = b''.join([struct.pack('<I', len(meta)), meta, *self.blocks.values()])
     encoder = Path(__file__).with_name('encode.mjs')
     return subprocess.run(['node', str(encoder)], input=message,
