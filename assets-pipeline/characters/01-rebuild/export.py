@@ -28,7 +28,7 @@ def main(path):
   bpy.ops.wm.open_mainfile(filepath=str(ROOT / spec['source']), load_ui=False)
   scene = bpy.context.scene
   packet = Packet({
-    'slot': '01', 'revision': '01.69.1', 'source': spec['sha256'],
+    'slot': '01', 'revision': spec['revision'], 'source': spec['sha256'],
     'restShoe': spec['restShoe'], 'gait': spec['gait'], 'clips': spec['clips'],
     'axes': {'forward': '+Z', 'up': '+Y', 'left': '+X', 'metres': 1},
   })

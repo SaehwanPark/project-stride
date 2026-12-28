@@ -51,7 +51,7 @@ export const woodcut = (ink: Paint, dusk: boolean) => {
         contour.push([pt[0] + face.x * width, pt[1] + face.y * width, pt[2] + face.z * width]);
         const gleam = THREE.MathUtils.smoothstep(face.dot(sun), 0.481, 0.843);
         const dapple = 0.47 * Math.sin(pt[1] * 1.44 + stamp) + 0.21 * Math.sin(a * 5 + pt[1] * 2.7);
-        shades.push(0.809 + 0.132 * fold + dapple * 0.461 + gleam * 1.18);
+        shades.push(0.94 + 0.092 * fold + dapple * 0.29 + gleam * 0.88);
       }
       prev = ink.band(contour, (i) => color.copy(bark).multiplyScalar(shades[i]!), prev);
     }
@@ -74,13 +74,13 @@ float splitBark(vec2 p){
 }
 vec3 lenticels(vec3 c,vec3 p){
   vec2 plan=p.xz*2.7;
-  float layer=p.y*4.3+.43*sin(p.x+p.z);
+  float layer=p.y*2.85+.75*sin(p.x+p.z)+splitBark(plan*.71);
   float ridge=splitBark(plan+layer*.181);
   float ochre=splitBark(vec2(plan.x+plan.y*.546,layer*2.34)+ridge*.35);
   float light=smoothstep(.718,.941,ochre);
   float dipped=smoothstep(.61,.88,ridge);
   float shade=smoothstep(.117,.45,ochre);
-  return c*(.91+ridge*.225+.68*light-.493*dipped-.35*(1.-shade))+vec3(.023,.011,.003)*light;
+  return c*(.97+ridge*.13+.24*light-.17*dipped-.12*(1.-shade))+vec3(.009,.005,.002)*light;
 }
 `;
 export const cherryBark = () => {
