@@ -1,0 +1,184 @@
+{
+  "fps": 30,
+  "size": 648,
+  "total": 330,
+  "cuts": [
+    {
+      "action": "Ready",
+      "at": 0,
+      "count": 41,
+      "source": 1.37,
+      "azimuth": 9,
+      "tilt": 1,
+      "aim": [
+        0,
+        22,
+        202
+      ],
+      "extent": 555,
+      "stills": [
+        25
+      ]
+    },
+    {
+      "action": "Start",
+      "at": 41,
+      "count": 51,
+      "source": 4.8,
+      "azimuth": 64,
+      "tilt": 4,
+      "aim": [
+        0,
+        42,
+        377
+      ],
+      "extent": 960,
+      "stills": [
+        10,
+        22,
+        39
+      ]
+    },
+    {
+      "action": "Piston",
+      "at": 92,
+      "count": 19,
+      "source": 0.5633333333333334,
+      "azimuth": 64,
+      "tilt": 4,
+      "aim": [
+        0,
+        42,
+        377
+      ],
+      "extent": 960,
+      "stills": [
+        6
+      ]
+    },
+    {
+      "action": "Drive",
+      "at": 111,
+      "count": 24,
+      "source": 0.0,
+      "azimuth": 35,
+      "tilt": 3,
+      "aim": [
+        0,
+        32,
+        380
+      ],
+      "extent": 934,
+      "stills": [
+        4,
+        9
+      ]
+    },
+    {
+      "action": "PassR",
+      "at": 135,
+      "count": 13,
+      "source": 0.005,
+      "azimuth": 39,
+      "tilt": 1,
+      "aim": [
+        0,
+        39,
+        369
+      ],
+      "extent": 972,
+      "stills": [
+        4
+      ]
+    },
+    {
+      "action": "Sprint",
+      "at": 148,
+      "count": 29,
+      "source": 0.0,
+      "azimuth": 77,
+      "tilt": 5,
+      "aim": [
+        0,
+        33,
+        378
+      ],
+      "extent": 984,
+      "stills": [
+        2,
+        8,
+        13
+      ]
+    },
+    {
+      "action": "Sprint",
+      "at": 177,
+      "count": 26,
+      "source": 0.031,
+      "azimuth": 176,
+      "tilt": 11,
+      "aim": [
+        0,
+        23,
+        347
+      ],
+      "extent": 962,
+      "stills": [
+        2,
+        7
+      ]
+    },
+    {
+      "action": "CornerL",
+      "at": 203,
+      "count": 19,
+      "source": 0.0,
+      "azimuth": 162,
+      "tilt": 9,
+      "aim": [
+        44,
+        44,
+        366
+      ],
+      "extent": 944,
+      "stills": [
+        7
+      ]
+    },
+    {
+      "action": "Coast",
+      "at": 222,
+      "count": 39,
+      "source": 0.32,
+      "azimuth": -37,
+      "tilt": 5,
+      "aim": [
+        0,
+        52,
+        373
+      ],
+      "extent": 964,
+      "stills": [
+        29
+      ]
+    },
+    {
+      "action": "Cheer",
+      "at": 261,
+      "count": 69,
+      "source": 0.63,
+      "azimuth": 19,
+      "tilt": 4,
+      "aim": [
+        0,
+        54,
+        344
+      ],
+      "extent": 980,
+      "stills": [
+        29,
+        57
+      ]
+    }
+  ]
+}
