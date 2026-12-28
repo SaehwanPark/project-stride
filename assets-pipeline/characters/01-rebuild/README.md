@@ -68,14 +68,42 @@
 | S64 | [knees.blend](knees.blend) | 64M \| Knees | 안쪽으로 기운 면과 짧은 빛, 뒤쪽 접힘. |
 | S64 | [shins.blend](shins.blend) | 64N \| Lower legs | 정강이와 종아리의 다른 기울기, 양쪽 복사뼈. |
 | S64 | [feet.blend](feet.blend) | 64O \| Training feet | 뒤꿈치·안쪽 아치·앞꿈치와 발끝을 감싼 바탕. |
+| S65 | [stand-collar.blend](stand-collar.blend) | 65A \| Split collar | 앞 트임과 목덜미 곡선. |
+| S65 | [jersey.blend](jersey.blend) | 65B \| Race jersey | 칼라에서 짧은 허리선까지는 이너다. |
+| S65 | [jersey-insets.blend](jersey-insets.blend) | 65C \| Jersey inserts | 두 옆판의 남색 천. |
+| S65 | [sun-stripes.blend](sun-stripes.blend) | 65D \| Sun stripes | 몸통을 따라 떨어지는 두 금색 띠. |
+| S65 | [race-bib.blend](race-bib.blend) | 65E \| Number bib | 흰 V형 가슴판. |
+| S65 | [race-number.blend](race-number.blend) | 65F \| Race number | 0과 1 각각의 외곽과 안쪽 구멍. |
+| S65 | [bib-wings.blend](bib-wings.blend) | 65G \| Chest wings | 가슴판의 좌우 깃을 따라 이어지는 굴곡. |
+| S65 | [neck-loops.blend](neck-loops.blend) | 65H \| Neck loops | 목 앞쪽 두 고리. |
+| S65 | [neck-knot.blend](neck-knot.blend) | 65I \| Neck knot | 중앙의 감긴 매듭과 고정 탭. |
+| S65 | [neck-ends.blend](neck-ends.blend) | 65J \| Neck ends | 두 갈래와 가는 끝단. |
+| S65 | [jersey-seams.blend](jersey-seams.blend) | 65K \| Jersey seams | 라글란과 밑단의 봉제선. |
+| S65 | [sleeves.blend](sleeves.blend) | 65L \| Puff sleeves | 이너의 진동둘레와 닿는 반소매. |
+| S65 | [sleeve-bands.blend](sleeve-bands.blend) | 65M \| Sleeve bands | 소매를 조이는 남색 단. |
+| S65 | [sleeve-wing.blend](sleeve-wing.blend) | 65N \| Right sleeve wing | 본인 오른팔만 감싸는 흰 자수. |
+| S65 | [race-vest.blend](race-vest.blend) | 65O \| Open flight vest | 후드를 받치는 열린 민소매 겉감. |
+| S65 | [vest-lining.blend](vest-lining.blend) | 65P \| Sateen inner facing | 앞은 회색, 등은 푸른 안감. |
+| S65 | [vest-yoke.blend](vest-yoke.blend) | 65Q \| Ivory shoulder yoke | 흰 어깨 요크와 등 위쪽. |
+| S65 | [vest-binding.blend](vest-binding.blend) | 65R \| Crescent piping | 요크 아래를 따라 휜 두 금색 띠. |
+| S65 | [vest-hem.blend](vest-hem.blend) | 65S \| Ribbed jacket hem | 뒤에서 높아지는 짧은 골지 밑단. |
+| S65 | [vest-pockets.blend](vest-pockets.blend) | 65T \| Slash pocket welts | 옆구리의 어두운 틈과 노란 입술단. |
+| S65 | [zip-tape.blend](zip-tape.blend) | 65U \| Open zip tape | 양쪽 앞단을 감싸는 테이프. |
+| S65 | [zip-teeth.blend](zip-teeth.blend) | 65V \| Silver open teeth | 양쪽 은색 이. |
+| S65 | [zip-tabs.blend](zip-tabs.blend) | 65W \| Sliders and gold pulls | 두 슬라이더와 고리, 구멍이 있는 손잡이. |
+| S65 | [vest-seams.blend](vest-seams.blend) | 65X \| Armhole piping and darts | 팔둘레 마감과 등판의 봉제선·접힘. |
+| S65 | [hood.blend](hood.blend) | 65Y \| Dropped sports hood | 어깨 위로 넘어가 등에 모이는 겉감과 밑면. |
+| S65 | [hood-lining.blend](hood-lining.blend) | 65Z \| Saffron hood lining | 접혀 들어간 따뜻한 노랑 안감. |
+| S65 | [hood-seams.blend](hood-seams.blend) | 65AA \| Hood turn and centre seam | 접힌 가장자리와 중앙 봉제선, 길이가 다른 주름. |
+| S65 | [hood-eyelets.blend](hood-eyelets.blend) | 65AB \| Brass eyelets | 끈이 나오는 양쪽 고리. |
+| S65 | [hood-cords.blend](hood-cords.blend) | 65AC \| Twin drawcords | 양쪽 어깨에서 내려오는 흰 조임끈. |
+| S65 | [hood-slides.blend](hood-slides.blend) | 65AD \| Nickel cord slides | 은색 고정쇠와 좁은 금색 단. |
 
 ## 단계별 접합 메모
-
-
-
 
 - S61에서 S60의 `head.blend`를 안와와 관자·이마 접합에 맞춰 갱신했다. 60A는 현재 파일 한 개만 가져온다. S60 당시 해시는 `936b0b1`에 대응한다. 61A–H는 좌우를 선수 본인 기준의 L/R로 구분한다. 눈과 함께 움직이는 재질·가느다란 획도 접합 시 포함한다.
 - S62의 60A는 62B–F와 입구를 공유하며 S61 당시 파일은 `434803d`에 남는다. 열린 웃음은 60A–C, 61A–H, 62A–G를 원점에 겹쳐 쓴다.
 - 다른 표정은 `expressions.blend`에서 이름에 맞는 컬렉션 **하나**를 선택한다. 이때 60–62의 낱개 파일을 추가하지 않는다. `Object.location`은 도판 배치용이므로 0으로 바꾼다. `PartID`를 맞춰 같은 순번의 메시 로컬 점을 대응시킨다. `Expression`과 `Plate`는 표정과 파츠 식별자다. S62의 표정 조형에는 본·셰이프 키·Action이 없다.
 - S63은 63A–T를 한 벌로 쓴다. 각 다발의 `Lock ID`에 맞춰 빛과 가는 획을 함께 움직여야 한다. `Root`부터 `Fine tip`까지의 단면은 위치 표식이다. 머리핀과 리본의 고리·꼬리는 별도 원본으로 유지한다. 실제 본과 가중치, 바람 반응은 S68에서 만든다.
 - S64의 좌표는 마스터의 가로·세로 1단위에 2.16mm를 적용한다. 정면 x=330, 측면 x=956을 좌우와 깊이의 원점으로 두고 신발 밑창이 닿을 y=775가 Z=0이다. 60C의 `Clavicle seam`에 64A, `Armhole.L/R`에 64D, `Wrist seam`에 64F를 잇는다. 64C의 `Thigh.L/R`부터 64O까지 각각 32점이다. 안쪽 바탕은 불투명 운동복이다. 최종 의상과 신발은 S65·66의 별도 파일로 붙인다.
+- S65는 65A–N을 이너 한 벌로, 65O–AD를 겉옷으로 착용한다. 65Y–Z의 테두리와 65U 윗단의 겹침은 고정 부위다. 머리끝이 어깨를 뚫던 63G·H의 이전 조합을 [착장 후 교정](../../../docs/review/S65.md)했다. 63G는 9차, 63H는 25차를 사용한다.
