@@ -20,7 +20,7 @@ from push import BACK, PUSH, FIRST, push
 from space import RIG, bind, blend, turn
 
 RATE = 60
-EDITION = '01.88.1'
+EDITION = '01.89.1'
 SCENE = bpy.context.scene
 SIGNAL = 5.2
 
@@ -134,6 +134,7 @@ def cycle(name, gait, book):
   knots = [t for t, _ in events] + [u * gait.support for u, *_ in roll if u <= 1]
   if name == 'Straight':
     knots += [.70 * gait.support, .83 * gait.support]
+    knots += [.5 - t for t in (.046, .034, .023, .015, .009, .006)]
   knots += [.5 - .003, .003, gait.support + .003]
   times = np.unique(np.round(np.r_[np.linspace(0., 1., 97),
                                    [u + t for u in (0., .5) for t in knots]], 6))

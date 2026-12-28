@@ -46,7 +46,10 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
     // short run-in/out measured in metres, so a faster step never drags
     // an ankle half a metre beyond its last reachable point.
     const blend = Math.min(t < 0 ? 0.048 : 0.033, 0.16 / gait.bodyStride);
-    const approach = still || start ? 0 : 1 - smoothstep(gap, 0, blend);
+    // Straight already brings the tread to rest. Pulling it to the eventual
+    // footprint before impact would cancel the authored horizontal deceleration.
+    const freeSweep = frame.flyingStraight && t < 0;
+    const approach = still || start || freeSweep ? 0 : 1 - smoothstep(gap, 0, blend);
     const stairs =
       r.treadGoal !== undefined || event?.surface === 'stairs' || r.surface === 'stairs';
 
