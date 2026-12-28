@@ -257,3 +257,19 @@ blender -b --factory-startup --python-exit-code 1 \
 - [surfaces.py](surfaces.py)는 스플릿 노멀, 스킨과 모프를 같은 점 순서로 분리한다. `Brush`와 발광 강도는 선형 `COLOR_0`에 담는다. `uv.y`가 0이면 뒤집힌 윤곽, 0.5이면 표면이며 `uv.x`가 확산광의 비중이다. 고무의 태그는 (0.5, 1)이다.
 - [equipment.py](equipment.py)는 신발마다 좌우 `Foot`와 `Toe`의 굽힘축에 맞춰 한 쌍을 스키닝한다. `Ball`·`Tip`·`Heel` 각각의 안쪽·바깥쪽에 실제 고무 좌표를 둔다. [게임](../../../src/view/isol/runner.ts)에서는 선택한 신발만 보이고 기록용 복제는 본과 표정, 신발을 별도로 갖는다.
 - [packet.py](packet.py)와 [encode.mjs](encode.mjs)가 `EXT_meshopt_compression`을 사용하는 독립 GLB를 쓴다. 일반 뷰어에서 열 때는 디코더가 필요하다. 반전 윤곽과 얼굴의 빛은 [게임 셰이더](../../../src/view/isol/paint.ts)에서 최종 판정한다.
+
+## S83 · 01.83.1 제작 원본
+
+[포즈 시트와 검수](../../../docs/review/S83.md) · [동작표](performance/chart.py) · [전신 구성](performance/sequence.py) · [기립 출발](performance/push.py)
+
+`field.blend`를 바로 내보낼 수 있다. 동작 키를 다시 만들 때에만 Blender 5.3.1에서 아래 절차를 쓴다. 출발 이전, 부착물, 얼굴 제어 등 유지한 채널을 중복 리타이밍하지 않도록 이전 바인드 원본을 읽는다. Blender 저장마다 바이너리 해시는 달라질 수 있다. 새로 저장한 파일과 같은 실행에서 작성한 동작표를 쌍으로 관리한다.
+
+```sh
+source_dir=assets-pipeline/characters/01-rebuild
+scratch=$(mktemp -d)
+git show "835133c:$source_dir/field.blend" > "$scratch/bind.blend"
+blender -b "$scratch/bind.blend" --python-exit-code 1 \
+  --python "$source_dir/performance/bake.py" -- "$scratch"
+```
+
+`$scratch`의 새 두 파일을 검토한 뒤 배포할 때만 원본과 동작표를 교체하고 위 내보내기 절차를 따른다. 한 주기 동안 지면이 지나가는 거리는 모델 좌표의 길이다. 게임 기록용 미터와 속도는 사용하지 않는다.
