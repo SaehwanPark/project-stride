@@ -98,8 +98,107 @@
 | S65 | [hood-eyelets.blend](hood-eyelets.blend) | 65AB \| Brass eyelets | 끈이 나오는 양쪽 고리. |
 | S65 | [hood-cords.blend](hood-cords.blend) | 65AC \| Twin drawcords | 양쪽 어깨에서 내려오는 흰 조임끈. |
 | S65 | [hood-slides.blend](hood-slides.blend) | 65AD \| Nickel cord slides | 은색 고정쇠와 좁은 금색 단. |
+| S66 | [sprinters.blend](sprinters.blend) | 66A \| Opaque running shorts | 도톰한 허리 아래로 하나로 이어진 불투명 쇼츠 |
+| S66 | [sprint-hems.blend](sprint-hems.blend) | 66B \| Short hems | 양쪽 허벅지를 도는 밑단 |
+| S66 | [sprint-flashes.blend](sprint-flashes.blend) | 66C \| Bi-colour side flashes | 허벅지 앞뒤 배색 |
+| S66 | [sprint-band.blend](sprint-band.blend) | 66D \| Power knit band | 이너와 만나는 위 고무단 |
+| S66 | [sprint-seams.blend](sprint-seams.blend) | 66E \| Short seams | 바짓부리와 허리 봉제 |
+| S66 | [wrap-waist.blend](wrap-waist.blend) | 66F \| Wrap waist | 랩을 지지하는 요크 |
+| S66 | [wrap-lining.blend](wrap-lining.blend) | 66G \| Wrap facing | 주름 뒤에 비치는 안감 |
+| S66 | [wrap-insets.blend](wrap-insets.blend) | 66H \| Fold insets | 열리는 주름 사이 호박색 무 |
+| S66 | [wrap-pleats.blend](wrap-pleats.blend) | 66I \| Wrap and box pleats | 높이가 다른 열 폭의 주름 |
+| S66 | [wrap-underlap.blend](wrap-underlap.blend) | 66J \| Crossover underlap | 본인 오른쪽의 겹치는 속자락 |
+| S66 | [wrap-facing.blend](wrap-facing.blend) | 66K \| Ivory facing | 안쪽으로 접은 흰 단 |
+| S66 | [wrap-hem.blend](wrap-hem.blend) | 66L \| Ivory hems | 주름별 겉단 |
+| S66 | [wrap-tape.blend](wrap-tape.blend) | 66M \| Gold soutache | 단 위의 금색 띠 |
+| S66 | [wrap-press.blend](wrap-press.blend) | 66N \| Pressed diagonals | 앞뒤 사선 접힘 |
+| S66 | [belt.blend](belt.blend) | 66O \| White web belt | 허리 둘레의 흰 웨빙 |
+| S66 | [belt-end.blend](belt-end.blend) | 66P \| Belt tongue | 버클 뒤로 접어 넣은 끝 |
+| S66 | [belt-frame.blend](belt-frame.blend) | 66Q \| Silver buckle | 은색 버클 |
+| S66 | [belt-pin.blend](belt-pin.blend) | 66R \| Belt eyes and pin | 버클 핀과 구멍 |
+| S66 | [belt-loops.blend](belt-loops.blend) | 66S \| Folded belt loops | 접어 박은 허리 고리 |
+| S66 | [hip-pouch.blend](hip-pouch.blend) | 66T \| Hip pouch | 오른쪽 엉덩이 파우치 몸판 |
+| S66 | [pouch-mount.blend](pouch-mount.blend) | 66U \| Pouch anchor tabs | 웨빙과 파우치 연결 |
+| S66 | [pouch-pocket.blend](pouch-pocket.blend) | 66V \| Pouch front pocket | 앞판 주머니 |
+| S66 | [pouch-flap.blend](pouch-flap.blend) | 66W \| Arched cover | 말린 덮개 |
+| S66 | [pouch-rim.blend](pouch-rim.blend) | 66X \| Gilt flap rim | 덮개 금테 |
+| S66 | [pouch-latch.blend](pouch-latch.blend) | 66Y \| Pouch latch | 앞 잠금쇠 |
+| S66 | [pouch-gussets.blend](pouch-gussets.blend) | 66Z \| Pouch gussets | 양옆의 두께와 주름 |
+| S66 | [charm-clip.blend](charm-clip.blend) | 66AA \| Gilt charm rail | 왼쪽 고정쇠 |
+| S66 | [charm-chain.blend](charm-chain.blend) | 66AB \| Linked fine chain | 번갈아 끼운 일곱 고리 |
+| S66 | [charm-bail.blend](charm-bail.blend) | 66AC \| Charm bail | 참의 회전 고리 |
+| S66 | [charm-curl.blend](charm-curl.blend) | 66AD \| Wing curl | 하얀 날개 뿌리 |
+| S66 | [charm-primary.blend](charm-primary.blend) | 66AE \| Porcelain primary | 긴 윗깃 |
+| S66 | [charm-middle.blend](charm-middle.blend) | 66AF \| Middle feather | 겹친 가운데 깃 |
+| S66 | [charm-lower.blend](charm-lower.blend) | 66AG \| Winglet | 짧은 덮깃 |
+| S66 | [wrist-bands.blend](wrist-bands.blend) | 66AH \| Terry sweatbands | 양 손목의 흰 땀받이 |
+| S66 | [wrist-binding.blend](wrist-binding.blend) | 66AI \| Looped cotton edges | 두툼한 끝단 |
+| S66 | [wrist-emblem.blend](wrist-emblem.blend) | 66AJ \| Right cuff embroidery | 오른쪽 금사 자수 |
+| S66 | [wrist-quill.blend](wrist-quill.blend) | 66AK \| Right cuff primary | 오른쪽 큰 날개 |
+| S66 | [wrist-plume.blend](wrist-plume.blend) | 66AL \| Right cuff secondary | 중간 날개 |
+| S66 | [wrist-tuft.blend](wrist-tuft.blend) | 66AM \| Right cuff tuft | 짧은 날개 |
+| S66 | [knee-socks.blend](knee-socks.blend) | 66AN \| Knee-high running socks | 64O를 감싸는 양말 |
+| S66 | [sock-ribs.blend](sock-ribs.blend) | 66AO \| Turned double stripes | 두 줄의 흰 골지 |
+| S66 | [sock-flashes.blend](sock-flashes.blend) | 66AP \| Curved cyan and sun stripe | 종아리를 감는 사선 |
+| S66 | [sock-stars.blend](sock-stars.blend) | 66AQ \| Raised running stars | 각각 한 개의 큰 별 |
+| S66 | [sock-glint.blend](sock-glint.blend) | 66AR \| Spark on the inner knit | 왼쪽 안쪽의 작은 금빛 |
+| S66 | [midsole.blend](midsole.blend) | 66AS \| White rolling midsole | 흰 중창 |
+| S66 | [insole.blend](insole.blend) | 66AT \| Arched insole | 발등 아래의 안창 |
+| S66 | [toe-blocks.blend](toe-blocks.blend) | 66AU \| Mint toe sections | 앞코의 민트 조각 |
+| S66 | [ball-lugs.blend](ball-lugs.blend) | 66AV \| Rolling metatarsal pads | 발볼 아래 분리 패드 |
+| S66 | [side-lugs.blend](side-lugs.blend) | 66AW \| Purple outside edge and turquoise return | 바깥 모서리와 안쪽 회귀선 |
+| S66 | [heel-lugs.blend](heel-lugs.blend) | 66AX \| Open heel and arch relief | 뒤축과 아치 고무 |
+| S66 | [heel-bow.blend](heel-bow.blend) | 66AY \| Segmented heel arc | 뒤꿈치 둥근 단 |
+| S66 | [toe-cleft.blend](toe-cleft.blend) | 66AZ \| Rocker cap treads | 굴러 올라간 앞창 |
+| S66 | [shoe-prow.blend](shoe-prow.blend) | 66BA \| Low violet rollover | 발가락 끝 보라색 고무 |
+| S66 | [heel-gel.blend](heel-gel.blend) | 66BB \| Mint heel stabilizer | 뒤꿈치 완충부 |
+| S66 | [ball-gel.blend](ball-gel.blend) | 66BC \| Forefoot flex rail | 앞창 완충부 |
+| S66 | [heel-rail.blend](heel-rail.blend) | 66BD \| Split-level heel rail | 뒤축의 흰 물결 |
+| S66 | [arch-flute.blend](arch-flute.blend) | 66BE \| Carved flex channel | 발허리 중창 홈 |
+| S66 | [shoe-upper.blend](shoe-upper.blend) | 66BF \| Buttercup upper | 노란 갑피 |
+| S66 | [vamp-mesh.blend](vamp-mesh.blend) | 66BG \| Cream knit vamp | 앞코 크림색 편물 |
+| S66 | [toe-shield.blend](toe-shield.blend) | 66BH \| Marigold toe guard | 앞코 덧댐 |
+| S66 | [vamp-dart.blend](vamp-dart.blend) | 66BI \| Bent leather stays | 옆면의 가죽 지지선 |
+| S66 | [shoe-welt.blend](shoe-welt.blend) | 66BJ \| Violet joining welt | 보라색 접합단 |
+| S66 | [shoe-flare.blend](shoe-flare.blend) | 66BK \| Violet lower darts | 아래쪽 보라 번개 |
+| S66 | [shoe-streak.blend](shoe-streak.blend) | 66BL \| Deep blue side cuts | 위쪽 남색 번개 |
+| S66 | [shoe-counter.blend](shoe-counter.blend) | 66BM \| Violet heel cup | 뒤꿈치 지지대 |
+| S66 | [counter-tape.blend](counter-tape.blend) | 66BN \| Counter straps | 뒤축의 사선 테이프 |
+| S66 | [collar-facing.blend](collar-facing.blend) | 66BO \| Ivory collar return | 발목 안쪽의 밝은 안감 |
+| S66 | [shoe-collar.blend](shoe-collar.blend) | 66BP \| Violet ankle roll | 두툼한 보라색 목 |
+| S66 | [shoe-lining.blend](shoe-lining.blend) | 66BQ \| Rolled pearl lining | 안쪽 흰 테 |
+| S66 | [shoe-loop.blend](shoe-loop.blend) | 66BR \| Saffron pull loop | 뒤축 금색 고리 |
+| S66 | [shoe-tongue.blend](shoe-tongue.blend) | 66BS \| Cloud tongue | 끈 밑의 혀 |
+| S66 | [tongue-label.blend](tongue-label.blend) | 66BT \| Saffron tongue tag | 혀 위 금색 탭 |
+| S66 | [eyestays.blend](eyestays.blend) | 66BU \| Six-hole eyestays | 양쪽 여섯 구멍의 덧댐 |
+| S66 | [shoe-facing.blend](shoe-facing.blend) | 66BV \| Lower tongue fold | 혀 아래 접힌 단 |
+| S66 | [eyelets.blend](eyelets.blend) | 66BW \| Rolled honey eyelets | 금색 아일릿 |
+| S66 | [shoe-lacing.blend](shoe-lacing.blend) | 66BX \| Cross lacing | 엇갈린 흰 끈 |
+| S66 | [lace-risers.blend](lace-risers.blend) | 66BY \| Risers to knot | 매듭으로 올라오는 끈 |
+| S66 | [lace-knot.blend](lace-knot.blend) | 66BZ \| White central knot | 중앙 매듭 |
+| S66 | [lace-loops.blend](lace-loops.blend) | 66CA \| Shoe loops | 양옆 고리 |
+| S66 | [lace-ends.blend](lace-ends.blend) | 66CB \| Falling lace ends | 처진 끝 |
+| S66 | [heel-scroll.blend](heel-scroll.blend) | 66CC \| Heel wing curls | 뒤축 흰 깃의 뿌리 |
+| S66 | [heel-primary.blend](heel-primary.blend) | 66CD \| Heel primary | 뒤축 긴 깃 |
+| S66 | [heel-secondary.blend](heel-secondary.blend) | 66CE \| Secondary heel vane | 뒤축 중간 깃 |
+| S66 | [heel-coverts.blend](heel-coverts.blend) | 66CF \| Small wing coverts | 뒤축 덮깃 |
+| S66 | [carbon-road.blend](carbon-road.blend) | 66CG \| Carbon split road pads | 도로용 앞 패드 |
+| S66 | [carbon-heel.blend](carbon-heel.blend) | 66CH \| Carbon heel horseshoe | 말굽형 뒤 패드 |
+| S66 | [carbon-plate.blend](carbon-plate.blend) | 66CI \| Carbon flex plate | 갈라진 카본 판 |
+| S66 | [carbon-sail.blend](carbon-sail.blend) | 66CJ \| Carbon scarlet sail | 붉은 앞전 |
+| S66 | [carbon-brace.blend](carbon-brace.blend) | 66CK \| Carbon blade stays | 사선 보강판 |
+| S66 | [trail-climb.blend](trail-climb.blend) | 66CL \| Trail climbing blocks | 등판용 앞 돌기 |
+| S66 | [trail-brake.blend](trail-brake.blend) | 66CM \| Trail braking blocks | 뒤 제동 돌기 |
+| S66 | [trail-teeth.blend](trail-teeth.blend) | 66CN \| Trail shoulder spurs | 양옆 어깨 돌기 |
+| S66 | [trail-harness.blend](trail-harness.blend) | 66CO \| Trail side harness | 끈 고정 덧댐 |
+| S66 | [trail-cradle.blend](trail-cradle.blend) | 66CP \| Trail ribbed cradle | 뒤꿈치 보호대 |
+| S66 | [hydro-front.blend](hydro-front.blend) | 66CQ \| Hydro forefoot channels | 앞창 배수 홈 |
+| S66 | [hydro-rear.blend](hydro-rear.blend) | 66CR \| Hydro heel channels | 뒤축 배수 홈 |
+| S66 | [hydro-gills.blend](hydro-gills.blend) | 66CS \| Hydro open gills | 측면 통풍구 |
+| S66 | [hydro-guard.blend](hydro-guard.blend) | 66CT \| Hydro spray guard | 물결 보호판 |
 
 ## 단계별 접합 메모
+
 
 - S61에서 S60의 `head.blend`를 안와와 관자·이마 접합에 맞춰 갱신했다. 60A는 현재 파일 한 개만 가져온다. S60 당시 해시는 `936b0b1`에 대응한다. 61A–H는 좌우를 선수 본인 기준의 L/R로 구분한다. 눈과 함께 움직이는 재질·가느다란 획도 접합 시 포함한다.
 - S62의 60A는 62B–F와 입구를 공유하며 S61 당시 파일은 `434803d`에 남는다. 열린 웃음은 60A–C, 61A–H, 62A–G를 원점에 겹쳐 쓴다.
@@ -107,3 +206,5 @@
 - S63은 63A–T를 한 벌로 쓴다. 각 다발의 `Lock ID`에 맞춰 빛과 가는 획을 함께 움직여야 한다. `Root`부터 `Fine tip`까지의 단면은 위치 표식이다. 머리핀과 리본의 고리·꼬리는 별도 원본으로 유지한다. 실제 본과 가중치, 바람 반응은 S68에서 만든다.
 - S64의 좌표는 마스터의 가로·세로 1단위에 2.16mm를 적용한다. 정면 x=330, 측면 x=956을 좌우와 깊이의 원점으로 두고 신발 밑창이 닿을 y=775가 Z=0이다. 60C의 `Clavicle seam`에 64A, `Armhole.L/R`에 64D, `Wrist seam`에 64F를 잇는다. 64C의 `Thigh.L/R`부터 64O까지 각각 32점이다. 안쪽 바탕은 불투명 운동복이다. 최종 의상과 신발은 S65·66의 별도 파일로 붙인다.
 - S65는 65A–N을 이너 한 벌로, 65O–AD를 겉옷으로 착용한다. 65Y–Z의 테두리와 65U 윗단의 겹침은 고정 부위다. 머리끝이 어깨를 뚫던 63G·H의 이전 조합을 [착장 후 교정](../../../docs/review/S65.md)했다. 63G는 9차, 63H는 25차를 사용한다.
+- S66은 66A–AR과 신발 한 켤레를 착용한다. 64O는 덧댐 안쪽에서 발등이 튀던 문제를 고친 4차다. 66AA에 AB의 첫 고리를 끼우고 마지막 고리에 AC와 AD–AG를 단다. 66AJ–AM은 오른쪽, AR은 왼쪽이다.
+- [신발 구성표](footwear.json)의 `shared`와 선택한 `choices[id].modules`에 적힌 파일만 합친다. `tempo_hybrid`면 66AS–CF가 된다. 컬러 변경과 접지 표식은 [검수 기록](../../../docs/review/S66.md)을 따른다.
