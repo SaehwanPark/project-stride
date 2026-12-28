@@ -1,0 +1,504 @@
+{
+  "revision": "01.68",
+  "base": "abec29aba50e7583473e48c0d9309055018f09e6",
+  "source": "field.blend",
+  "sha256": "cc2459ee85048365815e67e878917116fab8216a96fd523a883a59ed0eb7b791",
+  "dependencies": {
+    "assembly.json": "db81e566376b4af82173c17a9389fbbd4dd0dadab9005fa1ad23be34a9fd231d",
+    "anatomy.blend": "fbe9ead8ef967ce6ffe63d3110b0c2905f341ad7d7d3263478ab3c1ea62ff359",
+    "expressions.blend": "72e9095f33376d2e9e31bac0c6cb914be93629770a7e1c03ca41d328118c4834",
+    "footwear.json": "d5eeb626498254f3b5984ba67a52076ee7fd6ad5faea909e7e11ea03886194ff"
+  },
+  "object": "Iseol",
+  "axes": {
+    "metres": 1,
+    "up": "+Z",
+    "left": "+X",
+    "forward": "-Y"
+  },
+  "restShoe": "tempo_hybrid",
+  "rate": 60,
+  "bones": 407,
+  "controls": {
+    "channel": "location.x",
+    "scale": 0.00216,
+    "names": [
+      "SeatL",
+      "SeatR",
+      "LiningL",
+      "LiningR",
+      "DrawSmile",
+      "DrawDelight",
+      "DrawFocus",
+      "DrawSurprise",
+      "DrawUneasy",
+      "DrawOpen",
+      "DrawWink",
+      "DrawBreath",
+      "DrawOpenHalf",
+      "DrawWinkHalf",
+      "DrawBreathHalf",
+      "DrawLidSmile",
+      "DrawLidDelight",
+      "DrawLidFocus",
+      "DrawLidSurprise",
+      "DrawLidUneasy",
+      "DrawLidOpen",
+      "DrawLidWink",
+      "DrawLidBreath",
+      "DrawLidOpenHalf",
+      "DrawLidWinkHalf",
+      "DrawLidBreathHalf",
+      "DrawBlink",
+      "DrawBlinkHalf",
+      "DrawGlanceL",
+      "DrawGlanceR",
+      "DrawHorizon",
+      "DrawDown",
+      "AirLift"
+    ]
+  },
+  "gait": {
+    "Piston": {
+      "metres": 3.2,
+      "hz": 1.5,
+      "support": 0.16,
+      "left": 0,
+      "right": 0.5,
+      "plantForward": 0.366,
+      "plantLateral": 0.11
+    },
+    "Drive": {
+      "metres": 5.6,
+      "hz": 2.25,
+      "support": 0.15,
+      "left": 0,
+      "right": 0.5,
+      "plantForward": 0.53,
+      "plantLateral": 0.11
+    },
+    "Sprint": {
+      "metres": 7.6,
+      "hz": 2.76,
+      "support": 0.11052631578947368,
+      "left": 0,
+      "right": 0.5,
+      "plantForward": 0.53,
+      "plantLateral": 0.11
+    }
+  },
+  "clips": {
+    "Ready": {
+      "seconds": 5.35,
+      "loop": true,
+      "beats": [
+        [
+          0.0,
+          "Rest"
+        ],
+        [
+          1.17,
+          "Gather"
+        ],
+        [
+          2.22,
+          "Wink"
+        ],
+        [
+          2.6,
+          "Wave"
+        ],
+        [
+          3.42,
+          "Drop"
+        ]
+      ]
+    },
+    "Start": {
+      "seconds": 6.5,
+      "loop": false,
+      "beats": [
+        [
+          0.0,
+          "Breathe"
+        ],
+        [
+          2.92,
+          "Set"
+        ],
+        [
+          5.2,
+          "Signal"
+        ],
+        [
+          5.36,
+          "Release R"
+        ],
+        [
+          5.7656854,
+          "Release L"
+        ],
+        [
+          6.2,
+          "Strike R"
+        ]
+      ]
+    },
+    "Piston": {
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "beats": [
+        [
+          0.0,
+          "Strike L"
+        ],
+        [
+          0.0490667,
+          "Load L"
+        ],
+        [
+          0.1066667,
+          "Release L"
+        ],
+        [
+          0.2,
+          "Flight L"
+        ],
+        [
+          0.306,
+          "Sweep L"
+        ],
+        [
+          0.3333333,
+          "Strike R"
+        ],
+        [
+          0.3824,
+          "Load R"
+        ],
+        [
+          0.44,
+          "Release R"
+        ],
+        [
+          0.5333333,
+          "Flight R"
+        ],
+        [
+          0.6393333,
+          "Sweep R"
+        ]
+      ]
+    },
+    "Drive": {
+      "seconds": 0.4444444444444444,
+      "loop": true,
+      "beats": [
+        [
+          0.0,
+          "Strike L"
+        ],
+        [
+          0.0306667,
+          "Load L"
+        ],
+        [
+          0.0666667,
+          "Release L"
+        ],
+        [
+          0.1333333,
+          "Flight L"
+        ],
+        [
+          0.204,
+          "Sweep L"
+        ],
+        [
+          0.2222222,
+          "Strike R"
+        ],
+        [
+          0.2528889,
+          "Load R"
+        ],
+        [
+          0.2888889,
+          "Release R"
+        ],
+        [
+          0.3555556,
+          "Flight R"
+        ],
+        [
+          0.4262222,
+          "Sweep R"
+        ]
+      ]
+    },
+    "Sprint": {
+      "seconds": 0.3623188405797102,
+      "loop": true,
+      "beats": [
+        [
+          0.0,
+          "Strike L"
+        ],
+        [
+          0.0184211,
+          "Load L"
+        ],
+        [
+          0.0400458,
+          "Release L"
+        ],
+        [
+          0.1086957,
+          "Flight L"
+        ],
+        [
+          0.1663043,
+          "Sweep L"
+        ],
+        [
+          0.1811594,
+          "Strike R"
+        ],
+        [
+          0.1995805,
+          "Load R"
+        ],
+        [
+          0.2212052,
+          "Release R"
+        ],
+        [
+          0.2898551,
+          "Flight R"
+        ],
+        [
+          0.3474638,
+          "Sweep R"
+        ]
+      ]
+    },
+    "Coast": {
+      "seconds": 3.85,
+      "loop": false,
+      "beats": [
+        [
+          0.0,
+          "Line"
+        ],
+        [
+          0.63,
+          "Exhale"
+        ],
+        [
+          1.64,
+          "Fall"
+        ],
+        [
+          2.61,
+          "Look"
+        ]
+      ]
+    },
+    "Cheer": {
+      "seconds": 3.85,
+      "loop": false,
+      "beats": [
+        [
+          0.0,
+          "Line"
+        ],
+        [
+          0.62,
+          "Look"
+        ],
+        [
+          1.04,
+          "Gather"
+        ],
+        [
+          1.61,
+          "Lift"
+        ],
+        [
+          2.55,
+          "Salute"
+        ],
+        [
+          3.36,
+          "Settle"
+        ]
+      ]
+    },
+    "Expressions": {
+      "seconds": 7.0,
+      "loop": true,
+      "beats": [
+        [
+          0.0,
+          "Neutral"
+        ],
+        [
+          0.25,
+          "Neutral"
+        ],
+        [
+          0.45,
+          "Smile"
+        ],
+        [
+          0.8,
+          "Smile"
+        ],
+        [
+          1.02,
+          "OpenHalf"
+        ],
+        [
+          1.22,
+          "Open"
+        ],
+        [
+          1.59,
+          "Open"
+        ],
+        [
+          1.72,
+          "WinkHalf"
+        ],
+        [
+          1.86,
+          "Wink"
+        ],
+        [
+          2.24,
+          "Wink"
+        ],
+        [
+          2.409,
+          "WinkHalf"
+        ],
+        [
+          2.55,
+          "Open"
+        ],
+        [
+          2.7,
+          "Delight"
+        ],
+        [
+          3.08,
+          "Delight"
+        ],
+        [
+          3.24,
+          "Open"
+        ],
+        [
+          3.425,
+          "OpenHalf"
+        ],
+        [
+          3.58,
+          "Neutral"
+        ],
+        [
+          3.813,
+          "Focus"
+        ],
+        [
+          4.15,
+          "Focus"
+        ],
+        [
+          4.35,
+          "Surprise"
+        ],
+        [
+          4.71,
+          "Surprise"
+        ],
+        [
+          4.99,
+          "Uneasy"
+        ],
+        [
+          5.374,
+          "Uneasy"
+        ],
+        [
+          5.56,
+          "Neutral"
+        ],
+        [
+          5.743,
+          "BreathHalf"
+        ],
+        [
+          5.917,
+          "Breath"
+        ],
+        [
+          6.312,
+          "Breath"
+        ],
+        [
+          6.54,
+          "BreathHalf"
+        ],
+        [
+          6.81,
+          "Neutral"
+        ],
+        [
+          7.0,
+          "Neutral"
+        ]
+      ]
+    },
+    "CornerL": {
+      "seconds": 0.4444444444444444,
+      "loop": true,
+      "base": "Drive"
+    },
+    "CornerR": {
+      "seconds": 0.4444444444444444,
+      "loop": true,
+      "base": "Drive"
+    },
+    "Tuck": {
+      "seconds": 0.4444444444444444,
+      "loop": true,
+      "base": "Drive"
+    },
+    "Release": {
+      "seconds": 0.3623188405797102,
+      "loop": true,
+      "base": "Sprint"
+    },
+    "Last": {
+      "seconds": 0.3623188405797102,
+      "loop": true,
+      "base": "Sprint"
+    },
+    "Tired": {
+      "seconds": 0.6666666666666666,
+      "loop": true,
+      "base": "Piston"
+    },
+    "PassR": {
+      "seconds": 0.4444444444444444,
+      "loop": true,
+      "base": "Drive"
+    },
+    "PassL": {
+      "seconds": 0.4444444444444444,
+      "loop": true,
+      "base": "Drive"
+    }
+  }
+}
