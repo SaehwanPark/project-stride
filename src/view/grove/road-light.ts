@@ -11,8 +11,8 @@ const lighting = /* glsl */ `
   vec2 uvLeaf=clamp(samplePt,vec2(0.),vec2(1.));
   float blocked=texture2D(veil,uvLeaf).a;
   float cover=smoothstep(.218,.764,blocked);
-  vec3 sunlit=vec3(1.562,1.385,1.127);
-  vec3 indigo=vec3(.458,.641,.86);
+  vec3 sunlit=vec3(1.32,1.22,1.08);
+  vec3 indigo=vec3(.68,.79,.94);
   outgoingLight*=mix(vec3(1.),mix(sunlit,indigo,cover),weight);
   // Interpolate occupancy, never depth. The evening sun magnifies each texel.
   vec3 q=(dawn*vec4(vista+vec3(0.,.052,0.),1.)).xyz*.5+.5;
@@ -34,7 +34,7 @@ const lighting = /* glsl */ `
   }
   outgoingLight*=mix(vec3(1.),vec3(.442,.621,.789),activeLight*part/max(.01,net));
   float rose=blossomCover(vista);
-  outgoingLight*=mix(vec3(1.),vec3(.462,.597,.829),rose*(1.-.84*part/max(.01,net)));
+  outgoingLight*=mix(vec3(1.),vec3(.64,.74,.895),rose*(1.-.84*part/max(.01,net)));
   #include <opaque_fragment>
 `;
 

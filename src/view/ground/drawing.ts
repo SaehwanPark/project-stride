@@ -94,19 +94,19 @@ function tarmac(ctx: Brush, r: Dice) {
   ctx.fillStyle = '#e2edf6ae';
   for (let y = 60; y < 1024; y += 256) ctx.fillRect(507, y, 10, 110);
   scatter(51360, 3, r, (x, y, k) => {
-    ctx.fillStyle = k < 0.32 ? '#2321363a' : k < 0.61 ? '#f2ecf02a' : '#30386a30';
+    ctx.fillStyle = k < 0.32 ? '#23213620' : k < 0.61 ? '#f2ecf017' : '#30386a1a';
     ctx.fillRect(x, y, 0.78 + 1.95 * k, 1.4 + k * 1.56);
   });
 }
 
 function lawn(ctx: Brush, r: Dice) {
   for (let y = 0; y < 1024; y += 512) {
-    ctx.fillStyle = '#e6f67821';
+    ctx.fillStyle = '#e6f6780f';
     ctx.fillRect(0, y, 1024, 256);
   }
   scatter(2570, 26, r, (x, y, k) => {
     const w = 7 + 28 * (1 - k);
-    ctx.fillStyle = k < 0.54 ? '#366c491d' : '#e0ec661e';
+    ctx.fillStyle = k < 0.54 ? '#366c490f' : '#e0ec660f';
     ctx.beginPath();
     ctx.moveTo(x - w, y);
     ctx.lineTo(x + 2, y - 5 - 15 * k);
@@ -115,8 +115,12 @@ function lawn(ctx: Brush, r: Dice) {
     ctx.fill();
   });
   margin(ctx, '#f8f4cb', '#2d9660', false);
+  // The central lane is worn smooth. Keep the taller, broken blades
+  // next to the rail as a speed cue, away from the planted foot.
+  ctx.save();
   scatter(8240, 25, r, (x, y, k) => {
     if (x < 41 || (x < 74 && k < 0.78) || x > 983 || (x > 950 && k < 0.78)) return;
+    ctx.globalAlpha = 0.31 + 0.69 * THREE.MathUtils.smoothstep(Math.abs(x - 512), 233, 465);
     const h = 3.3 + 9 * k;
     const d = 5 * Math.sin(x * 0.052 + Math.cos((y * Math.PI) / 32) * 0.9) + 2;
     ctx.fillStyle = k < 0.49 ? '#0b562844' : '#e4f78663';
@@ -130,8 +134,9 @@ function lawn(ctx: Brush, r: Dice) {
     ctx.lineTo(x + 4, y);
     ctx.fill();
   });
+  ctx.restore();
   scatter(27000, 7, r, (x, y, k) => {
-    ctx.fillStyle = k > 0.64 ? '#faffaa46' : '#164c352d';
+    ctx.fillStyle = k > 0.64 ? '#faffaa1a' : '#164c3518';
     ctx.fillRect(x, y, 1.8 + 1.2 * k, 1 + 5 * k);
   });
 }
@@ -139,7 +144,7 @@ function lawn(ctx: Brush, r: Dice) {
 function clay(ctx: Brush, r: Dice) {
   // The track is pressed flat in the middle. Loose clay collects by the edges.
   scatter(2100, 33, r, (x, y, k) => {
-    ctx.fillStyle = k > 0.39 ? '#f9d18018' : '#ac544119';
+    ctx.fillStyle = k > 0.39 ? '#f9d1800f' : '#ac544110';
     ctx.beginPath();
     ctx.ellipse(x, y, 6 + 14 * k, 6 + 26 * k, k - 0.52, 0, Math.PI * 2);
     ctx.fill();
@@ -154,7 +159,7 @@ function clay(ctx: Brush, r: Dice) {
     ctx.fillRect(x - 3, y - 5, 2, 8);
   });
   scatter(28700, 4, r, (x, y, k) => {
-    ctx.fillStyle = k < 0.5 ? '#6a31252d' : '#fff3bb49';
+    ctx.fillStyle = k < 0.5 ? '#6a31251b' : '#fff3bb23';
     ctx.fillRect(x, y, k * 2 + 0.95, k * 2.5 + 1);
   });
   scatter(4300, 8, r, (x, y, k) => {
@@ -171,6 +176,6 @@ function clay(ctx: Brush, r: Dice) {
 
 export const dryCourse = () => ({
   asphalt: roll(1702, ['#454e65', '#626c81', '#505e77', '#626c81', '#454e65'], tarmac),
-  turf: roll(1948, ['#347850', '#73b94e', '#88c955', '#74b94f', '#347850'], lawn),
-  dirt: roll(2923, ['#a56443', '#d69858', '#dc9e5c', '#d69858', '#a56443'], clay),
+  turf: roll(1948, ['#397c58', '#7cb561', '#95c269', '#80b663', '#397c58'], lawn),
+  dirt: roll(2923, ['#a5694d', '#cd975e', '#d4a46e', '#cd975e', '#a5694d'], clay),
 });

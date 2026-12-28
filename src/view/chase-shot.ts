@@ -18,6 +18,21 @@ interface Follow {
 }
 
 const { smoothstep, lerp, clamp } = THREE.MathUtils;
+// An overlap can start without a slipstream. Keep the full horizontal field
+// while a shoulder is alongside, including on the outside of a bend.
+function clearLane(focus: RunnerSnapshot, field: readonly RunnerSnapshot[]) {
+  let room = 1;
+  for (const peer of field) {
+    if (peer.id === focus.id || peer.finishTick !== null || peer.branchId !== focus.branchId)
+      continue;
+    const side = Math.abs(peer.d - focus.d);
+    const gap = peer.s - focus.s;
+    const near = smoothstep(gap, -3.5, -1) * (1 - smoothstep(gap, 1.9, 4.9));
+    room = Math.min(room, 1 - near * (1 - smoothstep(side, 3.8, 6.4)));
+  }
+  return room;
+}
+
 // Include a stride behind each airborne hip when calculating the horizontal lead.
 const coverStep = (
   back: number,
@@ -96,16 +111,27 @@ export const createFraming = () => {
     const beat = reduced ? 0 : charge;
     const theta = normal * (0.532 * cut - 0.18 * stack);
     const rail = Math.max(0.2, width * 0.5 - 0.97);
-    const pace = 4.22 - 0.81 * smoothstep(speed, 0.8, 16);
+    const running = smoothstep(speed, 4, 16);
+    const open =
+      r.id === 'player' && !reduced
+        ? clearLane(r, field) *
+          running *
+          (1 - live) *
+          (1 - beat) *
+          (1 - smoothstep(Math.abs(yaw), 0, 0.48))
+        : 0;
+    const pace = 4.22 - 0.81 * smoothstep(speed, 0.8, 16) - 0.16 * open;
     const pull = beat * 0.575 + cross * 0.188;
-    const height = 1.6 + Math.abs(turn) * 0.56 + stack * 1.3 - 0.53 * cross;
+    const height = 1.6 + Math.abs(turn) * 0.56 + stack * 1.3 - 0.53 * cross - 0.112 * open;
     const tall = 1 - smoothstep(aspect, 0.5, 1.22);
     const wide = 1 - smoothstep(aspect, 0.56, 1.41);
     const regular = pace - pull + wide * live * (Math.abs(lane) * 0.84 + 0.73);
-    const regularYaw = yaw + theta + turn * (1 - cross);
+    const regularYaw = yaw + theta + turn * (1 - cross + 0.23 * open);
     const at = 1.076 + 0.15 * stack - 0.35 * cross;
     const lead = (1.73 - 1.24 * stack) * Math.max(0, Math.cos(yaw));
-    const f = reduced ? fov : lerp(fov, 65.79 + 5.48 * cross * (1 - beat) - 2.33 * beat, live);
+    const f = reduced
+      ? fov
+      : lerp(fov, 65.79 + 5.48 * cross * (1 - beat) - 2.33 * beat, live) - 4.8 * open;
     const lock = (1 - smoothstep(-gap, 1.13, 2.1)) * live;
     const pad = clamp(0.35 * lane, -1.76, 1.76) * lock * (1 - free);
     const offset = pad + cut * free * 0.76 - 1.53 * Math.sin(theta);
