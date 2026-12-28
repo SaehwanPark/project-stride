@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BONK_TICKS, SLINGSHOT_TICKS } from '@shared/index';
 import { computeBlendedStrideMeta, GAIT_STRIDE_TABLE } from '@sim/constants';
 import { firstStep, launchSeconds, type AthleteFrame } from '../athlete-cue';
+import { attention } from './attention';
 import { readDrive } from './drive';
 import { sampler, type Layer } from './sampler';
 import type { Take } from './slot';
@@ -51,14 +52,14 @@ function raceCues(frame: AthleteFrame) {
     drive?.compression ?? 0,
   );
   const last = drive?.kind === 'spurt' ? drive.release : 0;
-  // Let the athlete acknowledge the stand once every few strides in
-  // the garage. In a race only an adjacent opponent can prompt a look.
+  // The garage cycles the full pass gesture. In a race that gesture
+  // belongs to a close burst. Ordinary looks use attention(frame).
   const beat = (frame.time - 3) % 6.45;
   const pass =
     frame.showcase && frame.cue === 'run' && !frame.reduced
       ? smoothstep(beat, 0.09, 0.54) * (1 - smoothstep(beat, 2.23, 2.95))
       : glance(frame) * (1 - 0.53 * corner);
-  return { corner, pass, tired, tuck, release, last };
+  return { corner, pass, tired, tuck, release, last, attention: attention(frame) };
 }
 
 // The loaded arc has its own duration. Both strikes and both toe-offs

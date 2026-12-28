@@ -3,7 +3,7 @@ import { Group } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { expect, it } from 'vitest';
-import { asShoeId } from '@shared/branded';
+import { asMeters, asMps, asShoeId } from '@shared/branded';
 import {
   buildWorldSnapshot,
   compileTrack,
@@ -13,6 +13,7 @@ import {
   TEST_OVAL_STAGE,
 } from '@sim/index';
 import type { AthleteFrame } from '@view/athlete-cue';
+import { attention } from '@view/isol/attention';
 import { dressIsol } from '@view/isol/runner';
 import { isField } from '@view/isol/slot';
 import { shoeModels } from '@view/shoes';
@@ -81,4 +82,41 @@ it('rejects stale 01 and restores the displayed feet, face and hair after a repl
   expect(visible()).toEqual([runner.shoeId]);
   expect(read()).toEqual(expected);
   athlete.dispose();
+});
+
+it('leads with the eyes on an ordinary catch and returns to the line as the rival falls behind', () => {
+  const track = compileTrack(TEST_OVAL_STAGE);
+  const race = createInitialSimState({
+    track,
+    seed: 42,
+    playerLoadout: DEFAULT_LOADOUT,
+    rivalCount: 1,
+  });
+  const pair = buildWorldSnapshot(race, track, []).runners;
+  const runner = { ...pair[0]!, s: asMeters(60), d: asMeters(0), speed: asMps(18) };
+  const view = (gap: number, width: number) => {
+    const peer = { ...pair[1]!, s: asMeters(60 + gap), d: asMeters(width), speed: asMps(16) };
+    return attention({
+      runner,
+      field: [runner, peer],
+      track,
+      cue: 'run',
+      reduced: false,
+      speed: 18,
+      phase: 0.25,
+      dt: SIM_DT,
+      time: 3.5,
+      lean: 0,
+      mode: 'cruising',
+    });
+  };
+  const early = view(1.01, 1.22);
+  expect(early.eyes).toBeGreaterThan(early.chin);
+  expect(early.reply).toBe(0);
+  expect(view(0.38, -1.22).chin).toBeLessThan(0);
+  const alongside = view(-0.19, 1.22);
+  expect(alongside.reply).toBeGreaterThan(alongside.chin);
+  expect(alongside.chin).toBeGreaterThan(alongside.eyes);
+  expect(view(-1, 1.22)).toEqual({ eyes: 0, chin: 0, reply: 0, stand: 0 });
+  expect(view(0.38, 4).chin).toBe(0);
 });

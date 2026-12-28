@@ -138,7 +138,23 @@ export const createDuelShot = () => {
           4.8 + 0.66 * gap,
           38.9,
         );
-      return aim(-0.347 * flank, 0.49, 0.106, 1.04 + rise + 0.225 * gap, 4.18 + 0.641 * gap, 36.84);
+      // Only the broadcast pair shot comes down to the runners' eyeline.
+      // Keep both footprints in fitPair and lift again in single file.
+      const level =
+        mode === 'side_track' && focus.isPlayer && focus.branchId === rival.branchId
+          ? smoothstep(Math.abs(across), 0.38, 1.06) * (1 - smoothstep(gap, 2.77, 4.89))
+          : 0;
+      // Look down the player's lane. From the opponent's shoulder the
+      // player's sideways glance lands on the lens, not the other runner.
+      const range = lerp(4.18 + 0.641 * gap, 4.37 + 0.29 * gap, level);
+      return aim(
+        lerp(-0.347 * flank, Math.atan2(-0.65 * across, range), level),
+        0.49,
+        0.106,
+        lerp(1.04 + rise + 0.225 * gap, 0.69, level),
+        range,
+        lerp(36.84, 26.86, level),
+      );
     }
     const pan = reduced ? 0.43 : smoothstep(age, 0.06, 1.21);
     if (mode === 'low_hero')
