@@ -33,10 +33,32 @@
 | S62 | [cheeks.blend](cheeks.blend) | 62G \| Cheeks | 좌우 볼의 짧은 획과 작은 빛. 홍조 바탕은 60A에 있다. |
 | S62 | [sweat.blend](sweat.blend) | 62H \| Effort bead | 지친 숨에서만 왼쪽 볼에 맺히는 땀방울과 반사광. |
 | S62 | [expressions.blend](expressions.blend) | 62I \| 표정별 9개 컬렉션 | 각 표정의 두상·목·안면 전체. 62J에는 보통→열린 웃음, 열린 웃음→윙크, 보통→지친 숨의 중간 형태가 있다. |
+| S63 | [bangs.blend](bangs.blend) | 63A \| Bangs | 이마 중앙과 두 눈썹 위의 갈래, 아래쪽 틈과 얇은 겉가닥. |
+| S63 | [temple.blend](temple.blend) | 63B \| Temple falls | 관자에서 볼까지 내려오는 짧은 머리. 왼쪽에 두 핀이 걸린다. |
+| S63 | [side-locks.blend](side-locks.blend) | 63C \| Side locks | 턱 아래까지 내려오는 양옆의 긴 머리와 안쪽으로 감기는 끝. |
+| S63 | [flyaways.blend](flyaways.blend) | 63D \| Loose arcs | 귀 앞 가닥과 관자 바깥쪽의 틈. |
+| S63 | [crown.blend](crown.blend) | 63E \| Swept crown | 가르마에서 뒤의 묶음으로 수렴하는 두피 바탕과 결. |
+| S63 | [nape.blend](nape.blend) | 63F \| Nape wisps | 목덜미 경계의 잔머리. |
+| S63 | [ponytail.blend](ponytail.blend) | 63G \| Long plume | 높은 묶음에서 아래쪽으로 돌아오는 가장 긴 다발. |
+| S63 | [underlocks.blend](underlocks.blend) | 63H \| Inner tails | 묶음 안쪽 세 갈래. 목과 후드 쪽 여백을 유지한다. |
+| S63 | [crossing.blend](crossing.blend) | 63I \| Crossing lock | 뒤를 가로질러 선수 오른쪽으로 빠지는 겉다발. |
+| S63 | [trailing.blend](trailing.blend) | 63J \| Feathered tails | 옆에서 가장 뒤로 멀어지는 갈래. |
+| S63 | [wake.blend](wake.blend) | 63K \| Splayed tips | 양옆으로 빠져나오는 가닥. |
+| S63 | [crest.blend](crest.blend) | 63L \| Crest and flick | 묶음 위로 솟는 머리와 오른쪽의 짧은 삐침. |
+| S63 | [knot.blend](knot.blend) | 63M \| Knot and tie | 짙은 묶음끈과 리본 고리 사이의 금색 매듭. |
+| S63 | [bow-left.blend](bow-left.blend) | 63N \| Bow left | 왼쪽의 접힌 고리와 안쪽 골. |
+| S63 | [bow-right.blend](bow-right.blend) | 63O \| Bow right | 오른쪽 고리. 반대편과 깊이가 다르다. |
+| S63 | [ribbon-left.blend](ribbon-left.blend) | 63P \| Trailing silk left | 왼쪽으로 길게 돌아나가는 V자 꼬리. |
+| S63 | [ribbon-right.blend](ribbon-right.blend) | 63Q \| Trailing silk right | 오른쪽 옆으로 펼쳐져 안으로 돌아오는 꼬리. |
+| S63 | [pin-high.blend](pin-high.blend) | 63R \| Temple pin high | 선수 왼쪽 관자 윗핀. 머리 곡면을 따라 휘는 금색 앞면과 받침. |
+| S63 | [pin-low.blend](pin-low.blend) | 63S \| Temple pin low | 선수 왼쪽의 아랫핀. 63R보다 아래, 뒤에 자리한다. |
+| S63 | [feathered.blend](feathered.blend) | 63T \| Feathered ends | 뒤쪽 큰 다발 사이의 길이가 다른 두 가닥. 뿌리가 내부로 이어진다. |
 
 ## 단계별 접합 메모
+
 
 
 - S61에서 S60의 `head.blend`를 안와와 관자·이마 접합에 맞춰 갱신했다. 60A는 현재 파일 한 개만 가져온다. S60 당시 해시는 `936b0b1`에 대응한다. 61A–H는 좌우를 선수 본인 기준의 L/R로 구분한다. 눈과 함께 움직이는 재질·가느다란 획도 접합 시 포함한다.
 - S62의 60A는 62B–F와 입구를 공유하며 S61 당시 파일은 `434803d`에 남는다. 열린 웃음은 60A–C, 61A–H, 62A–G를 원점에 겹쳐 쓴다.
 - 다른 표정은 `expressions.blend`에서 이름에 맞는 컬렉션 **하나**를 선택한다. 이때 60–62의 낱개 파일을 추가하지 않는다. `Object.location`은 도판 배치용이므로 0으로 바꾼다. `PartID`를 맞춰 같은 순번의 메시 로컬 점을 대응시킨다. `Expression`과 `Plate`는 표정과 파츠 식별자다. S62의 표정 조형에는 본·셰이프 키·Action이 없다.
+- S63은 63A–T를 한 벌로 쓴다. 각 다발의 `Lock ID`에 맞춰 빛과 가는 획을 함께 움직여야 한다. `Root`부터 `Fine tip`까지의 단면은 위치 표식이다. 머리핀과 리본의 고리·꼬리는 별도 원본으로 유지한다. 실제 본과 가중치, 바람 반응은 S68에서 만든다.
