@@ -14,7 +14,7 @@
 ## [Unreleased]
 
 ### 문서와 작업 절차
-- [01 원화 기반 리빌드](docs/review/isol-from-scratch.md)에서 [S58 마스터](docs/review/isol-s58.md)의 비공개 식별자, 수정 이력과 5방향 정적 검수를 기록했다. 이전 S52–57은 사용자 결정으로 기각됐다.
+- [01 원화 기반 리빌드](docs/review/isol-from-scratch.md)에서 [S58 마스터](docs/review/isol-s58.md)와 [S59 상세 시트](docs/review/isol-s59.md)의 비공개 식별자, 수정 이력과 정적 검수를 기록했다. 이전 S52–57은 사용자 결정으로 기각됐다.
 - [2차 전문가 의견](docs/review/expert-feedback-2.md)과 [한이솔 단독 재설계](docs/review/isol-rebuild.md)를 S52–S57 (#138–#143)으로 등록했다. 등록 시점의 런타임 버전은 v0.58.0이다. [제작 기록](docs/review/isol-progress.md)을 이어간다.
 - [v0.57.0 일반 레이스 11차 감사](docs/review/race-audit-11.md)에 이솔과 아오이의 뒤팔 궤적 개선 과제 #134를 기록했다.
 - [10차 전문가 의견과 8인 제작 계획](docs/review/cast-art-10.md)을 S44–S50 (#120–#126)으로 등록했다. 기획 문서 등록 당시에는 버전을 유지했다. [실제 구현과 검수](docs/review/S50.md)는 v0.51.0–v0.57.0에 반영했다.
