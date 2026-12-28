@@ -58,6 +58,20 @@ export const createAudioEngine = (): AudioEngine => {
   let voice: ReturnType<typeof createEffortVoice> | null = null;
   let muted = false;
   let paused = false;
+  let switching = false;
+  // The score, voice tails and footfalls share this transport. If Esc
+  // changes the request in flight, settle it before applying the last one.
+  const syncTransport = () => {
+    const audio = ctx;
+    if (!audio || audio.state === 'closed' || switching) return;
+    const requested = paused;
+    switching = true;
+    const settled = () => {
+      switching = false;
+      if (requested !== paused && audio === ctx) syncTransport();
+    };
+    void (requested ? audio.suspend() : audio.resume()).then(settled, settled);
+  };
   let scene: ScoreScene = 'garage';
   const levels = { master: 90, effects: 100, music: 77, voice: 100 };
   const valid = (v: number) => Number.isFinite(v) && v >= 0 && v <= 100;
@@ -128,18 +142,13 @@ export const createAudioEngine = (): AudioEngine => {
     unlock() {
       if (paused) return;
       init();
-      if (ctx?.state === 'suspended') void ctx.resume().catch(() => {});
+      if (ctx?.state === 'suspended') syncTransport();
     },
     setPaused(next) {
       if (paused === next) return;
       paused = next;
       clockOrigin = null;
-      if (!ctx || ctx.state === 'closed') return;
-      // All three score stems, voice tails and queued footfalls share this
-      // transport. Queue every transition, even if a previous suspend has
-      // not yet changed ctx.state when the player presses Esc again.
-      const transition = paused ? ctx.suspend() : ctx.resume();
-      void transition.catch(() => {});
+      syncTransport();
     },
     announce(cue) {
       if (mix && !muted && ctx?.state === 'running') stadium?.announce(cue, mix.voice);
@@ -179,7 +188,7 @@ export const createAudioEngine = (): AudioEngine => {
     setLevel(channel, value) {
       if (!valid(value)) return;
       levels[channel] = value;
-      mix?.setLevels(levels, muted);
+      mix?.setLevels(levels, muted, paused);
       try {
         localStorage.setItem('stride.volume.' + channel, String(value));
       } catch {
@@ -200,7 +209,7 @@ export const createAudioEngine = (): AudioEngine => {
         field?.reset();
         mix?.reset();
       }
-      mix?.setLevels(levels, muted);
+      mix?.setLevels(levels, muted, paused);
       try {
         localStorage.setItem('stride.muted', muted ? '1' : '0');
       } catch {
