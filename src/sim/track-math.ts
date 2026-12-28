@@ -1,3 +1,4 @@
+import { raceMetric, type RaceMetric } from './course-scale';
 import { courseDecks, serviceRoad, type Deck } from './junctions';
 import { compileFloor, type GroundIndex } from './ground';
 import { vecLen, vecNormalize, vecCross, lerp, interpolateSampleAtS, type SplineSample } from './track-sampling';
@@ -34,6 +35,7 @@ export interface CompiledBranch {
 }
 
 export interface CompiledTrack {
+  readonly metric: RaceMetric;
   readonly id: StageId;
   readonly nameKo: string;
   readonly nameEn: string;
@@ -302,6 +304,7 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
   if (service.length) decks.push(...courseDecks(service, []));
   return {
     id: stage.id,
+    metric: raceMetric(stage.id),
     nameKo: stage.nameKo,
     nameEn: stage.nameEn,
     descriptionKo: stage.descriptionKo,
