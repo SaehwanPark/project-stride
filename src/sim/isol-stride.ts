@@ -1,5 +1,6 @@
 import type { StrideLoad } from '@shared/snapshot';
 import type { StyleTag } from '@shared/types';
+import type { Vec3 } from '@shared/index';
 import { GAIT_STRIDE_TABLE } from './constants';
 
 // One left-to-left cycle of the 01.83.1 source, before any race scaling.
@@ -30,6 +31,35 @@ const ease = (v: number, a: number, b: number) => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+
+// The race clock advances along s, but a runner changing lanes travels
+// diagonally. Start with both feet on their marks, then turn into the
+// measured velocity. Limit the heading at walking speed and at the rail.
+export function stepHeading(speed: number, lateralVel: number, phase: number) {
+  const slope =
+    Math.max(-0.55, Math.min(0.55, lateralVel / Math.max(5, speed))) *
+    ease(phase / (2 * Math.PI), push.stance, 0.5);
+  const cos = 1 / Math.hypot(1, slope);
+  return { slope, cos, sin: slope * cos };
+}
+
+type Heading = ReturnType<typeof stepHeading>;
+
+export function treadForward(road: { forward: Vec3; right: Vec3 }, turn: Heading): Vec3 {
+  const { forward: f, right: r } = road;
+  const { cos, sin } = turn;
+  return {
+    x: f.x * cos + r.x * sin,
+    y: f.y * cos + r.y * sin,
+    z: f.z * cos + r.z * sin,
+  };
+}
+
+// Reach is already measured along s. Rotate only the signed width.
+// The pad is then fixed in course space until the end of its support.
+export function footprint(reach: number, width: number, turn: Heading) {
+  return { advance: reach - width * turn.sin, across: reach * turn.slope + width * turn.cos };
+}
 
 /**
  * Keep the game path in official metres. Choose cadence independently
