@@ -43,6 +43,7 @@ export interface CameraRig {
     field?: readonly RunnerSnapshot[],
     underCanopy?: boolean,
     shotAge?: number,
+    comparison?: boolean,
   ): void;
   resize(width: number, height: number): void;
 }
@@ -134,6 +135,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
       field,
       underCanopy = false,
       shotAge,
+      comparison,
     ) {
       const safeDt = Math.min(0.1, Math.max(0.001, dt));
       const speed = overrideSpeedMps !== null ? overrideSpeedMps : (focus.speed as number);
@@ -207,7 +209,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
       } else if (rival && broadcastOverride && broadcastOverride !== 'finish_photo') {
         const pair = duelShot({
           focus, rival, right, forward, field, age: shotAge, aspect: camera.aspect,
-          mode: broadcastOverride, reduced: reducedMotion,
+          mode: broadcastOverride, reduced: reducedMotion, comparison,
         });
         desiredTarget.copy(focus.worldPos).addScaledVector(right, pair.x).addScaledVector(forward, pair.z);
         desiredTarget.y += pair.y;

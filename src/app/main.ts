@@ -729,6 +729,7 @@ const bootstrap = async (): Promise<void> => {
       overrideCameraMode: result ? 'result' : mode === 'garage' ? 'showcase'
         : judging ? photo ? 'finish_photo' : 'reaction' : null,
       broadcastAngle: activeCut?.angle ?? null,
+      comparison: activeCut?.comparison,
       shotAge: result ? held : activeCut?.lensStartTick === undefined ? undefined
         : Math.max(0, snapshot.elapsedSec - activeCut.lensStartTick * SIM_DT),
       focusRunnerId: activeCut?.focusRunnerId ?? null,

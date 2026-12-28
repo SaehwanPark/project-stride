@@ -108,8 +108,14 @@ it('leads with the eyes on an ordinary catch and returns to the line as the riva
   });
   const pair = buildWorldSnapshot(race, track, []).runners;
   const runner = { ...pair[0]!, s: asMeters(60), d: asMeters(0), speed: asMps(18) };
-  const view = (gap: number, width: number) => {
-    const peer = { ...pair[1]!, s: asMeters(60 + gap), d: asMeters(width), speed: asMps(16) };
+  const view = (gap: number, width: number, speed = 16, lateral = 0) => {
+    const peer = {
+      ...pair[1]!,
+      s: asMeters(60 + gap),
+      d: asMeters(width),
+      speed: asMps(speed),
+      lateralVel: asMps(lateral),
+    };
     return attention({
       runner,
       field: [runner, peer],
@@ -131,6 +137,19 @@ it('leads with the eyes on an ordinary catch and returns to the line as the riva
   const alongside = view(-0.19, 1.22);
   expect(alongside.reply).toBeGreaterThan(alongside.chin);
   expect(alongside.chin).toBeGreaterThan(alongside.eyes);
-  expect(view(-1, 1.22)).toEqual({ eyes: 0, chin: 0, reply: 0, stand: 0 });
+  expect(alongside.relief).toBeGreaterThan(0);
+  expect(view(-1, 1.22)).toEqual({ eyes: 0, chin: 0, reply: 0, relief: 0, stand: 0 });
+
+  // A nearby rival fans out, matches speed, then moves ahead again.
+  const close = view(-0.04, 1.8, 17, 3);
+  const level = view(-0.04, 2, 18, 3);
+  const passed = view(0.01, 2.4, 19, 3);
+  expect(close.relief).toBe(0);
+  expect(level.chin).toBeGreaterThan(level.eyes);
+  expect(level.chin).toBeLessThan(close.chin);
+  expect(passed.eyes).toBe(0);
+  expect(passed.chin).toBeLessThan(level.chin);
+  expect(passed.reply).toBeGreaterThan(passed.chin);
+  expect(view(0.23, 2.86, 19, 2).reply).toBe(0);
   expect(view(0.38, 4).chin).toBe(0);
 });
