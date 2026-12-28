@@ -2,7 +2,7 @@
 
 **현재 직접 선행** · [v0.63.0 재감사](review/isol-063-audit.md) · #161 → [S70 #177 기본 추격](review/S70.md) → [S71 #178 가속과 접지](review/S71.md) → [S72 #179 경기 감정과 통합 판정](review/S72.md). 01 한정. 근접 슬링샷과 실주 1위 환호는 미확인으로 두고 02–08 동결을 유지한다.
 
-[v0.68.0 감사](review/isol-068-audit.md) 후속은 #185 → [S75 #189 두 선수가 겨루는 재역전 중계](https://github.com/SaehwanPark/project-stride/issues/189) 한 건이다. 01 최종 채택 보류, 02–08 제작 동결.
+[v0.68.0 감사](review/isol-068-audit.md) 후속으로 [S74 #185](review/S74.md) → [S75 #189 두 선수가 겨루는 재역전 중계](review/S75.md)를 완료했다. 01 최종 채택 보류, 02–08 제작 동결.
 
 [독립 비교 감사](review/isol-066-audit.md) 후속은 #179 → [S73 #184 기본 추격에서 힘의 변화](review/S73.md) → [S74 #185 재역전 중계](review/S74.md) 순이다. 두 건 모두 01 한정이며 최종 채택은 별도 판정한다.
 
