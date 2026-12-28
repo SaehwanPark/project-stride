@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { push } from '@sim/isol-stride';
 import type { Cast } from './athlete';
 import type { CompiledTrack } from '@sim/track-math';
 import type { RunnerSnapshot } from '@shared/index';
@@ -74,7 +75,11 @@ export function personalBestView(
       known.value = Number(record.knownKit);
       const phase = (((r.stridePhase / (2 * Math.PI)) % 1) + 1) % 1;
       const cue =
-        r.stridePhase < 0.84 * Math.PI * 2 && time < 2 ? 'launch' : r.speed < 0.25 ? 'idle' : 'run';
+        r.stridePhase < push.end * Math.PI * 2 && time < 2
+          ? 'launch'
+          : r.speed < 0.25
+            ? 'idle'
+            : 'run';
       actor.position.copy(r.worldPos);
       tilt.copy(up).lerp(r.up, 0.72).normalize();
       actor.quaternion

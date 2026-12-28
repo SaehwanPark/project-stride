@@ -228,7 +228,10 @@ export interface Cast {
   dispose(): void;
 }
 
-export const loadCast = async (): Promise<Cast | null> => {
+export const loadCast = async (
+  onChecked?: (count: number, total: number) => void,
+): Promise<Cast | null> => {
+  let checked = 0;
   const standard = new GLTFLoader();
   const field = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   let personal: Promise<GLTF | null> = Promise.resolve(null);
@@ -256,7 +259,10 @@ export const loadCast = async (): Promise<Cast | null> => {
       return glb;
     };
     // Retry only the damaged part. No late replacements during a race.
-    return get('default').catch(() => get('reload'));
+    return get('default').catch(() => get('reload')).finally(() => {
+      // A retry and the optional PB copy still belong to one asset.
+      onChecked?.(++checked, castModels.length + 1);
+    });
   };
   const [library, runners] = await Promise.all([
     load('shoes').catch(() => null),

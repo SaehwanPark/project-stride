@@ -19,10 +19,11 @@ export function planTread(
   stridePhase: number,
   length: number,
   previous?: TreadGoal,
+  reach = lead(length),
 ): TreadGoal | undefined {
   const halfCycle = Math.round(stridePhase / Math.PI);
   const phase = (stridePhase / Math.PI - halfCycle) * 0.5;
-  const road = footPath(track, branch, position + lead(length) - phase * length);
+  const road = footPath(track, branch, position + reach - phase * length);
   if (previous?.halfCycle === halfCycle && inReach(previous, road)) return previous;
   if (road.target.surface !== 'stairs') return;
   return { halfCycle, branchId: road.branchId, s: road.target.s };
@@ -34,5 +35,5 @@ export function placement(track: CompiledTrack, branch: BranchId, s: number, goa
   const { lane, target } = road;
   const mark = goal && inReach(goal, road) ? interpolateSampleAtS(lane, goal.s) : target;
   const landing = mark.surface === 'stairs' ? stairLanding(lane, mark) : mark;
-  return { lane, landing, advance: landing.s - target.s };
+  return { lane, landing, branch: road.branchId, advance: landing.s - target.s };
 }

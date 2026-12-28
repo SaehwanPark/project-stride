@@ -109,6 +109,12 @@
   border-radius: 24px;
   padding: 9px 14px;
 }
+.garage-overlay .straight-link {
+  bottom: calc(5% + 45px);
+  border-color: var(--ice);
+  color: var(--ice);
+  text-decoration: none;
+}
 .garage-shell {
   height: 100dvh;
   background: linear-gradient(155deg, #142e49, #08182e 52%, #061326);
@@ -491,6 +497,9 @@
   .garage-overlay .motion-toggle {
     bottom: auto;
     top: 5%;
+  }
+  .garage-overlay .straight-link {
+    top: calc(5% + 45px);
   }
 }
 @media (max-width: 679px) {

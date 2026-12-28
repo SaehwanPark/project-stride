@@ -5,9 +5,9 @@ import { cargo } from './port/cargo';
 import { skyline } from './port/district';
 import { wheel } from './port/wheel';
 
-export const buildHarbor = (group: THREE.Group, track: CompiledTrack) => {
-  skyline(group);
+export const buildHarbor = (group: THREE.Group, track: CompiledTrack, horizon: THREE.Group) => {
+  skyline(horizon);
   bridge(track, group);
-  cargo(group);
-  return wheel(group);
+  cargo(horizon);
+  return wheel(horizon);
 };

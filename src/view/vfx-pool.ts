@@ -246,7 +246,7 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
       earth.advance(safeDt);
 
       for (const ev of strikes(snapshot, events)) {
-        const { contact, forward } = ev;
+        const { forward, contact } = ev;
         if (ev.surface === 'shallow_water') {
           spray.strike(ev, reducedMotion);
         } else if (ev.surface === 'turf' || ev.surface === 'dirt') {

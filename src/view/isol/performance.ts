@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { BONK_TICKS, SLINGSHOT_TICKS } from '@shared/index';
-import { computeBlendedStrideMeta, GAIT_STRIDE_TABLE } from '@sim/constants';
-import { firstStep, launchSeconds, type AthleteFrame } from '../athlete-cue';
+import { SLINGSHOT_TICKS } from '@shared/index';
+import { straightStride } from '@sim/straight';
+import { isolStride, startTime, steps } from '@sim/isol-stride';
+import { launchSeconds, type AthleteFrame } from '../athlete-cue';
 import { attention } from './attention';
 import { readDrive } from './drive';
 import { sampler, type Layer } from './sampler';
@@ -9,11 +10,6 @@ import type { Take } from './slot';
 
 const { smoothstep, clamp } = THREE.MathUtils;
 type Gait = 'Piston' | 'Drive' | 'Sprint';
-const lengths = {
-  Piston: GAIT_STRIDE_TABLE.jogStrideLen,
-  Drive: GAIT_STRIDE_TABLE.driveStrideLen,
-  Sprint: GAIT_STRIDE_TABLE.sprintStrideLen,
-};
 
 // A glance is tied to the other runner's position. A distant release is
 // still a burst, but never an invitation to look into the camera.
@@ -39,19 +35,14 @@ function glance({ runner: r, field }: AthleteFrame) {
 
 function raceCues(frame: AthleteFrame) {
   const { runner: r, lean } = frame;
-  const { aero, locomotion } = r;
+  const load = r.strideLoad;
   const drive = readDrive(r, frame.time);
   const release = drive?.extension ?? 0;
-  const tired =
-    locomotion.tag === 'bonk'
-      ? smoothstep(BONK_TICKS - locomotion.recoveryTicks, 0, 8)
-      : r.recovery;
+  const tired = load?.fatigue ?? r.recovery;
   const corner = smoothstep(Math.abs(lean), 0.014, 0.37);
-  const tuck = Math.max(
-    aero.tag === 'drafting' ? 0.28 + 0.72 * aero.charge : 0,
-    drive?.compression ?? 0,
-  );
-  const last = drive?.kind === 'spurt' ? drive.release : 0;
+  const tuck = Math.max(load?.shelter ?? 0, drive?.compression ?? 0);
+  const last = load?.spurt ?? 0;
+  const acceleration = (load?.accelerate ?? 0) * (1 - tired);
   // The garage cycles the full pass gesture. In a race that gesture
   // belongs to a close burst. Ordinary looks use attention(frame).
   const beat = (frame.time - 3) % 6.45;
@@ -59,37 +50,41 @@ function raceCues(frame: AthleteFrame) {
     frame.showcase && frame.cue === 'run' && !frame.reduced
       ? smoothstep(beat, 0.09, 0.54) * (1 - smoothstep(beat, 2.23, 2.95))
       : glance(frame) * (1 - 0.53 * corner);
-  return { corner, pass, tired, tuck, release, last, attention: attention(frame) };
+  return { corner, pass, tired, tuck, release, last, acceleration, attention: attention(frame) };
 }
 
-// The loaded arc has its own duration. Both strikes and both toe-offs
-// stay aligned when a style changes the length of the stride.
-function phaseAt(phase: number, support: number, name: Gait) {
-  const span = Math.min(0.16, 0.84 / lengths[name]);
-  const p = phase % 0.5;
-  const active =
-    p < support ? (span * p) / support : span + ((0.5 - span) * (p - support)) / (0.5 - support);
-  return phase - p + active;
+// The two legs have independent recovery arcs. Retiming an entire half
+// cycle at each impact used to reverse the speed of both hands and the
+// free knee at the other foot's release. Keep the arm stroke on the beat.
+function clock(phase: number, support: number, name: Gait, length: number) {
+  const span = steps[name].support;
+  const leg = (offset: number) => {
+    const p = (phase + offset) % 1;
+    // Settle back on the common clock by the opposite footfall.
+    // A new stamp can change support at precisely that boundary.
+    const mapped =
+      p < support ? (span * p) / support : p + (span - support) * (1 - smoothstep(p, support, 0.5));
+    return length * ((mapped + offset) % 1);
+  };
+  return { seconds: length * phase, legs: { leftLeg: leg(0), rightLeg: leg(0.5) } };
 }
 
-// The tired take has a shorter stride. Borrow its low heel only between
-// toe-off and the next reach, leaving the loaded leg and root on the race gait.
-function fatigue(frame: AthleteFrame, support: number, tired: number, seconds: number): Layer {
-  const { runner: r, phase } = frame;
-  const age = r.locomotion.tag === 'bonk' ? BONK_TICKS - r.locomotion.recoveryTicks : BONK_TICKS;
-  const swing = (t: number) =>
-    0.68 * smoothstep(t, support + 0.03, 0.31) * (1 - smoothstep(t, 0.44, 0.71));
+// The Tired action shares the Piston contact phase. Let the supporting
+// knee and belt yield before the upper body, then the head and loose ends.
+function fatigue(tired: number, time: ReturnType<typeof clock>): Layer {
   return {
     name: 'Tired',
-    seconds,
-    weight: tired,
-    lower: 0,
+    reference: 'Piston',
+    ...time,
+    weight: 1,
     regions: {
-      leftLeg: swing(phase),
-      rightLeg: swing((phase + 0.5) % 1),
-      torso: smoothstep(age, 1, 9),
-      head: smoothstep(age, 3, 12),
-      loose: smoothstep(age, 5, 17) * (1 - 0.56 * smoothstep(frame.speed, 11, 23)),
+      lower: smoothstep(tired, 0, 0.85),
+      leftLeg: smoothstep(tired, 0, 0.85),
+      rightLeg: smoothstep(tired, 0, 0.85),
+      torso: smoothstep(tired, 0.05, 0.9),
+      upper: smoothstep(tired, 0.11, 0.93),
+      head: smoothstep(tired, 0.23, 0.96),
+      loose: smoothstep(tired, 0.27, 1),
     },
   };
 }
@@ -100,15 +95,23 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
   return (frame: AthleteFrame) => {
     layers.length = 0;
     const { cue, time, runner: r, phase } = frame;
-    const gait = computeBlendedStrideMeta(frame.speed, r.style);
-    const support = Math.min(0.16, 0.84 / gait.strideLen);
+    const gait = frame.flyingStraight
+      ? straightStride
+      : isolStride(frame.speed, r.style, r.strideLoad);
+    const event = r.lastContact;
+    const support =
+      event && event.pushOff !== 'start' && event.foot === (phase < 0.5 ? 'left' : 'right')
+        ? THREE.MathUtils.lerp(event.stance, gait.stance, smoothstep(phase % 0.5, 0.3, 0.47))
+        : gait.stance;
     const age = r.afterLineSec;
-    const coast = age === undefined ? 0 : smoothstep(age, 0.06, 0.46);
-    const launch = firstStep(phase);
-    const fade = cue === 'launch' ? smoothstep(launch, 1.168, 1.294) : Number(cue === 'run');
-    const timing = (name: Gait) => native.length(name) * phaseAt(phase, support, name);
+    const coast = age === undefined ? 0 : smoothstep(age, 0.21, 1.32);
+    const launch = startTime(r.stridePhase / (2 * Math.PI));
+    const fade = cue === 'launch' ? smoothstep(launch, 0.79, 1.29) : Number(cue === 'run');
+    const timing = (name: Gait) => clock(phase, support, name, native.length(name));
     const cues = raceCues(frame);
-    if (cue === 'idle') {
+    if (frame.flyingStraight) {
+      layers.push({ name: 'Straight', seconds: phase * native.length('Straight'), weight: 1 });
+    } else if (cue === 'idle') {
       layers.push({
         name: 'Ready',
         seconds: THREE.MathUtils.euclideanModulo(time - 3, native.length('Ready')),
@@ -117,43 +120,81 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
     } else if (cue === 'grid') {
       layers.push({ name: 'Start', seconds: clamp(time, 0, launchSeconds), weight: 1 });
     } else {
-      if (gait.jog > 0) layers.push({ name: 'Piston', seconds: timing('Piston'), weight: 1 });
+      if (gait.jog > 0) layers.push({ name: 'Piston', ...timing('Piston'), weight: 1 });
       if (gait.runDrive > 0)
-        layers.push({ name: 'Drive', seconds: timing('Drive'), weight: 1 - gait.jog });
+        layers.push({
+          name: 'Drive',
+          ...timing('Drive'),
+          weight: gait.runDrive / (gait.jog + gait.runDrive),
+        });
       if (gait.fullSprint > 0)
-        layers.push({ name: 'Sprint', seconds: timing('Sprint'), weight: gait.fullSprint });
+        layers.push({ name: 'Sprint', ...timing('Sprint'), weight: gait.fullSprint });
       if (fade < 1)
         layers.push({ name: 'Start', seconds: launchSeconds + launch, weight: 1 - fade });
 
       const delta = (name: Take, reference: Gait, strength: number, lower = 1) => {
         const weight = strength * fade * (1 - coast);
-        if (weight > 0.00001)
-          layers.push({ name, reference, seconds: timing(reference), weight, lower });
+        if (weight > 0.00001) layers.push({ name, reference, ...timing(reference), weight, lower });
       };
       const { corner, tuck, pass, release, last, tired } = cues;
       const free = 1 - Math.abs(pass);
+      const contest =
+        cues.attention.contest * (1 - tired) * free * (1 - coast) * fade * (1 - 0.57 * corner);
       const slack = tired * fade * (1 - coast);
-      if (slack > 0) layers.push(fatigue(frame, support, slack, timing('Piston')));
+      if (slack > 0) layers.push(fatigue(slack, timing('Piston')));
       delta(frame.lean > 0 ? 'CornerR' : 'CornerL', 'Drive', corner);
       delta('Tuck', 'Drive', tuck * (1 - 0.38 * corner) * free * (1 - tired));
-      delta('Release', 'Sprint', release * (1 - 0.42 * corner) * free, 0.72);
+      delta('Release', 'Sprint', release * (1 - 0.42 * corner) * free);
       delta('Last', 'Sprint', last * free);
       if (frame.showcase && pass > 0) {
-        // Preserve the full original gesture, including the far hand and
-        // early knee extension. The timing still belongs to the chosen style.
-        layers.push({ name: 'PassR', seconds: timing('Drive'), weight: pass });
+        // Preview the complete keyed look on its original arm and knee arc.
+        layers.push({ name: 'PassR', ...timing('Drive'), weight: pass });
       } else {
         delta(pass > 0 ? 'PassR' : 'PassL', 'Drive', Math.abs(pass), gait.runDrive);
       }
-      // Run-out distance, planted feet and step timing still belong to the
-      // displayed runner. Only the upper performance changes after the line.
+      if (Math.abs(contest) > 0.00001) {
+        // The head follows attention's earlier release. Use the pressure
+        // and arm arc of the pass without forcing a second look at the rival.
+        layers.push({
+          name: contest > 0 ? 'PassR' : 'PassL',
+          reference: 'Drive',
+          ...timing('Drive'),
+          weight: Math.abs(contest),
+          regions: { head: 0, torso: 0.81, loose: 0.73 },
+        });
+      }
+      // The catch stride remains active underneath the later reaction.
+      // Never replay the unscaled legs of a fixed-duration celebration.
+      if (gait.braking > 0) {
+        // The chest checks the stride before the forearms and fingers
+        // relax. Preserve the original arc as the braking demand fades.
+        const easeOff = smoothstep(gait.braking, 0.19, 0.88);
+        layers.push({
+          name: 'Brake',
+          reference: 'Drive',
+          ...timing('Drive'),
+          weight: gait.braking * fade * (1 - 0.52 * tired),
+          regions: { upper: 0.37 + 0.63 * easeOff, head: 0.5 + 0.5 * easeOff },
+        });
+      }
       if (age !== undefined && coast > 0) {
         const name = r.rank === 1 ? 'Cheer' : 'Coast';
-        layers.push({ name, seconds: Math.min(age, native.length(name)), weight: coast, lower: 0 });
+        layers.push({
+          name,
+          seconds: Math.min(age, native.length(name)),
+          weight: 1,
+          lower: 0,
+          regions: {
+            torso: coast,
+            upper: smoothstep(age, 0.34, 1.38),
+            head: smoothstep(age, 0.38, 1.58),
+            loose: smoothstep(age, 0.52, 1.79),
+          },
+        });
       }
     }
     native.pose(layers);
-    return { ...cues, fade, coast, gait };
+    return { ...cues, fade, coast, gait, support };
   };
 }
 

@@ -1,13 +1,14 @@
 {
-  "revision": "01.73.1",
-  "base": "7690447d8fca635aac688b89d425a08c09c119e9",
+  "revision": "01.88.1",
+  "base": "835133cd0eef7df2ff5cc44a89112aaeea16bd48",
   "source": "field.blend",
-  "sha256": "7f81f57dcbc570a657e3e5fcb3a1b8328222c6480a1318b84c89820454455eeb",
+  "sha256": "14f410b1e7da94914b51196a1ed98f388e48c1a9b4e04b11443c4a31bd6e339a",
   "dependencies": {
-    "assembly.json": "db81e566376b4af82173c17a9389fbbd4dd0dadab9005fa1ad23be34a9fd231d",
+    "assembly.json": "cf1883ca485208487dcd4e65df3ad5911412643166446b7d5fd82a9654f5d8dc",
     "anatomy.blend": "fbe9ead8ef967ce6ffe63d3110b0c2905f341ad7d7d3263478ab3c1ea62ff359",
-    "expressions.blend": "72e9095f33376d2e9e31bac0c6cb914be93629770a7e1c03ca41d328118c4834",
-    "footwear.json": "d5eeb626498254f3b5984ba67a52076ee7fd6ad5faea909e7e11ea03886194ff"
+    "expressions.blend": "4fbf6ada38a5ae41bdf717387ffde2f6fa77172169bb7c68c6222f9a2b857ada",
+    "footwear.json": "d5eeb626498254f3b5984ba67a52076ee7fd6ad5faea909e7e11ea03886194ff",
+    "head.blend": "4214b1c2d9bf5b079ea5ea07520115e1607c077effb0fd0590e851011444dfa3"
   },
   "object": "Iseol",
   "axes": {
@@ -60,31 +61,50 @@
   },
   "gait": {
     "Piston": {
-      "metres": 3.2,
-      "hz": 1.5,
-      "support": 0.16,
+      "metres": 2.1,
+      "hz": 1.7,
+      "support": 0.284,
       "left": 0,
       "right": 0.5,
-      "plantForward": 0.366,
-      "plantLateral": 0.11
+      "plantForward": 0.277,
+      "plantLateral": 0.082
     },
     "Drive": {
-      "metres": 5.6,
-      "hz": 2.25,
+      "metres": 3.25,
+      "hz": 2.1,
+      "support": 0.21,
+      "left": 0,
+      "right": 0.5,
+      "plantForward": 0.319,
+      "plantLateral": 0.073
+    },
+    "Sprint": {
+      "metres": 5.0,
+      "hz": 2.54,
       "support": 0.15,
       "left": 0,
       "right": 0.5,
-      "plantForward": 0.53,
-      "plantLateral": 0.11
+      "plantForward": 0.365,
+      "plantLateral": 0.066
     },
-    "Sprint": {
-      "metres": 7.6,
-      "hz": 2.76,
-      "support": 0.11052631578947368,
+    "Straight": {
       "left": 0,
       "right": 0.5,
-      "plantForward": 0.53,
-      "plantLateral": 0.11
+      "transfer": {
+        "L": [
+          -0.0005741062923334539,
+          0.04051332175731659
+        ],
+        "R": [
+          0.0005741062923334539,
+          0.04051332175731659
+        ]
+      },
+      "metres": 4.605263157894737,
+      "hz": 2.28,
+      "support": 0.1938,
+      "plantForward": 0.439,
+      "plantLateral": 0.062
     }
   },
   "clips": {
@@ -131,21 +151,29 @@
           "Signal"
         ],
         [
-          5.36,
+          5.304,
           "Release R"
         ],
         [
-          5.7656854,
+          5.597,
           "Release L"
         ],
         [
-          6.2,
+          5.675,
+          "Strike R"
+        ],
+        [
+          5.969117647058823,
+          "Strike L"
+        ],
+        [
+          6.263235294117647,
           "Strike R"
         ]
       ]
     },
     "Piston": {
-      "seconds": 0.6666666666666666,
+      "seconds": 0.5882352941176471,
       "loop": true,
       "beats": [
         [
@@ -153,45 +181,53 @@
           "Strike L"
         ],
         [
-          0.0490667,
+          0.0668235,
           "Load L"
         ],
         [
-          0.1066667,
-          "Release L"
+          0.1186118,
+          "Extend L"
         ],
         [
-          0.2,
-          "Flight L"
+          0.1670588,
+          "Toe off L"
         ],
         [
-          0.306,
-          "Sweep L"
+          0.2264706,
+          "Fold L"
         ],
         [
-          0.3333333,
+          0.2658824,
+          "Sweep opposite L"
+        ],
+        [
+          0.2941176,
           "Strike R"
         ],
         [
-          0.3824,
+          0.3609412,
           "Load R"
         ],
         [
-          0.44,
-          "Release R"
+          0.4127294,
+          "Extend R"
         ],
         [
-          0.5333333,
-          "Flight R"
+          0.4611765,
+          "Toe off R"
         ],
         [
-          0.6393333,
-          "Sweep R"
+          0.5205882,
+          "Fold R"
+        ],
+        [
+          0.56,
+          "Sweep opposite R"
         ]
       ]
     },
     "Drive": {
-      "seconds": 0.4444444444444444,
+      "seconds": 0.47619047619047616,
       "loop": true,
       "beats": [
         [
@@ -199,45 +235,53 @@
           "Strike L"
         ],
         [
-          0.0306667,
+          0.04,
           "Load L"
         ],
         [
-          0.0666667,
-          "Release L"
+          0.071,
+          "Extend L"
         ],
         [
-          0.1333333,
-          "Flight L"
+          0.1,
+          "Toe off L"
         ],
         [
-          0.204,
-          "Sweep L"
+          0.1833333,
+          "Fold L"
         ],
         [
-          0.2222222,
+          0.2152381,
+          "Sweep opposite L"
+        ],
+        [
+          0.2380952,
           "Strike R"
         ],
         [
-          0.2528889,
+          0.2780952,
           "Load R"
         ],
         [
-          0.2888889,
-          "Release R"
+          0.3090952,
+          "Extend R"
         ],
         [
-          0.3555556,
-          "Flight R"
+          0.3380952,
+          "Toe off R"
         ],
         [
-          0.4262222,
-          "Sweep R"
+          0.4214286,
+          "Fold R"
+        ],
+        [
+          0.4533333,
+          "Sweep opposite R"
         ]
       ]
     },
     "Sprint": {
-      "seconds": 0.3623188405797102,
+      "seconds": 0.39370078740157477,
       "loop": true,
       "beats": [
         [
@@ -245,40 +289,48 @@
           "Strike L"
         ],
         [
-          0.0184211,
+          0.023622,
           "Load L"
         ],
         [
-          0.0400458,
-          "Release L"
+          0.0419291,
+          "Extend L"
         ],
         [
-          0.1086957,
-          "Flight L"
+          0.0590551,
+          "Toe off L"
         ],
         [
-          0.1663043,
-          "Sweep L"
+          0.1515748,
+          "Fold L"
         ],
         [
-          0.1811594,
+          0.1779528,
+          "Sweep opposite L"
+        ],
+        [
+          0.1968504,
           "Strike R"
         ],
         [
-          0.1995805,
+          0.2204724,
           "Load R"
         ],
         [
-          0.2212052,
-          "Release R"
+          0.2387795,
+          "Extend R"
         ],
         [
-          0.2898551,
-          "Flight R"
+          0.2559055,
+          "Toe off R"
         ],
         [
-          0.3474638,
-          "Sweep R"
+          0.3484252,
+          "Fold R"
+        ],
+        [
+          0.3748031,
+          "Sweep opposite R"
         ]
       ]
     },
@@ -461,44 +513,103 @@
       ]
     },
     "CornerL": {
-      "seconds": 0.4444444444444444,
+      "seconds": 0.47619047619047616,
       "loop": true,
       "base": "Drive"
     },
     "CornerR": {
-      "seconds": 0.4444444444444444,
+      "seconds": 0.47619047619047616,
       "loop": true,
       "base": "Drive"
     },
     "Tuck": {
-      "seconds": 0.4444444444444444,
+      "seconds": 0.47619047619047616,
       "loop": true,
       "base": "Drive"
     },
     "Release": {
-      "seconds": 0.3623188405797102,
+      "seconds": 0.39370078740157477,
       "loop": true,
       "base": "Sprint"
     },
     "Last": {
-      "seconds": 0.3623188405797102,
+      "seconds": 0.39370078740157477,
       "loop": true,
       "base": "Sprint"
     },
     "Tired": {
-      "seconds": 0.6666666666666666,
+      "seconds": 0.5882352941176471,
       "loop": true,
       "timing": "Piston"
     },
     "PassR": {
-      "seconds": 0.4444444444444444,
+      "seconds": 0.47619047619047616,
       "loop": true,
       "base": "Drive"
     },
     "PassL": {
-      "seconds": 0.4444444444444444,
+      "seconds": 0.47619047619047616,
       "loop": true,
       "base": "Drive"
+    },
+    "Brake": {
+      "loop": true,
+      "timing": "Drive",
+      "seconds": 0.47619047619047616
+    },
+    "Straight": {
+      "loop": true,
+      "seconds": 0.4385964912280702,
+      "beats": [
+        [
+          0.0,
+          "Strike L"
+        ],
+        [
+          0.0368421,
+          "Load L"
+        ],
+        [
+          0.0646,
+          "Transfer L"
+        ],
+        [
+          0.085,
+          "Toe off L"
+        ],
+        [
+          0.1815789,
+          "Fold L"
+        ],
+        [
+          0.1982456,
+          "Sweep opposite L"
+        ],
+        [
+          0.2192982,
+          "Strike R"
+        ],
+        [
+          0.2561404,
+          "Load R"
+        ],
+        [
+          0.2838982,
+          "Transfer R"
+        ],
+        [
+          0.3042982,
+          "Toe off R"
+        ],
+        [
+          0.4008772,
+          "Fold R"
+        ],
+        [
+          0.4175439,
+          "Sweep opposite R"
+        ]
+      ]
     }
   }
 }

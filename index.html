@@ -12,7 +12,7 @@
     <style>
       #loader {
         position: fixed;
-        z-index: 5;
+        z-index: 100;
         inset: 0;
         display: grid;
         place-content: center;
@@ -52,6 +52,54 @@
           #edff62 74%
         );
       }
+      #loader[hidden], #loader [hidden] { display: none; }
+      .load-track {
+        position: relative;
+        overflow: hidden;
+        height: 8px;
+        margin: 26px 0 0;
+        border-radius: 2px;
+        background: #cee7ff33;
+        transform: skewX(-22deg);
+      }
+      .load-track i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #72eafa, #c0ffc4 68%, #edff62);
+        transform-origin: left center;
+        transform: scaleX(var(--fraction, 0));
+      }
+      .load-track:not([aria-valuenow]) i {
+        width: 36%;
+        animation: load-sweep 1.24s ease-in-out infinite;
+      }
+      @keyframes load-sweep {
+        from { transform: translateX(-105%); }
+        to { transform: translateX(285%); }
+      }
+      @keyframes load-pulse {
+        from { opacity: 0.35; }
+        to { opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .load-track:not([aria-valuenow]) i {
+          width: 100%;
+          transform: none;
+          animation: load-pulse .9s ease-in-out infinite alternate;
+        }
+      }
+      #loader button {
+        position: relative;
+        margin: 22px auto 0;
+        padding: 12px 32px;
+        border: 0;
+        border-radius: 8px;
+        background: #edff62;
+        font: inherit;
+        font-weight: 800;
+        color: #07182c;
+        cursor: pointer;
+      }
       #loader span {
         z-index: 1;
         text-align: center;
@@ -59,17 +107,45 @@
         color: #d3f6ff;
         letter-spacing: 0.06em;
         font-weight: 700;
-        margin-top: 24px;
+        margin-top: 16px;
+        line-height: 1.5;
+        max-width: 90vw;
+        word-break: keep-all;
       }
     </style>
     <title>Project STRIDE — Hyper-Speed Foot Racing</title>
   </head>
   <body>
-    <div id="loader" role="status">
+    <div id="loader">
       <b>STRIDE</b>
-      <span>선수와 장비 준비 중</span>
+      <div class="load-track" role="progressbar" aria-labelledby="load-status"><i></i></div>
+      <span id="load-status" role="status" aria-live="polite">게임 불러오는 중</span>
+      <button type="button" hidden>다시 시도</button>
     </div>
-    <div id="app">
+    <script>
+      // Keep retry available even if the entry module itself fails to load.
+      {
+        const loader = document.getElementById('loader');
+        const retry = loader.querySelector('button');
+        retry.addEventListener('click', () => location.reload());
+        const fail = (message) => {
+          if (loader.hidden || !retry.hidden) return;
+          loader.querySelector('.load-track').hidden = true;
+          document.getElementById('load-status').textContent = message;
+          retry.hidden = false;
+          retry.focus();
+        };
+        const stalled = setTimeout(() => fail('게임을 불러오지 못했습니다. 연결 상태를 확인하고 다시 시도해 주세요.'), 45000);
+        loader.addEventListener('load-started', () => clearTimeout(stalled), { once: true });
+        loader.addEventListener('load-failed', (event) => fail(event.detail));
+        window.addEventListener('error', (event) => {
+          if (event.target instanceof HTMLScriptElement || event instanceof ErrorEvent) {
+            fail('게임을 불러오지 못했습니다. 연결 상태를 확인하고 다시 시도해 주세요.');
+          }
+        }, true);
+      }
+    </script>
+    <div id="app" inert aria-busy="true">
       <canvas id="game-canvas"></canvas>
       <div id="ui-root"></div>
     </div>

@@ -242,7 +242,7 @@
 
 [실제 경기와 검수 기록](../../../docs/review/S69.md) · [런타임 로더](../../../src/view/athlete.ts) · [슬롯 계약](../../../src/view/isol/slot.ts)
 
-게임의 01은 `field.blend`에서 읽은 374개 관절과 33개 제어 본에서 온 모프 채널을 쓴다. [동작표](motion.json)와 입력 해시를 확인하고 16개 Action의 초 단위 키를 보존한다. [신발 구성표](footwear.json)에 따른 추가 신발 부품도 이 디렉터리에 있어야 한다. 원화나 참조 시트는 내보내기에 필요하지 않다.
+게임의 01은 `field.blend`에서 읽은 374개 관절과 33개 제어 본에서 온 모프 채널을 쓴다. [동작표](motion.json)와 입력 해시를 확인하고 17개 Action의 초 단위 키를 보존한다. [신발 구성표](footwear.json)에 따른 추가 신발 부품도 이 디렉터리에 있어야 한다. 원화나 참조 시트는 내보내기에 필요하지 않다.
 
 1. 프로젝트 루트에서 `pnpm install --frozen-lockfile`로 인코더를 준비한다. Blender가 실행하는 하위 프로세스에서 `node`를 찾을 수 있어야 한다.
 2. [배포 명령](../README.md)은 [build.py](../build.py)에서 [export.py](export.py)의 `main`을 호출한다. 배포본을 덮어쓰지 않고 따로 확인하려면 아래처럼 기존 출력 디렉터리에 다른 파일명을 지정한다. macOS에서 `blender` 대신 `/Applications/Blender.app/Contents/MacOS/Blender`를 사용할 수 있다.
@@ -257,3 +257,44 @@ blender -b --factory-startup --python-exit-code 1 \
 - [surfaces.py](surfaces.py)는 스플릿 노멀, 스킨과 모프를 같은 점 순서로 분리한다. `Brush`와 발광 강도는 선형 `COLOR_0`에 담는다. `uv.y`가 0이면 뒤집힌 윤곽, 0.5이면 표면이며 `uv.x`가 확산광의 비중이다. 고무의 태그는 (0.5, 1)이다.
 - [equipment.py](equipment.py)는 신발마다 좌우 `Foot`와 `Toe`의 굽힘축에 맞춰 한 쌍을 스키닝한다. `Ball`·`Tip`·`Heel` 각각의 안쪽·바깥쪽에 실제 고무 좌표를 둔다. [게임](../../../src/view/isol/runner.ts)에서는 선택한 신발만 보이고 기록용 복제는 본과 표정, 신발을 별도로 갖는다.
 - [packet.py](packet.py)와 [encode.mjs](encode.mjs)가 `EXT_meshopt_compression`을 사용하는 독립 GLB를 쓴다. 일반 뷰어에서 열 때는 디코더가 필요하다. 반전 윤곽과 얼굴의 빛은 [게임 셰이더](../../../src/view/isol/paint.ts)에서 최종 판정한다.
+
+## S83–87 · 01.87.1 제작 원본
+
+[S87 실주와 원본 비교](../../../docs/review/S87.md) · [이전 01.86.1](https://github.com/SaehwanPark/project-stride/tree/11c2d79/assets-pipeline/characters/01-rebuild). 01.87.1은 지지 궤적, 골반·흉곽, 어깨부터 손목까지의 타이밍을 바꿨다. Sprint 기준 한 주기는 모델 5 m, 2.54 Hz다. 접지에서 같은 발의 다음 접지까지를 한 주기로 센다. 새 경기 화면은 고정 코스 중심선을 따라 경기 2 m를 모델 공간 1 m로 표시한다. 시뮬레이션 값을 원본에 다시 곱하지 않는다.
+
+[포즈 시트와 검수](../../../docs/review/S83.md) · [동작표](performance/chart.py) · [전신 구성](performance/sequence.py) · [기립 출발](performance/push.py)
+
+`field.blend`를 바로 내보낼 수 있다. 동작 키를 다시 만들 때에만 Blender 5.3.1에서 아래 절차를 쓴다. 출발 이전, 부착물, 얼굴 제어 등 유지한 채널을 중복 리타이밍하지 않도록 이전 바인드 원본을 읽는다. Blender 저장마다 바이너리 해시는 달라질 수 있다. 새로 저장한 파일과 같은 실행에서 작성한 동작표를 쌍으로 관리한다.
+
+```sh
+source_dir=assets-pipeline/characters/01-rebuild
+scratch=$(mktemp -d)
+git show "835133c:$source_dir/field.blend" > "$scratch/bind.blend"
+blender -b "$scratch/bind.blend" --python-exit-code 1 \
+  --python "$source_dir/performance/bake.py" -- "$scratch"
+```
+
+`$scratch`의 새 두 파일을 검토한 뒤 배포할 때만 원본과 동작표를 교체하고 위 내보내기 절차를 따른다. 한 주기 동안 지면이 지나가는 거리는 모델 좌표의 길이다. 게임 기록용 미터와 속도는 사용하지 않는다.
+
+01.83.1의 출발과 11개 주행 루프의 원형은 `4b4d8ed`에서 확인할 수 있다. 01.85.1에는 감속 전신 키 `Brake`와 탈진 중 머리끈의 지연을 더했다. `Brake`는 `Drive`의 지지 시점에 맞아 두 동작의 차이를 가감속 전환에서 쓸 수 있다. 01.86.1은 경합 때 상대 쪽 팔을 모으고 반대 팔꿈치를 여는 좌우 동작이다. 상대의 위치는 선수 자신의 기준을 쓴다. Blender에서 왼쪽은 +X, 전방은 −Y다.
+
+## S88 · 01.88.1 직선 시안과 아래 볼
+
+[원래 사선과 주행 재인수 기준](../../../docs/review/isol-reacceptance.md) · [이전 경기 후보](https://github.com/SaehwanPark/project-stride/tree/b57cf8e/assets-pipeline/characters/01-rebuild)
+
+[portrait.py](performance/portrait.py)는 바인드 좌표에서 하악 옆면을 안으로 옮긴다. 한 파일 안의 중립 피부를 기준으로 같은 정점 이동량을 표정과 잉크에 적용한다. 스플릿 노멀은 국소 변환의 역전치로 옮긴다. 배포된 `head.blend`와 `expressions.blend`에는 이미 반영돼 있다. 개별 조형을 재생성할 때에만 이전 후보의 두 파일을 사용한다.
+
+```sh
+source_dir=assets-pipeline/characters/01-rebuild
+scratch=$(mktemp -d)
+for part in head expressions
+do
+  git show "b57cf8e:$source_dir/$part.blend" > "$scratch/$part.blend"
+  blender -b "$scratch/$part.blend" --python-exit-code 1 \
+    --python "$source_dir/performance/portrait.py" -- "$scratch"
+done
+```
+
+위 결과를 교체하면 `assembly.json`의 해당 두 해시를 갱신한다. 전신은 위 S83–87 절의 835133c 바인드에서 [bake.py](performance/bake.py)를 실행한다. 전신에 누적된 눈가·입가 보정을 유지하기 위해 그 파일의 중립 메시에서 같은 조형 작업을 한 번만 수행한다. 조립본과 개별 조형의 기저 정점은 서로 다르다. 내보내기 전에 `field.blend`와 `motion.json`을 한 쌍으로 바꾸고 [런타임 검사](../../../src/view/isol/slot.ts)의 소스 해시를 맞춘다. 예전 조립 및 비행 포즈 파일은 해당 단계의 기록이다.
+
+`Straight`는 템포 하이브리드 전용 정속 시안이다. 왼발 기준 주기 0에서 착지, 0.084에서 최저 골반, 지지의 76%에서 압력 이전, 주기 0.1938에서 이탈한다. 오른발은 0.5주기 뒤다. [차트](performance/chart.py)의 별도 골반·흉곽, 팔, 회수, 구름 키를 쓴다. [접지](performance/support.py)가 76%에서 실제 밑창의 굽힘선과 발끝 간격을 구해 동작표 `transfer`에 저장한다. 각 배열은 선수 왼쪽과 전방 거리(m)다. 신발이나 키를 바꾸면 이 간격과 [직선 진행량](../../../src/sim/straight.ts)을 함께 검토한다. 경기용 `Sprint`와 속도를 공유하지 않는다.

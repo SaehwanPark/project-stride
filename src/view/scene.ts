@@ -57,6 +57,7 @@ export interface BasicSceneHandle {
       ghostYaw?: number;
       ghostPhase?: number;
       poseOverride?: DebugPoseOverride | null;
+      frameCamera?: (camera: THREE.PerspectiveCamera) => void;
     },
   ): void;
   getVisualTelemetry(runnerId?: string): SceneVisualTelemetry;
@@ -72,6 +73,7 @@ export interface BasicSceneHandle {
   loadCustomVrm(url: string): Promise<boolean>;
   loadCustomMotion(url: string): Promise<boolean>;
   readonly loadedVrmCount: number;
+  readonly ready: Promise<void>;
   resize(width: number, height: number): void;
   dispose(): void;
 }
@@ -262,22 +264,24 @@ export const createBasicScene = (
         if (options?.overrideCameraMode) {
           cameraRig.setMode(options.overrideCameraMode);
         }
-        cameraRig.update(
-          focus,
-          dt,
-          snapshot.elapsedSec,
-          options?.broadcastAngle ?? null,
-          options?.snapCamera ?? false,
-          options?.poseOverride?.speedMps ?? null,
-          options?.poseOverride?.mode ?? null,
-          sampleTrackAt(track, focus.branchId, focus.s).width,
-          rival,
-          options?.reducedMotion,
-          snapshot.runners,
-          place.forest > 0,
-          options?.comparison && !compare ? undefined : options?.shotAge,
-          compare,
-        );
+        if (options?.frameCamera) options.frameCamera(cameraRig.camera);
+        else
+          cameraRig.update(
+            focus,
+            dt,
+            snapshot.elapsedSec,
+            options?.broadcastAngle ?? null,
+            options?.snapCamera ?? false,
+            options?.poseOverride?.speedMps ?? null,
+            options?.poseOverride?.mode ?? null,
+            sampleTrackAt(track, focus.branchId, focus.s).width,
+            rival,
+            options?.reducedMotion,
+            snapshot.runners,
+            place.forest > 0,
+            options?.comparison && !compare ? undefined : options?.shotAge,
+            compare,
+          );
       }
 
       cameraRig.camera.updateMatrixWorld();
@@ -447,6 +451,7 @@ export const createBasicScene = (
     loadCustomMotion(url) {
       return runners.loadCustomMotion(url);
     },
+    get ready() { return trackHandle.ready; },
     get loadedVrmCount() {
       return runners.loadedVrmCount;
     },

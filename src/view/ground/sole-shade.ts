@@ -80,6 +80,8 @@ export function soleShade(roads: THREE.Material[]) {
         );
     };
   }
+  // Only modulate light. The course, including painted kerbs and drains,
+  // always samples the mesh UVs regardless of who is standing on it.
   return (field: readonly RunnerSnapshot[], cast: Cast | null) => {
     let n = 0;
     planted.value = -1;

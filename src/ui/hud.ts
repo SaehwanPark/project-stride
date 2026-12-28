@@ -40,7 +40,7 @@ const setProgress = (el: HTMLProgressElement, value: number) => {
 };
 
 export interface HudCallbacks {
-  readonly onOpenGarage: () => void;
+  readonly onPause: () => void;
   readonly onRetire: () => void;
 }
 
@@ -87,7 +87,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
 
     <div class="hud-top-right">
       <button type="button" class="hud-btn" data-act="help" aria-expanded="false">?</button>
-      <button type="button" class="hud-btn" data-act="garage">개러지</button>
+      <button type="button" class="hud-btn" data-act="pause">일시정지 <kbd>Esc</kbd></button>
       <div class="hud-help hidden" data-el="help-box">
         <div><kbd>A</kbd>/<kbd>D</kbd> 조향 · <kbd>W</kbd>/<kbd>S</kbd> 페이스</div>
         <div><kbd>좌클릭</kbd>/<kbd>Space</kbd> 스퍼트 · ZONE 안내 시 재입력</div>
@@ -173,8 +173,10 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
     if (event.detail > 0) btnHelp.blur();
   });
 
-  q<HTMLButtonElement>('[data-act="garage"]').addEventListener('click', () => {
-    callbacks.onOpenGarage();
+  q<HTMLButtonElement>('[data-act="pause"]').addEventListener('click', () => {
+    elHelpBox.classList.add('hidden');
+    btnHelp.setAttribute('aria-expanded', 'false');
+    callbacks.onPause();
   });
 
   // Bib order is fixed within a race. Reuse the markers and update only their coordinates.
@@ -196,6 +198,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
 
   let gainUntil = 0;
   let pipHideAt = 0;
+  let raceTime = 0;
   let lastRenderAt = 0;
 
   const showPip = (icon: string, kicker: string, label: string, accent: string): void => {
@@ -204,7 +207,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
     elPipLabel.textContent = label;
     elPip.style.setProperty('--pip-accent', accent);
     elPip.classList.remove('hidden');
-    pipHideAt = performance.now() + 2100;
+    pipHideAt = raceTime + 2.1;
   };
 
   return {
@@ -237,6 +240,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       const player = snapshot.runners.find((r) => r.isPlayer) ?? snapshot.runners[0];
       if (!player) return;
 
+      raceTime = snapshot.elapsedSec;
       // A rank change and its notification must land on the same frame.
       setLabel(elRank, String(player.rank));
       for (const ev of events) {
@@ -258,7 +262,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       }
 
       elRank.classList.toggle('gained', snapshot.tick < gainUntil);
-      if (pipHideAt > 0 && performance.now() > pipHideAt) {
+      if (pipHideAt > 0 && raceTime > pipHideAt) {
         elPip.classList.add('hidden');
         pipHideAt = 0;
       }

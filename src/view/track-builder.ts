@@ -1,3 +1,4 @@
+import { COURSE_SCALE } from '@sim/course-scale';
 import { batchScenery, disposeScenery } from './static-scenery';
 import { includeInBay, SEA_LEVEL } from './bay-reflection';
 import { plantGardens } from './court-gardens';
@@ -77,6 +78,7 @@ const createPropPlacementMatrix = (
 };
 
 export interface BuiltTrackHandle {
+  readonly ready: Promise<void>;
   readonly group: THREE.Group;
   readonly loadedPropKinds: number;
   readonly shade: ReturnType<typeof soleShade>;
@@ -115,9 +117,15 @@ export const buildTrackWorld = (
   applyDirection(Object.values(surfaceMaterials));
   linePaint(track, surfaceMaterials.asphalt);
   const shade = soleShade(Object.values(surfaceMaterials));
-  const wheel = harbor ? buildHarbor(group, track) : undefined;
+  // Distant scenery has absolute authoring coordinates. The bridge,
+  // grandstand and other roadside props use the projected spline itself.
+  const horizon = new THREE.Group();
+  horizon.scale.setScalar(COURSE_SCALE);
+  horizon.position.y = (1 - COURSE_SCALE) * SEA_LEVEL;
+  group.add(horizon);
+  const wheel = harbor ? buildHarbor(group, track, horizon) : undefined;
   if (track.biome === 'coastal_shrine') {
-    buildIslands(group);
+    buildIslands(horizon);
   } else if (!harbor) {
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(1800, 1800),
@@ -260,9 +268,10 @@ export const buildTrackWorld = (
     onPropsLoaded?.(loadedPropKinds);
   };
 
-  void loadPropModels();
+  const ready = loadPropModels();
 
   return {
+    ready,
     group,
     shade,
     reflect(renderer, stage, camera, focus) {

@@ -76,10 +76,13 @@ export function face(root: THREE.Group) {
     }
     const dip = (0.012 + 0.024 * effort) * power;
     head.rotateX(dip * (exhale - 0.21) - 0.124 * contest - 0.051 * relief - 0.061 * lift);
-    head.rotateY(-free * (0.318 * chin + 0.105 * stand));
+    // The chest is already turning toward the other lane. Bring the
+    // head back to the track before the last arm stroke has finished.
+    const pursuit = pose.attention.contest;
+    head.rotateY(-free * (0.282 * chin + 0.105 * stand - 0.043 * pursuit));
     head.rotateZ(free * (0.065 * chin + 0.028 * stand));
-    rib.rotateX(0.57 * dip * (exhale - rest) - 0.024 * lift + 0.113 * contest + 0.042 * relief);
-    rib.rotateY(-free * (0.066 * reply + 0.026 * stand));
+    rib.rotateX(0.57 * dip * (exhale - rest) - 0.024 * lift + 0.051 * contest + 0.036 * relief);
+    rib.rotateY(-free * (0.033 * reply + 0.026 * stand));
     const swing = Math.sin(frame.phase * 2 * Math.PI);
     for (const { wrist, index, sign } of hands) {
       const forward = 0.5 + 0.5 * sign * swing;

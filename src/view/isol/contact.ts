@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { DECK_LIFT, treadPoint } from '@sim/tread';
-import { lead } from '@sim/physics/foot-placement';
+import { footprint, push, stepHeading, treadForward, type IsolStride } from '@sim/isol-stride';
 import type { AthleteFrame } from '../athlete-cue';
 import { rubberRack } from '../athlete-sole';
 import { stairPath, toeSupport } from '../athlete-stairs';
@@ -22,7 +22,8 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
   const forward = actual.clone(),
     lateral = actual.clone(),
     centre = actual.clone(),
-    temp = actual.clone();
+    temp = actual.clone(),
+    pivot = actual.clone();
   const rotation = new THREE.Quaternion(),
     rootRotation = rotation.clone(),
     correction = rotation.clone();
@@ -30,17 +31,22 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
     plane = new THREE.Matrix4();
   const xAxis = new THREE.Vector3(1, 0, 0);
 
-  return (frame: AthleteFrame, length: number, step?: Support, rise = 0) => {
+  return (frame: AthleteFrame, gait: IsolStride, step?: Support, rise = 0) => {
     const { cue, phase, runner: r, track } = frame;
     const shoe = rubber(r.shoeId);
     const t = ((phase + (left ? 0.25 : 0.75)) % 1) - 0.25;
     const event = step?.foot === (left ? 'left' : 'right') && t >= 0 ? step : undefined;
-    const end = event?.stance ?? Math.min(0.16, 0.84 / length);
+    const end = event?.stance ?? gait.stance;
     const still = cue === 'idle' || cue === 'grid';
-    const start = cue === 'launch' && !left && phase < 0.0128;
+    const cycles = r.stridePhase / (2 * Math.PI);
+    const start = cue === 'launch' && !left && cycles < push.back;
     const planted = !still && !!event && t < end;
     const gap = Math.max(0, -t, t - end);
-    const approach = still || start ? 0 : 1 - smoothstep(gap, 0, t < 0 ? 0.064 : 0.073);
+    // Outside support keep the authored recovery. Give the tangent a
+    // short run-in/out measured in metres, so a faster step never drags
+    // an ankle half a metre beyond its last reachable point.
+    const blend = Math.min(t < 0 ? 0.048 : 0.033, 0.16 / gait.bodyStride);
+    const approach = still || start ? 0 : 1 - smoothstep(gap, 0, blend);
     const stairs =
       r.treadGoal !== undefined || event?.surface === 'stairs' || r.surface === 'stairs';
 
@@ -54,7 +60,9 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
       // Project the animated ankle onto the slope without replacing
       // the key's toe pitch or the slight outward turn of the foot.
       normal.copy(event?.up ?? r.up).normalize();
-      lateral.crossVectors(normal, event?.forward ?? r.forward).normalize();
+      const direction = stepHeading(r.speed, r.lateralVel, r.stridePhase);
+      const heading = event?.forward ?? treadForward(r, direction);
+      lateral.crossVectors(normal, heading).normalize();
       forward.crossVectors(lateral, normal).normalize();
       root.getWorldQuaternion(rootRotation);
       correction
@@ -63,15 +71,16 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
       rotation.premultiply(turn.identity().slerp(correction, approach));
 
       const brace = r.locomotion.tag === 'corner_lean' && r.locomotion.side === sign;
-      const width = 0.11 + (brace ? 0.12 * Math.abs(r.leanAngle) : 0);
+      const width = gait.width + (brace ? 0.12 * Math.abs(r.leanAngle) : 0);
       if (event) centre.copy(event.contact);
       else if (stairs) {
-        const { lane, landing } = stairPath(frame, length, t);
-        centre.copy(treadPoint(lane, landing, r.d - sign * width));
+        const mark = footprint(gait.lead, -sign * width, direction, t * gait.strideLen);
+        const { lane, landing } = stairPath(frame, gait.strideLen, 0, mark.advance);
+        centre.copy(treadPoint(lane, landing, r.d + mark.across));
       } else {
         centre
           .copy(r.worldPos)
-          .addScaledVector(forward, lead(length) - t * length)
+          .addScaledVector(forward, gait.lead - (t * gait.bodyStride) / direction.cos)
           .addScaledVector(lateral, width * sign);
       }
       const tip = stairs && toeSupport(track.floor, centre, forward, temp);
@@ -81,16 +90,23 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
         );
         rotation.multiply(turn.setFromAxisAngle(xAxis, approach * Math.max(0, 0.27 - pitch)));
       }
-      const pad = tip ? shoe.end(rotation, flex) : shoe.pivot(rotation, flex);
-      // Keep the forefoot on a single event through roll. On either
-      // side of that event only blend the tangential part of the reach.
-      temp.copy(centre).sub(pad).sub(actual);
+      pivot.copy(tip ? shoe.end(rotation, flex) : shoe.pivot(rotation, flex));
+      // As in the source, support passes from the flex line to the toe.
+      // Use the actual tread span, not a second world-space footprint.
+      if (!tip && t > 0.7 * end) {
+        const roll = smoothstep(t / end, 0.7, 0.83);
+        temp.copy(shoe.end(rotation, flex)).sub(pivot);
+        const span = frame.flyingStraight?.[left ? 'left' : 'right'] ?? shoe.span;
+        temp.addScaledVector(forward, -span.z).addScaledVector(lateral, -span.x);
+        pivot.addScaledVector(temp, roll);
+      }
+      temp.copy(centre).sub(pivot).sub(actual);
       temp.addScaledVector(normal, -temp.dot(normal));
       goal.addScaledVector(temp, approach);
     }
     if (goal.y - r.worldPos.y > 0.54 && !planted) return;
     const loaded = planted || still || start;
-    const level = event?.contact.y ?? r.worldPos.y;
+    const level = stairs ? r.worldPos.y : event ? centre.y : r.worldPos.y;
     const clearance = shoe.clearance(track.floor, goal, rotation, flex, level, stairs);
     if (Number.isFinite(clearance)) {
       const lift = 0.0012 - clearance;
@@ -100,7 +116,7 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
       goal.y = centre.y + DECK_LIFT + 0.0012 - shoe.pivot(rotation, flex).y;
     }
     if (loaded || approach || goal.distanceToSquared(actual) > 1e-12) {
-      chain.place(goal, rotation, loaded);
+      chain.place(goal, rotation, loaded ? 1 : approach);
     }
   };
 }
@@ -111,8 +127,12 @@ export function contacts(root: THREE.Group, shoes: Shoes) {
     head = joint(root, 'Head');
   const left = sole(root, shoes, 'L'),
     right = sole(root, shoes, 'R');
-  return (frame: AthleteFrame, length: number) => {
+  return (frame: AthleteFrame, gait: IsolStride) => {
     const { runner: r, phase } = frame;
+    // Local +X is the runner's left. Steer the entire body, including the
+    // free knee and reaching hand, before evaluating the support chain.
+    const turn = stepHeading(r.speed, r.lateralVel, r.stridePhase);
+    root.rotation.y = -Math.atan2(turn.sin, turn.cos);
     root.position.y = DECK_LIFT;
     if (frame.cue === 'grid') {
       // Inhale with the signal. The original Start take is crouched:
@@ -124,18 +144,18 @@ export function contacts(root: THREE.Group, shoes: Shoes) {
       pelvis.position.y += rise;
       chest.rotateX(-0.172 * open);
       head.rotateX(0.074 * open);
-      left(frame, length, undefined, rise);
-      right(frame, length, undefined, rise);
+      left(frame, gait, undefined, rise);
+      right(frame, gait, undefined, rise);
       return;
     }
-    const step = coastStep(frame.track, r, phase, length) ?? r.lastContact;
+    const step = coastStep(frame.track, r, phase, gait.strideLen) ?? r.lastContact;
     // Solve the loaded side before measuring the free side at its new hip.
     if (step?.foot === 'right') {
-      right(frame, length, step);
-      left(frame, length, step);
+      right(frame, gait, step);
+      left(frame, gait, step);
     } else {
-      left(frame, length, step);
-      right(frame, length, step);
+      left(frame, gait, step);
+      right(frame, gait, step);
     }
   };
 }

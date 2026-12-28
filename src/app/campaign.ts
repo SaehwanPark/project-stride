@@ -121,7 +121,7 @@ export const createCampaign = (
 
 const fetchStage = async (id: string): Promise<StageDefinition | null> => {
   try {
-    const response = await fetch('/assets/stages/' + id + '.json');
+    const response = await fetch('/assets/stages/' + id + '.json', { signal: AbortSignal.timeout(15000) });
     if (!response.ok) return null;
     const parsed = parseStageDefinition(await response.json());
     return parsed.ok && parsed.value.id === id ? parsed.value : null;

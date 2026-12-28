@@ -113,8 +113,11 @@ export class RaceMix {
   setLevels(levels: AudioLevels, muted: boolean, instant = false) {
     const adjust = (node: GainNode, level: number) => {
       const value = level / 100;
-      if (instant) node.gain.value = value;
-      else node.gain.setTargetAtTime(value, this.ctx.currentTime, 0.008);
+      const now = this.ctx.currentTime;
+      if (instant) {
+        node.gain.cancelScheduledValues(now);
+        node.gain.setValueAtTime(value, now);
+      } else node.gain.setTargetAtTime(value, now, 0.008);
     };
     adjust(this.master, muted ? 0 : levels.master);
     adjust(this.voiceLevel, levels.voice);

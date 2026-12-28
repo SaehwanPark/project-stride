@@ -18,7 +18,7 @@ import type {
   SurfaceType,
   Vec3,
 } from '@shared/index';
-import type { FinishEntry, TreadGoal } from '@shared/snapshot';
+import type { FinishEntry, StrideLoad, TreadGoal } from '@shared/snapshot';
 import type { PrngState } from './prng';
 
 export interface OccupiedLine {
@@ -69,6 +69,7 @@ export interface RunnerState {
   /** Continuous breath count. The whole part marks a new exhale. */
   readonly breathCount: number;
   readonly recovery: Ratio01;
+  readonly strideLoad?: StrideLoad;
   readonly lastContact?: Extract<DomainEvent, { tag: 'footstep' }>;
   readonly activeSkillTicks: Tick;
   readonly activeSkillSpeedBonus: number;

@@ -22,6 +22,10 @@ import {
   stepRaceFrame,
   TrackPhysicsWorld,
 } from '@sim/index';
+import { raceControls } from './race-controls';
+import { loadingScreen } from '@ui/loading';
+import { createPauseMenu } from '@ui/pause';
+import type { RaceSettings } from '@ui/race-settings';
 import { createGarageOverlay } from '@ui/garage';
 import { createStartGrid, GRID_SECONDS } from '@ui/start-grid';
 import { createFinishBanner } from '@ui/finish-banner';
@@ -37,6 +41,7 @@ import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 import { loadCast } from '@view/athlete';
 import { edition } from '@view/isol/slot';
 import { createBasicScene } from '@view/scene';
+import { courseSpace } from '@view/course-space';
 import type { DebugPoseOverride } from '@view/runner-view';
 import {
   sampleGhostPoseAtTime,
@@ -54,18 +59,28 @@ const isTestMode = (): boolean =>
 
 type AppMode = 'garage' | 'countdown' | 'running' | 'finish_review' | 'finished' | 'broadcast_replay';
 
+const loading = loadingScreen();
 const bootstrap = async (): Promise<void> => {
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
   const uiRoot = document.getElementById('ui-root');
   if (!canvas || !uiRoot) return;
 
   const cast = new URLSearchParams(window.location.search).get('cast') ?? 'atelier';
-  const [performers] = await Promise.all([
-    cast === 'atelier' ? loadCast() : null,
+  loading.show('선수와 장비 준비 중', '선수와 장비를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.');
+  const [performers] = await loading.ready(Promise.all([
+    cast === 'atelier' ? loadCast(loading.checked) : null,
     ensureRapierInit(),
-  ]);
+  ]));
+  if (cast === 'atelier' && !performers?.get('player')) throw new Error('Player unavailable');
+  loading.show('경기장 준비 중', '경기장 준비에 실패했습니다. 연결 상태와 WebGL 2 지원 여부를 확인해 주세요.');
+  if (performers && new URLSearchParams(window.location.search).get('isol') === 'straight') {
+    const { showStraight } = await import('./straight');
+    return showStraight(canvas, uiRoot, performers, loading);
+  }
   const campaign = await loadCampaign();
+  await loading.paint();
   let track = compileTrack(campaign.current.stage);
+  let stageSpace = courseSpace(track);
   let activeLoadout = campaign.current.loadout;
   let activeSeed = 20261225;
   let finishTime = 0;
@@ -123,21 +138,17 @@ const bootstrap = async (): Promise<void> => {
     leanOrDraft?: boolean;
   } | null = null;
 
-  const keys = new Set<string>();
-  const mouseButtons = { left: false, right: false };
-  const clearInput = () => {
-    keys.clear();
-    mouseButtons.left = mouseButtons.right = false;
-  };
+  const controls = raceControls();
+  const { keys, mouse: mouseButtons, clear: clearInput } = controls;
   window.addEventListener('blur', clearInput);
-  window.addEventListener('keydown', (e) => {
-    // Leave Space to the focused button's native click on keyup.
-    if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return;
-    if (!e.repeat && (mode === 'running' || mode === 'countdown')) keys.add(e.code);
+  window.addEventListener('keydown', (event) => {
+    if (mode === 'running' || mode === 'countdown') {
+      controls.press(event.code, event.repeat, event.target instanceof HTMLButtonElement);
+    }
   });
-  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('keyup', (event) => controls.release(event.code));
   canvas.addEventListener('mousedown', (e) => {
-    if (mode !== 'running' && mode !== 'countdown') return;
+    if (controls.paused || (mode !== 'running' && mode !== 'countdown')) return;
     if (e.button === 0) mouseButtons.left = true;
     if (e.button === 2) mouseButtons.right = true;
   });
@@ -147,7 +158,7 @@ const bootstrap = async (): Promise<void> => {
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
-    if (mode !== 'running') return;
+    if (controls.paused || mode !== 'running') return;
     if (document.pointerLockElement === canvas || e.buttons === 4) {
       sceneHandle.addFreeLookDelta(e.movementX);
     } else if (Math.abs(e.movementX) > 0 && !isTestMode()) {
@@ -156,7 +167,8 @@ const bootstrap = async (): Promise<void> => {
   });
 
   let prepareFrame = 0;
-  const sceneHandle = createBasicScene(canvas, track, () => {
+  const sceneHandle = createBasicScene(canvas, stageSpace.track, () => {
+    if (loading.active) return;
     if (mode !== 'garage') {
       renderOnce(SIM_DT, true);
       return;
@@ -166,13 +178,14 @@ const bootstrap = async (): Promise<void> => {
     cancelAnimationFrame(prepareFrame);
     prepareFrame = requestAnimationFrame(() => {
       if (mode !== 'garage') return;
-      sceneHandle.render(buildWorldSnapshot(simState, track, []), SIM_DT, {
+      sceneHandle.render(stageSpace.race(buildWorldSnapshot(simState, track, [])), SIM_DT, {
         overrideCameraMode: 'rear',
         snapCamera: true,
       });
       renderOnce(SIM_DT, true);
     });
   }, cast, performers);
+  const gl = sceneHandle.renderer.getContext() as WebGL2RenderingContext;
   const audio = createAudioEngine();
   const caption = document.createElement('div');
   caption.className = 'race-caption';
@@ -195,16 +208,18 @@ const bootstrap = async (): Promise<void> => {
 
   window.addEventListener('keydown', (event) => {
     if (event.code === 'KeyM' && !event.repeat && !event.metaKey && !event.ctrlKey &&
-        !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)) {
+        (controls.paused || !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement))) {
       audio.setMuted(!audio.isMuted);
       garage.syncMute(audio.isMuted);
+      pauseMenu.syncMute(audio.isMuted);
     }
   });
   document.addEventListener('visibilitychange', () => {
+    clearInput();
+    if (controls.paused) return;
     // Retain the cue identity. Resuming the tab must not repeat its opening.
     audio.reset();
     audio.setScene(document.hidden ? 'silent' : mode);
-    clearInput();
   });
 
   // Lightweight speed lines element (pure CSS radial rays toggled by high speed / Zone)
@@ -240,9 +255,9 @@ const bootstrap = async (): Promise<void> => {
   });
 
   const hud = createHud(uiRoot, {
-    onOpenGarage: () => openGarage(),
+    onPause: () => pauseRace(),
     onRetire: () => {
-      if (mode === 'running') finalizeRace();
+      if (mode === 'running' && !controls.paused) finalizeRace();
     },
   });
 
@@ -289,7 +304,8 @@ const bootstrap = async (): Promise<void> => {
     track = compileTrack(stage);
     physicsWorld.dispose();
     physicsWorld = new TrackPhysicsWorld(track);
-    sceneHandle.rebuildTrack(track);
+    stageSpace = courseSpace(track);
+    sceneHandle.rebuildTrack(stageSpace.track);
     editor.setStage(stage);
     hud.setCourse(stage.surfaces);
   };
@@ -311,6 +327,18 @@ const bootstrap = async (): Promise<void> => {
     },
   });
 
+  const settings: RaceSettings = {
+    read: () => ({ levels: audio.levels, muted: audio.isMuted, reducedMotion }),
+    onLevel: (channel, value) => audio.setLevel(channel, value),
+    onMute: (muted) => audio.setMuted(muted),
+    onMotionChange: (reduce) => {
+      reducedMotion = reduce;
+      if (reduce) previewRunning = false;
+      try {
+        localStorage.setItem('stride.reducedMotion', reduce ? '1' : '0');
+      } catch { /* Keep the in-memory setting. */ }
+    },
+  };
   const garage = createGarageOverlay(
     uiRoot,
     track,
@@ -320,17 +348,8 @@ const bootstrap = async (): Promise<void> => {
       get isolEdition() { return performers?.get('player') ? edition : null; },
       campaign: campaign.status,
       onSelectRound: selectRound,
-      previewRunning,
-      reducedMotion,
-      audioSettings: () => ({ levels: audio.levels, muted: audio.isMuted }),
-      onLevel: (channel, value) => audio.setLevel(channel, value),
-      onMute: (muted) => audio.setMuted(muted),
-      onMotionChange: (reduce) => {
-        reducedMotion = reduce;
-        try {
-          localStorage.setItem('stride.reducedMotion', reduce ? '1' : '0');
-        } catch { /* Keep the in-memory setting. */ }
-      },
+      settings,
+      get previewRunning() { return previewRunning; },
       onPreview: (running) => { previewRunning = running; },
       onStartRace: (nextLoadout) => startRace(nextLoadout),
       onLoadoutChange: (nextLoadout) => {
@@ -390,6 +409,20 @@ const bootstrap = async (): Promise<void> => {
     );
   };
   const finish = createFinishBanner(uiRoot, showResults);
+  const pauseMenu = createPauseMenu(uiRoot, settings, () => resumeRace(), () => openGarage());
+  const pauseRace = () => {
+    if (mode !== 'running' || controls.paused) return;
+    controls.setPaused(true);
+    forcedInput = null;
+    audio.setPaused(true);
+    pauseMenu.open(simState.runners[0]!.rank, simState.tick * SIM_DT);
+  };
+  const resumeRace = () => {
+    if (!controls.paused) return;
+    pauseMenu.close();
+    controls.setPaused(false);
+    audio.setPaused(false);
+  };
   const syncOverlays = (): void => {
     if (mode !== 'finish_review') finish.hide();
     if (mode !== 'running' && mode !== 'countdown') {
@@ -400,6 +433,9 @@ const bootstrap = async (): Promise<void> => {
     if (mode !== 'countdown') grid.hide();
     audio.reset();
     audio.setScene(document.hidden ? 'silent' : mode);
+    // Leaving from the pause menu first retires race audio, then wakes
+    // the existing score in the garage arrangement.
+    if (controls.paused) resumeRace();
     garage.setOpen(mode === 'garage');
     hud.setVisible(mode === 'running');
     replayBar.classList.toggle('hidden', mode !== 'broadcast_replay');
@@ -413,6 +449,10 @@ const bootstrap = async (): Promise<void> => {
     pendingEvents.length = 0;
     sceneHandle.resetEffects();
     mode = 'garage';
+    recordedPlayerFrames = [];
+    recordedEvents = [];
+    recordedGhostSamples = [];
+    recentEvents = [];
     latestTape = null;
     raceResult = null;
     lastSummary = null;
@@ -435,15 +475,24 @@ const bootstrap = async (): Promise<void> => {
     stepOnce();
   };
   window.addEventListener('keydown', (event) => {
-    if (event.code !== 'Escape' || event.repeat) return;
+    if (event.code !== 'Escape' || event.isComposing) return;
+    if (mode === 'running') {
+      event.preventDefault();
+      if (!event.repeat) {
+        if (controls.paused) pauseMenu.back();
+        else pauseRace();
+      }
+      return;
+    }
+    if (event.repeat) return;
     if (mode === 'finish_review' || mode === 'broadcast_replay') showResults();
     else skipGrid();
   });
 
-  const startRace = (
-    loadout: TuningLoadout = activeLoadout,
-    seed?: number,
-    skipIntro = isTestMode(),
+  const installRace = (
+    loadout: TuningLoadout,
+    seed: number | undefined,
+    skipIntro: boolean,
   ): void => {
     activeLoadout = {
       style: loadout.style,
@@ -481,6 +530,25 @@ const bootstrap = async (): Promise<void> => {
       grid.update(0);
     }
     renderOnce(SIM_DT, true);
+  };
+
+  const startRace = (
+    loadout: TuningLoadout = activeLoadout,
+    seed?: number,
+    skipIntro = isTestMode(),
+  ) => {
+    if (loading.active) return;
+    if (skipIntro) return installRace(loadout, seed, true);
+    clearInput();
+    loading.show('출전 선수와 경기장 준비 중', '레이스를 준비하지 못했습니다. 다시 시도해 주세요.');
+    const prepare = async () => {
+      await loading.paint();
+      await loading.ready(sceneHandle.ready);
+      installRace(loadout, seed, false);
+      await loading.present(gl);
+      controls.resetClock();
+    };
+    void prepare().catch(loading.fail);
   };
 
   syncOverlays();
@@ -604,6 +672,7 @@ const bootstrap = async (): Promise<void> => {
   };
 
   const stepOnce = (): void => {
+    if (controls.paused) return;
     const playerInput = readPlayerInput();
     recordedPlayerFrames.push(playerInput);
     prevSimState = simState;
@@ -671,6 +740,7 @@ const bootstrap = async (): Promise<void> => {
   };
 
   const renderOnce = (dt = SIM_DT, snapCamera = false, interpAlpha = 1): void => {
+    if (controls.paused) return;
     const t0 = performance.now();
     const base = buildWorldSnapshot(simState, track, pendingEvents);
     const previewSpeed = previewRunning ? 18 : 0;
@@ -724,7 +794,11 @@ const bootstrap = async (): Promise<void> => {
     const opponent = photo || activeCut?.angle === 'finish_photo'
       ? snapshot.runners.find(r => r.rank === (lastSummary?.playerRank === 1 ? 2 : (lastSummary?.playerRank ?? 2) - 1))
       : undefined;
-    sceneHandle.render(snapshot, dt, {
+    const visible = stageSpace.race(snapshot);
+    const record = ghostPose
+      ? stageSpace.record(previousRace?.(simState.tick, interpAlpha, snapshot.elapsedSec, ghostPose))
+      : undefined;
+    sceneHandle.render(visible, dt, {
       coastSeconds: result ? portraitTime : judging ? Math.max(0, finishTime - PHOTO_SECONDS) : 0,
       reducedMotion,
       preparing: mode === 'countdown',
@@ -737,10 +811,8 @@ const bootstrap = async (): Promise<void> => {
       shotAge: result ? held : activeCut?.lensStartTick === undefined ? undefined
         : Math.max(0, snapshot.elapsedSec - activeCut.lensStartTick * SIM_DT),
       focusRunnerId: activeCut?.focusRunnerId ?? null,
-      previousRun: ghostPose
-        ? previousRace?.(simState.tick, interpAlpha, snapshot.elapsedSec, ghostPose)
-        : undefined,
-      ghostPos: ghostPose?.pos ?? null,
+      previousRun: record,
+      ghostPos: record?.player.worldPos ?? null,
       ghostYaw: ghostPose?.yaw ?? 0,
       ghostPhase: ghostPose?.phase ?? 0,
       poseOverride: mode === 'garage' ? { soloShot: true } : poseOverride,
@@ -769,7 +841,7 @@ const bootstrap = async (): Promise<void> => {
       if (!document.hidden) {
         if (mode === 'running') announce(commentary(snapshot), player?.name);
         else if (activeCut) announce(commentary(snapshot));
-        audio.update(snapshot, pendingEvents, track, activeCut ? sceneHandle.camera : undefined);
+        audio.update(visible, visible.events, stageSpace.track, activeCut ? sceneHandle.camera : undefined);
       }
       if (mode === 'finished') audio.reset();
     }
@@ -787,7 +859,7 @@ const bootstrap = async (): Promise<void> => {
     const vis = sceneHandle.getVisualTelemetry(player.id);
     const speedMps = poseOverride?.speedMps ?? (player.speed as number);
     return {
-      phase: mode,
+      phase: controls.paused ? 'paused' : mode,
       stageId: track.id,
       playerLoadout: activeLoadout,
       bestTimeSec: campaign.current.ghost?.bestTimeSec ?? null,
@@ -833,6 +905,7 @@ const bootstrap = async (): Promise<void> => {
 
   window.__GAME_DEBUG__ = {
     advance(ticks: number) {
+      if (controls.paused || loading.active) return getTelemetry();
       const count = Math.max(0, Math.floor(ticks));
       for (let i = 0; i < count; i++) {
         if (mode === 'running') stepOnce();
@@ -901,7 +974,7 @@ const bootstrap = async (): Promise<void> => {
       startBroadcastReplay(full);
     },
     setForcedInput(input) {
-      forcedInput = input;
+      if (!controls.paused) forcedInput = input;
     },
     listRivals() {
       return simState.runners
@@ -913,15 +986,20 @@ const bootstrap = async (): Promise<void> => {
     },
   };
 
+  await loading.ready(sceneHandle.ready);
+  loading.show('첫 화면 그리는 중', '게임 화면을 표시하지 못했습니다. WebGL 2 지원 여부를 확인해 주세요.');
+  await loading.paint();
   renderOnce(SIM_DT, true);
-  document.getElementById('loader')?.remove();
+  await loading.present(gl);
 
   if (!isTestMode()) {
-    let lastTime = performance.now();
     let accum = 0;
     const loop = (now: number): void => {
-      const dt = Math.min(0.1, (now - lastTime) / 1000);
-      lastTime = now;
+      if (controls.paused || loading.active) {
+        requestAnimationFrame(loop);
+        return;
+      }
+      const dt = controls.delta(now);
       let launched = false;
       if (mode === 'countdown') {
         accum = 0;
@@ -970,4 +1048,4 @@ const bootstrap = async (): Promise<void> => {
   }
 };
 
-void bootstrap();
+void bootstrap().catch(loading.fail);
