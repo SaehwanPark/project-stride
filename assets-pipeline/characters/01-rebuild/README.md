@@ -53,8 +53,24 @@
 | S63 | [pin-high.blend](pin-high.blend) | 63R \| Temple pin high | 선수 왼쪽 관자 윗핀. 머리 곡면을 따라 휘는 금색 앞면과 받침. |
 | S63 | [pin-low.blend](pin-low.blend) | 63S \| Temple pin low | 선수 왼쪽의 아랫핀. 63R보다 아래, 뒤에 자리한다. |
 | S63 | [feathered.blend](feathered.blend) | 63T \| Feathered ends | 뒤쪽 큰 다발 사이의 길이가 다른 두 가닥. 뿌리가 내부로 이어진다. |
+| S64 | [rib-cage.blend](rib-cage.blend) | 64A \| Rib cage | 목 아래 48점과 양쪽 진동을 가진 불투명 훈련용 바탕. |
+| S64 | [waist.blend](waist.blend) | 64B \| Waist | 아랫갈비와 골반 사이의 굽힘 여유, 얕은 배꼽. |
+| S64 | [pelvis.blend](pelvis.blend) | 64C \| Hips | 두 다리로 갈라지는 32점 경계와 훈련용 쇼츠의 윗부분. |
+| S64 | [upper-arms.blend](upper-arms.blend) | 64D \| Upper arms | 쇄골 바깥에서 겨드랑이 안쪽으로 감기는 어깨. |
+| S64 | [forearms.blend](forearms.blend) | 64E \| Elbows and forearms | 팔꿈치에서 손목까지 돌아가는 단면. |
+| S64 | [palms.blend](palms.blend) | 64F \| Palms | 손목 32점, 엄지 뿌리 20점, 나머지 네 손가락은 각 14점. |
+| S64 | [thumbs.blend](thumbs.blend) | 64G \| Thumbs | 손바닥의 옆으로 벌어지는 마디와 손톱. |
+| S64 | [index.blend](index.blend) | 64H \| Index fingers | 살짝 굽은 검지. 엄지 앞에 틈을 둔다. |
+| S64 | [middle.blend](middle.blend) | 64I \| Middle fingers | 가장 긴 중지. 손바닥 쪽으로 말리는 끝. |
+| S64 | [ring.blend](ring.blend) | 64J \| Ring fingers | 중지보다 조금 깊게 접히는 약지. |
+| S64 | [little.blend](little.blend) | 64K \| Little fingers | 낮게 벌어진 새끼손가락과 작은 손톱. |
+| S64 | [thighs.blend](thighs.blend) | 64L \| Thighs | 훈련용 바탕의 아랫단에서 무릎 위까지. |
+| S64 | [knees.blend](knees.blend) | 64M \| Knees | 안쪽으로 기운 면과 짧은 빛, 뒤쪽 접힘. |
+| S64 | [shins.blend](shins.blend) | 64N \| Lower legs | 정강이와 종아리의 다른 기울기, 양쪽 복사뼈. |
+| S64 | [feet.blend](feet.blend) | 64O \| Training feet | 뒤꿈치·안쪽 아치·앞꿈치와 발끝을 감싼 바탕. |
 
 ## 단계별 접합 메모
+
 
 
 
@@ -62,3 +78,4 @@
 - S62의 60A는 62B–F와 입구를 공유하며 S61 당시 파일은 `434803d`에 남는다. 열린 웃음은 60A–C, 61A–H, 62A–G를 원점에 겹쳐 쓴다.
 - 다른 표정은 `expressions.blend`에서 이름에 맞는 컬렉션 **하나**를 선택한다. 이때 60–62의 낱개 파일을 추가하지 않는다. `Object.location`은 도판 배치용이므로 0으로 바꾼다. `PartID`를 맞춰 같은 순번의 메시 로컬 점을 대응시킨다. `Expression`과 `Plate`는 표정과 파츠 식별자다. S62의 표정 조형에는 본·셰이프 키·Action이 없다.
 - S63은 63A–T를 한 벌로 쓴다. 각 다발의 `Lock ID`에 맞춰 빛과 가는 획을 함께 움직여야 한다. `Root`부터 `Fine tip`까지의 단면은 위치 표식이다. 머리핀과 리본의 고리·꼬리는 별도 원본으로 유지한다. 실제 본과 가중치, 바람 반응은 S68에서 만든다.
+- S64의 좌표는 마스터의 가로·세로 1단위에 2.16mm를 적용한다. 정면 x=330, 측면 x=956을 좌우와 깊이의 원점으로 두고 신발 밑창이 닿을 y=775가 Z=0이다. 60C의 `Clavicle seam`에 64A, `Armhole.L/R`에 64D, `Wrist seam`에 64F를 잇는다. 64C의 `Thigh.L/R`부터 64O까지 각각 32점이다. 안쪽 바탕은 불투명 운동복이다. 최종 의상과 신발은 S65·66의 별도 파일로 붙인다.
