@@ -258,7 +258,9 @@ blender -b --factory-startup --python-exit-code 1 \
 - [equipment.py](equipment.py)는 신발마다 좌우 `Foot`와 `Toe`의 굽힘축에 맞춰 한 쌍을 스키닝한다. `Ball`·`Tip`·`Heel` 각각의 안쪽·바깥쪽에 실제 고무 좌표를 둔다. [게임](../../../src/view/isol/runner.ts)에서는 선택한 신발만 보이고 기록용 복제는 본과 표정, 신발을 별도로 갖는다.
 - [packet.py](packet.py)와 [encode.mjs](encode.mjs)가 `EXT_meshopt_compression`을 사용하는 독립 GLB를 쓴다. 일반 뷰어에서 열 때는 디코더가 필요하다. 반전 윤곽과 얼굴의 빛은 [게임 셰이더](../../../src/view/isol/paint.ts)에서 최종 판정한다.
 
-## S83–86 · 01.86.1 제작 원본
+## S83–87 · 01.87.1 제작 원본
+
+[S87 실주와 원본 비교](../../../docs/review/S87.md) · [이전 01.86.1](https://github.com/SaehwanPark/project-stride/tree/11c2d79/assets-pipeline/characters/01-rebuild). 01.87.1은 지지 궤적, 골반·흉곽, 어깨부터 손목까지의 타이밍을 바꿨다. Sprint 기준 한 주기는 모델 5 m, 2.54 Hz다. 접지에서 같은 발의 다음 접지까지를 한 주기로 센다. 새 경기 화면은 고정 코스 중심선을 따라 경기 2 m를 모델 공간 1 m로 표시한다. 시뮬레이션 값을 원본에 다시 곱하지 않는다.
 
 [포즈 시트와 검수](../../../docs/review/S83.md) · [동작표](performance/chart.py) · [전신 구성](performance/sequence.py) · [기립 출발](performance/push.py)
 
