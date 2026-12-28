@@ -39,6 +39,7 @@ import { createReplayRank } from '@view/replay-rank';
 import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 import { loadCast } from '@view/athlete';
+import { edition } from '@view/isol/slot';
 import { createBasicScene } from '@view/scene';
 import { courseSpace } from '@view/course-space';
 import type { DebugPoseOverride } from '@view/runner-view';
@@ -340,6 +341,7 @@ const bootstrap = async (): Promise<void> => {
     activeLoadout,
     campaign.current.ghost?.bestTimeSec ?? null,
     {
+      get isolEdition() { return performers?.get('player') ? edition : null; },
       campaign: campaign.status,
       onSelectRound: selectRound,
       settings,
@@ -360,7 +362,9 @@ const bootstrap = async (): Promise<void> => {
       },
       onLoadCustomVrm: (url) => {
         void sceneHandle.loadCustomVrm(url).then((ok) => {
-          if (ok) renderOnce(SIM_DT, true);
+          if (!ok) return;
+          garage.syncBuildLabel();
+          renderOnce(SIM_DT, true);
         });
       },
       onLoadCustomMotion: (url) => {
