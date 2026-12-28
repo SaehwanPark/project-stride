@@ -1,44 +1,15 @@
-"""Build the native runner and export a Y-up GLB with the same deformation rig."""
+"""Deploy the accepted 01 without rebuilding or overwriting any native part."""
 
-import sys
 from pathlib import Path
-
-import bpy
-
-HERE = Path(__file__).resolve().parent
-SOURCE = HERE / "01"
-OUTPUT = HERE.parents[1] / "public/assets/characters"
-sys.path[:0] = [str(SOURCE), str(HERE)]
-
-import coast
-import plan
-import power
-import pressing
-from body import tailor
-from drive import race
-from fringe import groom
-from hair_bind import free_hair
-from head import sculpt
-from launch import pose
-from press import start
-from rig import make_rig, save
+from runpy import run_path
 
 
 def build():
-  bpy.ops.wm.read_factory_settings(use_empty=True)
-  arm = make_rig("Iseol", plan.frame)
-  sculpt(arm)
-  tailor(arm, plan)
-  groom(arm)
-  actions = [
-    race(arm, "Piston", pressing),
-    race(arm, "Drive", coast),
-    race(arm, "Sprint", power),
-    start(arm, pose),
-  ]
-  free_hair(arm, actions)
-  OUTPUT.mkdir(exist_ok=True, parents=True)
-  save(SOURCE / "runner.blend", OUTPUT / "01.glb", True)
+  here = Path(__file__).resolve().parent
+  export = run_path(str(here / "01-rebuild" / "export.py"))
+  target = here.parents[1] / "public/assets/characters/01.glb"
+  target.parent.mkdir(exist_ok=True, parents=True)
+  export["main"](target)
 
 
 if __name__ == "__main__":

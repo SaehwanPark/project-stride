@@ -293,6 +293,7 @@ export const createBasicScene = (
         frustum,
         options?.preparing,
         options?.broadcastAngle === 'finish_drive',
+        options?.overrideCameraMode === 'showcase',
       );
       trackHandle.shade(snapshot.runners, performers);
       vfx.consume(snapshot, snapshot.events, dt, options?.reducedMotion);

@@ -1472,6 +1472,7 @@ export interface RunnerViewPool {
     frustum?: THREE.Frustum,
     preparing?: boolean,
     finishDrive?: boolean,
+    showcase?: boolean,
   ): void;
   updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number, shoe?: RunnerSnapshot['shoeId']): void;
   getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
@@ -2020,7 +2021,7 @@ export const createRunnerViewPool = (
   };
 
   return {
-    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum, preparing, finishDrive) {
+    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum, preparing, finishDrive, showcase) {
       const soloShot = poseOverride?.soloShot === true;
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
@@ -2142,6 +2143,7 @@ export const createRunnerViewPool = (
             track: course(), field: runners, cue, phase: phase01, speed, time: effElapsed, dt,
             lean: leanAngle, mode: modeTag, reduced: reducedMotion,
             finishDrive: finishDrive && r === focus,
+            showcase: showcase && r.isPlayer,
           });
         }
         // Sample the displayed leg after the shoe contact solve.

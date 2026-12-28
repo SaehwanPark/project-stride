@@ -34,7 +34,11 @@ const readPads = (part: THREE.SkinnedMesh) => {
 const { RAD2DEG } = THREE.MathUtils;
 const coords = ({ x, y, z }: THREE.Vector3) => ({ x, y, z });
 
-export const createProbe = (root: THREE.Group, shoes: ReadonlyMap<string, THREE.SkinnedMesh>) => {
+export const createProbe = (
+  root: THREE.Group,
+  shoes: ReadonlyMap<string, THREE.SkinnedMesh>,
+  crown = 0.253,
+) => {
   const hip = root.getObjectByName('Pelvis')!;
   const leg = (suffix: 'L' | 'R') => {
     const thigh = root.getObjectByName('Thigh' + suffix);
@@ -105,7 +109,7 @@ export const createProbe = (root: THREE.Group, shoes: ReadonlyMap<string, THREE.
       bottom.copy(left.y < right.y ? left : right);
       root.getWorldQuaternion(rig).invert();
       head();
-      top.set(0, 0.253, 0).applyQuaternion(q).applyQuaternion(rig.invert());
+      top.set(0, crown, 0).applyQuaternion(q).applyQuaternion(rig.invert());
       top.add(skull.getWorldPosition(temp));
     },
     read() {

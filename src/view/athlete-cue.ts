@@ -32,6 +32,7 @@ export interface AthleteFrame {
   readonly lean: number;
   readonly mode: PresentedRunner['locomotion']['tag'];
   readonly finishDrive?: boolean;
+  readonly showcase?: boolean;
   readonly reduced: boolean;
 }
 
