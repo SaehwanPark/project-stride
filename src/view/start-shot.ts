@@ -29,13 +29,17 @@ export const assembly = (t: number, reduced: boolean): Shot => {
   if (t < 0.794) return [-1.297 + 0.236 * t, 1.724, 0.141, 0.167, 0.062, 21.182];
   if (t < 2.305) {
     const breathe = smoothstep(t, 0.823, 1.284) * (1 - smoothstep(t, 1.704, 2.206));
+    // The steeper end of the old orbit put the mouth up against the
+    // far cheek. Keep the near jaw taper and the same portrait height
+    // through the inhale without touching the face or expression keys.
+    const turn = smoothstep(t, 0.794, 2.305);
     return [
-      0.334 + t * 0.131,
+      lerp(0.275, 0.409, turn),
       1.62,
       1.487 + 0.052 * breathe,
       1.438 + 0.08 * breathe,
       0.113 - 0.15 * breathe,
-      21.4,
+      lerp(21.77, 21.65, turn),
       -0.019,
     ];
   }
