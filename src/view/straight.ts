@@ -51,7 +51,7 @@ export function straightCamera(
       camera.position.set(x - 1.97, 1.07, z + 2.78);
       break;
     case 'chase':
-      camera.position.set(x - 0.48, 0.91, z + 3.37);
+      camera.position.set(x - 1.29, 0.84, z + 3.14);
       break;
   }
   camera.fov = 43;

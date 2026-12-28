@@ -96,13 +96,21 @@ def stance(gait, side, hip, t):
     # The last FK breakdowns follow the sole down to the incoming tangent.
     # Match horizontal speed at impact, and lose vertical speed as the
     # ball takes weight. Do not extend a straight leg to catch the ground.
-    reach = .067 if straight else .155 + .012 * gait.effort
+    reach = .155 + .012 * gait.effort
     sweep = reach * (1. - exp(t * gait.metres / reach))
     lift = (.056 + .045 * gait.effort) * (-t / .11) ** 1.16
     turn_in = blend(-t, 0., .102)
     if straight:
+      # Integrate a smooth change in ground speed over the last 20 ms:
+      # at first the foot travels with the hip, then meets the road at rest.
+      window = .046
+      q = min(1., -t / window)
+      sweep = gait.metres * window * (q - q ** 3 + .5 * q ** 4)
+      # Lift the ankle through the longer backsweep to keep the knee soft.
+      tuck = .019 * blend(-t, 0., .021) * (1. - blend(-t, .031, .074))
+      height = lift * 1.32 + .011 * blend(-t, 0., .042) + tuck
       return plant(side, hip, d * gait.width, gait.lead + sweep, 9 - 14 * turn_in,
-                   -8.1 + 7 * turn_in, d * 2.6, 0., lift * 1.32 + .011 * blend(-t, 0., .042))
+                   -8.1 + 7 * turn_in, d * 2.6, 0., height)
     return plant(side, hip, d * gait.width, gait.lead + sweep, (11 - 17 * turn_in) * gain,
                  (-9.8 + 8 * turn_in) * gain, d * 2.6, 0., lift)
   pitch, flex = spline(STRAIGHT_ROLL if straight else ROLL, u)
@@ -133,7 +141,10 @@ def free_chart(gait, side, edge, spent=False):
       row[1] += 1.2 * blend(u, .3, .54) * (1 - blend(u, .7, .9))
       row[4] -= .8
     keys.append(free_key(row))
-  return keys + [[1 + rate * q, *edge(q)] for q in (-.11, -.074, -.042, -.021, -.009, -.003, 0., .003)]
+  approach = (-.11, -.074, -.042, -.021, -.009, -.003, 0., .003)
+  if gait.name == 'Straight':
+    approach = (-.11, -.074, -.046, -.034, -.023, -.015, -.009, -.003, 0., .003)
+  return keys + [[1 + rate * q, *edge(q)] for q in approach]
 
 
 def free_key(row):
