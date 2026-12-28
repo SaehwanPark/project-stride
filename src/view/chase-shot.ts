@@ -109,7 +109,13 @@ export const createFraming = () => {
     const free = smoothstep(-gap, 0.31, 1.54) * (1 - sideBySide);
     const normal = reduced ? 0.5 : 1;
     const beat = reduced ? 0 : charge;
-    const theta = normal * (0.532 * cut - 0.18 * stack);
+    // As the next pair of feet comes into line with the head, move the
+    // eye across the lane. Keep the road ahead near the steering axis.
+    const queue =
+      r.id === 'player' && !reduced
+        ? stack * smoothstep(gap, 1.06, 1.83) * (1 - smoothstep(Math.abs(stride), 0.36, 0.96))
+        : 0;
+    const theta = normal * (0.532 * cut - 0.18 * stack) - 0.093 * queue;
     const rail = Math.max(0.2, width * 0.5 - 0.97);
     const running = smoothstep(speed, 4, 16);
     const open =
@@ -122,7 +128,8 @@ export const createFraming = () => {
         : 0;
     const pace = 4.22 - 0.81 * smoothstep(speed, 0.8, 16) - 0.16 * open;
     const pull = beat * 0.575 + cross * 0.188;
-    const height = 1.6 + Math.abs(turn) * 0.56 + stack * 1.3 - 0.53 * cross - 0.112 * open;
+    const height =
+      1.6 + Math.abs(turn) * 0.56 + stack * 1.3 - 0.53 * cross - 0.112 * open + 0.34 * queue;
     const tall = 1 - smoothstep(aspect, 0.5, 1.22);
     const wide = 1 - smoothstep(aspect, 0.56, 1.41);
     const regular = pace - pull + wide * live * (Math.abs(lane) * 0.84 + 0.73);
@@ -134,7 +141,7 @@ export const createFraming = () => {
       : lerp(fov, 65.79 + 5.48 * cross * (1 - beat) - 2.33 * beat, live) - 4.8 * open;
     const lock = (1 - smoothstep(-gap, 1.13, 2.1)) * live;
     const pad = clamp(0.35 * lane, -1.76, 1.76) * lock * (1 - free);
-    const offset = pad + cut * free * 0.76 - 1.53 * Math.sin(theta);
+    const offset = pad + cut * free * 0.76 - 1.53 * Math.sin(theta) - 0.22 * queue;
     const fit = sideBySide * live * (1 - smoothstep(-gap, 1.19, 1.79));
 
     // A portrait display can carry only one lane until the runners are level.

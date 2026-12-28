@@ -104,8 +104,12 @@ const fragmentShader = /* glsl */ `
       rgb = base*(1.07+diffuse*glow)*mix(vec3(1.),cool,folded);
       rgb += base*(reflected-1.)*(.21*sky.x+.17*sky.y+.28*sky.w);
       #ifdef HAIR
-        // The streaks follow the individually painted locks.
-        rgb += rimColour*(.024+.056*sky.z)*glint;
+        // Light the painted bands where the individual locks turn skyward.
+        // The dark notches inside the ponytail must survive the course grade.
+        float stroke = smoothstep(.021,.094,base.g);
+        float arc = smoothstep(.16,.61,n.y)*smoothstep(.06,.49,dot(n,v));
+        rgb += vec3(.034,.047,.088)*arc*stroke*(1.-.73*shade-.18*dark);
+        rgb += rimColour*(.032+.064*sky.z)*glint;
       #else
         rgb += rimColour*(.016+.042*sky.z)*glint;
       #endif
