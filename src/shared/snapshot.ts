@@ -263,7 +263,7 @@ export interface DebugTelemetry {
   readonly stageId: StageId;
   readonly playerLoadout: TuningLoadout;
   readonly bestTimeSec: number | null;
-  readonly phase: RacePhase['tag'];
+  readonly phase: RacePhase['tag'] | 'paused';
   readonly tick: number;
   readonly elapsedSec: number;
   readonly speedMps: number;

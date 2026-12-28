@@ -22,6 +22,7 @@ import { createFootfalls } from './footfalls';
 
 export interface AudioEngine {
   unlock(): void;
+  setPaused(paused: boolean): void;
   announce(cue: RaceCall | null): void;
   finish(won: boolean): void;
   signal(cue: 'inhale' | 'ready' | 'go'): void;
@@ -56,6 +57,7 @@ export const createAudioEngine = (): AudioEngine => {
   let stadium: ReturnType<typeof createStadium> | null = null;
   let voice: ReturnType<typeof createEffortVoice> | null = null;
   let muted = false;
+  let paused = false;
   let scene: ScoreScene = 'garage';
   const levels = { master: 90, effects: 100, music: 77, voice: 100 };
   const valid = (v: number) => Number.isFinite(v) && v >= 0 && v <= 100;
@@ -124,10 +126,20 @@ export const createAudioEngine = (): AudioEngine => {
 
   return {
     unlock() {
+      if (paused) return;
       init();
-      if (ctx && ctx.state === 'suspended') {
-        void ctx.resume();
-      }
+      if (ctx?.state === 'suspended') void ctx.resume().catch(() => {});
+    },
+    setPaused(next) {
+      if (paused === next) return;
+      paused = next;
+      clockOrigin = null;
+      if (!ctx || ctx.state === 'closed') return;
+      // All three score stems, voice tails and queued footfalls share this
+      // transport. Queue every transition, even if a previous suspend has
+      // not yet changed ctx.state when the player presses Esc again.
+      const transition = paused ? ctx.suspend() : ctx.resume();
+      void transition.catch(() => {});
     },
     announce(cue) {
       if (mix && !muted && ctx?.state === 'running') stadium?.announce(cue, mix.voice);
@@ -202,7 +214,7 @@ export const createAudioEngine = (): AudioEngine => {
       return muted;
     },
     update(snapshot, events, track, camera) {
-      if (!ctx || !mix || muted || ctx.state !== 'running') return;
+      if (paused || !ctx || !mix || muted || ctx.state !== 'running') return;
       const player = snapshot.runners.find((r) => r.isPlayer);
       if (!player) return;
 

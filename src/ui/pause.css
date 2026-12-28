@@ -1,0 +1,129 @@
+.race-pause {
+  --ice: #72eafa;
+  --muted: #b6cadc;
+  --lemon: #edff62;
+  position: fixed;
+  inset: 0 max(5vw, 18px) 0 auto;
+  margin: auto 0;
+  width: min(382px, calc(100vw - 36px));
+  max-height: calc(100dvh - 32px);
+  padding: 28px;
+  border: 1px solid #8cd9ff4a;
+  border-top: 4px solid var(--ice);
+  border-radius: 4px 4px 18px 18px;
+  background: linear-gradient(148deg, #113452, #071930 76%);
+  color: #f6fbff;
+  pointer-events: auto;
+  box-shadow: 0 26px 70px #010a1dbd;
+  word-break: keep-all;
+}
+.race-pause::backdrop {
+  background: linear-gradient(100deg, #03112849 15%, #03112887 65%, #031128cc);
+}
+.race-pause header,
+.race-pause footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.race-pause header b {
+  font:
+    italic 1000 18px/1 Arial,
+    sans-serif;
+  letter-spacing: -0.04em;
+  color: var(--ice);
+}
+.race-pause header b::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 13px;
+  transform: skew(-20deg);
+  background: var(--lemon);
+  box-shadow: 6px 0 var(--lemon);
+  margin-right: 13px;
+}
+.race-pause h1 {
+  margin: 18px 0 22px;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+}
+.race-pause p {
+  color: #d2e2f2;
+  line-height: 1.65;
+  font-size: 15px;
+  margin: -6px 0 20px;
+}
+.race-pause button {
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid #8caac442;
+  background: #93caed0d;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  padding: 14px 17px;
+  cursor: pointer;
+  text-align: left;
+}
+.race-pause button i {
+  font-size: 0.8em;
+  font-style: normal;
+  margin-right: 10px;
+}
+.race-pause button + button,
+.race-pause label + button {
+  margin-top: 9px;
+}
+.race-pause button:hover {
+  background: #72eafa24;
+}
+.race-pause button:focus {
+  outline: 0;
+  background: var(--lemon);
+  color: #102539;
+}
+.race-pause button[data-action='confirm']:focus {
+  background: #ffc6ad;
+}
+.race-pause footer {
+  gap: 8px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.race-pause kbd {
+  font: inherit;
+  color: #f6fbff;
+  margin-right: 3px;
+}
+.race-pause .mix-panel {
+  gap: 15px;
+}
+.race-pause .mix-panel label:focus-within {
+  outline: 2px solid var(--ice);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.race-pause .kit-option {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  font-size: 14px;
+}
+.race-pause .kit-option small {
+  display: block;
+  line-height: 1.4;
+  color: var(--muted);
+  margin-top: 4px;
+}
+#ui-root:has(.race-pause[open]) > :not(.race-pause),
+#ui-root:has(.race-pause[open]) > :not(.race-pause) * {
+  animation-play-state: paused;
+}

@@ -22,6 +22,9 @@ import {
   stepRaceFrame,
   TrackPhysicsWorld,
 } from '@sim/index';
+import { raceControls } from './race-controls';
+import { createPauseMenu } from '@ui/pause';
+import type { RaceSettings } from '@ui/race-settings';
 import { createGarageOverlay } from '@ui/garage';
 import { createStartGrid, GRID_SECONDS } from '@ui/start-grid';
 import { createFinishBanner } from '@ui/finish-banner';
@@ -124,21 +127,17 @@ const bootstrap = async (): Promise<void> => {
     leanOrDraft?: boolean;
   } | null = null;
 
-  const keys = new Set<string>();
-  const mouseButtons = { left: false, right: false };
-  const clearInput = () => {
-    keys.clear();
-    mouseButtons.left = mouseButtons.right = false;
-  };
+  const controls = raceControls();
+  const { keys, mouse: mouseButtons, clear: clearInput } = controls;
   window.addEventListener('blur', clearInput);
-  window.addEventListener('keydown', (e) => {
-    // Leave Space to the focused button's native click on keyup.
-    if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return;
-    if (!e.repeat && (mode === 'running' || mode === 'countdown')) keys.add(e.code);
+  window.addEventListener('keydown', (event) => {
+    if (mode === 'running' || mode === 'countdown') {
+      controls.press(event.code, event.repeat, event.target instanceof HTMLButtonElement);
+    }
   });
-  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('keyup', (event) => controls.release(event.code));
   canvas.addEventListener('mousedown', (e) => {
-    if (mode !== 'running' && mode !== 'countdown') return;
+    if (controls.paused || (mode !== 'running' && mode !== 'countdown')) return;
     if (e.button === 0) mouseButtons.left = true;
     if (e.button === 2) mouseButtons.right = true;
   });
@@ -148,7 +147,7 @@ const bootstrap = async (): Promise<void> => {
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
-    if (mode !== 'running') return;
+    if (controls.paused || mode !== 'running') return;
     if (document.pointerLockElement === canvas || e.buttons === 4) {
       sceneHandle.addFreeLookDelta(e.movementX);
     } else if (Math.abs(e.movementX) > 0 && !isTestMode()) {
@@ -196,16 +195,18 @@ const bootstrap = async (): Promise<void> => {
 
   window.addEventListener('keydown', (event) => {
     if (event.code === 'KeyM' && !event.repeat && !event.metaKey && !event.ctrlKey &&
-        !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)) {
+        (controls.paused || !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement))) {
       audio.setMuted(!audio.isMuted);
       garage.syncMute(audio.isMuted);
+      pauseMenu.syncMute(audio.isMuted);
     }
   });
   document.addEventListener('visibilitychange', () => {
+    clearInput();
+    if (controls.paused) return;
     // Retain the cue identity. Resuming the tab must not repeat its opening.
     audio.reset();
     audio.setScene(document.hidden ? 'silent' : mode);
-    clearInput();
   });
 
   // Lightweight speed lines element (pure CSS radial rays toggled by high speed / Zone)
@@ -241,9 +242,9 @@ const bootstrap = async (): Promise<void> => {
   });
 
   const hud = createHud(uiRoot, {
-    onOpenGarage: () => openGarage(),
+    onPause: () => pauseRace(),
     onRetire: () => {
-      if (mode === 'running') finalizeRace();
+      if (mode === 'running' && !controls.paused) finalizeRace();
     },
   });
 
@@ -313,6 +314,18 @@ const bootstrap = async (): Promise<void> => {
     },
   });
 
+  const settings: RaceSettings = {
+    read: () => ({ levels: audio.levels, muted: audio.isMuted, reducedMotion }),
+    onLevel: (channel, value) => audio.setLevel(channel, value),
+    onMute: (muted) => audio.setMuted(muted),
+    onMotionChange: (reduce) => {
+      reducedMotion = reduce;
+      if (reduce) previewRunning = false;
+      try {
+        localStorage.setItem('stride.reducedMotion', reduce ? '1' : '0');
+      } catch { /* Keep the in-memory setting. */ }
+    },
+  };
   const garage = createGarageOverlay(
     uiRoot,
     track,
@@ -321,17 +334,8 @@ const bootstrap = async (): Promise<void> => {
     {
       campaign: campaign.status,
       onSelectRound: selectRound,
-      previewRunning,
-      reducedMotion,
-      audioSettings: () => ({ levels: audio.levels, muted: audio.isMuted }),
-      onLevel: (channel, value) => audio.setLevel(channel, value),
-      onMute: (muted) => audio.setMuted(muted),
-      onMotionChange: (reduce) => {
-        reducedMotion = reduce;
-        try {
-          localStorage.setItem('stride.reducedMotion', reduce ? '1' : '0');
-        } catch { /* Keep the in-memory setting. */ }
-      },
+      settings,
+      get previewRunning() { return previewRunning; },
       onPreview: (running) => { previewRunning = running; },
       onStartRace: (nextLoadout) => startRace(nextLoadout),
       onLoadoutChange: (nextLoadout) => {
@@ -389,6 +393,20 @@ const bootstrap = async (): Promise<void> => {
     );
   };
   const finish = createFinishBanner(uiRoot, showResults);
+  const pauseMenu = createPauseMenu(uiRoot, settings, () => resumeRace(), () => openGarage());
+  const pauseRace = () => {
+    if (mode !== 'running' || controls.paused) return;
+    controls.setPaused(true);
+    forcedInput = null;
+    audio.setPaused(true);
+    pauseMenu.open(simState.runners[0]!.rank, simState.tick * SIM_DT);
+  };
+  const resumeRace = () => {
+    if (!controls.paused) return;
+    pauseMenu.close();
+    controls.setPaused(false);
+    audio.setPaused(false);
+  };
   const syncOverlays = (): void => {
     if (mode !== 'finish_review') finish.hide();
     if (mode !== 'running' && mode !== 'countdown') {
@@ -399,6 +417,9 @@ const bootstrap = async (): Promise<void> => {
     if (mode !== 'countdown') grid.hide();
     audio.reset();
     audio.setScene(document.hidden ? 'silent' : mode);
+    // Leaving from the pause menu first retires race audio, then wakes
+    // the existing score in the garage arrangement.
+    if (controls.paused) resumeRace();
     garage.setOpen(mode === 'garage');
     hud.setVisible(mode === 'running');
     replayBar.classList.toggle('hidden', mode !== 'broadcast_replay');
@@ -412,6 +433,10 @@ const bootstrap = async (): Promise<void> => {
     pendingEvents.length = 0;
     sceneHandle.resetEffects();
     mode = 'garage';
+    recordedPlayerFrames = [];
+    recordedEvents = [];
+    recordedGhostSamples = [];
+    recentEvents = [];
     latestTape = null;
     raceResult = null;
     lastSummary = null;
@@ -434,7 +459,16 @@ const bootstrap = async (): Promise<void> => {
     stepOnce();
   };
   window.addEventListener('keydown', (event) => {
-    if (event.code !== 'Escape' || event.repeat) return;
+    if (event.code !== 'Escape' || event.isComposing) return;
+    if (mode === 'running') {
+      event.preventDefault();
+      if (!event.repeat) {
+        if (controls.paused) pauseMenu.back();
+        else pauseRace();
+      }
+      return;
+    }
+    if (event.repeat) return;
     if (mode === 'finish_review' || mode === 'broadcast_replay') showResults();
     else skipGrid();
   });
@@ -603,6 +637,7 @@ const bootstrap = async (): Promise<void> => {
   };
 
   const stepOnce = (): void => {
+    if (controls.paused) return;
     const playerInput = readPlayerInput();
     recordedPlayerFrames.push(playerInput);
     prevSimState = simState;
@@ -670,6 +705,7 @@ const bootstrap = async (): Promise<void> => {
   };
 
   const renderOnce = (dt = SIM_DT, snapCamera = false, interpAlpha = 1): void => {
+    if (controls.paused) return;
     const t0 = performance.now();
     const base = buildWorldSnapshot(simState, track, pendingEvents);
     const previewSpeed = previewRunning ? 18 : 0;
@@ -788,7 +824,7 @@ const bootstrap = async (): Promise<void> => {
     const vis = sceneHandle.getVisualTelemetry(player.id);
     const speedMps = poseOverride?.speedMps ?? (player.speed as number);
     return {
-      phase: mode,
+      phase: controls.paused ? 'paused' : mode,
       stageId: track.id,
       playerLoadout: activeLoadout,
       bestTimeSec: campaign.current.ghost?.bestTimeSec ?? null,
@@ -834,6 +870,7 @@ const bootstrap = async (): Promise<void> => {
 
   window.__GAME_DEBUG__ = {
     advance(ticks: number) {
+      if (controls.paused) return;
       const count = Math.max(0, Math.floor(ticks));
       for (let i = 0; i < count; i++) {
         if (mode === 'running') stepOnce();
@@ -902,7 +939,7 @@ const bootstrap = async (): Promise<void> => {
       startBroadcastReplay(full);
     },
     setForcedInput(input) {
-      forcedInput = input;
+      if (!controls.paused) forcedInput = input;
     },
     listRivals() {
       return simState.runners
@@ -918,11 +955,13 @@ const bootstrap = async (): Promise<void> => {
   document.getElementById('loader')?.remove();
 
   if (!isTestMode()) {
-    let lastTime = performance.now();
     let accum = 0;
     const loop = (now: number): void => {
-      const dt = Math.min(0.1, (now - lastTime) / 1000);
-      lastTime = now;
+      if (controls.paused) {
+        requestAnimationFrame(loop);
+        return;
+      }
+      const dt = controls.delta(now);
       let launched = false;
       if (mode === 'countdown') {
         accum = 0;
