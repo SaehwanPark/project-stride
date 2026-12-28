@@ -5,8 +5,8 @@ export const DEFAULT_BRANCH_SAMPLES = 96;
 export const SKILL_BUDGET_MAX = 8;
 
 /**
- * Single source of truth for gait stride length (meters per full 2-step cycle).
- * Shared by sim stridePhase progression and view gait-solver / VRM clip playback.
+ * Rivals and the fallback rig use these metres per two-step cycle.
+ * The player uses the fitted cycle and the same style ordering in isol-stride.
  */
 export const GAIT_STRIDE_TABLE = {
   jogStrideLen: 3.2,

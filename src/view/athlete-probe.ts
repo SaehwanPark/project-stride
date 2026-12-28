@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { computeBlendedStrideMeta } from '@sim/constants';
+import { isolStride } from '@sim/isol-stride';
+import { onDeck } from './ground/stride-plane';
 import { DECK_LIFT } from '@sim/tread';
 import { toeSupport } from './athlete-stairs';
 import type { AthleteFrame } from './athlete-cue';
@@ -64,7 +66,8 @@ export const createProbe = (
   const left = new THREE.Vector3(),
     right = new THREE.Vector3(),
     temp = new THREE.Vector3(),
-    normal = new THREE.Vector3();
+    normal = new THREE.Vector3(),
+    anchor = new THREE.Vector3();
   let current: AthleteFrame;
   let weight = 0;
   let toe: 'left' | 'right' | undefined;
@@ -80,7 +83,7 @@ export const createProbe = (
       const step = frame.runner.lastContact;
       toe = undefined;
       if (step?.surface === 'stairs') {
-        temp.copy(step.contact);
+        onDeck(temp, step.contact, frame.runner);
         temp.y += DECK_LIFT;
         if (toeSupport(frame.track.floor, temp, step.forward, normal)) toe = step.foot;
       }
@@ -122,13 +125,23 @@ export const createProbe = (
       foot('right', right);
       const progress = phase - (step?.foot === 'right' ? 0.5 : 0);
       let error = 0;
+      let supportErrorCm: number | null = null;
       if (step && runner.finishTick === null && progress >= 0 && progress < step.stance) {
-        temp.copy(step.foot === 'left' ? left : right).sub(step.contact);
+        const ball = step.foot === 'left' ? left : right;
         normal.copy(step.up);
-        error = temp.addScaledVector(normal, -temp.dot(normal)).length() * 100;
+        const separation = (point: THREE.Vector3) => {
+          temp.copy(ball).sub(point);
+          return temp.addScaledVector(normal, -temp.dot(normal)).length() * 100;
+        };
+        // Retain world-space slip alongside the error on the visible
+        // running surface. Both include the ball's natural roll at toe-off.
+        error = separation(anchor.copy(step.contact));
+        supportErrorCm = separation(onDeck(anchor, step.contact, runner));
       }
       const surface = runner.groundHeight;
-      const gait = computeBlendedStrideMeta(speed, runner.style);
+      const player = runner.isPlayer ? isolStride(speed, runner.style) : undefined;
+      const gait = player ?? computeBlendedStrideMeta(speed, runner.style);
+      const stance = player?.stance ?? Math.min(0.16, 0.84 / gait.strideLen);
       return {
         hipHeightM: root.worldToLocal(hip.getWorldPosition(temp)).y,
         torsoPitchDeg: torso.x * RAD2DEG,
@@ -139,9 +152,11 @@ export const createProbe = (
         toeLWorld: coords(left),
         toeRWorld: coords(right),
         footSlideErrorCm: error,
+        supportErrorCm,
+        supportPoint: supportErrorCm === null ? null : coords(anchor),
         phase01: phase,
         isFlight: Math.min(left.y, right.y) > surface + 0.04,
-        flightRatio: speed < 0.25 ? 0 : 1 - 2 * Math.min(0.16, 0.84 / gait.strideLen),
+        flightRatio: speed < 0.25 ? 0 : 1 - 2 * stance,
         activeClipWeights: {
           jog: weight * gait.jog,
           run_drive: weight * gait.runDrive,

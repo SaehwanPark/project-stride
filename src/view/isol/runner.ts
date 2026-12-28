@@ -76,7 +76,7 @@ export function dressIsol(
         worn.visible = true;
       }
       const pose = sample(frame);
-      contact(frame, pose.gait.strideLen);
+      contact(frame, pose.gait);
       expression(frame, pose);
       air = flow(frame, pose);
       // Footmarks, shadows and the camera read the deformed sole before draw.

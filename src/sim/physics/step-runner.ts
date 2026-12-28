@@ -4,6 +4,7 @@ import { BONK_TICKS, SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared
 import type { PassingLine } from './passing-line';
 import { footPath } from './passing-path';
 import { placement, planTread } from './foot-placement';
+import { isolStride, push } from '../isol-stride';
 import { stepDraft } from './drafting';
 import { zoneStatus } from './zone';
 import {
@@ -100,7 +101,9 @@ export const stepRunner = (
     // Cooldown into an easy victory jog (never freezes upright on the finish line)
     const nextSpeed = Math.max(3.2, (runner.speed as number) - 7.5 * SIM_DT);
     const sample = sampleTrackAt(track, runner.branchId, runner.s);
-    const strideMeta = computeBlendedStrideMeta(nextSpeed, runner.stats.style.tag);
+    const strideMeta = runner.isPlayer
+      ? isolStride(nextSpeed, runner.stats.style.tag)
+      : computeBlendedStrideMeta(nextSpeed, runner.stats.style.tag);
     return {
       runner: {
         ...runner,
@@ -454,26 +457,35 @@ export const stepRunner = (
       : steerSmoothed * 0.22 + sample.curvature * speed * 0.04;
   const leanAngle = lerp(runner.leanAngle as number, clamp(targetLean, -0.48, 0.48), 0.16);
 
-  // Stride phase tied 1:1 to GAIT_STRIDE_TABLE so stance foot matches ground speed accurately.
-  const strideMeta = computeBlendedStrideMeta(speed, runner.stats.style.tag);
-  const stridePhase =
-    (runner.stridePhase as number) + strideMeta.cyclesPerSec * Math.PI * 2 * SIM_DT;
+  // Derive footfalls from the completed physics tick. Never feed the
+  // presentation distance back into race s, gap, steering or finish ticks.
+  const gait = runner.isPlayer ? isolStride(speed, runner.stats.style.tag) : undefined;
+  const strideMeta = gait ?? computeBlendedStrideMeta(speed, runner.stats.style.tag);
+  const launch = tick === 1 && speed > 0;
+  const rising = gait && runner.stridePhase < Math.PI &&
+    (launch ? runner.speed < 0.25 : runner.lastContact?.pushOff === 'start' &&
+      runner.lastContact.stance === push.stance);
+  const cycles = rising ? speed / (2 * push.metres) : strideMeta.cyclesPerSec;
+  const stridePhase = runner.stridePhase + cycles * Math.PI * 2 * SIM_DT;
   const footstepHalfCycle = Math.floor(stridePhase / Math.PI);
   const treadGoal = planTread(
-    track, nextBranchId, placed, stridePhase, strideMeta.strideLen, runner.treadGoal,
+    track, nextBranchId, placed, stridePhase, strideMeta.strideLen, runner.treadGoal, gait?.reach,
   );
   let lastContact = runner.lastContact;
   // Phase zero is the leading foot pushing against the starting line.
-  const launch = tick === 1 && speed > 0;
   if (launch || (speed > 2.5 && footstepHalfCycle > runner.lastFootstepHalfCycle)) {
     // Distance already covered since the half-cycle boundary within this tick.
     const foot = footstepHalfCycle % 2 === 0 ? 'left' : 'right';
     const phase = (stridePhase % Math.PI) / (2 * Math.PI);
-    const stance = Math.min(0.16, 0.84 / strideMeta.strideLen);
-    const reach = (stance * 0.5 - phase) * strideMeta.strideLen + 0.11;
+    const braceStart = rising && launch;
+    const stance = braceStart ? push.stance : gait?.stance ?? Math.min(0.16, 0.84 / strideMeta.strideLen);
+    const reach = braceStart
+      ? push.lead - phase * 2 * push.metres
+      : gait ? gait.reach - phase * gait.strideLen
+      : (stance * 0.5 - phase) * strideMeta.strideLen + 0.11;
     const side = foot === 'left' ? -1 : 1;
     const braces = locomotion.tag === 'corner_lean' && locomotion.side !== side;
-    const width = braces ? 0.11 + Math.abs(leanAngle) * 0.12 : 0.11;
+    const width = (braceStart ? 0.11 : gait?.width ?? 0.11) + (braces ? Math.abs(leanAngle) * 0.12 : 0);
     // The leading foot can cross before the timing point at the runner's hips.
     const beyond = placed + reach - track.totalLength;
     const onRunOut = nextBranchId === MAIN_BRANCH_ID && track.laps === 1 &&

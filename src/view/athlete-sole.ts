@@ -61,7 +61,9 @@ const readRubber = (mesh: THREE.SkinnedMesh, leg: RubberBind, side: 'L' | 'R') =
   }
   const posed = (point: Patch, angle: THREE.Quaternion, flex: THREE.Quaternion) =>
     v.copy(point.toe).applyQuaternion(flex).add(point.heel).applyQuaternion(angle);
+  const span = tags[2]!.clone().add(tags[3]!).sub(tags[0]!).sub(tags[1]!).multiplyScalar(0.5);
   return {
+    span,
     pivot: (angle: THREE.Quaternion, flex: THREE.Quaternion) =>
       center.copy(posed(medial, angle, flex)).lerp(posed(lateral, angle, flex), 0.5),
     end: (angle: THREE.Quaternion, flex: THREE.Quaternion) =>

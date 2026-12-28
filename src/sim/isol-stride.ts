@@ -1,0 +1,73 @@
+import type { StyleTag } from '@shared/types';
+import { GAIT_STRIDE_TABLE } from './constants';
+
+// One left-to-left cycle of the 01.83.1 source, before any race scaling.
+// The shoe receives pressure on the ball, rolling to the tip near release.
+export const steps = {
+  Piston: { metres: 2.1, hz: 1.7, support: 0.284, lead: 0.277, width: 0.082 },
+  Drive: { metres: 2.92, hz: 2.02, support: 0.234, lead: 0.315, width: 0.073 },
+  Sprint: { metres: 3.48, hz: 2.32, support: 0.21, lead: 0.342, width: 0.066 },
+} as const;
+
+const first = 0.475;
+export const push = {
+  metres: 0.5 * 8.55 * first ** 2,
+  lead: 0.366,
+  stance: 0.5 * (0.397 / first) ** 2,
+  back: 0.5 * (0.104 / first) ** 2,
+  end: 0.5 + (1.3 - first) * steps.Piston.hz,
+};
+
+// Phase before the first right strike integrates travel from rest.
+// Afterwards Start was drawn in the Piston clock, even through the wrap.
+export const startTime = (cycles: number) =>
+  cycles < 0.5
+    ? first * Math.sqrt(Math.max(0, 2 * cycles))
+    : first + (cycles - 0.5) / steps.Piston.hz;
+
+const ease = (v: number, a: number, b: number) => {
+  const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Keep the game path in official metres. Choose cadence independently
+ * of the crossfade. In the runner's frame the tread travels only the
+ * distance between poses. Both lengths describe the same time interval.
+ */
+export function isolStride(speed: number, style: StyleTag) {
+  const v = Math.max(speed, 0);
+  const jog = 1 - ease(v, 5.5, 13.5);
+  const fullSprint = ease(v, 14, 22);
+  const runDrive = 1 - jog - fullSprint;
+  const mix = (k: keyof typeof steps.Piston) =>
+    jog * steps.Piston[k] + runDrive * steps.Drive[k] + fullSprint * steps.Sprint[k];
+  const nominalCps = mix('hz');
+  const march = steps.Piston;
+  const crossover = march.hz * march.metres;
+  const progress = (v - crossover) / (25.3 - crossover);
+  const tempo = march.hz + progress * (steps.Sprint.hz - march.hz);
+  const spread = 1 + 0.52 * (GAIT_STRIDE_TABLE.styleScale[style] - 1) * (1 - jog);
+  const cyclesPerSec = Math.min(v / march.metres, tempo) / spread;
+  const metres = mix('metres') * spread;
+  const strideLen = cyclesPerSec > 0 ? v / cyclesPerSec : metres;
+  const scale = metres / strideLen;
+  const stance = mix('support');
+  const lead = mix('lead') + 0.5 * stance * (metres - mix('metres'));
+  return {
+    jog,
+    runDrive,
+    fullSprint,
+    nominalCps,
+    cyclesPerSec,
+    stance,
+    strideLen,
+    metres,
+    scale,
+    lead,
+    reach: lead / scale,
+    width: mix('width'),
+  };
+}
+
+export type IsolStride = ReturnType<typeof isolStride>;

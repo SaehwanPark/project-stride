@@ -20,12 +20,12 @@ export const toeSupport = (
   return next !== null && next.height > contact.y + 0.035;
 };
 
-export const stairPath = (frame: AthleteFrame, length: number, t: number) => {
+export const stairPath = (frame: AthleteFrame, length: number, t: number, reach = lead(length)) => {
   const { track, runner: r } = frame;
   return placement(
     track,
     r.branchId,
-    r.s + (r.pathOffset ?? 0) + lead(length) - t * length,
+    r.s + (r.pathOffset ?? 0) + reach - t * length,
     r.treadGoal,
   );
 };

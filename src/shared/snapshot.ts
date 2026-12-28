@@ -213,7 +213,11 @@ export interface DebugVisualMetrics {
   readonly headRollDeg: number;
   readonly headYawDeg: number;
   readonly hipHeightM: number;
+  /** Unscaled course coordinate, retained even when the visible deck is projected. */
   readonly footSlideErrorCm: number;
+  /** Distance to the rendered point on the road, including toe roll. */
+  readonly supportErrorCm?: number | null;
+  readonly supportPoint?: Vec3 | null;
   readonly flightRatio: number;
   readonly isFlight: boolean;
   readonly springWindStrength: number;

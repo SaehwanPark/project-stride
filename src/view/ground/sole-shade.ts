@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { stridePlane } from './stride-plane';
 import type { RunnerSnapshot } from '@shared/index';
 import type { Cast } from '../athlete';
 import { castModels } from '../athlete-cue';
@@ -80,7 +81,10 @@ export function soleShade(roads: THREE.Material[]) {
         );
     };
   }
+  const project = stridePlane(roads);
   return (field: readonly RunnerSnapshot[], cast: Cast | null) => {
+    const player = field.find((r) => r.isPlayer);
+    project(player && cast?.get(player.id)?.root.visible ? player : undefined);
     let n = 0;
     planted.value = -1;
     for (const runner of field) {

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BONK_TICKS, SLINGSHOT_TICKS } from '@shared/index';
-import { computeBlendedStrideMeta, GAIT_STRIDE_TABLE } from '@sim/constants';
-import { firstStep, launchSeconds, type AthleteFrame } from '../athlete-cue';
+import { isolStride, startTime, steps } from '@sim/isol-stride';
+import { launchSeconds, type AthleteFrame } from '../athlete-cue';
 import { attention } from './attention';
 import { readDrive } from './drive';
 import { sampler, type Layer } from './sampler';
@@ -9,11 +9,6 @@ import type { Take } from './slot';
 
 const { smoothstep, clamp } = THREE.MathUtils;
 type Gait = 'Piston' | 'Drive' | 'Sprint';
-const lengths = {
-  Piston: GAIT_STRIDE_TABLE.jogStrideLen,
-  Drive: GAIT_STRIDE_TABLE.driveStrideLen,
-  Sprint: GAIT_STRIDE_TABLE.sprintStrideLen,
-};
 
 // A glance is tied to the other runner's position. A distant release is
 // still a burst, but never an invitation to look into the camera.
@@ -65,7 +60,7 @@ function raceCues(frame: AthleteFrame) {
 // The loaded arc has its own duration. Both strikes and both toe-offs
 // stay aligned when a style changes the length of the stride.
 function phaseAt(phase: number, support: number, name: Gait) {
-  const span = Math.min(0.16, 0.84 / lengths[name]);
+  const span = steps[name].support;
   const p = phase % 0.5;
   const active =
     p < support ? (span * p) / support : span + ((0.5 - span) * (p - support)) / (0.5 - support);
@@ -100,12 +95,12 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
   return (frame: AthleteFrame) => {
     layers.length = 0;
     const { cue, time, runner: r, phase } = frame;
-    const gait = computeBlendedStrideMeta(frame.speed, r.style);
-    const support = Math.min(0.16, 0.84 / gait.strideLen);
+    const gait = isolStride(frame.speed, r.style);
+    const support = gait.stance;
     const age = r.afterLineSec;
     const coast = age === undefined ? 0 : smoothstep(age, 0.06, 0.46);
-    const launch = firstStep(phase);
-    const fade = cue === 'launch' ? smoothstep(launch, 1.168, 1.294) : Number(cue === 'run');
+    const launch = startTime(r.stridePhase / (2 * Math.PI));
+    const fade = cue === 'launch' ? smoothstep(launch, 0.79, 1.29) : Number(cue === 'run');
     const timing = (name: Gait) => native.length(name) * phaseAt(phase, support, name);
     const cues = raceCues(frame);
     if (cue === 'idle') {

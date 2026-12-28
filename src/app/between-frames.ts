@@ -37,6 +37,11 @@ export function betweenFrames(
       if (jumpDist > 6.0) return cr;
       return {
         ...cr,
+        // An interpolated shoe can still be approaching the next tick's
+        // strike. Keep the previous event until the corresponding half-cycle.
+        lastContact: cr.isPlayer && cr.lastContact?.pushOff !== 'start' &&
+          Math.floor(lerpNum(pr.stridePhase, cr.stridePhase, alpha) / Math.PI) <
+          Math.floor(cr.stridePhase / Math.PI) ? pr.lastContact : cr.lastContact,
         // Keep the stance prediction on the same time sample as the visible ankle.
         // A new lap or a branch transition resets the spline coordinate.
         s:
