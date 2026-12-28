@@ -242,7 +242,7 @@
 
 [실제 경기와 검수 기록](../../../docs/review/S69.md) · [런타임 로더](../../../src/view/athlete.ts) · [슬롯 계약](../../../src/view/isol/slot.ts)
 
-게임의 01은 `field.blend`에서 읽은 374개 관절과 33개 제어 본에서 온 모프 채널을 쓴다. [동작표](motion.json)와 입력 해시를 확인하고 16개 Action의 초 단위 키를 보존한다. [신발 구성표](footwear.json)에 따른 추가 신발 부품도 이 디렉터리에 있어야 한다. 원화나 참조 시트는 내보내기에 필요하지 않다.
+게임의 01은 `field.blend`에서 읽은 374개 관절과 33개 제어 본에서 온 모프 채널을 쓴다. [동작표](motion.json)와 입력 해시를 확인하고 17개 Action의 초 단위 키를 보존한다. [신발 구성표](footwear.json)에 따른 추가 신발 부품도 이 디렉터리에 있어야 한다. 원화나 참조 시트는 내보내기에 필요하지 않다.
 
 1. 프로젝트 루트에서 `pnpm install --frozen-lockfile`로 인코더를 준비한다. Blender가 실행하는 하위 프로세스에서 `node`를 찾을 수 있어야 한다.
 2. [배포 명령](../README.md)은 [build.py](../build.py)에서 [export.py](export.py)의 `main`을 호출한다. 배포본을 덮어쓰지 않고 따로 확인하려면 아래처럼 기존 출력 디렉터리에 다른 파일명을 지정한다. macOS에서 `blender` 대신 `/Applications/Blender.app/Contents/MacOS/Blender`를 사용할 수 있다.
@@ -258,7 +258,7 @@ blender -b --factory-startup --python-exit-code 1 \
 - [equipment.py](equipment.py)는 신발마다 좌우 `Foot`와 `Toe`의 굽힘축에 맞춰 한 쌍을 스키닝한다. `Ball`·`Tip`·`Heel` 각각의 안쪽·바깥쪽에 실제 고무 좌표를 둔다. [게임](../../../src/view/isol/runner.ts)에서는 선택한 신발만 보이고 기록용 복제는 본과 표정, 신발을 별도로 갖는다.
 - [packet.py](packet.py)와 [encode.mjs](encode.mjs)가 `EXT_meshopt_compression`을 사용하는 독립 GLB를 쓴다. 일반 뷰어에서 열 때는 디코더가 필요하다. 반전 윤곽과 얼굴의 빛은 [게임 셰이더](../../../src/view/isol/paint.ts)에서 최종 판정한다.
 
-## S83 · 01.83.1 제작 원본
+## S83–85 · 01.85.1 제작 원본
 
 [포즈 시트와 검수](../../../docs/review/S83.md) · [동작표](performance/chart.py) · [전신 구성](performance/sequence.py) · [기립 출발](performance/push.py)
 
@@ -273,3 +273,5 @@ blender -b "$scratch/bind.blend" --python-exit-code 1 \
 ```
 
 `$scratch`의 새 두 파일을 검토한 뒤 배포할 때만 원본과 동작표를 교체하고 위 내보내기 절차를 따른다. 한 주기 동안 지면이 지나가는 거리는 모델 좌표의 길이다. 게임 기록용 미터와 속도는 사용하지 않는다.
+
+01.83.1의 출발과 12개 주행 루프 중 원형은 `4b4d8ed`에서 확인할 수 있다. 01.85.1에는 감속 전신 키 `Brake`와 탈진 중 머리끈의 지연을 더했다. `Brake`는 `Drive`의 지지 시점에 맞아 두 동작의 차이를 가감속 전환에서 쓸 수 있다.

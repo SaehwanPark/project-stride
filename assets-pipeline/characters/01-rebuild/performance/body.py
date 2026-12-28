@@ -29,6 +29,18 @@ def spine(t, gait, name, launch=0.):
   forward = f * scale + 8 * low + 6 * push + launch * 41
   height += 5.5 * (1 - effort) - .46 * abs(lean)
   sway = .91 * x + 1.3 * lean
+  if name == 'Brake':
+    # Decelerate over the bent supporting knee. Let the belt keep
+    # travelling as the chest opens, then skim a lower flight arc.
+    s = t % .5
+    catch = blend(s, 0., .081) * (1 - blend(s, .081, .223))
+    rise = blend(s, .087, .25) * (1 - blend(s, .28, .5))
+    height -= 5 + 18 * catch + 14 * rise
+    forward -= 8 + 9 * catch
+    pp -= 2.6 + 1.8 * catch
+    pitch = 12.8 + 3.7 * catch - 2.8 * rise
+    hp += 1.4 * catch - 2.5 * rise
+    scale *= .74
   root = position(sway, forward, height) * .001
   pelvis = turn(pp + 3 * low + 4 * launch, pr * scale + .44 * lean, py * scale)
   ribs = turn(pitch + cp * scale + 19 * launch, cr * scale + lean, cy * scale + .21 * gaze)
@@ -115,7 +127,16 @@ def stroke(t, side, gait, name, launch=0.):
   scale = (.57 + .43 * effort + .055 * attack + .16 * launch)
   if name in ('PassL', 'PassR'):
     scale += .12
-  if spent:
+  if name == 'Brake':
+    # Keep driving alternate elbows while the fingers uncoil. The hands
+    # stay beside the ribs as the lower leg stops kicking up as far.
+    a, b = -13 + .70 * (a + 16), 54 + .64 * (b - 62)
+    out += 3.
+    inside += 2.
+    lift -= 4.6
+    grip *= .21
+    flex += 6.5
+  elif spent:
     # Still running. Let the hand fall below the ribs on the return,
     # preserving a flexed elbow and forward drive on the opposite arm.
     a, b = -17 + .58 * (a + 16), 66 + .52 * (b - 62)

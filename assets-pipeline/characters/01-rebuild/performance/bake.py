@@ -15,10 +15,10 @@ sys.path.insert(0, str(HERE))
 from chart import BASE, GROUPS
 from sequence import run
 from push import BACK, PUSH, FIRST, push
-from space import RIG, bind, blend
+from space import RIG, bind, blend, turn
 
 RATE = 60
-EDITION = '01.83.1'
+EDITION = '01.85.1'
 SCENE = bpy.context.scene
 SIGNAL = 5.2
 
@@ -127,6 +127,16 @@ def cycle(name, gait, book):
   times = np.unique(np.r_[np.linspace(0., 1., 97),
                           [round(u + t, 6) for u in (0., .5) for t, _ in events]])
   poses = [run(name, t) for t in times]
+  if name == 'Tired':
+    # The nod brings the original plume through the lowered hood. Keep
+    # the secondary keys, lifting the tie on the rebound of either leg.
+    axis = bind('TailKnot')
+    curves = channels(action)['TailKnot', 'rotation_quaternion']
+    for t, pose in zip(times, poses, strict=True):
+      old = Quaternion([c.evaluate(t * RATE * duration) for c in curves]).normalized()
+      u = t % .5
+      rise = blend(u, .008, .119) * (1 - blend(u, .119, .247))
+      pose.rot['TailKnot'] = turn(3.8 + 3.1 * rise) @ axis @ old @ axis.conjugated()
   keys(action, times * duration, poses)
   print('Baked', name, flush=True)
 
@@ -173,6 +183,13 @@ def main(dest):
   book = json.loads((HERE.parent / 'motion.json').read_text())
   book['base'] = '835133cd0eef7df2ff5cc44a89112aaeea16bd48'
   for name, gait in GROUPS.items():
+    if name == 'Brake':
+      # Borrow fitted garment tracks and the action slot, then replace
+      # the whole locomotor chain and its bend and pad channels.
+      action = bpy.data.actions['Drive'].copy()
+      action.name = name
+      action.use_fake_user = True
+      book['clips'][name] = dict(loop=True, timing='Drive')
     cycle(name, gait, book)
   starting(book)
   save(dest, book)

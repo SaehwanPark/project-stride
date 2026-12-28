@@ -21,7 +21,7 @@ DRIVE = Gait('Drive', 2.92, 2.02, .234, .315, .073, .65, 23.)
 SPRINT = Gait('Sprint', 3.48, 2.32, .210, .342, .066, 1., 28.)
 BASE = {g.name: g for g in (PISTON, DRIVE, SPRINT)}
 GROUPS = dict(BASE, CornerL=DRIVE, CornerR=DRIVE, PassL=DRIVE, PassR=DRIVE,
-              Release=SPRINT, Last=SPRINT, Tuck=DRIVE, Tired=PISTON)
+              Release=SPRINT, Last=SPRINT, Tuck=DRIVE, Tired=PISTON, Brake=DRIVE)
 
 # Half cycle in Sprint time. Mirror the lateral axes for right support.
 # Phase, lateral, forward, pelvis height (mm), pelvis pitch/roll/yaw,

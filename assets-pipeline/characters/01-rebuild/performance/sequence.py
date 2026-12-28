@@ -31,6 +31,14 @@ def recovery(name, side, launch=0.):
     return angles(hip, *stance(gait, side, hip, t), side)
 
   chart = free_chart(gait, side, edge, name == 'Tired')
+  if name == 'Brake':
+    for row in chart[2:-2]:
+      u = row[0]
+      fold = blend(u, .26, .43) * (1 - blend(u, .49, .61))
+      lower = blend(u, .5, .69) * (1 - blend(u, .76, .94))
+      row[1] -= 11 * lower
+      row[2] += 9 * fold - 6 * lower
+      row[3] -= 6 * fold
   if launch:
     for row in chart[2:-2]:
       gather = blend(row[0], .80, .965) * launch
