@@ -31,6 +31,16 @@ def recovery(name, side, launch=0.):
     return angles(hip, *stance(gait, side, hip, t), side)
 
   chart = free_chart(gait, side, edge, name == 'Tired')
+  if name in ('PassL', 'PassR'):
+    for row in chart[2:-2]:
+      # Recover under the hip. Drive the knee rather than sending a
+      # straight shin in front. Rejoin the original sweep before landing.
+      u = row[0]
+      fold = blend(u, .28, .41) * (1 - blend(u, .46, .56))
+      drive = blend(u, .47, .65) * (1 - blend(u, .72, .88))
+      row[1] += (4.8 if side == name[-1] else 6.1) * drive
+      row[2] -= 3.4 * fold + 2.3 * drive
+      row[3] += 2.7 * fold
   if name == 'Brake':
     for row in chart[2:-2]:
       u = row[0]

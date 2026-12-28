@@ -128,6 +128,8 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
       };
       const { corner, tuck, pass, release, last, tired } = cues;
       const free = 1 - Math.abs(pass);
+      const contest =
+        cues.attention.contest * (1 - tired) * free * (1 - coast) * fade * (1 - 0.57 * corner);
       const slack = tired * fade * (1 - coast);
       if (slack > 0) layers.push(fatigue(slack, timing('Piston')));
       delta(frame.lean > 0 ? 'CornerR' : 'CornerL', 'Drive', corner);
@@ -135,11 +137,21 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
       delta('Release', 'Sprint', release * (1 - 0.42 * corner) * free);
       delta('Last', 'Sprint', last * free);
       if (frame.showcase && pass > 0) {
-        // Preserve the full original gesture, including the far hand and
-        // early knee extension. The timing still belongs to the chosen style.
+        // Preview the complete keyed look on its original arm and knee arc.
         layers.push({ name: 'PassR', seconds: timing('Drive'), weight: pass });
       } else {
         delta(pass > 0 ? 'PassR' : 'PassL', 'Drive', Math.abs(pass), gait.runDrive);
+      }
+      if (Math.abs(contest) > 0.00001) {
+        // The head follows attention's earlier release. Use the pressure
+        // and arm arc of the pass without forcing a second look at the rival.
+        layers.push({
+          name: contest > 0 ? 'PassR' : 'PassL',
+          reference: 'Drive',
+          seconds: timing('Drive'),
+          weight: Math.abs(contest),
+          regions: { head: 0, torso: 0.81, loose: 0.73 },
+        });
       }
       // The catch stride remains active underneath the later reaction.
       // Never replay the unscaled legs of a fixed-duration celebration.

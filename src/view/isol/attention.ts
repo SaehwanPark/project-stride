@@ -10,7 +10,7 @@ function beat(t: number, start: number, crest: number, hold: number, end: number
 // Read the same approach on a seek as in a continuous shot. Signed time to
 // level shoulders makes the eyes lead even when two runners close slowly.
 export function attention({ runner, field, track, showcase, cue, reduced }: AthleteFrame) {
-  const still = { eyes: 0, chin: 0, reply: 0, relief: 0, stand: 0 };
+  const still = { eyes: 0, chin: 0, reply: 0, relief: 0, stand: 0, contest: 0 };
   if (
     showcase ||
     reduced ||
@@ -22,6 +22,7 @@ export function attention({ runner, field, track, showcase, cue, reduced }: Athl
   let eyes = 0,
     chin = 0,
     reply = 0,
+    contest = 0,
     relief = 0;
   for (const peer of field) {
     if (
@@ -52,6 +53,14 @@ export function attention({ runner, field, track, showcase, cue, reduced }: Athl
     // same person when their speed crosses ours. This also works on a seek.
     const opening = Math.sign(across) * (peer.lateralVel - runner.lateralVel);
     const parting = smoothstep(opening, 0.32, 1.89) * (1 - smoothstep(Math.abs(gap), 0.24, 0.55));
+    // She can still be driving off the loaded leg when the other runner
+    // moves outward or starts to pull away. Keep this response separate
+    // from a look, and independent of the instant rank on the timing line.
+    const close = 1 - smoothstep(Math.abs(gap), 0.19, 0.92);
+    const drawing = smoothstep(speed, 0.04, 1.14);
+    const level = 1 - smoothstep(Math.abs(gap), 0.056, 0.41);
+    const pressure = Math.max(drawing, 0.75 * level, 0.94 * parting);
+    contest += side * close * pressure;
     const away = Math.max(0, Math.abs(across) - 1.35) / clamp(opening, 1.6, 3.6);
     eyes += lerp(glance, side * (1 - smoothstep(away, 0.015, 0.234)), parting);
     chin += lerp(turn, side * (1 - smoothstep(away, 0.095, 0.4)), parting);
@@ -73,5 +82,12 @@ export function attention({ runner, field, track, showcase, cue, reduced }: Athl
       smoothstep(100 - left, 0, 9) *
       (1 - Math.min(1, Math.abs(eyes) + Math.abs(chin) + Math.abs(reply)))
     : 0;
-  return { eyes: limit(eyes), chin: limit(chin), reply: limit(reply), relief, stand };
+  return {
+    eyes: limit(eyes),
+    chin: limit(chin),
+    reply: limit(reply),
+    relief,
+    stand,
+    contest: limit(contest),
+  };
 }

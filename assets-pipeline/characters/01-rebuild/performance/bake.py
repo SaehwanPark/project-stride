@@ -18,7 +18,7 @@ from push import BACK, PUSH, FIRST, push
 from space import RIG, bind, blend, turn
 
 RATE = 60
-EDITION = '01.85.1'
+EDITION = '01.86.1'
 SCENE = bpy.context.scene
 SIGNAL = 5.2
 
@@ -127,8 +127,8 @@ def cycle(name, gait, book):
   times = np.unique(np.r_[np.linspace(0., 1., 97),
                           [round(u + t, 6) for u in (0., .5) for t, _ in events]])
   poses = [run(name, t) for t in times]
-  if name == 'Tired':
-    # The nod brings the original plume through the lowered hood. Keep
+  if name in ('Tired', 'PassL', 'PassR'):
+    # The nod and glance bring the plume through the lowered hood. Keep
     # the secondary keys, lifting the tie on the rebound of either leg.
     axis = bind('TailKnot')
     curves = channels(action)['TailKnot', 'rotation_quaternion']

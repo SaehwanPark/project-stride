@@ -26,7 +26,8 @@ export function transfer(root: THREE.Group) {
     const send = smoothstep(stance, 0.34, 1) * (1 - smoothstep(phase, support, 0.5));
     const brake = pose.gait.braking * fade;
     const effort = fade * (1 - coast) * (1 - tired);
-    const drive = effort * Math.max(release, 0.63 * last, pose.acceleration);
+    const contest = Math.abs(pose.attention.contest) * (1 - 0.57 * pose.corner);
+    const drive = effort * Math.max(release, 0.63 * last, pose.acceleration, 0.72 * contest);
     const push = drive * send;
     const load = catchFoot * (0.87 * drive + 0.6 * brake);
     const sink = pose.tuck * effort * catchFoot;

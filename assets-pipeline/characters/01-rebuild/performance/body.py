@@ -23,12 +23,27 @@ def spine(t, gait, name, launch=0.):
   effort = gait.effort * (.25 if spent else 1.)
   scale = (.58 + .42 * effort) * (.68 if spent else 1.)
   pitch = gait.pitch + 5 * low + 3.8 * push + 2 * busy ** 2 + 7 * spent
-  gaze = -busy * 18.
+  # Local +X is her left. Positive yaw turns the -Y facing axis
+  # towards +X. Do not mirror the rival's lane in the front shot.
+  gaze = busy * 15.
   bounce = .61 if spent else 1.
   height = 865 + (z - 865) * bounce - 17 * low - 5 * push - 26 * spent - launch * 36
   forward = f * scale + 8 * low + 6 * push + launch * 41
   height += 5.5 * (1 - effort) - .46 * abs(lean)
   sway = .91 * x + 1.3 * lean
+  if busy:
+    # Gather as the opposite sprinter draws level. Keep the planted
+    # shoe at the same station. Do not fake progress with a longer reach.
+    s = t % .5
+    receive = blend(s, 0., .089) * (1 - blend(s, .089, .214))
+    lift = blend(s, .069, .208) * (1 - blend(s, .208, .43))
+    height -= 5 + 10 * receive
+    pp += 1.4 * receive
+    pr += 1.2 * busy * lift
+    py *= 1.11
+    cy *= 1.12
+    pitch += 2.7 * receive - 1.4 * lift
+    hp -= .62 * lift
   if name == 'Brake':
     # Decelerate over the bent supporting knee. Let the belt keep
     # travelling as the chest opens, then skim a lower flight arc.
@@ -126,7 +141,16 @@ def stroke(t, side, gait, name, launch=0.):
   attack = 1 if name in ('Last', 'Release') else 0
   scale = (.57 + .43 * effort + .055 * attack + .16 * launch)
   if name in ('PassL', 'PassR'):
-    scale += .12
+    peer = side == name[-1]
+    # The near arm stays narrow on the way up. The far elbow opens
+    # behind, leaving the other runner in view without an arm crossing.
+    scale += .094 if peer else .132
+    rear = blend(-a, 22., 76.)
+    out += (1.8 if peer else 3.) * rear
+    inside -= (2.2 if peer else .7) * blend(b, 96., 145.)
+    lift += 1.8 * rear
+    reach -= 1.6 * rear
+    grip += .08 * blend(b, 80., 144.)
   if name == 'Brake':
     # Keep driving alternate elbows while the fingers uncoil. The hands
     # stay beside the ribs as the lower leg stops kicking up as far.

@@ -53,6 +53,7 @@ export function dressIsol(
         fatigue: number;
         brake: number;
         extension: number;
+        contest: number;
         load: number;
       }
     | undefined;
@@ -104,6 +105,7 @@ export function dressIsol(
         fatigue: pose.tired,
         brake: weight.brake,
         extension: weight.push,
+        contest: pose.attention.contest,
         load: weight.load,
       };
       contact(frame, pose.gait);
