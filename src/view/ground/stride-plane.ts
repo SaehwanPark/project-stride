@@ -24,6 +24,15 @@ function groundScale(r: RunnerSnapshot, cos: number) {
   return 1 + (k - 1) * smoothstep(r.stridePhase / (2 * Math.PI), push.stance, 0.5);
 }
 
+function tangent(out: THREE.Vector3, r: RunnerSnapshot, along: number, across: number) {
+  const { forward: a, right: b } = r;
+  return out.set(
+    along * a.x + across * b.x,
+    along * a.y + across * b.y,
+    along * a.z + across * b.z,
+  );
+}
+
 // A simulation footprint never moves. Express that SAME material point
 // on the deck seen by the runner. Keep official s, lateral motion, rivals,
 // collision height and the scoring stripe in their original coordinates.
@@ -51,10 +60,7 @@ export function onDeck(target: THREE.Vector3, anchor: Vec3, r: RunnerSnapshot) {
       else near = middle;
     }
   }
-  return target
-    .copy(r.forward)
-    .multiplyScalar(cos)
-    .addScaledVector(r.right, sin)
+  return tangent(target, r, cos, sin)
     .multiplyScalar(d < 6 ? Math.sign(z) * near - z : 0)
     .add(anchor);
 }
@@ -120,8 +126,8 @@ export function stridePlane(roads: THREE.Material[]) {
     const { cos, sin } = direction(runner);
     extra.value = 1 / groundScale(runner, cos) - 1;
     origin.value.copy(runner.worldPos);
-    axis.value.copy(runner.forward).multiplyScalar(cos).addScaledVector(runner.right, sin);
-    across.value.copy(runner.right).multiplyScalar(cos).addScaledVector(runner.forward, -sin);
+    tangent(axis.value, runner, cos, sin);
+    tangent(across.value, runner, -sin, cos);
     up.value.copy(runner.up);
   };
 }
