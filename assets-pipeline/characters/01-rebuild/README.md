@@ -214,15 +214,21 @@
 - [motion.json](motion.json)은 원본 해시, 단위와 드라이버 명칭, 초 단위 구령·발 디딤·표정 순서 및 루프 길이를 담았다. `Iseol`을 선택하고 Action Editor에서 동작 한 개와 연결된 슬롯을 고른다. 60fps의 0프레임부터 `Duration × 60`까지가 한 구간이다. 프레임을 정수로 반올림한 포즈 표식보다 초 단위 시점이 우선이다. `base`가 있는 동작도 파일에서는 온전한 전신을 볼 수 있다. 엔진에서 같은 위상의 기본 동작과 비교해 차이를 적용한다.
 - `Source01`은 각 메시의 파츠 식별자다. 표정·시선, 소매, 골반, 머리 모양을 고칠 때는 해당 조형의 셰이프 키와 `Role=key` 본의 로컬 X 위치를 연결한 드라이버를 보존한다. 0.00216m가 1이다. 위치 이동과 코스 경사는 게임에서 더한다. [제작·검수 기록](../../../docs/review/S68.md)에 추월 자세와 정상 속도 재생 방법을 남겼다.
 
+### S70 · 기본 추격용 파츠와 관성
+
+`field.blend`의 `Sprint`에서 `Lock01`–`Lock12`의 출발과 끝 곡선, `SilkL/R`의 앞뒤 순서를 비교한다. 뒤에서 보이는 `WingL/R`과 앞 사선 `PassR`의 접힌 안쪽을 함께 확인한다. `Hood`의 낮은 V와 `WakeL/R`에 물린 재킷 밑단, `Edge`의 흰 단과 골드 테이프를 분리했다. 오른쪽 `Pouch`의 덮개는 허리 옆으로 돌아간다. 왼쪽 `Slider`는 손목이 지나갈 때 사슬이 안으로 돌아오게 한다. 이 변경은 게임용 전신에 있으며 S67 이전의 개별 납품 파츠는 당시 상태로 남긴다.
+
+모션의 원래 한 걸음은 Action에서 온다. [바람](../../../src/view/isol/wind.ts)은 표시되는 속도·기울기 변화에 따라 뿌리와 끝에 시차를 더한다. 따라서 Blender의 정적 포즈만으로 코너 후 움직임을 판정할 수 없다.
+
 ## 게임용 01 내보내기
 
 [실제 경기와 검수 기록](../../../docs/review/S69.md) · [런타임 로더](../../../src/view/athlete.ts) · [슬롯 계약](../../../src/view/isol/slot.ts)
 
-v0.63.0의 01은 `field.blend`에서 읽은 374개 관절과 33개 제어 본에서 온 모프 채널을 쓴다. [동작표](motion.json)와 입력 해시를 확인하고 16개 Action의 초 단위 키를 보존한다. [신발 구성표](footwear.json)에 따른 추가 신발 부품도 이 디렉터리에 있어야 한다. 원화나 참조 시트는 내보내기에 필요하지 않다.
+게임의 01은 `field.blend`에서 읽은 374개 관절과 33개 제어 본에서 온 모프 채널을 쓴다. [동작표](motion.json)와 입력 해시를 확인하고 16개 Action의 초 단위 키를 보존한다. [신발 구성표](footwear.json)에 따른 추가 신발 부품도 이 디렉터리에 있어야 한다. 원화나 참조 시트는 내보내기에 필요하지 않다.
 
 1. 프로젝트 루트에서 `pnpm install --frozen-lockfile`로 인코더를 준비한다. Blender가 실행하는 하위 프로세스에서 `node`를 찾을 수 있어야 한다.
 2. [배포 명령](../README.md)은 [build.py](../build.py)에서 [export.py](export.py)의 `main`을 호출한다. 배포본을 덮어쓰지 않고 따로 확인하려면 아래처럼 기존 출력 디렉터리에 다른 파일명을 지정한다. macOS에서 `blender` 대신 `/Applications/Blender.app/Contents/MacOS/Blender`를 사용할 수 있다.
-3. S68 이후 작업으로 원본이 바뀌면 실제 변경 파츠 검수 후 `motion.json`의 해시와 [슬롯](../../../src/view/isol/slot.ts)의 `source`를 함께 갱신한다. 전달물이 바뀔 때마다 `export.py`의 `revision`과 로더의 `edition`을 맞춰 이전 캐시와 분리한다.
+3. S68 이후 작업으로 원본이 바뀌면 실제 변경 파츠 검수 후 `motion.json`의 해시와 [슬롯](../../../src/view/isol/slot.ts)의 `source`를 함께 갱신한다. 전달물이 바뀔 때마다 `motion.json`의 `revision`과 로더의 `edition`을 맞춰 이전 캐시와 분리한다.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 \
