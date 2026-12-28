@@ -45,7 +45,10 @@ export function onDeck(target: THREE.Vector3, anchor: Vec3, r: RunnerSnapshot) {
       else near = middle;
     }
   }
-  return target.copy(anchor).addScaledVector(r.forward, d < 6 ? Math.sign(z) * near - z : 0);
+  return target
+    .copy(r.forward)
+    .multiplyScalar(d < 6 ? Math.sign(z) * near - z : 0)
+    .add(anchor);
 }
 
 // Sample the existing road material with the inverse of onDeck. Use the
