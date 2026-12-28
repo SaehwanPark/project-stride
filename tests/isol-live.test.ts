@@ -163,7 +163,7 @@ it('rejects stale 01 and restores the displayed feet, face and hair after a repl
     const phase = progress * sprint.stance;
     const worldPos = actor.position
       .copy(runner.worldPos)
-      .addScaledVector(runner.forward, phase * sprint.bodyStride - sprint.lead);
+      .addScaledVector(new Vector3().copy(runner.forward), phase * sprint.bodyStride - sprint.lead);
     athlete.pose({
       ...frame,
       phase,

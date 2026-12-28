@@ -28,6 +28,9 @@ export function raceControls() {
       blocked.clear();
       mouse.left = mouse.right = false;
     },
+    resetClock() {
+      previous = undefined;
+    },
     setPaused(next: boolean) {
       paused = next;
       if (keys.delete('Space')) blocked.add('Space');

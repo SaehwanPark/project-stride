@@ -72,6 +72,7 @@ export interface BasicSceneHandle {
   loadCustomVrm(url: string): Promise<boolean>;
   loadCustomMotion(url: string): Promise<boolean>;
   readonly loadedVrmCount: number;
+  readonly ready: Promise<void>;
   resize(width: number, height: number): void;
   dispose(): void;
 }
@@ -447,6 +448,7 @@ export const createBasicScene = (
     loadCustomMotion(url) {
       return runners.loadCustomMotion(url);
     },
+    get ready() { return trackHandle.ready; },
     get loadedVrmCount() {
       return runners.loadedVrmCount;
     },

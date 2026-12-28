@@ -23,6 +23,7 @@ import {
   TrackPhysicsWorld,
 } from '@sim/index';
 import { raceControls } from './race-controls';
+import { loadingScreen } from '@ui/loading';
 import { createPauseMenu } from '@ui/pause';
 import type { RaceSettings } from '@ui/race-settings';
 import { createGarageOverlay } from '@ui/garage';
@@ -57,17 +58,22 @@ const isTestMode = (): boolean =>
 
 type AppMode = 'garage' | 'countdown' | 'running' | 'finish_review' | 'finished' | 'broadcast_replay';
 
+const loading = loadingScreen();
 const bootstrap = async (): Promise<void> => {
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
   const uiRoot = document.getElementById('ui-root');
   if (!canvas || !uiRoot) return;
 
   const cast = new URLSearchParams(window.location.search).get('cast') ?? 'atelier';
-  const [performers] = await Promise.all([
-    cast === 'atelier' ? loadCast() : null,
+  loading.show('선수와 장비 준비 중', '선수와 장비를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.');
+  const [performers] = await loading.ready(Promise.all([
+    cast === 'atelier' ? loadCast(loading.checked) : null,
     ensureRapierInit(),
-  ]);
+  ]));
+  if (cast === 'atelier' && !performers?.get('player')) throw new Error('Player unavailable');
+  loading.show('경기장 준비 중', '경기장 준비에 실패했습니다. 연결 상태와 WebGL 2 지원 여부를 확인해 주세요.');
   const campaign = await loadCampaign();
+  await loading.paint();
   let track = compileTrack(campaign.current.stage);
   let stageSpace = courseSpace(track);
   let activeLoadout = campaign.current.loadout;
@@ -157,6 +163,7 @@ const bootstrap = async (): Promise<void> => {
 
   let prepareFrame = 0;
   const sceneHandle = createBasicScene(canvas, stageSpace.track, () => {
+    if (loading.active) return;
     if (mode !== 'garage') {
       renderOnce(SIM_DT, true);
       return;
@@ -173,6 +180,7 @@ const bootstrap = async (): Promise<void> => {
       renderOnce(SIM_DT, true);
     });
   }, cast, performers);
+  const gl = sceneHandle.renderer.getContext() as WebGL2RenderingContext;
   const audio = createAudioEngine();
   const caption = document.createElement('div');
   caption.className = 'race-caption';
@@ -473,10 +481,10 @@ const bootstrap = async (): Promise<void> => {
     else skipGrid();
   });
 
-  const startRace = (
-    loadout: TuningLoadout = activeLoadout,
-    seed?: number,
-    skipIntro = isTestMode(),
+  const installRace = (
+    loadout: TuningLoadout,
+    seed: number | undefined,
+    skipIntro: boolean,
   ): void => {
     activeLoadout = {
       style: loadout.style,
@@ -514,6 +522,25 @@ const bootstrap = async (): Promise<void> => {
       grid.update(0);
     }
     renderOnce(SIM_DT, true);
+  };
+
+  const startRace = (
+    loadout: TuningLoadout = activeLoadout,
+    seed?: number,
+    skipIntro = isTestMode(),
+  ) => {
+    if (loading.active) return;
+    if (skipIntro) return installRace(loadout, seed, true);
+    clearInput();
+    loading.show('출전 선수와 경기장 준비 중', '레이스를 준비하지 못했습니다. 다시 시도해 주세요.');
+    const prepare = async () => {
+      await loading.paint();
+      await loading.ready(sceneHandle.ready);
+      installRace(loadout, seed, false);
+      await loading.present(gl);
+      controls.resetClock();
+    };
+    void prepare().catch(loading.fail);
   };
 
   syncOverlays();
@@ -870,7 +897,7 @@ const bootstrap = async (): Promise<void> => {
 
   window.__GAME_DEBUG__ = {
     advance(ticks: number) {
-      if (controls.paused) return;
+      if (controls.paused || loading.active) return getTelemetry();
       const count = Math.max(0, Math.floor(ticks));
       for (let i = 0; i < count; i++) {
         if (mode === 'running') stepOnce();
@@ -951,13 +978,16 @@ const bootstrap = async (): Promise<void> => {
     },
   };
 
+  await loading.ready(sceneHandle.ready);
+  loading.show('첫 화면 그리는 중', '게임 화면을 표시하지 못했습니다. WebGL 2 지원 여부를 확인해 주세요.');
+  await loading.paint();
   renderOnce(SIM_DT, true);
-  document.getElementById('loader')?.remove();
+  await loading.present(gl);
 
   if (!isTestMode()) {
     let accum = 0;
     const loop = (now: number): void => {
-      if (controls.paused) {
+      if (controls.paused || loading.active) {
         requestAnimationFrame(loop);
         return;
       }
@@ -1010,4 +1040,4 @@ const bootstrap = async (): Promise<void> => {
   }
 };
 
-void bootstrap();
+void bootstrap().catch(loading.fail);

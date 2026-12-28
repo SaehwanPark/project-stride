@@ -155,7 +155,7 @@ export const createProbe = (
         pressure.copy(ball);
         if (roll) {
           pressure.lerp(sole.tip(tip), roll);
-          anchor.addScaledVector(step.forward, roll * sole.span.z);
+          anchor.addScaledVector(temp.copy(step.forward), roll * sole.span.z);
           anchor.addScaledVector(
             temp.crossVectors(normal, step.forward).normalize(),
             roll * sole.span.x,

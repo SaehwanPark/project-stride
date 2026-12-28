@@ -78,6 +78,7 @@ const createPropPlacementMatrix = (
 };
 
 export interface BuiltTrackHandle {
+  readonly ready: Promise<void>;
   readonly group: THREE.Group;
   readonly loadedPropKinds: number;
   readonly shade: ReturnType<typeof soleShade>;
@@ -267,9 +268,10 @@ export const buildTrackWorld = (
     onPropsLoaded?.(loadedPropKinds);
   };
 
-  void loadPropModels();
+  const ready = loadPropModels();
 
   return {
+    ready,
     group,
     shade,
     reflect(renderer, stage, camera, focus) {
