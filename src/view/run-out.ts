@@ -4,7 +4,7 @@ import {
   type StrideLoad,
   type WorldSnapshot,
 } from '@shared/index';
-import { isolStride } from '@sim/isol-stride';
+import { footprint, isolStride, stepHeading, treadForward } from '@sim/isol-stride';
 import { asMeters, asMps, asRadians } from '@shared/branded';
 import { headingYawFromForward, type CompiledTrack } from '@sim/track-math';
 import { interpolateSampleAtS, trackToWorldPos } from '@sim/track-sampling';
@@ -89,15 +89,15 @@ export const coastStep = (
     }
     const strike = isolStride(speedAt(path, at), r.style, afterLine(path, at));
     const mark = distanceAt(path, at);
-    const target = roadAt(track, mark + strike.reach);
     const left = phase < 0.5;
+    const speed = speedAt(path, at);
+    const turn = stepHeading(speed, coastVelocity(path, mark, speed), r.stridePhase);
+    const pad = footprint(strike.reach, left ? -strike.width : strike.width, turn);
+    const target = roadAt(track, mark + pad.advance);
     return {
-      contact: trackToWorldPos(
-        target,
-        acrossAt(path, mark) + (left ? -strike.width : strike.width),
-      ),
+      contact: trackToWorldPos(target, acrossAt(path, mark) + pad.across),
       up: target.up,
-      forward: target.forward,
+      forward: treadForward(target, turn),
       foot: left ? 'left' : 'right',
       stance: strike.stance,
       surface: target.surface,
@@ -155,6 +155,9 @@ function cyclesAt(path: CoastPath, age: number) {
   return total + (age - cool) * rate(cool);
 }
 
+const coastVelocity = (path: CoastPath, s: number, speed: number) =>
+  (acrossAt(path, s + speed * SIM_DT) - acrossAt(path, s)) / SIM_DT;
+
 function advance(
   track: CompiledTrack,
   path: CoastPath,
@@ -180,7 +183,7 @@ function advance(
     headingYaw: headingYawFromForward(sample.forward),
     groundHeight: asMeters(worldPos.y),
     speed: asMps(speed),
-    lateralVel: asMps((acrossAt(path, s + speed * SIM_DT) - d) / SIM_DT),
+    lateralVel: asMps(coastVelocity(path, s, speed)),
     stridePhase: asRadians(path.phase + 2 * Math.PI * cyclesAt(path, age)),
     runOut: { s, path },
     strideLoad: afterLine(path, age),
