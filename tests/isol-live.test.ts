@@ -182,7 +182,8 @@ it('leads with the eyes on an ordinary catch and returns to the line as the riva
   expect(alongside.reply).toBeGreaterThan(alongside.chin);
   expect(alongside.chin).toBeGreaterThan(alongside.eyes);
   expect(alongside.relief).toBeGreaterThan(0);
-  expect(view(-1, 1.22)).toEqual({ eyes: 0, chin: 0, reply: 0, relief: 0, stand: 0 });
+  expect(view(-1, 1.22)).toEqual({ eyes: 0, chin: 0, reply: 0, relief: 0, stand: 0, contest: 0 });
+  expect(view(0.38, -1.22).contest).toBeLessThan(0);
 
   // A nearby rival fans out, matches speed, then moves ahead again.
   const close = view(-0.04, 1.8, 17, 3);
@@ -192,6 +193,8 @@ it('leads with the eyes on an ordinary catch and returns to the line as the riva
   expect(level.chin).toBeGreaterThan(level.eyes);
   expect(level.chin).toBeLessThan(close.chin);
   expect(passed.eyes).toBe(0);
+  expect(passed.contest).toBeGreaterThan(0);
+  expect(passed.contest).toBeLessThan(level.contest);
   expect(passed.chin).toBeLessThan(level.chin);
   expect(passed.reply).toBeGreaterThan(passed.chin);
   expect(view(0.23, 2.86, 19, 2).reply).toBe(0);
