@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { crossingShader } from './crossing';
 
 export interface CinematicPostFxHandle {
   readonly sceneTarget: THREE.WebGLRenderTarget;
@@ -12,8 +11,6 @@ export interface CinematicPostFxHandle {
     camera: THREE.PerspectiveCamera,
     outTarget: THREE.WebGLRenderTarget | null,
     params: {
-      stations?: THREE.Vector4;
-      portrait?: boolean;
       focusDist: number;
       dofStrength: number;
       showcase: boolean;
@@ -59,7 +56,6 @@ const POST_FRAG = /* glsl */ `
   uniform float uVignette;
   uniform float uTime;
   uniform vec4 venue;
-  ${crossingShader}
 
   varying vec2 vUv;
 
@@ -70,8 +66,6 @@ const POST_FRAG = /* glsl */ `
   }
 
   void main() {
-    float splitEdge = border(vUv);
-    if (uPortrait && splitEdge < 0.) discard;
     vec2 centerVec = vUv - vec2(0.5);
     float edgeDist = length(centerVec);
 
@@ -216,10 +210,6 @@ const POST_FRAG = /* glsl */ `
     float vig = 1.0 - smoothstep(0.46, 0.94, edgeDist) * uVignette;
     col *= vig;
 
-    col = splitLine(col, vUv, focus);
-    if (uPortrait && splitEdge < 6.) {
-      col = mix(vec3(.015, .034, .084), vec3(1., .83, .33), 1. - smoothstep(.8, 1.9, abs(splitEdge - 3.)));
-    }
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -266,8 +256,6 @@ export const createCinematicPostFx = (
       uMotionBlur: { value: 0.0 },
       uVignette: { value: 0.14 },
       uTime: { value: 0.0 },
-      uPortrait: { value: false },
-      uStations: { value: new THREE.Vector4(-1, 0, 0, 0) },
     },
     depthTest: false,
     depthWrite: false,
@@ -301,18 +289,8 @@ export const createCinematicPostFx = (
       material.uniforms.uVignette!.value = params.vignette;
       material.uniforms.uTime!.value = params.elapsedSec;
 
-      const stations = material.uniforms.uStations!.value as THREE.Vector4;
-      if (params.stations) stations.copy(params.stations);
-      else stations.x = -1;
-      material.uniforms.uPortrait!.value = !!params.portrait;
       renderer.setRenderTarget(outTarget);
-      const clear = renderer.autoClear;
-      if (params.portrait) renderer.autoClear = false;
-      try {
-        renderer.render(quadScene, quadCamera);
-      } finally {
-        renderer.autoClear = clear;
-      }
+      renderer.render(quadScene, quadCamera);
     },
     resize(w, h) {
       const rw = Math.max(1, Math.floor(w));

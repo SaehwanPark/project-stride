@@ -9,8 +9,8 @@ import type {
   Tick,
 } from '@shared/index';
 
-// Presentation metadata only. Pair the track view and portrait for a normal
-// overtake without changing the interval, priority or recorded inputs.
+// Only ordinary overtakes use the shared tracking shot. The slingshot
+// sequence has its own blocking even when it uses the same angle.
 type BroadcastCut = CameraCut & { readonly comparison?: boolean };
 
 const player = asRunnerId('player');
@@ -99,6 +99,7 @@ const candidate = (event: DomainEvent): Sequence | null => {
             rival,
           ),
           comparison: true,
+          lensStartTick: asTick(t - 39),
         },
         shot(t + 46, t + 125, 'chase', gaining ? '추월 성공' : '선두 내줌', 7, rival),
       ],

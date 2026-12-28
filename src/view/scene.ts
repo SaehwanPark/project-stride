@@ -11,7 +11,6 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import type { CameraCutAngle, WorldSnapshot } from '@shared/index';
 import { sampleTrackAt, type CompiledTrack } from '@sim/track-math';
 import { createCameraRig, type DebugCameraMode } from './camera-rig';
-import { createCrossing } from './crossing';
 import { BAY_LAYER } from './bay-reflection';
 import { createEnvironmentFx, type EnvironmentFxHandle } from './environment-fx';
 import { athleteSky } from './athlete-paint';
@@ -104,7 +103,6 @@ export const createBasicScene = (
   pmrem.dispose();
 
   const cameraRig = createCameraRig(window.innerWidth, window.innerHeight);
-  const crossing = createCrossing();
 
   const sunDirection = new THREE.Vector3();
   const rimDirection = new THREE.Vector3();
@@ -245,7 +243,6 @@ export const createBasicScene = (
         rival &&
         focus.branchId === rival.branchId &&
         focus.lap === rival.lap;
-      if (!compare && cameraRig.camera.view?.enabled) cameraRig.camera.clearViewOffset();
       if (focus) {
         lastFocusId = focus.id;
 
@@ -283,7 +280,6 @@ export const createBasicScene = (
       }
 
       cameraRig.camera.updateMatrixWorld();
-      const pair = compare ? crossing(cameraRig.camera, focus, rival) : undefined;
       // The face receives a soft fill from the lens. The rim and the
       // directional shadows still point at the sun, even as the camera cuts.
       cameraRig.camera.getWorldDirection(scratchLook);
@@ -309,6 +305,7 @@ export const createBasicScene = (
         options?.preparing,
         options?.broadcastAngle === 'finish_drive',
         options?.overrideCameraMode === 'showcase',
+        compare ? rival : undefined,
       );
       trackHandle.shade(snapshot.runners, performers);
       vfx.consume(snapshot, snapshot.events, dt, options?.reducedMotion);
@@ -383,7 +380,6 @@ export const createBasicScene = (
       envFx.reflect(renderer, scene, cameraRig.camera);
       trackHandle.reflect(renderer, scene, cameraRig.camera, focus);
       postFx.renderSceneAndFx(renderer, scene, cameraRig.camera, composer.readBuffer, {
-        stations: pair?.stations,
         focusDist,
         dofStrength,
         showcase: activeAngle === 'showcase',
@@ -391,17 +387,6 @@ export const createBasicScene = (
         vignette,
         elapsedSec: snapshot.elapsedSec,
       });
-      if (pair) {
-        postFx.renderSceneAndFx(renderer, scene, pair.portrait, composer.readBuffer, {
-          portrait: true,
-          focusDist: 2.65,
-          dofStrength: 0.009,
-          showcase: false,
-          motionBlur: 0,
-          vignette,
-          elapsedSec: snapshot.elapsedSec,
-        });
-      }
       composer.render();
     },
     getVisualTelemetry(runnerId = lastFocusId) {

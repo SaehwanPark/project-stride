@@ -87,19 +87,18 @@ const fitPair = (
   return { center, fov: radToDeg(2 * Math.atan(aperture)) };
 };
 
-// Keep the course tangent horizontal. Following the line between the runners
-// turns lateral steering into a false lead as they spread across the road.
-function crossTrack(across: number, along: number, aspect: number) {
+// Track the midpoint on the course normal. A passing shoulder may overlap
+// the other runner, but steering alone cannot put either lane ahead.
+function crossTrack(across: number, along: number, aspect: number, age: number, reduced: boolean) {
   const width = Math.abs(across);
-  const elevation = degToRad(
-    56 + 7 * (1 - smoothstep(width, 1.38, 2.71)) + 11 * (1 - smoothstep(width, 0.46, 1.1)),
-  );
-  const range = 16;
-  const height = 1.88 * Math.cos(elevation) + (width + 0.54) * Math.sin(elevation);
-  const span = Math.max(height / 0.84, (2.3 + Math.abs(along)) / (0.53 * aspect));
+  const elevation = Math.atan2(0.62, Math.max(1.12, width));
+  const range = 12;
+  const close = reduced ? 0 : smoothstep(age, 0, 0.54) * (1 - smoothstep(age, 0.76, 1.36));
+  const height = 1.89 * Math.cos(elevation) + (width + 0.38) * Math.sin(elevation);
+  const span = Math.max(height / 0.86 - 1.1 * close, (2.4 + Math.abs(along)) / (0.86 * aspect));
   return {
     x: across / 2,
-    y: 0.91 - (0.036 * span) / Math.cos(elevation),
+    y: 0.81 + 0.4 * close,
     z: along / 2,
     side: range * Math.cos(elevation),
     back: 0,
@@ -123,7 +122,7 @@ export const createDuelShot = () => {
     comparison,
   }: CameraPair) => {
     offset.subVectors(rival.worldPos, focus.worldPos);
-    if (comparison) return crossTrack(offset.dot(right), offset.dot(forward), aspect);
+    if (comparison) return crossTrack(offset.dot(right), offset.dot(forward), aspect, age ?? 0, reduced);
     // Gradually follow the winner once the runners separate, even at a fork.
     offset.multiplyScalar(1 - smoothstep(offset.length(), 8.6, 16));
     const along = offset.dot(forward),
