@@ -14,6 +14,7 @@
 ## [Unreleased]
 
 ### 문서와 작업 절차
+- [한이솔 경기 화면 재감사](docs/review/isol-063-audit.md)와 후속 #177–179를 등록했다. 런타임과 버전은 유지한다.
 - [01 원화 기반 리빌드](docs/review/isol-from-scratch.md)에서 [S58 마스터](docs/review/isol-s58.md)와 [S59 상세 시트](docs/review/isol-s59.md)의 비공개 식별자, 수정 이력과 정적 검수를 기록했다. 이전 S52–57은 사용자 결정으로 기각됐다.
 - [2차 전문가 의견](docs/review/expert-feedback-2.md)과 [한이솔 단독 재설계](docs/review/isol-rebuild.md)를 S52–S57 (#138–#143)으로 등록했다. 등록 시점의 런타임 버전은 v0.58.0이다. [제작 기록](docs/review/isol-progress.md)을 이어간다.
 - [v0.57.0 일반 레이스 11차 감사](docs/review/race-audit-11.md)에 이솔과 아오이의 뒤팔 궤적 개선 과제 #134를 기록했다.
