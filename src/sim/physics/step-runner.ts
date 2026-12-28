@@ -5,6 +5,7 @@ import type { PassingLine } from './passing-line';
 import { footPath } from './passing-path';
 import { placement, planTread } from './foot-placement';
 import { strideLoad } from './stride-load';
+import { COURSE_SCALE } from '../course-scale';
 import { footprint, isolStride, push, stepHeading, treadForward } from '../isol-stride';
 import { stepDraft } from './drafting';
 import { zoneStatus } from './zone';
@@ -467,11 +468,13 @@ export const stepRunner = (
   const rising = gait && runner.stridePhase < Math.PI &&
     (launch ? runner.speed < 0.25 : runner.lastContact?.pushOff === 'start' &&
       runner.lastContact.stance === push.stance);
-  const cycles = rising ? speed / (2 * push.metres) : strideMeta.cyclesPerSec;
+  const cycles = rising ? (speed * COURSE_SCALE) / (2 * push.metres) : strideMeta.cyclesPerSec;
   const stridePhase = runner.stridePhase + cycles * Math.PI * 2 * SIM_DT;
   const footstepHalfCycle = Math.floor(stridePhase / Math.PI);
+  const turn = gait ? stepHeading(speed, clampedLatVel, stridePhase) : undefined;
   const treadGoal = planTread(
-    track, nextBranchId, placed, stridePhase, strideMeta.strideLen, runner.treadGoal, gait?.reach,
+    track, nextBranchId, placed, stridePhase, strideMeta.strideLen, runner.treadGoal,
+    gait && turn ? gait.lead * turn.cos / COURSE_SCALE : undefined,
   );
   let lastContact = runner.lastContact;
   // Phase zero is the leading foot pushing against the starting line.
@@ -480,22 +483,24 @@ export const stepRunner = (
     const foot = footstepHalfCycle % 2 === 0 ? 'left' : 'right';
     const phase = (stridePhase % Math.PI) / (2 * Math.PI);
     const braceStart = rising && launch;
-    const stance = braceStart ? push.stance : gait?.stance ?? Math.min(0.16, 0.84 / strideMeta.strideLen);
+    const stance = braceStart ? push.stance
+      : gait && turn ? gait.stance * turn.cos : Math.min(0.16, 0.84 / strideMeta.strideLen);
     const reach = braceStart
       ? push.lead - phase * 2 * push.metres
-      : gait ? gait.reach - phase * gait.strideLen
+      : gait ? gait.lead
       : (stance * 0.5 - phase) * strideMeta.strideLen + 0.11;
     const side = foot === 'left' ? -1 : 1;
     const braces = locomotion.tag === 'corner_lean' && locomotion.side !== side;
     const width = (braceStart ? 0.11 : gait?.width ?? 0.11) + (braces ? Math.abs(leanAngle) * 0.12 : 0);
-    const turn = gait ? stepHeading(speed, clampedLatVel, stridePhase) : undefined;
-    const mark = turn ? footprint(reach, side * width, turn) : { advance: reach, across: side * width };
+    const mark = turn
+      ? footprint(reach, side * width, turn, braceStart ? 0 : phase * strideMeta.strideLen)
+      : { advance: reach, across: side * width };
     // The leading foot can cross before the timing point at the runner's hips.
     const beyond = placed + mark.advance - track.totalLength;
     const onRunOut = nextBranchId === MAIN_BRANCH_ID && track.laps === 1 &&
       track.serviceRoad.length > 0 && beyond > 0;
-    const { lane, landing } = onRunOut
-      ? { lane: track.serviceRoad, landing: interpolateSampleAtS(track.serviceRoad, beyond) }
+    const { lane, landing, branch } = onRunOut
+      ? { branch: null, lane: track.serviceRoad, landing: interpolateSampleAtS(track.serviceRoad, beyond) }
       : placement(track, nextBranchId, placed + mark.advance, treadGoal);
     const rail = landing.width / 2 - 0.045;
     const lateral = turn ? clamp(occupied + mark.across, -rail, rail) : occupied + mark.across;
@@ -522,6 +527,7 @@ export const stepRunner = (
       up: landing.up,
       forward: turn ? treadForward(landing, turn) : landing.forward,
       contact: ground ? { ...toe, y: ground.height } : toe,
+      landing: { branch, s: landing.s, d: lateral },
       runnerId: runner.id,
       surface,
       intensity: clampRatio01(speed / 24),

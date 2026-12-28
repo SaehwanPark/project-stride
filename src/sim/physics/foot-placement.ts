@@ -35,5 +35,5 @@ export function placement(track: CompiledTrack, branch: BranchId, s: number, goa
   const { lane, target } = road;
   const mark = goal && inReach(goal, road) ? interpolateSampleAtS(lane, goal.s) : target;
   const landing = mark.surface === 'stairs' ? stairLanding(lane, mark) : mark;
-  return { lane, landing, advance: landing.s - target.s };
+  return { lane, landing, branch: road.branchId, advance: landing.s - target.s };
 }

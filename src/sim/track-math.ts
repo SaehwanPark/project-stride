@@ -431,22 +431,24 @@ const rebuildSamplesFromGeometry = (
 
 // Share a contact plane while the fork overlaps the banked main deck. Preserve the
 // measured racing line, distances, curvature and grade used by the pacing model.
-const joinBank = (
+export const joinBank = (
   sample: SplineSample,
   main: readonly SplineSample[],
   origin: SplineSample,
+  scale = 1,
 ): SplineSample => {
   let near = origin;
   for (let i = 0; i < 3; i++) {
     const delta = vecSub(sample.position, near.position);
     const advance = delta.x * near.forward.x + delta.z * near.forward.z;
-    near = interpolateSampleAtS(main, near.s + advance);
+    near = interpolateSampleAtS(main, near.s + advance / scale);
   }
   const delta = vecSub(sample.position, near.position);
   const side = Math.abs(delta.x * near.right.x + delta.z * near.right.z);
   const gap = side - 0.5 * (near.width + sample.width);
-  if (gap >= 14 || near.up.y < 0.5) return sample;
-  const blend = 1 - smoothstep01(gap / 14);
+  const shoulder = 14 * scale;
+  if (gap >= shoulder || near.up.y < 0.5) return sample;
+  const blend = 1 - smoothstep01(gap / shoulder);
   const rise = (v: Vec3) => -(near.up.x * v.x + near.up.z * v.z) / near.up.y;
   const onBank = (v: Vec3) => vecNormalize({ ...v, y: lerp(v.y, rise(v), blend) }, v);
   const forward = onBank(sample.forward);

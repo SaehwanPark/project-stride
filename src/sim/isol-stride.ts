@@ -2,13 +2,15 @@ import type { StrideLoad } from '@shared/snapshot';
 import type { StyleTag } from '@shared/types';
 import type { Vec3 } from '@shared/index';
 import { GAIT_STRIDE_TABLE } from './constants';
+import { COURSE_SCALE } from './course-scale';
 
-// One left-to-left cycle of the 01.83.1 source, before any race scaling.
-// The shoe receives pressure on the ball, rolling to the tip near release.
+// Source cycles are measured on the same fixed road as the race. The
+// distance that can pass under a loaded leg is limited by the rig, even
+// though the centre of mass travels several metres during recovery.
 export const steps = {
   Piston: { metres: 2.1, hz: 1.7, support: 0.284, lead: 0.277, width: 0.082 },
-  Drive: { metres: 2.92, hz: 2.02, support: 0.234, lead: 0.315, width: 0.073 },
-  Sprint: { metres: 3.48, hz: 2.32, support: 0.21, lead: 0.342, width: 0.066 },
+  Drive: { metres: 3.25, hz: 2.1, support: 0.21, lead: 0.319, width: 0.073 },
+  Sprint: { metres: 5, hz: 2.54, support: 0.15, lead: 0.365, width: 0.066 },
 } as const;
 
 const first = 0.475;
@@ -37,7 +39,7 @@ const ease = (v: number, a: number, b: number) => {
 // measured velocity. Limit the heading at walking speed and at the rail.
 export function stepHeading(speed: number, lateralVel: number, phase: number) {
   const slope =
-    Math.max(-0.55, Math.min(0.55, lateralVel / Math.max(5, speed))) *
+    Math.max(-0.55, Math.min(0.55, lateralVel / (COURSE_SCALE * Math.max(5, speed)))) *
     ease(phase / (2 * Math.PI), push.stance, 0.5);
   const cos = 1 / Math.hypot(1, slope);
   return { slope, cos, sin: slope * cos };
@@ -55,22 +57,23 @@ export function treadForward(road: { forward: Vec3; right: Vec3 }, turn: Heading
   };
 }
 
-// Reach is already measured along s. Rotate only the signed width.
-// The pad is then fixed in course space until the end of its support.
-export function footprint(reach: number, width: number, turn: Heading) {
-  return { advance: reach - width * turn.sin, across: reach * turn.slope + width * turn.cos };
+// The lead is measured in the shoe's direction. Subtract the distance
+// covered since strike along s, including its lateral component, exactly once.
+export function footprint(lead: number, width: number, turn: Heading, travelled = 0) {
+  return {
+    advance: (lead * turn.cos - width * turn.sin) / COURSE_SCALE - travelled,
+    across: lead * turn.sin + width * turn.cos - travelled * COURSE_SCALE * turn.slope,
+  };
 }
 
-/**
- * Keep the game path in official metres. Choose cadence independently
- * of the crossfade. In the runner's frame the tread travels only the
- * distance between poses. Both lengths describe the same time interval.
- */
+/** Cadence sets race metres per cycle. Contact ends when the body has
+ * passed the reachable pressure arc. The rest of the cycle is free flight.
+ * A lane change covers that arc sooner by the cosine of its heading. */
 export function isolStride(speed: number, style: StyleTag, load?: StrideLoad) {
   const v = Math.max(speed, 0);
   const fatigue = ease(load?.fatigue ?? 0, 0.04, 0.96);
   const braking = ease(load?.brake ?? 0, 0.04, 0.96);
-  // Fatigue shortens recovery and keeps more of each step on the ground.
+  // Fatigue shortens the recovery and the distance the leg can support.
   // Leave enough knee travel to receive the following foot during braking.
   const carry = 1 - 0.72 * fatigue;
   const jog = 1 - ease(v, 5.5, 13.5) * carry;
@@ -80,16 +83,19 @@ export function isolStride(speed: number, style: StyleTag, load?: StrideLoad) {
     jog * steps.Piston[k] + runDrive * steps.Drive[k] + fullSprint * steps.Sprint[k];
   const nominalCps = mix('hz');
   const march = steps.Piston;
-  const crossover = march.hz * march.metres;
+  const crossover = (march.hz * march.metres) / COURSE_SCALE;
   const progress = (v - crossover) / (25.3 - crossover);
   const tempo = march.hz + progress * (steps.Sprint.hz - march.hz);
   const spread = 1 + 0.52 * (GAIT_STRIDE_TABLE.styleScale[style] - 1) * (1 - jog);
-  const cyclesPerSec = Math.min(v / march.metres, tempo) / spread;
-  const metres = mix('metres') * spread;
+  const cyclesPerSec = Math.min((v * COURSE_SCALE) / march.metres, tempo) / spread;
+  const metres = mix('metres') / COURSE_SCALE;
   const strideLen = cyclesPerSec > 0 ? v / cyclesPerSec : metres;
-  const scale = metres / strideLen;
-  const stance = mix('support');
-  const lead = mix('lead') + 0.5 * stance * (metres - mix('metres')) + 0.023 * braking;
+  const arc = (step: (typeof steps)[keyof typeof steps]) => step.metres * step.support;
+  const travel =
+    jog * arc(steps.Piston) + runDrive * arc(steps.Drive) + fullSprint * arc(steps.Sprint);
+  const bodyStride = strideLen * COURSE_SCALE;
+  const stance = travel / bodyStride;
+  const lead = mix('lead') + 0.023 * braking;
   return {
     fatigue,
     braking,
@@ -100,10 +106,9 @@ export function isolStride(speed: number, style: StyleTag, load?: StrideLoad) {
     cyclesPerSec,
     stance,
     strideLen,
-    metres,
-    scale,
+    travel,
+    bodyStride,
     lead,
-    reach: lead / scale,
     width: mix('width'),
   };
 }

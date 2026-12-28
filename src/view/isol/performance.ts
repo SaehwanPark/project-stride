@@ -52,23 +52,29 @@ function raceCues(frame: AthleteFrame) {
   return { corner, pass, tired, tuck, release, last, acceleration, attention: attention(frame) };
 }
 
-// The loaded arc has its own duration. Both strikes and both toe-offs
-// stay aligned when a style changes the length of the stride.
-function phaseAt(phase: number, support: number, name: Gait) {
+// The two legs have independent recovery arcs. Retiming an entire half
+// cycle at each impact used to reverse the speed of both hands and the
+// free knee at the other foot's release. Keep the arm stroke on the beat.
+function clock(phase: number, support: number, name: Gait, length: number) {
   const span = steps[name].support;
-  const p = phase % 0.5;
-  const active =
-    p < support ? (span * p) / support : span + ((0.5 - span) * (p - support)) / (0.5 - support);
-  return phase - p + active;
+  const leg = (offset: number) => {
+    const p = (phase + offset) % 1;
+    // Settle back on the common clock by the opposite footfall.
+    // A new stamp can change support at precisely that boundary.
+    const mapped =
+      p < support ? (span * p) / support : p + (span - support) * (1 - smoothstep(p, support, 0.5));
+    return length * ((mapped + offset) % 1);
+  };
+  return { seconds: length * phase, legs: { leftLeg: leg(0), rightLeg: leg(0.5) } };
 }
 
 // The Tired action shares the Piston contact phase. Let the supporting
 // knee and belt yield before the upper body, then the head and loose ends.
-function fatigue(tired: number, seconds: number): Layer {
+function fatigue(tired: number, time: ReturnType<typeof clock>): Layer {
   return {
     name: 'Tired',
     reference: 'Piston',
-    seconds,
+    ...time,
     weight: 1,
     regions: {
       lower: smoothstep(tired, 0, 0.85),
@@ -98,7 +104,7 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
     const coast = age === undefined ? 0 : smoothstep(age, 0.21, 1.32);
     const launch = startTime(r.stridePhase / (2 * Math.PI));
     const fade = cue === 'launch' ? smoothstep(launch, 0.79, 1.29) : Number(cue === 'run');
-    const timing = (name: Gait) => native.length(name) * phaseAt(phase, support, name);
+    const timing = (name: Gait) => clock(phase, support, name, native.length(name));
     const cues = raceCues(frame);
     if (cue === 'idle') {
       layers.push({
@@ -109,22 +115,21 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
     } else if (cue === 'grid') {
       layers.push({ name: 'Start', seconds: clamp(time, 0, launchSeconds), weight: 1 });
     } else {
-      if (gait.jog > 0) layers.push({ name: 'Piston', seconds: timing('Piston'), weight: 1 });
+      if (gait.jog > 0) layers.push({ name: 'Piston', ...timing('Piston'), weight: 1 });
       if (gait.runDrive > 0)
         layers.push({
           name: 'Drive',
-          seconds: timing('Drive'),
+          ...timing('Drive'),
           weight: gait.runDrive / (gait.jog + gait.runDrive),
         });
       if (gait.fullSprint > 0)
-        layers.push({ name: 'Sprint', seconds: timing('Sprint'), weight: gait.fullSprint });
+        layers.push({ name: 'Sprint', ...timing('Sprint'), weight: gait.fullSprint });
       if (fade < 1)
         layers.push({ name: 'Start', seconds: launchSeconds + launch, weight: 1 - fade });
 
       const delta = (name: Take, reference: Gait, strength: number, lower = 1) => {
         const weight = strength * fade * (1 - coast);
-        if (weight > 0.00001)
-          layers.push({ name, reference, seconds: timing(reference), weight, lower });
+        if (weight > 0.00001) layers.push({ name, reference, ...timing(reference), weight, lower });
       };
       const { corner, tuck, pass, release, last, tired } = cues;
       const free = 1 - Math.abs(pass);
@@ -138,7 +143,7 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
       delta('Last', 'Sprint', last * free);
       if (frame.showcase && pass > 0) {
         // Preview the complete keyed look on its original arm and knee arc.
-        layers.push({ name: 'PassR', seconds: timing('Drive'), weight: pass });
+        layers.push({ name: 'PassR', ...timing('Drive'), weight: pass });
       } else {
         delta(pass > 0 ? 'PassR' : 'PassL', 'Drive', Math.abs(pass), gait.runDrive);
       }
@@ -148,7 +153,7 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
         layers.push({
           name: contest > 0 ? 'PassR' : 'PassL',
           reference: 'Drive',
-          seconds: timing('Drive'),
+          ...timing('Drive'),
           weight: Math.abs(contest),
           regions: { head: 0, torso: 0.81, loose: 0.73 },
         });
@@ -159,7 +164,7 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
         layers.push({
           name: 'Brake',
           reference: 'Drive',
-          seconds: timing('Drive'),
+          ...timing('Drive'),
           weight: gait.braking * fade * (1 - 0.52 * tired),
         });
       }

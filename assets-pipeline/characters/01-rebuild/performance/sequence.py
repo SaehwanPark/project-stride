@@ -9,11 +9,9 @@ from support import stance, angles, free_chart, swing, draw_leg
 
 
 def chart_time(t, gait):
-  # Preserve contact and toe-off when a drawing has a longer stance.
-  u = t % .5
-  if u < gait.support:
-    return t - u + .21 * u / gait.support
-  return t - u + .21 + .29 * (u - gait.support) / (.5 - gait.support)
+  # Peak load is 40% into stance. Let the trunk arrive before the foot
+  # and finish extending afterwards, without speeding up arms at strike.
+  return (t + .09 - .4 * gait.support) % 1.
 
 
 def socket(side, root, pelvis):
@@ -51,7 +49,7 @@ def recovery(name, side, launch=0.):
       row[3] -= 6 * fold
   if launch:
     for row in chart[2:-2]:
-      gather = blend(row[0], .80, .965) * launch
+      gather = blend(row[0], .80, .89) * (1 - blend(row[0], .89, .98)) * launch
       row[1] += 11 * gather
       row[2] -= 10 * gather
   return chart
@@ -79,7 +77,8 @@ def run(name, t, launch=0.):
     if p <= gait.support:
       leg = stance(gait, side, hip, p)
     else:
-      leg = swing(side, hip, recovery(name, side, launch), (u + dt) % 1.)
+      free = .21 + .79 * (p - gait.support) / (1. - gait.support)
+      leg = swing(side, hip, recovery(name, side, launch), free)
     draw_leg(pose, side, hip, *leg)
     hips[side] = leg[0] - hip
     arm(pose, side, stroke(u + dt, side, gait, name, launch))

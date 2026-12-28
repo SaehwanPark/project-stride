@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { shoeModels } from '../shoes';
 
-export const edition = '01.86.1';
-const source = '89c9335ef27e0b359c36ea7838eb1b9c2bc9d339c17c8e92526de94404de2daa';
+export const edition = '01.87.1';
+const source = 'ee05f4ec83c542509d899336bc9453e197e76f133df591acc29e530f6f6d976c';
 
 export const takes = [
   'Ready',

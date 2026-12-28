@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { Group } from 'three';
+import { Group, Quaternion, Vector3 } from 'three';
+import { isolStride, steps } from '@sim/isol-stride';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { expect, it } from 'vitest';
@@ -25,6 +26,28 @@ it('rejects stale 01 and restores the displayed feet, face and hair after a repl
     .setMeshoptDecoder(MeshoptDecoder)
     .parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), '');
   expect(isField(asset)).toBe(true);
+  // Freeze out a stale bake, a discontinuous loop or a one-key joint
+  // flip. A bounded rotation is not a verdict on the acting.
+  for (const [name, gait] of Object.entries(steps)) {
+    const clip = asset.animations.find((take) => take.name === name)!;
+    expect(clip.duration * gait.hz).toBeCloseTo(1, 3);
+    for (const curve of clip.tracks) {
+      if (!/^(ThighL|ShinL|FootL|UpperL|RadiusL|HandL|Rib|Head)\.quaternion$/.test(curve.name))
+        continue;
+      const samples = curve.createInterpolant();
+      const at = (phase: number) =>
+        new Quaternion().fromArray(samples.evaluate(phase * clip.duration)).normalize();
+      expect(at(0).angleTo(at(1)), name + curve.name).toBeLessThan(0.002);
+      let previous = at(0);
+      let maximum = 0;
+      for (let i = 1; i <= 48; i++) {
+        const current = at(i / 48);
+        maximum = Math.max(maximum, previous.angleTo(current));
+        previous = current;
+      }
+      expect(maximum, name + curve.name).toBeLessThan(0.46);
+    }
+  }
   const { scene } = asset;
   const revision = scene.userData.revision;
   scene.userData.revision = '55';
@@ -132,6 +155,35 @@ it('rejects stale 01 and restores the displayed feet, face and hair after a repl
   expect(tired.hipHeightM).toBeLessThan(fresh.hipHeightM);
   expect(tired.toeLWorld.y).toBeCloseTo(fresh.toeLWorld.y, 2);
 
+  // Move the actor past one fixed station at race speed. Check a skinned
+  // pressure point through toe roll, including the previous near-lock case.
+  const sprint = isolStride(25.3, runner.style);
+  const bone = (name: string) => scene.getObjectByName(name)!.getWorldPosition(new Vector3());
+  for (const progress of [0, 0.36, 0.68, 0.77, 0.9, 0.995]) {
+    const phase = progress * sprint.stance;
+    const worldPos = actor.position
+      .copy(runner.worldPos)
+      .addScaledVector(runner.forward, phase * sprint.bodyStride - sprint.lead);
+    athlete.pose({
+      ...frame,
+      phase,
+      speed: 25.3,
+      runner: {
+        ...runner,
+        worldPos,
+        speed: asMps(25.3),
+        stridePhase: asRadians(2 * Math.PI * (lastContact.cycle + phase)),
+        lastContact: { ...lastContact, stance: sprint.stance },
+      },
+    });
+    const sample = athlete.probe.read();
+    expect(sample.supportErrorCm, String(progress)).toBeLessThan(0.15);
+    const knee = bone('ShinL');
+    const angle = bone('ThighL').sub(knee).angleTo(bone('FootL').sub(knee));
+    expect(angle).toBeLessThan(2.85);
+    expect(angle).toBeGreaterThan(1.85);
+  }
+  actor.position.copy(runner.worldPos);
   const next = { ...runner, rank: 2, shoeId: asShoeId('hydro_runner'), afterLineSec: 1.6 };
   athlete.pose({ ...frame, runner: next, time: 79, phase: 0.04, speed: 7 });
   expect(visible()).toEqual([next.shoeId]);

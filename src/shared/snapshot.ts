@@ -224,9 +224,9 @@ export interface DebugVisualMetrics {
   readonly headRollDeg: number;
   readonly headYawDeg: number;
   readonly hipHeightM: number;
-  /** Unscaled course coordinate, retained even when the visible deck is projected. */
+  /** Tangent distance from the stamped ball (toe on a riser), including natural roll. */
   readonly footSlideErrorCm: number;
-  /** Distance to the rendered point on the road, including toe roll. */
+  /** Tangent error of the loaded pad as pressure moves to the tip on the fixed road. */
   readonly supportErrorCm?: number | null;
   readonly supportPoint?: Vec3 | null;
   readonly flightRatio: number;

@@ -6,6 +6,7 @@ type Region = 'lower' | 'leftLeg' | 'rightLeg' | 'torso' | 'head' | 'loose' | 'u
 export interface Layer {
   readonly name: Take;
   readonly seconds: number;
+  readonly legs?: { leftLeg: number; rightLeg: number };
   readonly weight: number;
   readonly lower?: number;
   readonly regions?: Partial<Record<Region, number>>;
@@ -23,6 +24,12 @@ function region(name: string): Region {
   if (name === 'Head') return 'head';
   if (/^(TailKnot|Lock|Silk|Wing|Hood|Wake|Pull|Cord|Indigo)/.test(name)) return 'loose';
   return 'upper';
+}
+
+function sampleTime(layer: Layer, part: Region) {
+  return layer.legs && (part === 'leftLeg' || part === 'rightLeg')
+    ? layer.legs[part]
+    : layer.seconds;
 }
 
 function weight(layer: Layer, part: Region) {
@@ -45,11 +52,12 @@ function rotation(bone: THREE.Bone, curves: Samples) {
     for (const layer of layers) {
       const w = weight(layer, part);
       if (!w) continue;
-      sample(layer.name, layer.seconds, to);
+      const at = sampleTime(layer, part);
+      sample(layer.name, at, to);
       if (layer.reference) {
         // Both tracks have the same gait length. Use this stride instant
         // as the reference, including the actual shoulder rebound.
-        sample(layer.reference, layer.seconds, from);
+        sample(layer.reference, at, from);
         change.identity().slerp(from.invert().multiply(to), w);
         value.multiply(change);
       } else value.slerp(to, w);
@@ -72,9 +80,10 @@ function translation(bone: THREE.Bone, curves: Samples) {
     for (const layer of layers) {
       const w = weight(layer, part);
       if (!w) continue;
-      sample(layer.name, layer.seconds, to);
+      const at = sampleTime(layer, part);
+      sample(layer.name, at, to);
       if (layer.reference) {
-        sample(layer.reference, layer.seconds, from);
+        sample(layer.reference, at, from);
         value.addScaledVector(to.sub(from), w);
       } else value.lerp(to, w);
     }

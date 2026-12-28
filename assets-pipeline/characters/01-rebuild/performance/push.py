@@ -5,7 +5,7 @@ from chart import PISTON
 from body import arm, spine, stroke, trunk
 from sequence import dress, run, socket
 from space import Pose, blend, link, origin, position, spline, turn
-from support import angles, draw_leg, plant, swing
+from support import angles, draw_leg, free_key, plant, swing
 
 FIRST = .475
 PUSH = .397
@@ -69,7 +69,7 @@ def flight(side):
   for t in (end - .008, end):
     hip = socket(side, *body_at(t)[:2])
     rows.append((t, *angles(hip, *planted(side, t, hip), side)))
-  rows.extend(RIGHT if side == 'R' else LEFT)
+  rows.extend(free_key(row) for row in (RIGHT if side == 'R' else LEFT))
   for dt in (0, .006):
     p = running_start(FIRST + dt)
     q = p.rot['Pelvis'] @ p.rot['Thigh' + side]

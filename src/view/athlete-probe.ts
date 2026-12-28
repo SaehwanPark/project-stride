@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { computeBlendedStrideMeta } from '@sim/constants';
 import { isolStride } from '@sim/isol-stride';
-import { onDeck } from './ground/stride-plane';
 import { DECK_LIFT } from '@sim/tread';
 import { toeSupport } from './athlete-stairs';
 import type { AthleteFrame } from './athlete-cue';
@@ -28,7 +27,17 @@ const readPads = (part: THREE.SkinnedMesh) => {
         return out.lerp(spare, 0.5).applyMatrix4(part.matrixWorld);
       };
     };
-    return { heel: points('Heel'), ball: points('Ball'), tip: points('Tip') };
+    const span = new THREE.Vector3();
+    for (const edge of ['Medial', 'Lateral']) {
+      span.add(spare.fromArray(part.userData['Tip' + edge + side]));
+      span.sub(spare.fromArray(part.userData['Ball' + edge + side]));
+    }
+    return {
+      heel: points('Heel'),
+      ball: points('Ball'),
+      tip: points('Tip'),
+      span: span.multiplyScalar(0.5),
+    };
   };
   return { left: locate('L'), right: locate('R') };
 };
@@ -67,7 +76,9 @@ export const createProbe = (
     right = new THREE.Vector3(),
     temp = new THREE.Vector3(),
     normal = new THREE.Vector3(),
-    anchor = new THREE.Vector3();
+    anchor = new THREE.Vector3(),
+    pressure = new THREE.Vector3(),
+    tip = new THREE.Vector3();
   let current: AthleteFrame;
   let weight = 0;
   let toe: 'left' | 'right' | undefined;
@@ -83,7 +94,7 @@ export const createProbe = (
       const step = frame.runner.lastContact;
       toe = undefined;
       if (step?.surface === 'stairs') {
-        onDeck(temp, step.contact, frame.runner);
+        temp.copy(step.contact);
         temp.y += DECK_LIFT;
         if (toeSupport(frame.track.floor, temp, step.forward, normal)) toe = step.foot;
       }
@@ -133,17 +144,32 @@ export const createProbe = (
           temp.copy(ball).sub(point);
           return temp.addScaledVector(normal, -temp.dot(normal)).length() * 100;
         };
-        // Retain world-space slip alongside the error on the visible
-        // running surface. Both include the ball's natural roll at toe-off.
+        // Measure the skinned sole independently of IK. Keep the raw ball
+        // excursion and also follow the pressure point onto the toe.
         error = separation(anchor.copy(step.contact));
-        supportErrorCm = separation(onDeck(anchor, step.contact, runner));
+        const sole = pads.get(runner.shoeId)![step.foot];
+        const roll =
+          runner.isPlayer && toe !== step.foot
+            ? THREE.MathUtils.smoothstep(progress / step.stance, 0.7, 0.83)
+            : 0;
+        pressure.copy(ball);
+        if (roll) {
+          pressure.lerp(sole.tip(tip), roll);
+          anchor.addScaledVector(step.forward, roll * sole.span.z);
+          anchor.addScaledVector(
+            temp.crossVectors(normal, step.forward).normalize(),
+            roll * sole.span.x,
+          );
+        }
+        temp.subVectors(pressure, anchor);
+        supportErrorCm = temp.addScaledVector(normal, -temp.dot(normal)).length() * 100;
       }
       const surface = runner.groundHeight;
       const player = runner.isPlayer
         ? isolStride(speed, runner.style, runner.strideLoad)
         : undefined;
       const gait = player ?? computeBlendedStrideMeta(speed, runner.style);
-      const stance = player?.stance ?? Math.min(0.16, 0.84 / gait.strideLen);
+      const stance = step?.stance ?? player?.stance ?? Math.min(0.16, 0.84 / gait.strideLen);
       return {
         hipHeightM: root.worldToLocal(hip.getWorldPosition(temp)).y,
         torsoPitchDeg: torso.x * RAD2DEG,

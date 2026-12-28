@@ -14,16 +14,16 @@ class Gait:
   pitch: float
 
 
-# These lengths are the distance of the running surface in the model's frame.
-# The unchanged race clock, course metres and finish times are separate.
+# One cycle at the source pace, in body metres (two race metres each). Only metres * support
+# passes under a planted shoe. The rest of the distance is airborne.
 PISTON = Gait('Piston', 2.10, 1.70, .284, .277, .082, .19, 15.)
-DRIVE = Gait('Drive', 2.92, 2.02, .234, .315, .073, .65, 23.)
-SPRINT = Gait('Sprint', 3.48, 2.32, .210, .342, .066, 1., 28.)
+DRIVE = Gait('Drive', 3.25, 2.10, .210, .319, .073, .65, 27.)
+SPRINT = Gait('Sprint', 5.00, 2.54, .150, .365, .066, 1., 32.)
 BASE = {g.name: g for g in (PISTON, DRIVE, SPRINT)}
 GROUPS = dict(BASE, CornerL=DRIVE, CornerR=DRIVE, PassL=DRIVE, PassR=DRIVE,
               Release=SPRINT, Last=SPRINT, Tuck=DRIVE, Tired=PISTON, Brake=DRIVE)
 
-# Half cycle in Sprint time. Mirror the lateral axes for right support.
+# Half cycle in the torso clock. Mirror the lateral axes for right support.
 # Phase, lateral, forward, pelvis height (mm), pelvis pitch/roll/yaw,
 # thorax pitch offset/roll/yaw, head pitch offset/roll/yaw (degrees).
 CORE = [
@@ -41,8 +41,9 @@ CORE = [
 # Support fraction, back quarter elevation, toe flexion. The upper flexes
 # over the anchored ball before the toe pad takes the last push.
 ROLL = [
-  (0.,  7., -5.8), (.19, 3., -2.8), (.39, 2., -1.9), (.56, 7., -6.8),
-  (.71, 17., -16.4), (.84, 32., -29.2), (.94, 46., -37.8), (1., 54., -39.),
+  (0., 11., -9.8), (.18, 6., -5.6), (.32, 5., -4.8), (.48, 8., -7.6),
+  (.62, 15., -14.6), (.76, 26., -24.4), (.90, 41., -34.8), (1., 52., -38.),
+  (1.10, 58., -39.),
 ]
 
 # Free leg. Absolute thigh and shank directions from down, shoe pitch, toe
@@ -54,8 +55,7 @@ FAST = [
   (.474,   9, -122, 112, -1, 3), (.540,  34, -104,  98,  0, 2),
   (.614,  62,  -73,  66,  0, 1), (.680,  77,  -45,  39,  0, 1),
   (.734,  78,  -29,  24, -1, 1), (.794,  70,   -9,   6, -2, 1),
-  (.848,  57,    9,  -6, -2, 1), (.890,  46,   15,  -8, -2, 1),
-  (.932,  38,   13,  -5, -2, 0), (.965,  34,    7,   2, -4, 0),
+  (.848,  57,    9,  -6, -2, 1),
 ]
 EASY = [
   (.246, -17, -52, 59, -21, 2), (.290, -19, -66, 73, -8, 3),
@@ -63,27 +63,26 @@ EASY = [
   (.474,   1, -95, 91, -1, 3), (.540,  17, -83, 76,  0, 2),
   (.614,  34, -61, 57,  0, 2), (.680,  45, -37, 35,  0, 2),
   (.734,  48, -22, 19,  0, 2), (.794,  45,  -7,  6, -1, 1),
-  (.848,  40,   4, -3, -2, 1), (.890,  34,  10, -7, -2, 1),
-  (.932,  30,   9, -3, -2, 1), (.965,  28,   5,  1, -3, 1),
+  (.848,  40,   4, -3, -2, 1),
 ]
 
 # One shoulder girdle and the arm on that side. Degrees from vertical
 # down, then upper/forearm outward angles, collar lift and protraction,
 # wrist flexion, palm rotation, and grasp. The scapula leads both reversals.
 ARM = [
-  (0.,   -51,  18, 17,   6,   0, -3,  5,  10, .50),
-  (.054, -27,  43, 19,   9,  -2,  0,  6,   8, .42),
-  (.105,  -4,  70, 21,   5,  -2,  3,  3,   5, .39),
-  (.174,  23, 104, 19,  -3,   0,  6, -1,   0, .47),
-  (.243,  46, 130, 16, -10,   3,  8, -4,  -5, .65),
-  (.310,  55, 150, 16, -13, 4.5,  8, -4,  -8, .80),
-  (.370,  52, 153, 16, -14,   3,  6, -1,  -9, .85),
-  (.432,  31, 138, 16, -10,   1,  3,  3,  -7, .78),
-  (.502,   4, 111, 18,  -5,  -2,  0,  5,  -3, .69),
-  (.567, -25,  80, 20,   4,  -2, -3,  6,   1, .57),
-  (.632, -53,  45, 19,   8,   0, -6,  2,   6, .51),
-  (.711, -76,   5, 15,   8,   2, -9, -3,  10, .45),
-  (.790, -91, -35, 16,   9,   4, -9, -6,  14, .40),
-  (.847, -88, -39, 17,   9,   4, -8, -6,  15, .42),
-  (.922, -75, -23, 19,   7,   2, -6, -1,  13, .47),
+  (0.,   -55,  15, 19,   6,  -1, -2,  5,   9, .48),
+  (.056, -31,  39, 21,   9,  -2,  1,  6,   8, .41),
+  (.107,  -3,  72, 22,   5,  -1,  4,  4,   6, .39),
+  (.166,  27, 111, 19,  -4,   1,  8,  0,   2, .50),
+  (.230,  49, 137, 17, -11,   4, 10, -3,  -4, .68),
+  (.293,  60, 151, 16, -13,   5,  9, -5,  -8, .81),
+  (.345,  57, 158, 16, -14, 3.5,  7, -4, -10, .86),
+  (.405,  39, 149, 17, -12,   1,  4,  1,  -8, .80),
+  (.480,   7, 119, 19,  -6,  -2,  0,  5,  -4, .71),
+  (.547, -27,  82, 21,   4,  -2, -4,  7,   1, .58),
+  (.610, -57,  41, 20,   9,   0, -8,  5,   6, .50),
+  (.680, -81,   0, 18,   9,   3,-11,  0,  10, .44),
+  (.769, -95, -34, 20,   9,   5,-10, -5,  14, .39),
+  (.829, -92, -41, 21,  10,   4, -8, -6,  15, .42),
+  (.917, -77, -24, 20,   8,   2, -5, -3,  13, .46),
 ]

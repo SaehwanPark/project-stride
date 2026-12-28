@@ -36,6 +36,7 @@ import { createAudioEngine } from '@view/audio-engine';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 import { loadCast } from '@view/athlete';
 import { createBasicScene } from '@view/scene';
+import { courseSpace } from '@view/course-space';
 import type { DebugPoseOverride } from '@view/runner-view';
 import {
   sampleGhostPoseAtTime,
@@ -65,6 +66,7 @@ const bootstrap = async (): Promise<void> => {
   ]);
   const campaign = await loadCampaign();
   let track = compileTrack(campaign.current.stage);
+  let stageSpace = courseSpace(track);
   let activeLoadout = campaign.current.loadout;
   let activeSeed = 20261225;
   let finishTime = 0;
@@ -155,7 +157,7 @@ const bootstrap = async (): Promise<void> => {
   });
 
   let prepareFrame = 0;
-  const sceneHandle = createBasicScene(canvas, track, () => {
+  const sceneHandle = createBasicScene(canvas, stageSpace.track, () => {
     if (mode !== 'garage') {
       renderOnce(SIM_DT, true);
       return;
@@ -165,7 +167,7 @@ const bootstrap = async (): Promise<void> => {
     cancelAnimationFrame(prepareFrame);
     prepareFrame = requestAnimationFrame(() => {
       if (mode !== 'garage') return;
-      sceneHandle.render(buildWorldSnapshot(simState, track, []), SIM_DT, {
+      sceneHandle.render(stageSpace.race(buildWorldSnapshot(simState, track, [])), SIM_DT, {
         overrideCameraMode: 'rear',
         snapCamera: true,
       });
@@ -288,7 +290,8 @@ const bootstrap = async (): Promise<void> => {
     track = compileTrack(stage);
     physicsWorld.dispose();
     physicsWorld = new TrackPhysicsWorld(track);
-    sceneHandle.rebuildTrack(track);
+    stageSpace = courseSpace(track);
+    sceneHandle.rebuildTrack(stageSpace.track);
     editor.setStage(stage);
     hud.setCourse(stage.surfaces);
   };
@@ -720,7 +723,11 @@ const bootstrap = async (): Promise<void> => {
     const opponent = photo || activeCut?.angle === 'finish_photo'
       ? snapshot.runners.find(r => r.rank === (lastSummary?.playerRank === 1 ? 2 : (lastSummary?.playerRank ?? 2) - 1))
       : undefined;
-    sceneHandle.render(snapshot, dt, {
+    const visible = stageSpace.race(snapshot);
+    const record = ghostPose
+      ? stageSpace.record(previousRace?.(simState.tick, interpAlpha, snapshot.elapsedSec, ghostPose))
+      : undefined;
+    sceneHandle.render(visible, dt, {
       coastSeconds: result ? portraitTime : judging ? Math.max(0, finishTime - PHOTO_SECONDS) : 0,
       reducedMotion,
       preparing: mode === 'countdown',
@@ -733,10 +740,8 @@ const bootstrap = async (): Promise<void> => {
       shotAge: result ? held : activeCut?.lensStartTick === undefined ? undefined
         : Math.max(0, snapshot.elapsedSec - activeCut.lensStartTick * SIM_DT),
       focusRunnerId: activeCut?.focusRunnerId ?? null,
-      previousRun: ghostPose
-        ? previousRace?.(simState.tick, interpAlpha, snapshot.elapsedSec, ghostPose)
-        : undefined,
-      ghostPos: ghostPose?.pos ?? null,
+      previousRun: record,
+      ghostPos: record?.player.worldPos ?? null,
       ghostYaw: ghostPose?.yaw ?? 0,
       ghostPhase: ghostPose?.phase ?? 0,
       poseOverride: mode === 'garage' ? { soloShot: true } : poseOverride,
@@ -765,7 +770,7 @@ const bootstrap = async (): Promise<void> => {
       if (!document.hidden) {
         if (mode === 'running') announce(commentary(snapshot), player?.name);
         else if (activeCut) announce(commentary(snapshot));
-        audio.update(snapshot, pendingEvents, track, activeCut ? sceneHandle.camera : undefined);
+        audio.update(visible, visible.events, stageSpace.track, activeCut ? sceneHandle.camera : undefined);
       }
       if (mode === 'finished') audio.reset();
     }

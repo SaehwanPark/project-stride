@@ -28,8 +28,16 @@ def spine(t, gait, name, launch=0.):
   gaze = busy * 15.
   bounce = .61 if spent else 1.
   height = 865 + (z - 865) * bounce - 17 * low - 5 * push - 26 * spent - launch * 36
-  forward = f * scale + 8 * low + 6 * push + launch * 41
+  # Carry the belt into the push. Oppose the thorax with the pelvis,
+  # keeping the head in course space rather than adding both turns.
+  drive = 0. if spent or name == 'Brake' else effort
+  pp += 2.3 * drive
+  py *= 1 + .08 * drive
+  cy *= 1 + .11 * drive
+  forward = f * scale + 5 * drive + 8 * low + 6 * push + launch * 41
   height += 5.5 * (1 - effort) - .46 * abs(lean)
+  # Keep some knee flexion as the heel reaches its highest point.
+  height -= 5 * drive * blend(t % .5, .07, .174) * (1 - blend(t % .5, .174, .31))
   sway = .91 * x + 1.3 * lean
   if busy:
     # Gather as the opposite sprinter draws level. Keep the planted
@@ -139,15 +147,15 @@ def stroke(t, side, gait, name, launch=0.):
   spent = name == 'Tired'
   effort = gait.effort
   attack = 1 if name in ('Last', 'Release') else 0
-  scale = (.57 + .43 * effort + .055 * attack + .16 * launch)
+  scale = (.59 + .41 * effort + .034 * attack + .15 * launch)
   if name in ('PassL', 'PassR'):
     peer = side == name[-1]
     # The near arm stays narrow on the way up. The far elbow opens
     # behind, leaving the other runner in view without an arm crossing.
-    scale += .094 if peer else .132
+    scale += .067 if peer else .097
     rear = blend(-a, 22., 76.)
-    out += (1.8 if peer else 3.) * rear
-    inside -= (2.2 if peer else .7) * blend(b, 96., 145.)
+    out += (1.5 if peer else 4.) * rear
+    inside -= (1.8 if peer else .5) * blend(b, 96., 145.)
     lift += 1.8 * rear
     reach -= 1.6 * rear
     grip += .08 * blend(b, 80., 144.)

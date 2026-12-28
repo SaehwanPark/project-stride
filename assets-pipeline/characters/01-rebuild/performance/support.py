@@ -1,6 +1,6 @@
 """Place the shoe by the tread's own skin, then solve the two fixed-length links."""
 from functools import lru_cache
-from math import atan2, degrees, sqrt
+from math import asin, atan2, degrees, exp, sqrt
 
 import bpy
 import numpy as np
@@ -64,13 +64,13 @@ def solve(hip, ankle, side, flare):
   return hip + axis * mid + pole * sqrt(max(0., upper ** 2 - mid ** 2))
 
 
-def plant(side, hip, x, forward, pitch, flex, yaw, roll):
+def plant(side, hip, x, forward, pitch, flex, yaw, roll, lift=0.):
   shoe, toe = turn(pitch, 0, yaw), turn(flex)
   rubber = sole(side)
   ball, span, bottom = rubber.contact(shoe, toe)
   # As the heel rises transfer pressure onto the tip. Its forward position
   # at the transfer is the anchor for the remaining roll.
-  ankle = position(x, forward, .0007 - bottom) - Vector((ball.x, ball.y, 0))
+  ankle = position(x, forward, lift + .0007 - bottom) - Vector((ball.x, ball.y, 0))
   if roll:
     _, flat, _ = rubber.contact(turn(17., 0, yaw), turn(-16.4))
     ankle += Vector((flat.x - span.x, flat.y - span.y, 0)) * roll
@@ -80,9 +80,19 @@ def plant(side, hip, x, forward, pitch, flex, yaw, roll):
 
 def stance(gait, side, hip, t):
   u = t / gait.support
-  pitch, flex = spline(ROLL, u)
   d = handed(side)
   gain = .74 + gait.effort * .26
+  if t < 0.:
+    # The last FK breakdowns follow the sole down to the incoming tangent.
+    # Match horizontal speed at impact, and lose vertical speed as the
+    # ball takes weight. Do not extend a straight leg to catch the ground.
+    reach = .155 + .012 * gait.effort
+    sweep = reach * (1. - exp(t * gait.metres / reach))
+    lift = (.056 + .045 * gait.effort) * (-t / .11) ** 1.16
+    turn_in = blend(-t, 0., .102)
+    return plant(side, hip, d * gait.width, gait.lead + sweep, (11 - 17 * turn_in) * gain,
+                 (-9.8 + 8 * turn_in) * gain, d * 2.6, 0., lift)
+  pitch, flex = spline(ROLL, u)
   return plant(side, hip, d * gait.width, gait.lead - t * gait.metres,
                pitch * gain, flex * gain, d * 2.6, blend(u, .70, .83))
 
@@ -90,13 +100,16 @@ def stance(gait, side, hip, t):
 def angles(hip, knee, ankle, shoe, toe, side):
   def incl(v):
     return degrees(atan2(-v.y, -v.z))
+  def spread(v):
+    return degrees(asin(v.normalized().x)) * handed(side)
   return [incl(knee - hip), incl(ankle - knee), degrees(shoe.to_euler().x),
-          degrees(toe.to_euler().x), degrees((ankle.x - hip.x) / .732) * handed(side)]
+          degrees(toe.to_euler().x), spread(knee - hip), spread(ankle - knee)]
 
 
 def free_chart(gait, side, edge, spent=False):
   """Continue the angular velocities on either side of the two pinned poses."""
-  keys = [(.21 + q, *edge(gait.support + q)) for q in (-.006, 0.)]
+  rate = .79 / (1. - gait.support)
+  keys = [(.21 + rate * q, *edge(gait.support + q)) for q in (-.003, 0.)]
   power = gait.effort if not spent else -.12
   for easy, fast in zip(EASY, FAST):
     row = [a + (b - a) * power for a, b in zip(easy, fast)]
@@ -104,15 +117,20 @@ def free_chart(gait, side, edge, spent=False):
     if side == 'R':
       row[1] += 1.2 * blend(u, .3, .54) * (1 - blend(u, .7, .9))
       row[4] -= .8
-    keys.append(row)
-  return keys + [(1 + q, *edge(q)) for q in (0., .006)]
+    keys.append(free_key(row))
+  return keys + [[1 + rate * q, *edge(q)] for q in (-.11, -.074, -.042, -.021, -.009, -.003, 0., .003)]
+
+
+def free_key(row):
+  # Specify both outward angles at the IK/FK boundary to preserve the knee pole.
+  return [*row[:-1], row[-1] + 1.2, row[-1] - 1.]
 
 
 def swing(side, hip, chart, u):
-  a, b, pitch, flex, flare = spline(chart, u)
+  a, b, pitch, flex, thigh, shin = spline(chart, u)
   d = handed(side)
-  knee = hip + ray(d, a, flare + 1.2) * link('Thigh' + side).length
-  ankle = knee + ray(d, b, flare - 1.) * link('Shin' + side).length
+  knee = hip + ray(d, a, thigh) * link('Thigh' + side).length
+  ankle = knee + ray(d, b, shin) * link('Shin' + side).length
   foot = turn(pitch, 0, d * (2.6 + 2. * blend(u, .24, .39) * (1 - blend(u, .64, .9))))
   return knee, ankle, foot, turn(flex)
 

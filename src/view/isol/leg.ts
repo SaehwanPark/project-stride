@@ -57,41 +57,50 @@ export function leg(root: THREE.Group, side: 'L' | 'R', pelvis: THREE.Bone) {
     knee = vector(),
     axis = vector(),
     pole = vector(),
+    front = vector(),
     ankle = vector();
   const inverse = rotation(),
     delta = vector();
-  const reach = a + b - 0.0004;
+  // Keep a small bend even when a kerb is lower than the last sample.
+  const reach = Math.sqrt(a * a + b * b + 2 * a * b * Math.cos(0.315));
+  const soft = 0.011;
   return {
     foot,
     toe,
-    place(target: THREE.Vector3, shoe: THREE.Quaternion, loaded: boolean) {
+    place(target: THREE.Vector3, shoe: THREE.Quaternion, pressure: number) {
       thigh.read(hip);
       shin.read(knee);
       foot.read(ankle);
       axis.subVectors(target, hip);
       const length = Math.max(0.001, axis.length());
       axis.divideScalar(length);
-      const distance = Math.min(reach, length);
-      if (length > reach) {
-        if (loaded) {
-          // Keep the stamped pad fixed. Move the root only by the reach
-          // shortfall. Ordinary level strides keep their keyed root.
-          delta.copy(axis).multiplyScalar(length - reach);
-          hip.add(delta);
-          knee.add(delta);
-          root.getWorldQuaternion(inverse).invert();
-          pelvis.position.add(delta.applyQuaternion(inverse));
-        } else target.copy(hip).addScaledVector(axis, reach);
+      // Ease into a bent-knee limit. A hard clamp at full length turns
+      // a few millimetres of uneven pavement into a large knee reversal.
+      const excess = Math.max(0, length - (reach - soft));
+      const distance = Math.max(
+        Math.abs(a - b) + 0.04,
+        length - (excess * excess) / (soft + excess),
+      );
+      if (length > distance && pressure) {
+        // Carry the pad with a bounded hip adjustment. Fade it away
+        // through release so the free leg resumes its authored arc.
+        delta.copy(axis).multiplyScalar(pressure * Math.min(0.048, length - distance));
+        hip.add(delta);
+        knee.add(delta);
+        root.getWorldQuaternion(inverse).invert();
+        pelvis.position.add(delta.applyQuaternion(inverse));
       }
+      if (length !== distance) target.copy(hip).addScaledVector(axis, distance);
 
       // Preserve the animated pole and the twist of each link. Neither
       // thigh nor shin is vertical in the S67 bind stance.
       pole.subVectors(knee, hip);
       pole.addScaledVector(axis, -axis.dot(pole));
-      if (pole.lengthSq() < 1e-7) {
-        pole.set(0, 0, 1).applyQuaternion(root.getWorldQuaternion(inverse));
-        pole.addScaledVector(axis, -axis.dot(pole));
-      }
+      front.set(0, 0, 1).applyQuaternion(root.getWorldQuaternion(inverse));
+      front.addScaledVector(axis, -axis.dot(front)).normalize();
+      // Near extension the keyed pole can cross through the hip-ankle
+      // axis. Bias it toward the runner's front before that singularity.
+      pole.addScaledVector(front, Math.max(0, 0.035 - pole.dot(front)));
       const mid = (a * a - b * b + distance * distance) / (2 * distance);
       const bend = Math.sqrt(Math.max(0, a * a - mid * mid));
       knee.copy(hip).addScaledVector(axis, mid).addScaledVector(pole.normalize(), bend);

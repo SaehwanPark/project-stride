@@ -175,6 +175,8 @@ export type DomainEvent =
       readonly stance: number;
       readonly foot: 'left' | 'right';
       readonly contact: Vec3;
+      /** Station at impact. A null route is the untimed run-out. */
+      readonly landing?: { readonly branch: BranchId | null; readonly s: number; readonly d: number };
       readonly up: Vec3;
       readonly forward: Vec3;
       readonly runnerId: RunnerId;

@@ -1,3 +1,4 @@
+import { COURSE_SCALE } from '@sim/course-scale';
 import { isolStride } from '@sim/isol-stride';
 import type { RunnerSnapshot, WorldSnapshot } from '@shared/index';
 import { computeBlendedStrideMeta, SIM_DT } from '@sim/index';
@@ -68,7 +69,7 @@ function neighbours(path: CoastPath, earlier: CoastPath[]) {
       const age = start + (i * (4.8 - start)) / 200;
       const at = distanceAt(path, age);
       const ahead = distanceAt(other, lag + age);
-      const gap = Math.abs(ahead - at);
+      const gap = Math.abs(ahead - at) * COURSE_SCALE;
       if (gap > 2.35) continue;
       const width = 1.215 * Math.sqrt(1 - (gap / 2.35) ** 2);
       marks.push({ at, x: acrossAt(other, ahead), width });

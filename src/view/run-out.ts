@@ -92,14 +92,14 @@ export const coastStep = (
     const left = phase < 0.5;
     const speed = speedAt(path, at);
     const turn = stepHeading(speed, coastVelocity(path, mark, speed), r.stridePhase);
-    const pad = footprint(strike.reach, left ? -strike.width : strike.width, turn);
+    const pad = footprint(strike.lead, left ? -strike.width : strike.width, turn);
     const target = roadAt(track, mark + pad.advance);
     return {
       contact: trackToWorldPos(target, acrossAt(path, mark) + pad.across),
       up: target.up,
       forward: treadForward(target, turn),
       foot: left ? 'left' : 'right',
-      stance: strike.stance,
+      stance: strike.stance * turn.cos,
       surface: target.surface,
     };
   }

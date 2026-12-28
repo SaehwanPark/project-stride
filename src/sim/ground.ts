@@ -10,6 +10,7 @@ interface Face {
   readonly inverse: number;
 }
 interface GroundCell {
+  readonly tolerance: number;
   readonly uniform: SurfaceType | null;
   readonly faces: readonly Face[];
 }
@@ -19,8 +20,8 @@ const key = (x: number, z: number) => x * 65536 + z;
 
 // Store the exact triangles used by both the renderer and the fixed colliders.
 // At a fork, the two runners can be on different routes above the very same surface.
-export const compileFloor = (decks: readonly Deck[]): GroundIndex => {
-  const index = new Map<number, { uniform: SurfaceType | null; faces: Face[] }>();
+export const compileFloor = (decks: readonly Deck[], tolerance = 0): GroundIndex => {
+  const index = new Map<number, { tolerance: number; uniform: SurfaceType | null; faces: Face[] }>();
   for (const { vertices, indices, surface } of decks) {
     for (let i = 0; i < indices.length; i += 3) {
       const at = (k: number) => {
@@ -45,7 +46,7 @@ export const compileFloor = (decks: readonly Deck[]): GroundIndex => {
           if (bucket) {
             bucket.faces.push(face);
             if (bucket.uniform !== surface) bucket.uniform = null;
-          } else index.set(id, { uniform: surface, faces: [face] });
+          } else index.set(id, { tolerance, uniform: surface, faces: [face] });
         }
     }
   }
@@ -54,15 +55,16 @@ export const compileFloor = (decks: readonly Deck[]): GroundIndex => {
 
 const floorHit = (bucket: GroundCell | undefined, point: Vec3) => {
   if (!bucket) return null;
+  const { tolerance } = bucket;
   let top = -Infinity;
   let material: SurfaceType | null = null;
   for (const { origin, u, v, inverse, surface } of bucket.faces) {
     const dx = point.x - origin.x,
       dz = point.z - origin.z;
     const a = (dx * v.z - dz * v.x) * inverse;
-    if (a < 0 || a > 1) continue;
+    if (a < -tolerance || a > 1 + tolerance) continue;
     const b = (u.x * dz - u.z * dx) * inverse;
-    if (b < 0 || a + b > 1) continue;
+    if (b < -tolerance || a + b > 1 + tolerance) continue;
     // The upper strip wins at overlapping forks, but ignore a separate overpass.
     const y = origin.y + a * u.y + b * v.y - DECK_LIFT;
     if (y > top && Math.abs(point.y - y) < 0.18) {

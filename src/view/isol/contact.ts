@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { DECK_LIFT, treadPoint } from '@sim/tread';
 import { footprint, push, stepHeading, treadForward, type IsolStride } from '@sim/isol-stride';
-import { onDeck } from '../ground/stride-plane';
 import type { AthleteFrame } from '../athlete-cue';
 import { rubberRack } from '../athlete-sole';
 import { stairPath, toeSupport } from '../athlete-stairs';
@@ -43,9 +42,11 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
     const start = cue === 'launch' && !left && cycles < push.back;
     const planted = !still && !!event && t < end;
     const gap = Math.max(0, -t, t - end);
-    // The hand-drawn free leg already leaves the ground with the
-    // correct velocity. Never drag its ankle along an extended tangent.
-    const approach = still || start ? 0 : 1 - smoothstep(gap, 0, t < 0 ? 0.048 : 0.033);
+    // Outside support keep the authored recovery. Give the tangent a
+    // short run-in/out measured in metres, so a faster step never drags
+    // an ankle half a metre beyond its last reachable point.
+    const blend = Math.min(t < 0 ? 0.048 : 0.033, 0.16 / gait.bodyStride);
+    const approach = still || start ? 0 : 1 - smoothstep(gap, 0, blend);
     const stairs =
       r.treadGoal !== undefined || event?.surface === 'stairs' || r.surface === 'stairs';
 
@@ -71,15 +72,15 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
 
       const brace = r.locomotion.tag === 'corner_lean' && r.locomotion.side === sign;
       const width = gait.width + (brace ? 0.12 * Math.abs(r.leanAngle) : 0);
-      if (event) onDeck(centre, event.contact, r);
+      if (event) centre.copy(event.contact);
       else if (stairs) {
-        const mark = footprint(gait.reach - t * gait.strideLen, -sign * width, direction);
+        const mark = footprint(gait.lead, -sign * width, direction, t * gait.strideLen);
         const { lane, landing } = stairPath(frame, gait.strideLen, 0, mark.advance);
-        onDeck(centre, treadPoint(lane, landing, r.d + mark.across), r);
+        centre.copy(treadPoint(lane, landing, r.d + mark.across));
       } else {
         centre
           .copy(r.worldPos)
-          .addScaledVector(forward, gait.lead - t * gait.metres)
+          .addScaledVector(forward, gait.lead - (t * gait.bodyStride) / direction.cos)
           .addScaledVector(lateral, width * sign);
       }
       const tip = stairs && toeSupport(track.floor, centre, forward, temp);
@@ -114,7 +115,7 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
       goal.y = centre.y + DECK_LIFT + 0.0012 - shoe.pivot(rotation, flex).y;
     }
     if (loaded || approach || goal.distanceToSquared(actual) > 1e-12) {
-      chain.place(goal, rotation, loaded);
+      chain.place(goal, rotation, loaded ? 1 : approach);
     }
   };
 }

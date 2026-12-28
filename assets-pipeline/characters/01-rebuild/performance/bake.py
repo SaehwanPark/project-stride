@@ -12,13 +12,13 @@ from mathutils import Quaternion, Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from chart import BASE, GROUPS
+from chart import BASE, GROUPS, ROLL
 from sequence import run
 from push import BACK, PUSH, FIRST, push
 from space import RIG, bind, blend, turn
 
 RATE = 60
-EDITION = '01.86.1'
+EDITION = '01.87.1'
 SCENE = bpy.context.scene
 SIGNAL = 5.2
 
@@ -124,8 +124,11 @@ def cycle(name, gait, book):
     book['clips'][name]['beats'] = beats
     book['gait'][name].update(metres=gait.metres, hz=gait.hz, support=gait.support,
                               plantForward=gait.lead, plantLateral=gait.width)
-  times = np.unique(np.r_[np.linspace(0., 1., 97),
-                          [round(u + t, 6) for u in (0., .5) for t, _ in events]])
+  # Preserve roll and toe hinges even when contact is below two frames.
+  knots = [t for t, _ in events] + [u * gait.support for u, *_ in ROLL if u <= 1]
+  knots += [.5 - .003, .003, gait.support + .003]
+  times = np.unique(np.round(np.r_[np.linspace(0., 1., 97),
+                                   [u + t for u in (0., .5) for t in knots]], 6))
   poses = [run(name, t) for t in times]
   if name in ('Tired', 'PassL', 'PassR'):
     # The nod and glance bring the plume through the lowered hood. Keep

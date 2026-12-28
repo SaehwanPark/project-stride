@@ -1,4 +1,3 @@
-import { onDeck } from './ground/stride-plane';
 import { earthSteps } from './ground/earth-step';
 import { waterSteps } from './ground/water-step';
 import * as THREE from 'three';
@@ -197,7 +196,6 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
   let scheduled: Strike[] = [];
   let held: Strike[] = [];
   const due: Strike[] = [];
-  const projected = new THREE.Vector3();
   const strikes = (snapshot: WorldSnapshot, events: readonly DomainEvent[]) => {
     due.length = 0;
     const accept = (step: Strike) => {
@@ -244,17 +242,15 @@ export const createVfxPool = (scene: THREE.Scene): VfxPool => {
     consume(snapshot, events, dt, reducedMotion = false) {
       const safeDt = Math.min(0.05, Math.max(0.001, dt));
       let colorDirty = false;
-      const player = snapshot.runners.find((r) => r.isPlayer);
-      spray.advance(safeDt, player);
-      earth.advance(safeDt, player);
+      spray.advance(safeDt);
+      earth.advance(safeDt);
 
       for (const ev of strikes(snapshot, events)) {
-        const { forward } = ev;
-        const contact = player && ev.runnerId === player.id ? onDeck(projected, ev.contact, player) : ev.contact;
+        const { forward, contact } = ev;
         if (ev.surface === 'shallow_water') {
-          spray.strike(ev, reducedMotion, contact);
+          spray.strike(ev, reducedMotion);
         } else if (ev.surface === 'turf' || ev.surface === 'dirt') {
-          earth.strike(ev, reducedMotion, contact);
+          earth.strike(ev, reducedMotion);
         } else {
           const count = 4;
           spawnBurstInternal(

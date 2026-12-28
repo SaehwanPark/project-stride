@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { onDeck } from './stride-plane';
-import type { DomainEvent, RunnerSnapshot } from '@shared/index';
+import type { DomainEvent } from '@shared/index';
 import { DECK_LIFT } from '@sim/tread';
 
 type Strike = Extract<DomainEvent, { tag: 'footstep' }>;
@@ -32,7 +31,7 @@ export function footEffects(
     mesh.visible = false;
     mesh.renderOrder = 3;
     scene.add(mesh);
-    return { mesh, age, power, seed, turf, strike: null as Strike | null };
+    return { mesh, age, power, seed, turf };
   });
   const up = new THREE.Vector3(),
     across = new THREE.Vector3(),
@@ -40,7 +39,7 @@ export function footEffects(
   const basis = new THREE.Matrix4();
   let cursor = 0;
   return {
-    strike(ev: Strike, quiet: boolean, contact = ev.contact) {
+    strike(ev: Strike, quiet: boolean) {
       const mark = marks[cursor]!;
       cursor = (cursor + 1) % marks.length;
       up.copy(ev.up).normalize();
@@ -48,8 +47,7 @@ export function footEffects(
       across.crossVectors(up, front).normalize();
       front.crossVectors(across, up);
       mark.mesh.quaternion.setFromRotationMatrix(basis.makeBasis(across, up, front));
-      mark.strike = ev;
-      mark.mesh.position.copy(contact);
+      mark.mesh.position.copy(ev.contact);
       mark.mesh.position.y += DECK_LIFT + (ev.surface === 'shallow_water' ? 0.051 : 0);
       mark.turf.value = ev.surface === 'turf' ? 1 : 0;
       mark.power.value =
@@ -61,13 +59,9 @@ export function footEffects(
         (ev.tick * 7.73 + ev.cycle * 1.61 + (ev.foot === 'right' ? 4.28 : 0.47)) % (Math.PI * 2);
       mark.mesh.visible = true;
     },
-    advance(dt: number, player?: RunnerSnapshot) {
-      for (const { mesh, age, strike } of marks) {
+    advance(dt: number) {
+      for (const { mesh, age } of marks) {
         if (!mesh.visible) continue;
-        if (player && strike?.runnerId === player.id) {
-          onDeck(mesh.position, strike.contact, player);
-          mesh.position.y += DECK_LIFT + (strike.surface === 'shallow_water' ? 0.051 : 0);
-        }
         age.value += dt;
         if (age.value >= 0.53) mesh.visible = false;
       }
