@@ -52,8 +52,8 @@ function raceCues(frame: AthleteFrame) {
     drive?.compression ?? 0,
   );
   const last = drive?.kind === 'spurt' ? drive.release : 0;
-  // Let the athlete acknowledge the stand once every few strides in
-  // the garage. In a race only an adjacent opponent can prompt a look.
+  // The garage cycles the full pass gesture. In a race that gesture
+  // belongs to a close burst. Ordinary looks use attention(frame).
   const beat = (frame.time - 3) % 6.45;
   const pass =
     frame.showcase && frame.cue === 'run' && !frame.reduced
