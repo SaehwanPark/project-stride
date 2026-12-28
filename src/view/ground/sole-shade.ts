@@ -7,6 +7,8 @@ const pairs = 2 * castModels.length;
 const position = 'varying vec3 stridePoint;\n';
 const shade = /*glsl*/ `
   uniform int shoeCount;
+  uniform int planted;
+  uniform float roll;
   uniform vec3 treadBack[${pairs}];
   uniform vec3 treadBall[${pairs}];
   uniform vec3 treadEnd[${pairs}];
@@ -31,6 +33,14 @@ const shade = /*glsl*/ `
       float arch=insoles(p,heel-(ball-heel)*.18,ball,.126);
       float toes=insoles(p,ball,end,.132);
       cover=max(cover,max(arch,toes));
+      if(i==planted){
+        // Spread the contact patch at compression, then leave only the
+        // loaded forefoot. The skinned pad height still gates the shadow.
+        float load=smoothstep(0.,.28,roll)*(1.-smoothstep(.72,1.,roll));
+        vec3 back=mix(heel,ball,smoothstep(.32,.87,roll));
+        float rubber=insoles(p,back,tip,.126+.074*load);
+        cover=max(cover,min(1.,rubber*(1.+.74*load)));
+      }
     }
     return cover;
   }
@@ -41,14 +51,16 @@ export function soleShade(roads: THREE.Material[]) {
   const treadBack = buffer(),
     treadBall = buffer(),
     treadEnd = buffer(),
-    shoeCount = { value: 0 };
+    shoeCount = { value: 0 },
+    planted = { value: -1 },
+    roll = { value: 0 };
   for (const m of roads) {
     const before = m.onBeforeCompile,
       prior = m.customProgramCacheKey();
     m.customProgramCacheKey = () => prior + '-rubber';
     m.onBeforeCompile = (s, r) => {
       before.call(m, s, r);
-      Object.assign(s.uniforms, { treadBack, treadBall, treadEnd, shoeCount });
+      Object.assign(s.uniforms, { treadBack, treadBall, treadEnd, shoeCount, planted, roll });
       s.vertexShader =
         position +
         s.vertexShader.replace(
@@ -70,16 +82,25 @@ export function soleShade(roads: THREE.Material[]) {
   }
   return (field: readonly RunnerSnapshot[], cast: Cast | null) => {
     let n = 0;
+    planted.value = -1;
     for (const runner of field) {
       const body = cast?.get(runner.id);
       if (!body?.root.parent?.visible || !body.root.visible) continue;
       body.root.updateMatrixWorld(true);
       for (const side of ['left', 'right'] as const) {
-        if (
-          n < pairs &&
-          body.probe.shade(side, treadBack.value[n]!, treadBall.value[n]!, treadEnd.value[n]!)
-        )
-          n++;
+        if (n >= pairs) break;
+        if (!body.probe.shade(side, treadBack.value[n]!, treadBall.value[n]!, treadEnd.value[n]!))
+          continue;
+        const step = runner.lastContact;
+        if (runner.isPlayer && runner.finishTick === null && step?.foot === side) {
+          const phase = THREE.MathUtils.euclideanModulo(runner.stridePhase / (2 * Math.PI), 1);
+          const progress = phase - (side === 'left' ? 0 : 0.5);
+          if (progress >= 0 && progress < step.stance) {
+            planted.value = n;
+            roll.value = progress / step.stance;
+          }
+        }
+        n++;
       }
     }
     shoeCount.value = n;

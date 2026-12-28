@@ -71,9 +71,12 @@ function response() {
     const pulse = active * Math.min(speed / 18, 1);
     // The run-out key already hangs under gravity. Unload the springs as
     // the runner slows, leaving the tips free to swing past their rest angle.
-    const effort = pose.release * 0.32 - pose.tuck * 0.25;
+    const surge = Math.max(pose.release, 0.68 * pose.last);
+    const effort = surge * 0.51 - pose.tuck * 0.28;
     const up = active * clamp((speed - ambient) * 0.105 + forward * 0.037 + effort, -0.7, 1);
-    const across = active * clamp(lateral * 0.14 + lean + side * 0.014 + turning * 0.08, -1, 1);
+    const turn = Math.sin((frame.phase - 0.08) * Math.PI * 2) * surge;
+    const across =
+      active * clamp(lateral * 0.14 + lean + side * 0.014 + turning * 0.08 + turn * 0.16, -1, 1);
     const root = roots(up, across, dt, cut);
     const loop = loops(up, across, dt, cut);
     return {

@@ -1,4 +1,5 @@
 import { createWake } from './race-wake';
+import { readDrive } from './isol/drive';
 import type { PresentedRunner } from './run-out';
 import type { AthleteCue } from './athlete-cue';
 import type { Cast } from './athlete';
@@ -2147,8 +2148,16 @@ export const createRunnerViewPool = (
           });
         }
         // Sample the displayed leg after the shoe contact solve.
+        const secondary = !r.isPlayer && focus?.isPlayer === true;
         if (isFinished || preparing) {
           rig.wake.paint(null, phase01, reducedMotion);
+        } else if (r.isPlayer && !isOverridden && athlete) {
+          const drive = readDrive(r, effElapsed);
+          rig.wake.paint(
+            drive && { ...drive, runner: r, speed, leg: athlete.probe.leg },
+            phase01,
+            reducedMotion,
+          );
         } else if (modeTag === 'zone') {
           // A debug pose can preview the mode without a running ZONE timer.
           const zone = {
@@ -2158,10 +2167,10 @@ export const createRunnerViewPool = (
             remainingTicks: r.locomotion.tag === 'zone' ? r.locomotion.remainingTicks : ZONE_TICKS,
             leg: athlete?.probe.leg,
           };
-          rig.wake.paint(zone, phase01, reducedMotion);
+          rig.wake.paint(zone, phase01, reducedMotion, secondary);
         } else {
           const burst = aeroTag === 'slingshot_burst' ? 'slingshot' : null;
-          rig.wake.paint(modeTag === 'last_spurt' ? 'spurt' : burst, phase01, reducedMotion);
+          rig.wake.paint(modeTag === 'last_spurt' ? 'spurt' : burst, phase01, reducedMotion, secondary);
         }
       }
     },

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { BONK_TICKS, SLINGSHOT_TICKS, ZONE_PUSH_TICK, ZONE_TICKS } from '@shared/index';
+import { BONK_TICKS, SLINGSHOT_TICKS } from '@shared/index';
 import { computeBlendedStrideMeta, GAIT_STRIDE_TABLE } from '@sim/constants';
 import { firstStep, launchSeconds, type AthleteFrame } from '../athlete-cue';
+import { readDrive } from './drive';
 import { sampler, type Layer } from './sampler';
 import type { Take } from './slot';
 
@@ -36,20 +37,10 @@ function glance({ runner: r, field }: AthleteFrame) {
 }
 
 function raceCues(frame: AthleteFrame) {
-  const { runner: r, mode, lean } = frame;
+  const { runner: r, lean } = frame;
   const { aero, locomotion } = r;
-  const zone = locomotion.tag === 'zone' ? ZONE_TICKS - locomotion.remainingTicks : -1;
-  const burst =
-    aero.tag === 'slingshot_burst'
-      ? smoothstep(SLINGSHOT_TICKS - aero.remainingTicks, 0, 9) *
-        smoothstep(aero.remainingTicks, 0, 18)
-      : 0;
-  const release =
-    zone >= 0
-      ? smoothstep(zone, ZONE_PUSH_TICK - 3, ZONE_PUSH_TICK + 7) *
-        (1 - 0.48 * smoothstep(zone, 32, 69)) *
-        smoothstep(ZONE_TICKS - zone, 0, 19)
-      : burst;
+  const drive = readDrive(r, frame.time);
+  const release = drive?.extension ?? 0;
   const tired =
     locomotion.tag === 'bonk'
       ? smoothstep(BONK_TICKS - locomotion.recoveryTicks, 0, 11)
@@ -57,14 +48,9 @@ function raceCues(frame: AthleteFrame) {
   const corner = smoothstep(Math.abs(lean), 0.014, 0.37);
   const tuck = Math.max(
     aero.tag === 'drafting' ? 0.28 + 0.72 * aero.charge : 0,
-    zone < 0
-      ? 0
-      : (1 - smoothstep(zone, ZONE_PUSH_TICK - 2, ZONE_PUSH_TICK + 4)) * smoothstep(zone, 0, 6),
+    drive?.compression ?? 0,
   );
-  const last =
-    mode === 'last_spurt' && locomotion.tag === 'last_spurt'
-      ? 0.32 + 0.68 * locomotion.intensity
-      : 0;
+  const last = drive?.kind === 'spurt' ? drive.release : 0;
   // Let the athlete acknowledge the stand once every few strides in
   // the garage. In a race only an adjacent opponent can prompt a look.
   const beat = (frame.time - 3) % 6.45;
