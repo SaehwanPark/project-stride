@@ -77,31 +77,46 @@ const programDuel = ({ id, lock, trigger, pass, rank, zone, late }: Duel): Seque
 };
 const combinations = (events: readonly DomainEvent[]) => duels(events, player).map(programDuel);
 
-const candidate = (event: DomainEvent): Sequence | null => {
+// A rival can pass back before the cut to the rear. Use only the exchanges
+// already seen by that cut, even when the replay later jumps to another battle.
+function afterPass(events: readonly DomainEvent[], rival: RunnerId, from: Tick, until: number) {
+  let ahead = true;
+  for (const event of events) {
+    if (event.tag !== 'overtake' || event.tick <= from || event.tick > until) continue;
+    if (event.passerId === rival && event.passedId === player) ahead = false;
+    if (event.passerId === player && event.passedId === rival) ahead = true;
+  }
+  return ahead ? '추월 성공' : '재추격';
+}
+
+const candidate = (event: DomainEvent, events: readonly DomainEvent[]): Sequence | null => {
   const kind = event.tag;
   if (event.tag === 'overtake') {
     const gaining = event.passerId === player;
     if (!gaining && (event.passedId !== player || event.newRank !== 1)) return null;
     const rival = gaining ? event.passedId : event.passerId;
     const t = event.tick;
+    const start = t - 39;
+    const chase = t + 46;
+    const reason = gaining ? afterPass(events, rival, t, chase) : '선두 내줌';
     return {
       kind,
       weight: event.newRank === 1 ? 12 : 8 - event.newRank / 10,
       shots: [
-        shot(t - 102, t - 39, 'chase', '거리 좁히기', 7, rival),
+        shot(t - 102, start, 'chase', '거리 좁히기', 7, rival),
         {
           ...shot(
-            t - 39,
-            t + 46,
+            start,
+            chase,
             'side_track',
             event.newRank === 1 ? '선두 경합' : '순위 경합',
             7,
             rival,
           ),
           comparison: true,
-          lensStartTick: asTick(t - 39),
+          lensStartTick: asTick(start),
         },
-        shot(t + 46, t + 125, 'chase', gaining ? '추월 성공' : '선두 내줌', 7, rival),
+        shot(chase, t + 125, 'chase', reason, 7, rival),
       ],
     };
   }
@@ -174,7 +189,7 @@ export const buildHighlightCuts = (
   const events = tape.eventTimeline;
   const candidates = combinations(events);
   for (const event of events) {
-    const sequence = candidate(event);
+    const sequence = candidate(event, events);
     if (sequence) candidates.push(sequence);
   }
   candidates.sort((a, b) => b.weight - a.weight || b.shots[0]!.startTick - a.shots[0]!.startTick);

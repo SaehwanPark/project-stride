@@ -216,7 +216,9 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
         desiredPos.copy(desiredTarget).addScaledVector(right, pair.side).addScaledVector(forward, pair.back);
         desiredPos.y += pair.eye;
         // Leave space to run into without swinging the lens off the track normal.
-        if (comparison) camera.setViewOffset(screenWidth, screenHeight, screenWidth * 0.09, 0, screenWidth, screenHeight);
+        if (comparison && pair.back === 0) {
+          camera.setViewOffset(screenWidth, screenHeight, -screenWidth * 0.083, 0, screenWidth, screenHeight);
+        }
         targetFov = pair.fov;
         snapImmediate = true;
       } else switch (activeAngle) {

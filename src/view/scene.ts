@@ -206,6 +206,7 @@ export const createBasicScene = (
   const scratchFootNdc = new THREE.Vector3();
   const scratchHeadNdc = new THREE.Vector3();
   const scratchLook = new THREE.Vector3();
+  const shutter = new THREE.Vector2();
   const scratchVfxFoot = new THREE.Vector3();
   const scratchFocusPos = new THREE.Vector3();
 
@@ -274,7 +275,7 @@ export const createBasicScene = (
           options?.reducedMotion,
           snapshot.runners,
           place.forest > 0,
-          options?.shotAge,
+          options?.comparison && !compare ? undefined : options?.shotAge,
           compare,
         );
       }
@@ -375,13 +376,23 @@ export const createBasicScene = (
             (isZone ? 0.65 : isSpurt ? 0.44 : activeAngle === 'side_profile' ? 0.24 : 0.28);
       const vignette = isZone ? 0.26 : activeAngle === 'showcase' ? 0.15 : 0.12;
 
+      // While tracking, pan the scenery in the projected direction of the
+      // course. Depth determines how far each post travels during exposure.
+      if (compare && !options?.reducedMotion) {
+        const camera = cameraRig.camera;
+        const exposure = focusSpeed / 180;
+        const scale = exposure / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+        scratchLook.copy(focus.forward).transformDirection(camera.matrixWorldInverse);
+        shutter.set(scratchLook.x / camera.aspect, scratchLook.y).multiplyScalar(scale);
+      } else shutter.set(0, 0);
       if (focus) performers?.light.update(renderer, scene, focus.worldPos, sunDirection);
       pb?.draw(renderer, cameraRig.camera);
       envFx.reflect(renderer, scene, cameraRig.camera);
       trackHandle.reflect(renderer, scene, cameraRig.camera, focus);
       postFx.renderSceneAndFx(renderer, scene, cameraRig.camera, composer.readBuffer, {
         focusDist,
-        dofStrength,
+        dofStrength: compare ? 0.012 : dofStrength,
+        shutter,
         showcase: activeAngle === 'showcase',
         motionBlur: options?.reducedMotion ? 0 : motionBlur,
         vignette,

@@ -1,3 +1,4 @@
+import { frameCrossing } from './crossing';
 import { framePack } from './pack-shot';
 import { MathUtils, Vector3 } from 'three';
 import type { CameraCutAngle, RunnerSnapshot } from '@shared/index';
@@ -87,26 +88,6 @@ const fitPair = (
   return { center, fov: radToDeg(2 * Math.atan(aperture)) };
 };
 
-// Track the midpoint on the course normal. A passing shoulder may overlap
-// the other runner, but steering alone cannot put either lane ahead.
-function crossTrack(across: number, along: number, aspect: number, age: number, reduced: boolean) {
-  const width = Math.abs(across);
-  const elevation = Math.atan2(0.62, Math.max(1.12, width));
-  const range = 12;
-  const close = reduced ? 0 : smoothstep(age, 0, 0.54) * (1 - smoothstep(age, 0.76, 1.36));
-  const height = 1.89 * Math.cos(elevation) + (width + 0.38) * Math.sin(elevation);
-  const span = Math.max(height / 0.86 - 1.1 * close, (2.4 + Math.abs(along)) / (0.86 * aspect));
-  return {
-    x: across / 2,
-    y: 0.81 + 0.4 * close,
-    z: along / 2,
-    side: range * Math.cos(elevation),
-    back: 0,
-    eye: range * Math.sin(elevation),
-    fov: radToDeg(2 * Math.atan(span / (2 * range))),
-  };
-}
-
 export const createDuelShot = () => {
   const offset = new Vector3();
   return ({
@@ -122,7 +103,8 @@ export const createDuelShot = () => {
     comparison,
   }: CameraPair) => {
     offset.subVectors(rival.worldPos, focus.worldPos);
-    if (comparison) return crossTrack(offset.dot(right), offset.dot(forward), aspect, age ?? 0, reduced);
+    if (comparison)
+      return frameCrossing(offset.dot(right), offset.dot(forward), aspect, age ?? 0, reduced);
     // Gradually follow the winner once the runners separate, even at a fork.
     offset.multiplyScalar(1 - smoothstep(offset.length(), 8.6, 16));
     const along = offset.dot(forward),
