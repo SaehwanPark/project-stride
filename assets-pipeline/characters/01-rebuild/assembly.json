@@ -1,0 +1,1038 @@
+{
+  "name": "STRIDE-01 · S67",
+  "input": "3366dd61c2592d64a4de04de8f82c397bb40a058",
+  "blender": "5.3.1",
+  "variant": "tempo_hybrid",
+  "groups": {
+    "Face | Open smile": [
+      "head",
+      "ears",
+      "neck",
+      "sclera",
+      "iris",
+      "catchlights",
+      "upper-lids",
+      "lower-lids",
+      "eyeliner",
+      "lashes",
+      "brows",
+      "nose",
+      "lips",
+      "corners",
+      "cavity",
+      "teeth",
+      "tongue",
+      "cheeks"
+    ],
+    "Hair | Ponytail and silk": [
+      "bangs",
+      "temple",
+      "side-locks",
+      "flyaways",
+      "crown",
+      "nape",
+      "ponytail",
+      "underlocks",
+      "crossing",
+      "trailing",
+      "wake",
+      "crest",
+      "knot",
+      "bow-left",
+      "bow-right",
+      "ribbon-left",
+      "ribbon-right",
+      "pin-high",
+      "pin-low",
+      "feathered"
+    ],
+    "Body | Stance": [
+      "rib-cage",
+      "waist",
+      "pelvis",
+      "upper-arms",
+      "forearms",
+      "palms",
+      "thumbs",
+      "index",
+      "middle",
+      "ring",
+      "little",
+      "thighs",
+      "knees",
+      "shins",
+      "feet"
+    ],
+    "Top | Race day": [
+      "stand-collar",
+      "jersey",
+      "jersey-insets",
+      "sun-stripes",
+      "race-bib",
+      "race-number",
+      "bib-wings",
+      "neck-loops",
+      "neck-knot",
+      "neck-ends",
+      "jersey-seams",
+      "sleeves",
+      "sleeve-bands",
+      "sleeve-wing",
+      "race-vest",
+      "vest-lining",
+      "vest-yoke",
+      "vest-binding",
+      "vest-hem",
+      "vest-pockets",
+      "zip-tape",
+      "zip-teeth",
+      "zip-tabs",
+      "vest-seams",
+      "hood",
+      "hood-lining",
+      "hood-seams",
+      "hood-eyelets",
+      "hood-cords",
+      "hood-slides"
+    ],
+    "Kit | Wrap and gear": [
+      "sprinters",
+      "sprint-hems",
+      "sprint-flashes",
+      "sprint-band",
+      "sprint-seams",
+      "wrap-waist",
+      "wrap-lining",
+      "wrap-insets",
+      "wrap-pleats",
+      "wrap-underlap",
+      "wrap-facing",
+      "wrap-hem",
+      "wrap-tape",
+      "wrap-press",
+      "belt",
+      "belt-end",
+      "belt-frame",
+      "belt-pin",
+      "belt-loops",
+      "hip-pouch",
+      "pouch-mount",
+      "pouch-pocket",
+      "pouch-flap",
+      "pouch-rim",
+      "pouch-latch",
+      "pouch-gussets",
+      "charm-clip",
+      "charm-chain",
+      "charm-bail",
+      "charm-curl",
+      "charm-primary",
+      "charm-middle",
+      "charm-lower",
+      "wrist-bands",
+      "wrist-binding",
+      "wrist-emblem",
+      "wrist-quill",
+      "wrist-plume",
+      "wrist-tuft",
+      "knee-socks",
+      "sock-ribs",
+      "sock-flashes",
+      "sock-stars",
+      "sock-glint"
+    ],
+    "Shoes | Tempo hybrid": [
+      "midsole",
+      "insole",
+      "toe-blocks",
+      "ball-lugs",
+      "side-lugs",
+      "heel-lugs",
+      "heel-bow",
+      "toe-cleft",
+      "shoe-prow",
+      "heel-gel",
+      "ball-gel",
+      "heel-rail",
+      "arch-flute",
+      "shoe-upper",
+      "vamp-mesh",
+      "toe-shield",
+      "vamp-dart",
+      "shoe-welt",
+      "shoe-flare",
+      "shoe-streak",
+      "shoe-counter",
+      "counter-tape",
+      "collar-facing",
+      "shoe-collar",
+      "shoe-lining",
+      "shoe-loop",
+      "shoe-tongue",
+      "tongue-label",
+      "eyestays",
+      "shoe-facing",
+      "eyelets",
+      "shoe-lacing",
+      "lace-risers",
+      "lace-knot",
+      "lace-loops",
+      "lace-ends",
+      "heel-scroll",
+      "heel-primary",
+      "heel-secondary",
+      "heel-coverts"
+    ]
+  },
+  "portraits": [
+    "expressions",
+    "sweat"
+  ],
+  "materials": [
+    {
+      "file": "head.blend",
+      "sha256": "ebc10be207a456204564068156398f75e92de0368e0153b09be498309ed29483",
+      "source": "S62"
+    },
+    {
+      "file": "ears.blend",
+      "sha256": "128a7bfdd99622bbe73bc3c6e9335030027b7a99ac76cf8cb384d103e783e1be",
+      "source": "S60"
+    },
+    {
+      "file": "neck.blend",
+      "sha256": "ca7fcf7c09c310118c53b8c8e4e701a455c975d89e2f7c922b430f5d5d9e9a41",
+      "source": "S60"
+    },
+    {
+      "file": "sclera.blend",
+      "sha256": "cdde6a0a8ad03c57c748439df44b320d0425681e967f18488233360f137debf2",
+      "source": "S61"
+    },
+    {
+      "file": "iris.blend",
+      "sha256": "55e51dd90d92045631a37a6dbfbd5d50aca044b8ad0b149444f267183759fd4f",
+      "source": "S61"
+    },
+    {
+      "file": "catchlights.blend",
+      "sha256": "18d4f5fedb1bcfb9f4eed21cbdafd038ddf256a1917274efab93b02186152753",
+      "source": "S61"
+    },
+    {
+      "file": "upper-lids.blend",
+      "sha256": "0577963ae4665fffee9ebbc6b605c6849cd42f9f250a003325d47e79dcaf54b0",
+      "source": "S61"
+    },
+    {
+      "file": "lower-lids.blend",
+      "sha256": "054077c98cabdaa2c000e7b7f5ab69c265203cd933120de77c24a192380bf3a3",
+      "source": "S61"
+    },
+    {
+      "file": "eyeliner.blend",
+      "sha256": "364d6763063a17bc4966da1e2862cef5d5ecda3e26d328390d8ece40c27d1291",
+      "source": "S61"
+    },
+    {
+      "file": "lashes.blend",
+      "sha256": "33e043c9615bc134e00321b7ab2f9c96d7253e5dff40f0da293210b705ff7f13",
+      "source": "S61"
+    },
+    {
+      "file": "brows.blend",
+      "sha256": "8732eee784455d58854eb8460daaab29baf23aafa517c15162aa3abb6c00e952",
+      "source": "S61"
+    },
+    {
+      "file": "nose.blend",
+      "sha256": "1e8326e416947c6c81dac2beab7ced642595bb8c0829c5fd300ba371d0f27426",
+      "source": "S62"
+    },
+    {
+      "file": "lips.blend",
+      "sha256": "2b754838c6d57c512f56799c69a38bbb027d9698f05d984814eb115bb38049f4",
+      "source": "S62"
+    },
+    {
+      "file": "corners.blend",
+      "sha256": "2a2ba2e32acab6e5a7f81c0d5e290bcd21bbad0735bee5c0e4e0c3c0ee42c65c",
+      "source": "S62"
+    },
+    {
+      "file": "cavity.blend",
+      "sha256": "9a36067efa318a9b6e1fea65d7d403b270d25dc082a5a7a3931dad5f3a9d75f5",
+      "source": "S62"
+    },
+    {
+      "file": "teeth.blend",
+      "sha256": "e1d0ba8ad8ad43160e8678984bfea7103daa1b57202cdca475ab2d58c9fc94cc",
+      "source": "S62"
+    },
+    {
+      "file": "tongue.blend",
+      "sha256": "eaf75b01b51a24e19f4bedf43c17fd17789c21a59d1d4b601ee4bc93951d29e9",
+      "source": "S62"
+    },
+    {
+      "file": "cheeks.blend",
+      "sha256": "57197317dd6d82c4d8c8688f7456cec6b37cb7a98b9999ba380a90d1eaa1c33b",
+      "source": "S62"
+    },
+    {
+      "file": "bangs.blend",
+      "sha256": "d8addda8f4dd0b78c1e65bee1da76ee1443389c666e26a008c9c5e58ddb65789",
+      "source": "S63"
+    },
+    {
+      "file": "temple.blend",
+      "sha256": "053af192764d704ff0ff5019c862cc295ea1597770cb01eeeb7c9b1854760994",
+      "source": "S63"
+    },
+    {
+      "file": "side-locks.blend",
+      "sha256": "9224b1e8d020cf8e209235a3730c8dabc43ff5297f2e56883f16a303b2c22274",
+      "source": "S63"
+    },
+    {
+      "file": "flyaways.blend",
+      "sha256": "5184e0eebf0f2fede2e7daba55db107c26c72c3ae50c2e3ec03c84ac8de5f9b2",
+      "source": "S63"
+    },
+    {
+      "file": "crown.blend",
+      "sha256": "fd0138f33400d9c96dd25e41424d1db4684f01b59852361315d0a540a50437f0",
+      "source": "S63"
+    },
+    {
+      "file": "nape.blend",
+      "sha256": "88e6d5af11023fa414973d561da00b52bc752f2b10ede268387ca9ecd2e35152",
+      "source": "S63"
+    },
+    {
+      "file": "ponytail.blend",
+      "sha256": "dc676a954529d079e080c8c26640fda2583864fa517a7cee20d1d97f433c0d20",
+      "source": "S65"
+    },
+    {
+      "file": "underlocks.blend",
+      "sha256": "6f64b7f41780b3d0d72ccfb813a0ae9d78c5ffb14bb10b4b31ce881dd28e2fdf",
+      "source": "S65"
+    },
+    {
+      "file": "crossing.blend",
+      "sha256": "0de567ba94403ac7039156d784c8d081086746fa47d5d8545093178984b685d4",
+      "source": "S63"
+    },
+    {
+      "file": "trailing.blend",
+      "sha256": "8cff2869b467502c701abc10be14fbb7f7a9c74898285eb48d9009e5dff1a285",
+      "source": "S63"
+    },
+    {
+      "file": "wake.blend",
+      "sha256": "703cbad358320a0b6580f74462bc3aa4716edfe0ead609c4bff240b0c72e8b1a",
+      "source": "S63"
+    },
+    {
+      "file": "crest.blend",
+      "sha256": "5539cf59ab0d398a237a85e49cf589fc6de2940e173ea05f5504e5945d477561",
+      "source": "S63"
+    },
+    {
+      "file": "knot.blend",
+      "sha256": "87148631126c58cf897dabcf86540235717adf11dfec056e0fd42e68c7f06ecb",
+      "source": "S63"
+    },
+    {
+      "file": "bow-left.blend",
+      "sha256": "a1943cab9ddd1579ffee12c788f1219656ee76c7c2dd2617695f3b8fb32dbcc4",
+      "source": "S63"
+    },
+    {
+      "file": "bow-right.blend",
+      "sha256": "87a180322a57bf659834f78e10927ea76d7c52650f84b111722bd8d77a06a950",
+      "source": "S63"
+    },
+    {
+      "file": "ribbon-left.blend",
+      "sha256": "69110e6be9dedf1ab9178f790a3705ba1f6d9d15ec52f4ecfb50c73a25ddd7b1",
+      "source": "S63"
+    },
+    {
+      "file": "ribbon-right.blend",
+      "sha256": "94dbbfcf2ff4bbd8d909d57616ca2216b598640decdb4c287dbe5e377a5750d8",
+      "source": "S63"
+    },
+    {
+      "file": "pin-high.blend",
+      "sha256": "204bf1d1a70b650a1193ecce84af92862825032782977885bb57f6cdc9d8eaae",
+      "source": "S63"
+    },
+    {
+      "file": "pin-low.blend",
+      "sha256": "c654c88774006c4aca43627b5ceffd8323d3db910136197bc18bb95585104fd9",
+      "source": "S63"
+    },
+    {
+      "file": "feathered.blend",
+      "sha256": "d0b7ba87e23e34d2d095512d16384fb011272817cfeebf9d1617ff1d72ec79f4",
+      "source": "S63"
+    },
+    {
+      "file": "rib-cage.blend",
+      "sha256": "916af7a8f8095c76db8d82ec7b063b278f6775895f30483513e302ac48cb9f8c",
+      "source": "S64"
+    },
+    {
+      "file": "waist.blend",
+      "sha256": "51fe6124da0c4190a88d89d12086576d68cc3d444103f895c9c806880bc353cd",
+      "source": "S64"
+    },
+    {
+      "file": "pelvis.blend",
+      "sha256": "6b97bd27211ab0605e42406298d1c794951911880cef8956d606a62bc46d75ab",
+      "source": "S64"
+    },
+    {
+      "file": "upper-arms.blend",
+      "sha256": "d92af319c79c331a03d986b0c28e20a8a12deb81fffb078ceb487c35ce0513bf",
+      "source": "S64"
+    },
+    {
+      "file": "forearms.blend",
+      "sha256": "d0272aaf94b938096e0db2adb0c6366e1eba7f120b258b8f80f7f3b84dead5f6",
+      "source": "S64"
+    },
+    {
+      "file": "palms.blend",
+      "sha256": "c803c4a3e16e8f92ea976371a8f392f953bd335077867c0c66d61365d0a78725",
+      "source": "S64"
+    },
+    {
+      "file": "thumbs.blend",
+      "sha256": "1ea8c69ac9631b595f72b27122ce82f0f1fa68dbe5b74d8dcc697472914725d6",
+      "source": "S64"
+    },
+    {
+      "file": "index.blend",
+      "sha256": "d1182e1951bc26cf1fd2cc322acdb1cf45e00be1805c98266b548f5d53b1b3b3",
+      "source": "S64"
+    },
+    {
+      "file": "middle.blend",
+      "sha256": "e7dc0e96844cfb09cf6adfd763dda2bec287f36b7dae6152a302cc90b59a23e9",
+      "source": "S64"
+    },
+    {
+      "file": "ring.blend",
+      "sha256": "3dee46b588d9b3dcd07cd9fd29c446fc309b0fc5f8ad1603a00d72083cb64d34",
+      "source": "S64"
+    },
+    {
+      "file": "little.blend",
+      "sha256": "bcb055a993641dadd6aaf128e1efcb6ca4e88407879cb4e21d53ba6e066e8f4f",
+      "source": "S64"
+    },
+    {
+      "file": "thighs.blend",
+      "sha256": "62768aa10ab32fa71eb34f38c6dc5e7f4e8451a10dd16829bba6f4f7e20b1226",
+      "source": "S64"
+    },
+    {
+      "file": "knees.blend",
+      "sha256": "7b46dcf13e75068d880b15c8751f59fe996d2daaf91bd31497047777f074588c",
+      "source": "S64"
+    },
+    {
+      "file": "shins.blend",
+      "sha256": "7c14810676d4779542a525850fafd534c9112a8c2c9560787ca85ded116d89ff",
+      "source": "S64"
+    },
+    {
+      "file": "feet.blend",
+      "sha256": "b02b59c4f6ba19f541ae0817542e37bfd1b17da561ae263bbfec5591c58b4259",
+      "source": "S64"
+    },
+    {
+      "file": "stand-collar.blend",
+      "sha256": "d2c0754424fe32a54e4e054d8a2a1c945622610f80a5da22df4bc1ad221bd5c5",
+      "source": "S65"
+    },
+    {
+      "file": "jersey.blend",
+      "sha256": "e88fd9225de26c8bed01471a60bc669c7667ffa8ae7da139577c8c8f179b3396",
+      "source": "S65"
+    },
+    {
+      "file": "jersey-insets.blend",
+      "sha256": "a00ef8779175518d99151c783c739f56e91241cdd434f45f1b7771eac9268836",
+      "source": "S65"
+    },
+    {
+      "file": "sun-stripes.blend",
+      "sha256": "3c0f60e8166bc9fb639efbfd3c9a2b27d69d7093273775e946a0b95d3349b023",
+      "source": "S65"
+    },
+    {
+      "file": "race-bib.blend",
+      "sha256": "3d24d1f75909fa360b6e7525c0272e2fa4ed3bfad19baf81dbe12076377a97a0",
+      "source": "S65"
+    },
+    {
+      "file": "race-number.blend",
+      "sha256": "72a34ad8a817414487fc03242358ce4916aad28979609000ff8b80d03ec4fdff",
+      "source": "S65"
+    },
+    {
+      "file": "bib-wings.blend",
+      "sha256": "d5634822d0d99fcf4675aabe3945717e72e0c81ea5bc5bb96b053350c24d4952",
+      "source": "S65"
+    },
+    {
+      "file": "neck-loops.blend",
+      "sha256": "3a3bab04a8dbdfdc1a2adc180215253d625229c81520c46966f843024c532f64",
+      "source": "S65"
+    },
+    {
+      "file": "neck-knot.blend",
+      "sha256": "8ca2b98128290523d058d436455ac8fd71f8a8f41ba68eecbb6f586a7ff29239",
+      "source": "S65"
+    },
+    {
+      "file": "neck-ends.blend",
+      "sha256": "712e0854dcfe2c69891726ca838585860ca9a8f420d5d64ed800f51c11403892",
+      "source": "S65"
+    },
+    {
+      "file": "jersey-seams.blend",
+      "sha256": "a42b5c3ceb73026e98a0b730d5648ac41ee89a8bf090555d0dfbb544c906eba3",
+      "source": "S65"
+    },
+    {
+      "file": "sleeves.blend",
+      "sha256": "722088572ef8d01cb4f95d90722c2a81f9ba7970d7de3633f5fcfa62fcfb0dca",
+      "source": "S65"
+    },
+    {
+      "file": "sleeve-bands.blend",
+      "sha256": "6780963957a0047dfeeb3bc1ab50b8c0d0f2deffd26b5de71e4ecc7edafa66cd",
+      "source": "S65"
+    },
+    {
+      "file": "sleeve-wing.blend",
+      "sha256": "94ad04003f3fab6db1de3bc9591c69434886d82fad7dedbaee336f9fbe283556",
+      "source": "S65"
+    },
+    {
+      "file": "race-vest.blend",
+      "sha256": "3ee82932fd9f9e4c246185a408d9e3bb67d10b7ace2010de68600e928ec1e569",
+      "source": "S65"
+    },
+    {
+      "file": "vest-lining.blend",
+      "sha256": "a3aec8bd9e9b5e080e630100f2d316fd51ece71a556ea9a05bef73375d8a259d",
+      "source": "S65"
+    },
+    {
+      "file": "vest-yoke.blend",
+      "sha256": "172973f315bee302d4b1a9207dfbcbd8a69c670690d5701f279ebe0c2923531a",
+      "source": "S65"
+    },
+    {
+      "file": "vest-binding.blend",
+      "sha256": "c1cba451a16580e62f7c0c62410d5e0822a9bf08fd16428d928d79fdd6656431",
+      "source": "S65"
+    },
+    {
+      "file": "vest-hem.blend",
+      "sha256": "06c94b872216aa2334c3f372c75185a8f8cd4e6bcf62c6ecbc45c7d4e9d5aedc",
+      "source": "S65"
+    },
+    {
+      "file": "vest-pockets.blend",
+      "sha256": "4c3a2d89459a20e1da34dfe55b3e73abbfd8a149e5f8d7fc0a807805c7cbb10c",
+      "source": "S65"
+    },
+    {
+      "file": "zip-tape.blend",
+      "sha256": "05be1c386a8d151b2601cf7bba55a62822b6f5a7c7df431d1276b08c4eb902b6",
+      "source": "S65"
+    },
+    {
+      "file": "zip-teeth.blend",
+      "sha256": "acf0d9efeff646d5ea35ebb851bbe172326f07de63022df24053b16a031f049c",
+      "source": "S65"
+    },
+    {
+      "file": "zip-tabs.blend",
+      "sha256": "0d3def55f404f14a397f06086a8cdbda201cb2399cff355a52d5a268ec731617",
+      "source": "S65"
+    },
+    {
+      "file": "vest-seams.blend",
+      "sha256": "69741c66ba290bd48ceaf5e51a419cd9eb13101309730dd7215a763030b1566e",
+      "source": "S65"
+    },
+    {
+      "file": "hood.blend",
+      "sha256": "3d2e052be8f2c5ee937b67e4f9399ccee7b8247c3742f116013099db951df662",
+      "source": "S65"
+    },
+    {
+      "file": "hood-lining.blend",
+      "sha256": "090672839ce1939a21c4d158dd43dd5ce3b75b404569da0f031f78700e6fafdd",
+      "source": "S65"
+    },
+    {
+      "file": "hood-seams.blend",
+      "sha256": "a71b412956dcc03b24add7b3132fc3ec8ff0b21ef52e406a88cf726bff209ae1",
+      "source": "S65"
+    },
+    {
+      "file": "hood-eyelets.blend",
+      "sha256": "bf7903a9371c0326044261e6a4760762ae63a59beb3f8c2e5232769987bc7f38",
+      "source": "S65"
+    },
+    {
+      "file": "hood-cords.blend",
+      "sha256": "11cfb2b7c3851ca3e607803431819052bcec68f1caaa8df65a8a553f9ea1a086",
+      "source": "S65"
+    },
+    {
+      "file": "hood-slides.blend",
+      "sha256": "04fdb1eb3b66aeadf7e6e28948a6a7b14245ca68818e02da969f5f687f3faed1",
+      "source": "S65"
+    },
+    {
+      "file": "sprinters.blend",
+      "sha256": "5ea7774d8f410f4bcc7d412d8da17a0cfacb69d2f2036dbffdb8219dafa0ca55",
+      "source": "S66"
+    },
+    {
+      "file": "sprint-hems.blend",
+      "sha256": "fedd9b9bec665a392baccfbb651446d3157c7dc2e8b70b703424f00987501565",
+      "source": "S66"
+    },
+    {
+      "file": "sprint-flashes.blend",
+      "sha256": "776487a894860cc5936f9fae8a09cd74fefe31d43ee2b3a55d568aaeefe43560",
+      "source": "S66"
+    },
+    {
+      "file": "sprint-band.blend",
+      "sha256": "4eb247fef279852dcc53463b7336c24b34ec77568457cafa1f0afb0f2cdae3da",
+      "source": "S66"
+    },
+    {
+      "file": "sprint-seams.blend",
+      "sha256": "663727fe6a90221cc20c1ee35f81f14b460512504b3253dc1aed1786ee348fff",
+      "source": "S66"
+    },
+    {
+      "file": "wrap-waist.blend",
+      "sha256": "7656601a7cdbdbbd36001b73814fb25ad8737d22321da211f26b1a8e682354af",
+      "source": "S66"
+    },
+    {
+      "file": "wrap-lining.blend",
+      "sha256": "54529ad2fc673b174dcc4e04c75419d65dbd6b4420b355d0dc49e1bfe811fe10",
+      "source": "S66"
+    },
+    {
+      "file": "wrap-insets.blend",
+      "sha256": "baf14d4bf087273963b940434ab57088220e7f55f5f68a8781bf0232a8c5d43c",
+      "source": "S66"
+    },
+    {
+      "file": "wrap-pleats.blend",
+      "sha256": "78951d8351507c862dc3dcd904b23a5242584d2ee5ee279ac7710b197477d67f",
+      "source": "S66"
+    },
+    {
+      "file": "wrap-underlap.blend",
+      "sha256": "bc42c46cbd9e78b90ab6d5b806a4b2cdd78b3db1c2d44f3ea09e1071f07eedef",
+      "source": "S66"
+    },
+    {
+      "file": "wrap-facing.blend",
+      "sha256": "d3e1d91aa507e7e692b58f1fd1f51e87792004117b66b9bed0dd99be19de7bfd",
+      "source": "S66"
+    },
+    {
+      "file": "wrap-hem.blend",
+      "sha256": "03aa79b7119b08225d416e40eac7fc7542e41f6bd483545f441e544fef939160",
+      "source": "S66"
+    },
+    {
+      "file": "wrap-tape.blend",
+      "sha256": "040d8b807f85f3208246335e916781ca28bf0c357234dea31534f9953b4ac54d",
+      "source": "S66"
+    },
+    {
+      "file": "wrap-press.blend",
+      "sha256": "744d691f393ab5855d1d0c9c735e1299038e5ae3afcfd47fcf736cf7a2605f53",
+      "source": "S66"
+    },
+    {
+      "file": "belt.blend",
+      "sha256": "a4f503b61170d0f18719c31c903d1a8ef4c98fd5ff9a65d48ebd31403da6133f",
+      "source": "S66"
+    },
+    {
+      "file": "belt-end.blend",
+      "sha256": "57aafb5c8e2c111b6b24582b9a3f2cc490127ca26ea2cc25730cac3b966febcd",
+      "source": "S66"
+    },
+    {
+      "file": "belt-frame.blend",
+      "sha256": "c311785ff9bc6f5ecc5c739ae3aab975c3945097f9b3e4dbe23804cafac13cdf",
+      "source": "S66"
+    },
+    {
+      "file": "belt-pin.blend",
+      "sha256": "9dee4363e851efcd53ee8dbc87927317698cbcd9fab8d0ffdc0a668abb7bd6ff",
+      "source": "S66"
+    },
+    {
+      "file": "belt-loops.blend",
+      "sha256": "54a1d94a865c4aeecbd7e8c1b1c73093e61e10e76c317ebe767c759d931797fd",
+      "source": "S66"
+    },
+    {
+      "file": "hip-pouch.blend",
+      "sha256": "2ba7992b81d889fecde2b187aed7412d1b7bb63a56c745e7cc64cdb2ebdf57b5",
+      "source": "S66"
+    },
+    {
+      "file": "pouch-mount.blend",
+      "sha256": "31c9fdf89924497fdfa05f808aea87823e066212e4b38763095a92abb574ce40",
+      "source": "S66"
+    },
+    {
+      "file": "pouch-pocket.blend",
+      "sha256": "64520b4ce3aaf796fe8bb94bc5c4577cd412f8887a747462dacc2c28cf010549",
+      "source": "S66"
+    },
+    {
+      "file": "pouch-flap.blend",
+      "sha256": "a1f044b588ec78ca5a7dd87997391b9ea55eeaa5c6fa2ba78c9aee8ea8ca084f",
+      "source": "S66"
+    },
+    {
+      "file": "pouch-rim.blend",
+      "sha256": "d6a59e97824d5ae95da05de3137364b7f79f798606692b20a529afc45bab4624",
+      "source": "S66"
+    },
+    {
+      "file": "pouch-latch.blend",
+      "sha256": "634ce026b53bb2f462c7b1cad5f170cb956f43d537c2a64d47bb919ebe26a103",
+      "source": "S66"
+    },
+    {
+      "file": "pouch-gussets.blend",
+      "sha256": "391c706614df32f91481744d28d821321a86896f4ce74e3c81d39e9dda979987",
+      "source": "S66"
+    },
+    {
+      "file": "charm-clip.blend",
+      "sha256": "b81ebb5696f3b0d69d306605b4c1ea4f57e7fc636a2860451efff53d124cfd50",
+      "source": "S66"
+    },
+    {
+      "file": "charm-chain.blend",
+      "sha256": "a8a25c358dc82aae07716540ea26fe4d3cb499b8a049090c432c6c5c914f705b",
+      "source": "S66"
+    },
+    {
+      "file": "charm-bail.blend",
+      "sha256": "4bd78ee26d77b0daa66275ea33477d7f60343e20190a2e6f11354fb034561152",
+      "source": "S66"
+    },
+    {
+      "file": "charm-curl.blend",
+      "sha256": "2f27efcb9f887c6c30604229ec110d4f5437a6529e02387d50aa724e1228c05e",
+      "source": "S66"
+    },
+    {
+      "file": "charm-primary.blend",
+      "sha256": "105260b027d7257b26cdf4729389edfd113ecfe7c76c1b7e2eee9dc67ae8086a",
+      "source": "S66"
+    },
+    {
+      "file": "charm-middle.blend",
+      "sha256": "7931a37dcec18b80402268317bdf45e78ed7d73b56a556f5d4e0992e7bc311ee",
+      "source": "S66"
+    },
+    {
+      "file": "charm-lower.blend",
+      "sha256": "9c850d9f9e5426dc47cf8fc9b98692fbbe5dcdf6897a559cd4940b406789a0a3",
+      "source": "S66"
+    },
+    {
+      "file": "wrist-bands.blend",
+      "sha256": "50f8dc6322c8f5daf0946cf71f82eb025dd01b736cfdba0a40b4c3155143056a",
+      "source": "S66"
+    },
+    {
+      "file": "wrist-binding.blend",
+      "sha256": "d91cfde1130978bce0bfe22e9ec82b2c0f0e16e43d8c013b914b992c7a30331a",
+      "source": "S66"
+    },
+    {
+      "file": "wrist-emblem.blend",
+      "sha256": "2e364ed49cf866e18c9429f9602be60c7664a6cf34b6d84125790b8290534ef1",
+      "source": "S66"
+    },
+    {
+      "file": "wrist-quill.blend",
+      "sha256": "a28cd9ab55223fb313d2bef7111672429f923e80937101b080f721cb4a9b2149",
+      "source": "S66"
+    },
+    {
+      "file": "wrist-plume.blend",
+      "sha256": "64c0dff5d84a259cdc4deeb1a1c02c53b94964cd0f36d4fc004fefb52c038829",
+      "source": "S66"
+    },
+    {
+      "file": "wrist-tuft.blend",
+      "sha256": "7e08409d9e66879dc0cf88247defed5fb16f74b6770d4efd82fa08bea92bf9d8",
+      "source": "S66"
+    },
+    {
+      "file": "knee-socks.blend",
+      "sha256": "336e701914196b75d492ffec1b00f0f9e81d0f2ae6cb95d87dd83afd4e8432aa",
+      "source": "S66"
+    },
+    {
+      "file": "sock-ribs.blend",
+      "sha256": "0540e0eec206c0e7d59244bf4b77e72946e8c41eba8ef2378b9c5afb118df86e",
+      "source": "S66"
+    },
+    {
+      "file": "sock-flashes.blend",
+      "sha256": "fae8d2902abb6ac0d752157999f03813ec146dd3c1f3e694e0a0f4a87e3fb29f",
+      "source": "S66"
+    },
+    {
+      "file": "sock-stars.blend",
+      "sha256": "72cf520d0acc2833011dbb4f3fc2c886fa7054b4e61c77456384706d5ec84dc0",
+      "source": "S66"
+    },
+    {
+      "file": "sock-glint.blend",
+      "sha256": "95cf85926857c72dd77a890e3c1eb79cbc978a01d9ff54cb12d43d37605dd78a",
+      "source": "S66"
+    },
+    {
+      "file": "midsole.blend",
+      "sha256": "0908eb16bc516b4ba7e15499f959a64548320709b40b296477ef53b470f7d34b",
+      "source": "S66"
+    },
+    {
+      "file": "insole.blend",
+      "sha256": "4ced40d45f1db30b56ec43b5aee12c435442aa81bdfa51ed037649a73c3a181b",
+      "source": "S66"
+    },
+    {
+      "file": "toe-blocks.blend",
+      "sha256": "15b8c6d13d406c0ea538f8bc2e62205ecf5662a53457d0e850c45b48aeec60f0",
+      "source": "S66"
+    },
+    {
+      "file": "ball-lugs.blend",
+      "sha256": "b49f912576f4953095e799c36205bd9b64cef9fcd94996d41e35308c82ac6b58",
+      "source": "S66"
+    },
+    {
+      "file": "side-lugs.blend",
+      "sha256": "f6c9d22d77df7f45e84055f0cfcf2ad90ef96a23eac5a1813b3d59ee8c8ce8cd",
+      "source": "S66"
+    },
+    {
+      "file": "heel-lugs.blend",
+      "sha256": "68fd89f62c8b34970c1573505a4f0146aff1286539c90b725e959dd5d4ab8959",
+      "source": "S66"
+    },
+    {
+      "file": "heel-bow.blend",
+      "sha256": "ec0dbb3bfa28c24d54acce306a4c6c9c7e10628166030d14bf372ef30a46e23f",
+      "source": "S66"
+    },
+    {
+      "file": "toe-cleft.blend",
+      "sha256": "d9854b184a476ff8025aa6486f07700d704a0ec8acda04881cbafc7aacdb8570",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-prow.blend",
+      "sha256": "72e656d5d2389b737f63497b0e35db7ba6dca96fa626c553094548deb632f563",
+      "source": "S66"
+    },
+    {
+      "file": "heel-gel.blend",
+      "sha256": "d783bb2f8f93d005b0c33630b72e557bba46114910a78c2f795f0f5bcc9c0ce5",
+      "source": "S66"
+    },
+    {
+      "file": "ball-gel.blend",
+      "sha256": "740a8e2c139342db448773e25e743d2ae7fef532350e13f6f3d8f6820080334e",
+      "source": "S66"
+    },
+    {
+      "file": "heel-rail.blend",
+      "sha256": "5abbaa03cb765049d80d8f3a461f17e6448bfb5be8e6d70b842873d06f522b95",
+      "source": "S66"
+    },
+    {
+      "file": "arch-flute.blend",
+      "sha256": "88b12eef4bcf6c904142333a2ae6b3da75857de98831b91d10952d35f214585e",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-upper.blend",
+      "sha256": "f20299cf3153b5f87d9bc00737b1606d373652519759705065f1f4f73d962c2d",
+      "source": "S66"
+    },
+    {
+      "file": "vamp-mesh.blend",
+      "sha256": "ede45b328ae7633aeb4148d30917523c9d37431ef53b5e80cacda874b8065337",
+      "source": "S66"
+    },
+    {
+      "file": "toe-shield.blend",
+      "sha256": "b6876298e75e0ad67366ea68ba50407446a3b79ec56ad20f2b637da85a605f45",
+      "source": "S66"
+    },
+    {
+      "file": "vamp-dart.blend",
+      "sha256": "1a84ca58214358872f5807baf9e65ec040fd8ef8a700923f398eb44beb6a8261",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-welt.blend",
+      "sha256": "728c76fedc5b73a90b2af7d8bb0db881611b37ab9c2ca60f4d91c3ba4d0f7c0a",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-flare.blend",
+      "sha256": "0f10197b157617f79e207995dc3fadf0d39a27bff6515bf4a610e8c6e20eac29",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-streak.blend",
+      "sha256": "938c1e7fbb2029ca0f76566d099faed0c2637f466cf737e0adbcec96b782cbcd",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-counter.blend",
+      "sha256": "1e8f91dd893c4f35313651884ae4ad42e8e3ddff49bc907aff84b0e7ee28f0de",
+      "source": "S66"
+    },
+    {
+      "file": "counter-tape.blend",
+      "sha256": "ea23968c54057fda4ce55874f2b514186ea7908ffa35979caa7543822c1947ab",
+      "source": "S66"
+    },
+    {
+      "file": "collar-facing.blend",
+      "sha256": "a5e885b5ae2d34396b7d6aeb1afc09eee664e311c0eb48c9c5f950364d62ee20",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-collar.blend",
+      "sha256": "e0307118d2a7b5d991b7ad5e94bb61ecc191270f6d5d2f4ec9656adc9d6dae60",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-lining.blend",
+      "sha256": "be6c6d442ee6d5d5863e2c30569961bd71af56752e3201ca23cdde2bb00081fa",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-loop.blend",
+      "sha256": "45461be58c04607eca4a24de6332c7989376f425cc38519251192dca39b1ff98",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-tongue.blend",
+      "sha256": "abb3f4210f566d21218fa0bfd74d3be0895c089e59ba5f9f73d605e51a6035dc",
+      "source": "S66"
+    },
+    {
+      "file": "tongue-label.blend",
+      "sha256": "aa127d5e008dd2fd0d0602a1a0bf74adfa7fd27dd7791870c63e525a7d93da8d",
+      "source": "S66"
+    },
+    {
+      "file": "eyestays.blend",
+      "sha256": "4decd95c864c62f1e6339affc5dc3d490cdccf7f6a51dc258a96e3e054d73efc",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-facing.blend",
+      "sha256": "0af98aab863eee537e08ac4441d0c96f0a4263c275da6197bedd60128264f381",
+      "source": "S66"
+    },
+    {
+      "file": "eyelets.blend",
+      "sha256": "e577976a8defeeb24398e21117467b4dec7fd4baa0dffcc7c15eb9422299171b",
+      "source": "S66"
+    },
+    {
+      "file": "shoe-lacing.blend",
+      "sha256": "36727c3c19fde687f8ca2e89e34d94b936e9149d6c455a15ce8f50bbc7598223",
+      "source": "S66"
+    },
+    {
+      "file": "lace-risers.blend",
+      "sha256": "de57be6b2f1db16a7e992c7e5a9a0262b51f49a422fbbd50c6e53330b64ab68e",
+      "source": "S66"
+    },
+    {
+      "file": "lace-knot.blend",
+      "sha256": "5f4ccbd1e8d3985341f826da9bc59084502605236515ce6fa6e495df9295cc5f",
+      "source": "S66"
+    },
+    {
+      "file": "lace-loops.blend",
+      "sha256": "68855bdd98b53350990021c3779f372a38627185c58dabcc3ef6b6f7d27ad8aa",
+      "source": "S66"
+    },
+    {
+      "file": "lace-ends.blend",
+      "sha256": "ae2f78c38129c555511ed548414d597d01f05bca0e30dc6f01075aa09e8e0701",
+      "source": "S66"
+    },
+    {
+      "file": "heel-scroll.blend",
+      "sha256": "0047054edeab630288cc0199da9d4cd6f20de2582a13602d055c759cbb4e4505",
+      "source": "S66"
+    },
+    {
+      "file": "heel-primary.blend",
+      "sha256": "78c45db5b5aa0bbb4e9f2a0b43fc60e167657aa31ef44c7f2c85c9e5e108cc6b",
+      "source": "S66"
+    },
+    {
+      "file": "heel-secondary.blend",
+      "sha256": "df430d34593ca2b768a9709db9dd5c182c3f4b68d5010f357712414db8dd1a99",
+      "source": "S66"
+    },
+    {
+      "file": "heel-coverts.blend",
+      "sha256": "8612d8b1ae65ea20e2dbdd2e849f34a4371af1110403b29a462d966faf305a53",
+      "source": "S66"
+    },
+    {
+      "file": "expressions.blend",
+      "sha256": "72e9095f33376d2e9e31bac0c6cb914be93629770a7e1c03ca41d328118c4834",
+      "source": "S62"
+    },
+    {
+      "file": "sweat.blend",
+      "sha256": "9ef4ad7805b4d9effc599bffac61183cf33f443b10ad5e89b5edf7135554e81c",
+      "source": "S62"
+    }
+  ]
+}
