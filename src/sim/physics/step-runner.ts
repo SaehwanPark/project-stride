@@ -461,7 +461,7 @@ export const stepRunner = (
 
   // Derive footfalls from the completed physics tick. Never feed the
   // presentation distance back into race s, gap, steering or finish ticks.
-  const load = runner.isPlayer ? strideLoad(runner, speed, aero, locomotion) : undefined;
+  const load = runner.isPlayer ? strideLoad(runner, speed, aero, locomotion, ctx.allRunners) : undefined;
   const gait = load ? isolStride(speed, runner.stats.style.tag, load) : undefined;
   const strideMeta = gait ?? computeBlendedStrideMeta(speed, runner.stats.style.tag);
   const launch = tick === 1 && speed > 0;

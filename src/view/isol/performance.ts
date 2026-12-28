@@ -161,11 +161,15 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
       // The catch stride remains active underneath the later reaction.
       // Never replay the unscaled legs of a fixed-duration celebration.
       if (gait.braking > 0) {
+        // The chest checks the stride before the forearms and fingers
+        // relax. Preserve the original arc as the braking demand fades.
+        const easeOff = smoothstep(gait.braking, 0.19, 0.88);
         layers.push({
           name: 'Brake',
           reference: 'Drive',
           ...timing('Drive'),
           weight: gait.braking * fade * (1 - 0.52 * tired),
+          regions: { upper: 0.37 + 0.63 * easeOff, head: 0.5 + 0.5 * easeOff },
         });
       }
       if (age !== undefined && coast > 0) {

@@ -45,6 +45,7 @@ export function betweenFrames(
           brake: load('brake'),
           spurt: load('spurt'),
           fatigue: load('fatigue'),
+          contest: lerpNum(pr.strideLoad?.contest ?? 0, cr.strideLoad.contest ?? 0, alpha),
         },
         // An interpolated shoe can still be approaching the next tick's
         // strike. Keep the previous event until the corresponding half-cycle.

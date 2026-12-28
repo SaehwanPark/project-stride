@@ -88,6 +88,6 @@ export function attention({ runner, field, track, showcase, cue, reduced }: Athl
     reply: limit(reply),
     relief,
     stand,
-    contest: limit(contest),
+    contest: lerp(limit(contest), runner.strideLoad?.contest ?? limit(contest), 0.66),
   };
 }

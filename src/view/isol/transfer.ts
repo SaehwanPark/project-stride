@@ -43,7 +43,9 @@ export function transfer(root: THREE.Group) {
       const lead = Math.sin(2 * Math.PI * (frame.phase - 0.08)) * sign;
       collar.rotateY(-sign * (0.043 * drive * lead + 0.016 * sink));
       collar.rotateZ(sign * (0.024 * push - 0.019 * load));
-      hand.rotateX(0.052 * (drive * lead - brake * (1 - coast)));
+      // Let the palm reverse after the shoulder, even on a short burst.
+      const trail = Math.sin(2 * Math.PI * (frame.phase - 0.146)) * sign;
+      hand.rotateX(0.052 * (drive * trail - brake * (1 - coast)));
     }
     return { load: load + 0.57 * sink, push, brake };
   };

@@ -44,6 +44,8 @@ export interface StrideLoad {
   readonly brake: Ratio01;
   readonly spurt: Ratio01;
   readonly fatigue: Ratio01;
+  /** Signed carry of a nearby shoulder through the next support. */
+  readonly contest?: number;
 }
 
 export interface RunnerSnapshot {
