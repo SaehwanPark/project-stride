@@ -1,3 +1,4 @@
+import { frameCrossing } from './crossing';
 import { framePack } from './pack-shot';
 import { MathUtils, Vector3 } from 'three';
 import type { CameraCutAngle, RunnerSnapshot } from '@shared/index';
@@ -87,27 +88,6 @@ const fitPair = (
   return { center, fov: radToDeg(2 * Math.atan(aperture)) };
 };
 
-// Keep the course tangent horizontal. Following the line between the runners
-// turns lateral steering into a false lead as they spread across the road.
-function crossTrack(across: number, along: number, aspect: number) {
-  const width = Math.abs(across);
-  const elevation = degToRad(
-    56 + 7 * (1 - smoothstep(width, 1.38, 2.71)) + 11 * (1 - smoothstep(width, 0.46, 1.1)),
-  );
-  const range = 16;
-  const height = 1.88 * Math.cos(elevation) + (width + 0.54) * Math.sin(elevation);
-  const span = Math.max(height / 0.84, (2.3 + Math.abs(along)) / (0.53 * aspect));
-  return {
-    x: across / 2,
-    y: 0.91 - (0.036 * span) / Math.cos(elevation),
-    z: along / 2,
-    side: range * Math.cos(elevation),
-    back: 0,
-    eye: range * Math.sin(elevation),
-    fov: radToDeg(2 * Math.atan(span / (2 * range))),
-  };
-}
-
 export const createDuelShot = () => {
   const offset = new Vector3();
   return ({
@@ -123,7 +103,8 @@ export const createDuelShot = () => {
     comparison,
   }: CameraPair) => {
     offset.subVectors(rival.worldPos, focus.worldPos);
-    if (comparison) return crossTrack(offset.dot(right), offset.dot(forward), aspect);
+    if (comparison)
+      return frameCrossing(offset.dot(right), offset.dot(forward), aspect, age ?? 0, reduced);
     // Gradually follow the winner once the runners separate, even at a fork.
     offset.multiplyScalar(1 - smoothstep(offset.length(), 8.6, 16));
     const along = offset.dot(forward),

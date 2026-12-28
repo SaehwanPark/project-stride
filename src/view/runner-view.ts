@@ -1474,6 +1474,7 @@ export interface RunnerViewPool {
     preparing?: boolean,
     finishDrive?: boolean,
     showcase?: boolean,
+    partner?: RunnerSnapshot,
   ): void;
   updateGhost(pos: Vec3 | null, headingYaw: number, stridePhase: number, shoe?: RunnerSnapshot['shoeId']): void;
   getFootWorldPos(runnerId: string, foot: 'left' | 'right', out: THREE.Vector3): boolean;
@@ -2022,14 +2023,15 @@ export const createRunnerViewPool = (
   };
 
   return {
-    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum, preparing, finishDrive, showcase) {
+    updateAll(runners, dt, elapsedSec, poseOverride = null, cameraPos = null, reducedMotion = false, focus, frustum, preparing, finishDrive, showcase, partner) {
       const soloShot = poseOverride?.soloShot === true;
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i]!;
         const rig = getOrCreate(r, i);
         rig.equip(r.shoeId);
         let tooCloseToLens = false;
-        if (r !== focus && cameraPos && focus) {
+        // In a two-shot the foreground shoulder is part of the action.
+        if (r !== focus && r !== partner && cameraPos && focus) {
           const dx = r.worldPos.x - cameraPos.x;
           const dy = r.worldPos.y + 1.0 - cameraPos.y;
           const dz = r.worldPos.z - cameraPos.z;

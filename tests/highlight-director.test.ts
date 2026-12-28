@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { Vector3 } from 'three';
+import { createCameraRig } from '@view/camera-rig';
 import { asBranchId, asMeters, asRunnerId, asStageId, asTick } from '@shared/branded';
 import type { ReplayTape } from '@shared/index';
 import { DEFAULT_LOADOUT } from '@sim/catalog';
-import { buildReplayTape, compileTrack, createInitialSimState, TEST_OVAL_STAGE } from '@sim/index';
+import {
+  buildReplayTape,
+  buildWorldSnapshot,
+  compileTrack,
+  createInitialSimState,
+  TEST_OVAL_STAGE,
+} from '@sim/index';
 import { createReplayIndex } from '@app/replay-index';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 
@@ -47,6 +55,69 @@ describe('Tier 1 — Broadcast Highlight Director', () => {
     expect(findActiveCut(buildHighlightCuts(tape, true), 3875)?.angle).toBe('chase');
   });
 
+  it('holds one screen direction and lets a level pair look level in profile', () => {
+    const track = compileTrack(TEST_OVAL_STAGE);
+    const initial = createInitialSimState({
+      track,
+      seed: 1,
+      playerLoadout: DEFAULT_LOADOUT,
+      rivalCount: 1,
+    });
+    const { runners } = buildWorldSnapshot(initial, track, []);
+    const focus = runners[0]!;
+    const rig = createCameraRig(1280, 720);
+    const forward = new Vector3().copy(focus.forward);
+    const right = new Vector3().copy(focus.right);
+    const view = (age: number, width: number, gap: number) => {
+      const worldPos = new Vector3()
+        .copy(focus.worldPos)
+        .addScaledVector(right, width)
+        .addScaledVector(forward, gap);
+      const rival = {
+        ...runners[1]!,
+        worldPos,
+        s: asMeters(focus.s + gap),
+        d: asMeters(focus.d + width),
+      };
+      rig.update(
+        focus,
+        1 / 60,
+        age,
+        'side_track',
+        true,
+        null,
+        null,
+        14,
+        rival,
+        false,
+        [focus, rival],
+        false,
+        age,
+        true,
+      );
+      const { camera } = rig;
+      camera.updateMatrixWorld();
+      const project = (runner: typeof focus, height: number, lead = 0) =>
+        new Vector3()
+          .copy(runner.worldPos)
+          .addScaledVector(forward, lead)
+          .setY(runner.worldPos.y + height)
+          .project(camera);
+      for (const runner of [focus, rival]) {
+        const { x, y, z } = project(runner, 1.45, 0.24);
+        expect(Math.max(Math.abs(x), Math.abs(y), Math.abs(z))).toBeLessThan(1);
+      }
+      expect(forward.clone().transformDirection(camera.matrixWorldInverse).x).toBeLessThan(0);
+      return project(rival, 0.94).x - project(focus, 0.94).x;
+    };
+
+    expect(view(0.12, 1.1, 0.6)).toBeLessThan(0);
+    expect(view(0.65, 1.8, 0)).toBeLessThan(0); // Separate lanes in the reaction.
+    expect(view(0.81, 2.3, -0.03)).toBeGreaterThan(0);
+    expect(view(0.83, 2.4, 0)).toBeCloseTo(0, 8);
+    expect(view(1.3, 3.2, 0.6)).toBeLessThan(0);
+  });
+
   it('produces ordered non-overlapping cuts prioritizing Zone, overtake, and finish', () => {
     const playerId = asRunnerId('player');
     const tape: ReplayTape = {
@@ -87,11 +158,33 @@ describe('Tier 1 — Broadcast Highlight Director', () => {
     expect(findActiveCut(cuts, 400)).toMatchObject({
       angle: 'side_track',
       comparison: true,
+      lensStartTick: 361,
       startTick: 361,
       endTick: 446,
       rivalId: 'rival_1',
     });
     expect(findActiveCut(cuts, 446)?.comparison).toBeUndefined();
+    expect(findActiveCut(cuts, 446)?.reason).toBe('추월 성공');
+    const answer = buildHighlightCuts({
+      ...tape,
+      eventTimeline: [
+        tape.eventTimeline[0]!,
+        {
+          tag: 'overtake',
+          passerId: asRunnerId('rival_1'),
+          passedId: playerId,
+          newRank: 3,
+          tick: asTick(412),
+        },
+        ...tape.eventTimeline.slice(1),
+      ],
+    });
+    expect(findActiveCut(answer, 446)).toMatchObject({
+      angle: 'chase',
+      reason: '재추격',
+      startTick: 446,
+      endTick: 525,
+    });
     const full = buildHighlightCuts(tape, true);
     expect(full.slice(1).every((cut, i) => cut.startTick === full[i]!.endTick)).toBe(true);
     expect(findActiveCut(full, 1800)?.angle).toBe('finish_photo');
