@@ -1,7 +1,9 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import { buildSource } from './build-source';
 
 export default defineConfig({
+  plugins: [buildSource(__dirname)],
   resolve: {
     alias: {
       '@shared': resolve(__dirname, 'src/shared'),
