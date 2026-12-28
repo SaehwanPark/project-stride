@@ -1,7 +1,11 @@
 import { DECK_LIFT } from '@sim/tread';
-import type { Leg } from './athlete-leg';
 import { floorContact, type GroundIndex } from '@sim/ground';
 import * as THREE from 'three';
+
+interface RubberBind {
+  readonly foot: { readonly at: THREE.Vector3 };
+  readonly toe: { readonly at: THREE.Vector3 };
+}
 
 interface Patch {
   readonly heel: THREE.Vector3;
@@ -10,7 +14,7 @@ interface Patch {
 
 // The tread region is skinned to Foot and Toe. Split the weighted
 // positions once, so ankle pitch and forefoot flex can vary independently.
-const readRubber = (mesh: THREE.SkinnedMesh, leg: Leg, side: 'L' | 'R') => {
+const readRubber = (mesh: THREE.SkinnedMesh, leg: RubberBind, side: 'L' | 'R') => {
   const { position, uv, skinIndex, skinWeight } = mesh.geometry.attributes;
   if (!position || !uv || !skinIndex || !skinWeight) throw new Error('Missing rubber surface');
   const tipId = mesh.skeleton.bones.findIndex((b) => b.name === 'Toe' + side);
@@ -90,7 +94,7 @@ export type Sole = ReturnType<typeof readRubber>;
 
 export const rubberRack = (
   shoes: ReadonlyMap<string, THREE.SkinnedMesh>,
-  leg: Leg,
+  leg: RubberBind,
   side: 'L' | 'R',
 ) => {
   const table = new Map<string, Sole>();

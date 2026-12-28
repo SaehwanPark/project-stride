@@ -145,6 +145,8 @@ v0.14.3에서 출발해 v0.58.0까지 51개 슬라이스를 구현했다. **S �
 
 [전문가 2차 의견](review/expert-feedback-2.md), [기존 실패 기록](review/isol-progress.md), [신규 상세 계획/DAG](review/isol-from-scratch.md), [사용자 지정 참조 시트 프롬프트](review/isol-reference-sheets.md). #138–143/S52–S57 및 PR #144–148은 당시 모델의 미적 목표 실패로 대체한다. **[#149 총괄](https://github.com/SaehwanPark/project-stride/issues/149) 순서**: #150–151 마스터 및 상세 시트 → #152–158 파츠별 Blender 제작/검수 → #159 정적 전신 → #160 리깅·동작 → #161 실제 게임 인수. 개별 또는 통합 미달/미확인 시 문제 파츠나 시트로 회귀한다. 01만, 이전 베이스 재사용 금지. 이전 버전과 이력 보존.
 
+v0.63.0에 [정적 전신](review/S67.md), [새 리깅과 동작](review/S68.md), [통합과 실제 경기](review/S69.md)를 차례로 반영했다. 마지막 기록에는 검수한 추월과 별도로 슬링샷을 비롯한 확인 범위의 한계를 적었다. 제작 AI의 판단과 사용자·전문가 확인을 구분한다. 02–08은 이 범위에서 계속 동결한다.
+
 ## 검증 계층
 
 [정본 Pass Gate](06-review-guide.md#pass-gate)와 [테스트 전략](engineering/testing-strategy.md)을 따른다. S58–67은 시트·정적 파츠/전신 인수, S68은 Blender 리깅·동작, S69에서만 실제 게임 통합 인수를 평가한다. 문서·스킬 변경에서 테스트·CI를 실행하지 않으며 코드 변경분에 기본 검증 명령을 한 번 적용하고 영향받는 계층만 추가한다.

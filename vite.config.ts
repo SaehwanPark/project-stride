@@ -21,5 +21,9 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: false,
+    // Keep Vite's default exclusions and the private art workspace out of HTTP.
+    fs: {
+      deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.stride-01.local/**'],
+    },
   },
 });

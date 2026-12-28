@@ -1,0 +1,376 @@
+{
+  "stage": "coastal-shrine",
+  "seed": 20261362,
+  "kit": {
+    "style": "balanced",
+    "shoeId": "tempo_hybrid",
+    "skillIds": [
+      "hill_grit",
+      "apex_snap",
+      "water_cleave"
+    ]
+  },
+  "runner": "player",
+  "rivals": 7,
+  "assetRevision": "01.69.1",
+  "endTick": 4630,
+  "finalRank": 8,
+  "steps": [
+    [
+      1,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": true,
+        "lookYaw": 0
+      }
+    ],
+    [
+      199,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      200,
+      {
+        "steer": -1,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      220,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      478,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": true,
+        "lookYaw": 0
+      }
+    ],
+    [
+      631,
+      {
+        "steer": 1,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      648,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      667,
+      {
+        "steer": 0,
+        "throttle": 1,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      803,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      1117,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": true,
+        "lookYaw": 0
+      }
+    ],
+    [
+      1311,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      1335,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": true,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      1466,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      1918,
+      {
+        "steer": 0,
+        "throttle": 1,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      2225,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      2586,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": true,
+        "lookYaw": 0
+      }
+    ],
+    [
+      2587,
+      {
+        "steer": 0,
+        "throttle": 1,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": true,
+        "lookYaw": 0
+      }
+    ],
+    [
+      2791,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": true,
+        "lookYaw": 0
+      }
+    ],
+    [
+      2792,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      3968,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": true,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      4208,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      4227,
+      {
+        "steer": 0,
+        "throttle": 1,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ],
+    [
+      4402,
+      {
+        "steer": 0,
+        "throttle": 0.88,
+        "brake": 0,
+        "spurt": false,
+        "leanOrDraft": false,
+        "lookYaw": 0
+      }
+    ]
+  ],
+  "playerEvents": [
+    {
+      "tag": "slipstream_locked",
+      "runnerId": "player",
+      "targetId": "rival_4",
+      "tick": 29
+    },
+    {
+      "tag": "slipstream_locked",
+      "runnerId": "player",
+      "targetId": "rival_6",
+      "tick": 85
+    },
+    {
+      "tag": "skill_activated",
+      "runnerId": "player",
+      "skillId": "hill_grit",
+      "tick": 303
+    },
+    {
+      "tag": "slipstream_locked",
+      "runnerId": "player",
+      "targetId": "rival_6",
+      "tick": 478
+    },
+    {
+      "tag": "corner_exit_boost",
+      "runnerId": "player",
+      "intensity": 1,
+      "tick": 1311
+    },
+    {
+      "tag": "skill_activated",
+      "runnerId": "player",
+      "skillId": "apex_snap",
+      "tick": 1311
+    },
+    {
+      "tag": "zone_activated",
+      "runnerId": "player",
+      "tick": 1335
+    },
+    {
+      "tag": "bonk_triggered",
+      "runnerId": "player",
+      "tick": 2139
+    },
+    {
+      "tag": "corner_exit_boost",
+      "runnerId": "player",
+      "intensity": 1,
+      "tick": 2730
+    },
+    {
+      "tag": "slipstream_locked",
+      "runnerId": "player",
+      "targetId": "rival_5",
+      "tick": 2746
+    },
+    {
+      "tag": "skill_activated",
+      "runnerId": "player",
+      "skillId": "water_cleave",
+      "tick": 3135
+    },
+    {
+      "tag": "zone_activated",
+      "runnerId": "player",
+      "tick": 3968
+    },
+    {
+      "tag": "bonk_triggered",
+      "runnerId": "player",
+      "tick": 4317
+    }
+  ],
+  "observedRanks": [
+    {
+      "tick": 1,
+      "from": null,
+      "to": 8
+    },
+    {
+      "tick": 94,
+      "from": 8,
+      "to": 7
+    },
+    {
+      "tick": 418,
+      "from": 7,
+      "to": 8
+    },
+    {
+      "tick": 485,
+      "from": 8,
+      "to": 7
+    },
+    {
+      "tick": 497,
+      "from": 7,
+      "to": 8
+    }
+  ]
+}

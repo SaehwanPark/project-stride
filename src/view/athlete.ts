@@ -1,4 +1,6 @@
-import { isolKeys } from './isol-expression';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { dressIsol } from './isol/runner';
+import { edition, isField } from './isol/slot';
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
@@ -107,6 +109,7 @@ const dress = (
 ): Athlete | null => {
   const root = glb.scene;
   try {
+    if (model === 'Iseol') return dressIsol(glb, () => release(root), light);
     const shoes = mountShoes(root, library);
     const mixer = new THREE.AnimationMixer(root);
     const sample = createStride(root, mixer, glb.animations);
@@ -146,7 +149,6 @@ const dress = (
     const swing = createHandSwing(root, body, model);
     const contact = soleController(root, shoes);
     const probe = createProbe(root, shoes);
-    const wings = model === 'Iseol' ? root.getObjectByName('TempoWings') : undefined;
     let current: THREE.SkinnedMesh | undefined;
     return {
       root,
@@ -157,7 +159,6 @@ const dress = (
           if (current) current.visible = false;
           current = shoes.get(shoe);
           if (current) current.visible = true;
-          if (wings) wings.visible = shoe === 'tempo_hybrid' && !!current;
         }
         const fade = sample(frame);
         rebound(frame);
@@ -181,7 +182,8 @@ const dress = (
         release(root);
       },
     };
-  } catch {
+  } catch (reason) {
+    if (model === 'Iseol') console.warn('Could not bind the 01 field model', reason);
     release(root);
     return null;
   }
@@ -191,47 +193,10 @@ const dress = (
 // Check the slot before mounting shoes or creating the personal-best copy.
 const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
   if (scene.getObjectByName('Pelvis')?.parent?.name !== model) return false;
-  if (model === 'Iseol' && scene.getObjectByName('Complexion')?.userData.portrait !== 'Iseol53')
-    return false;
+  if (model === 'Iseol') return isField({ scene, animations });
   const joints = ['Head', 'Tail3', 'BowL', 'BowR', 'HemL', 'HemR', 'EdgeL', 'EdgeR'];
-  if (model === 'Iseol')
-    joints.push(
-      'Lock0',
-      'Lock1',
-      'Lock2',
-      'Fly0',
-      'Fly1',
-      'LoopL',
-      'LoopR',
-      'RibbonL',
-      'RibbonR',
-      'WispL',
-      'WispR',
-      'HoodRoll',
-      'Charm',
-      'Pouch',
-      'CordL',
-      'CordR',
-      'PleatL',
-      'PleatR',
-      'PleatTipL',
-      'PleatTipR',
-    );
   if (!joints.every((name) => scene.getObjectByName(name) instanceof THREE.Bone)) return false;
   const layers = new Set(['Complexion', 'Eyes', 'InkPalate', 'Fringe', 'Suit', 'Yoke', 'Flaps']);
-  if (model === 'Iseol')
-    for (const name of [
-      'Sunray',
-      'InkTeeth',
-      'Shorts',
-      'Bolero',
-      'Hood',
-      'Belt',
-      'Satchel',
-      'TempoWings',
-    ])
-      layers.add(name);
-  const keys = model === 'Iseol' ? [...expressionKeys, ...isolKeys] : expressionKeys;
   scene.traverse((part) => {
     if (
       !(part instanceof THREE.SkinnedMesh) ||
@@ -242,17 +207,7 @@ const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
     if ((name === 'Eyes' || name === 'Suit' || name === 'Shorts') && !map) return;
     if (
       name === 'Complexion' &&
-      (!keys.every((k) => part.morphTargetDictionary?.[k] !== undefined) ||
-        (model === 'Iseol' &&
-          !['normal', 'uv', 'skinIndex', 'skinWeight'].every((key) =>
-            part.geometry.hasAttribute(key),
-          )))
-    )
-      return;
-    if (
-      model === 'Iseol' &&
-      name === 'Flaps' &&
-      !['TuckL', 'TuckR'].every((k) => part.morphTargetDictionary?.[k] !== undefined)
+      !expressionKeys.every((k) => part.morphTargetDictionary?.[k] !== undefined)
     )
       return;
     layers.delete(name);
@@ -274,12 +229,14 @@ export interface Cast {
 }
 
 export const loadCast = async (): Promise<Cast | null> => {
-  const loader = new GLTFLoader();
+  const standard = new GLTFLoader();
+  const field = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   let personal: Promise<GLTF | null> = Promise.resolve(null);
   const load = async (slot: CastSlot | 'shoes') => {
     const key = slot === 'shoes' ? slot : slot.asset;
+    const loader = key === '01' ? field : standard;
     const get = async (cache: RequestCache) => {
-      const revision = key === '01' ? '?isol=55' : '';
+      const revision = key === '01' ? '?isol=' + edition : '';
       const response = await fetch('/assets/characters/' + key + '.glb' + revision, {
         cache,
         // All eight models share the same connection during the opening.
@@ -314,8 +271,12 @@ export const loadCast = async (): Promise<Cast | null> => {
   }
   const cast = new Map<string, Athlete>();
   const light = createFigureLight();
-  for (const runner of runners) {
-    if (runner.status !== 'fulfilled') continue;
+  for (const [index, runner] of runners.entries()) {
+    if (runner.status !== 'fulfilled') {
+      if (castModels[index]?.id === playerSlot.id)
+        console.warn('Could not load 01 field model', runner.reason);
+      continue;
+    }
     const { slot, glb } = runner.value;
     const athlete = dress(glb, library.scene, slot.model, light);
     if (athlete) cast.set(slot.id, athlete);

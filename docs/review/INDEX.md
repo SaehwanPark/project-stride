@@ -4,6 +4,7 @@
 
 ## 지금 작업할 때 먼저 읽기
 
+- [v0.63.0 실제 경기](S69.md) · [출발·코너·결승·하이라이트](s69/track.mp4) · [신규 리그와 동작](S68.md) · [정적 조합](S67.md)
 - [현재 #149 및 S58–S69 신규 01 리빌드](isol-from-scratch.md) — 직접 선행과 절대 미감 인수.
 - [사용자 원문 프롬프트 및 시트 정본 절차](isol-reference-sheets.md), [전문가 2차 의견](expert-feedback-2.md) — 사용자 제공 비공개 원화와 함께 최우선.
 - [현행 Pass Gate](../06-review-guide.md#pass-gate) — S58–67 정적, S68 리깅·동작, S69 실제 게임; 단일 표준 환경과 최소 검수.

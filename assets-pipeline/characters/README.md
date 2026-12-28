@@ -1,10 +1,21 @@
 # 선수 제작 원본
 
-[신규 01 정적 파츠](01-rebuild/README.md)는 별도의 Blender 원본이다. S69 인수 전에는 현재 게임의 01을 교체하지 않는다.
+## 01 한이솔 · v0.63.0
 
-> **현재 01은 기각된 모델(역사적 비교용)**. 신규 제작은 [S58–S69 원화 기반 파츠별 리빌드](../../docs/review/isol-from-scratch.md) 및 [참조 시트](../../docs/review/isol-reference-sheets.md)에 따른다. 기존 01 원형/메시/생성 함수/표정·모션 키를 새 베이스로 사용하지 않는다. 아래 명령과 01/runner.blend는 당시에 쓰던 출력 재현용이다. 02–08은 동결한다. 새 01은 별도 원본과 정본 매니페스트로 작업하고 최종 교체 단계에 새 제작/내보내기 명령을 갱신한다.
+[편집 원본과 내보내기](01-rebuild/README.md#게임용-01-내보내기) · [실제 경기](../../docs/review/S69.md) · [제작 단계와 시트](../../docs/review/isol-from-scratch.md)
 
-01 한이솔의 [원화](01/turnaround.png)는 STRIDE를 위해 OpenAI 이미지 생성 도구로 제작했다. [입력과 선택 과정](../../docs/review/s25/prompts.md)을 보관한다. [실루엣 시안](01/silhouette.blend)은 이 프로젝트를 위해 Codex가 Blender 5.3.1에서 작성한 메시, 인쇄, 리그, 포즈다. 비교 영상의 모델이나 텍스처를 가져오지 않았다.
+현재 01은 `01-rebuild/field.blend`와 [동작표](01-rebuild/motion.json)를 사용한다. 프로젝트 루트에서 아래 명령을 실행하면 [배포 GLB](../../public/assets/characters/01.glb)만 교체한다. Blender 5.3.1과 Node.js, 잠금 파일의 개발 의존성이 필요하다. 02–08은 기존 원본과 런타임을 유지한다.
+
+```sh
+pnpm install --frozen-lockfile
+blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build.py
+```
+
+## 이전 01의 제작 이력
+
+아래는 S25–55 당시 자료다. 이전 생성 명령과 GLB는 [교체 직전 버전](https://github.com/SaehwanPark/project-stride/tree/0a5fafd8dc98feea809471a8a6c03ed15e6a75ca/assets-pipeline/characters)에서만 재현한다. 그 원형, 표정과 주법은 새 01에 이식하지 않는다. 일부 공용 제작 모듈은 계속 02–08에서 사용한다.
+
+이전 01 한이솔의 [원화](01/turnaround.png)는 STRIDE를 위해 OpenAI 이미지 생성 도구로 제작했다. [입력과 선택 과정](../../docs/review/s25/prompts.md)을 보관한다. [실루엣 시안](01/silhouette.blend)은 이 프로젝트를 위해 Codex가 Blender 5.3.1에서 작성한 메시, 인쇄, 리그, 포즈다. 비교 영상의 모델이나 텍스처를 가져오지 않았다.
 
 Blender에서 파일을 열어 Material Preview로 인쇄면을 보거나 Rake를 1~73에서 재생한다. 198fps에서 마지막 자세는 첫 자세의 반복이다. 독립 파일로 재출력하려면 Blender의 Python 콘솔에서 다음을 실행한다.
 
@@ -15,7 +26,7 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 
 `model.py`의 조형 좌표는 cm 단위에 위쪽 +Y, 진행 +Z, 선수의 왼쪽 +X다. Blender 데이터는 m 단위 Z축 위로 변환한다. `rig.py`는 골반이 루트인 뼈와 부모를 기준으로 회전하는 키를 만든다. 게임용 산출물은 선별 후 public 아래에 따로 둔다.
 
-## 01 한이솔
+### S52–55 이전 모델
 
 - [S55](../../docs/review/S55.md) [fringe.py](01/fringe.py), [plume.py](01/plume.py)와 [bow.py](01/bow.py)가 앞머리·장단 다발·노란 고리를 나눠 만든다. [hair_bind.py](01/hair_bind.py)의 free_hair는 01만 내보내는 build.py에서 기존 바람 키를 빼고 [isol-hair.ts](../../src/view/isol-hair.ts)에 회전을 맡긴다.
 
@@ -23,17 +34,13 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 
 - [S53](../../docs/review/S53.md) 01의 [눈꺼풀](01/eyes.py)과 [구강](01/smile.py)을 [표정 제어](../../src/view/isol-expression.ts)에 연결한다. Ease·Set·Drain은 휴식·집중·탈진, Inhale은 호흡, Win은 입꼬리, OpenLips는 턱축, MouthDepth는 구강 안쪽이다. Blink는 Blender에서 양쪽을 함께 볼 때만 사용한다. 게임에서는 BlinkL/R·CheekL/R의 곱으로 SquintL/R를 걸고 열린 웃음에서 Grin과 Teeth를 올린다. 셋을 같이 확인할 때 Blink를 0으로 둔다.
 
-[runner.blend](01/runner.blend)에서 원본 크기, 표정과 스키닝을 수정한다. 아래 명령은 해당 파일과 [배포 GLB](../../public/assets/characters/01.glb)를 다시 만든다. Blender에서 직접 편집한 부분은 재생성 전에 별도 저장한다. Blender 5.3.1, 프로젝트 루트 기준이다.
-
-```sh
-blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build.py
-```
+[이전 runner.blend](01/runner.blend)에는 당시 원본 크기와 표정, 스키닝이 남아 있다. 현재 `build.py`는 이 파일을 읽거나 수정하지 않는다.
 
 - [S52](../../docs/review/S52.md)부터 01의 정본은 [단면](01/sections.py), [헤드와 노멀](01/head.py), [눈·입 루프](01/sockets.py)와 build.py다. `Complexion`의 뒤 솔기를 따라 얼굴 UV를 펼치고 홍채에는 전용 [iris.png](01/iris.png)를 입힌다. 보조 타원체에서 전사한 노멀은 표정 중 고정하며 Head 스킨으로 회전한다. 이전 [face.py](01/face.py)는 02–08의 공용 제작 경로로 유지한다. 저지 인쇄 PNG와 직접 그린 홍채 SVG도 같은 디렉터리에 있다. SVG 수정 시 원본 크기 그대로 PNG를 다시 렌더한다.
 - [body.py](01/body.py)는 앞·뒤 판을 나눠 겨드랑이와 안쪽 다리를 연결한다. [flex.py](01/flex.py)가 원래 뼈와 같은 중심을 가진 보조 뼈에 순차적인 회전을 걸고 가중치를 네 개 이내로 제한한다. [tailoring.py](01/tailoring.py)가 부위별 재질과 UV 좌표를 입힌다.
 - [S47](../../docs/review/S47.md)부터 [01의 plan.py](01/plan.py)와 02–08의 각 plan.py에 별도의 [Frame](fit.py)을 둔다. 관절 높이·어깨 경사·팔꿈치 후퇴는 cm, 흉곽과 골반 폭은 원형에 더하는 비율이다. 인쇄 좌표는 체형 적용 전에 정한다. 고관절과 발목 높이를 유지한 채 무릎에서 두 마디의 길이를 나누고, 다리의 바인드 축은 수직으로 둔다.
 - [손바닥과 손가락](01/digits.py)의 양쪽 `Grip`/`Free`와 `ThumbGrip`/`ThumbFree`는 각 쌍에서 하나만 올린다. 쥐었다 놓는 순서는 [근육 키](../../src/view/athlete-muscle.ts), 손목 회전은 [팔치기](../../src/view/athlete-hand.ts)를 따른다. 08의 장갑 끝은 Suit 메시에서 확인한다.
-- 기본 화면에서 01에 이 리그를 사용한다. 개발 서버의 `?testMode=1`은 수동 자세 검사, `?cast=vrm`은 기존 경로 비교에 쓴다. 로드 시 선수와 신발 중 실패한 파일을 한 번 다시 읽고 여전히 실패하면 기존 선수와 신발을 함께 쓴다. 사용자 VRM을 올리면 전용 선수를 내린다.
+- S55의 기본 화면에서 01에 이 리그를 사용했다. 개발 서버의 `?testMode=1`은 수동 자세 검사, `?cast=vrm`은 기존 경로 비교에 쓴다. 로드 시 선수와 신발 중 실패한 파일을 한 번 다시 읽고 여전히 실패하면 기존 선수와 신발을 함께 쓴다. 사용자 VRM을 올리면 전용 선수를 내린다.
 - [S50](../../docs/review/S50.md)부터 [출전표](../../src/view/athlete-cue.ts)의 경기 ID, GLB 번호, 리그 이름을 한 줄로 유지한다. [로드 시](../../src/view/athlete.ts) Pelvis의 부모, 머리·재킷 관절, 얼굴 키와 재질, 눈·저지 인쇄, 네 Action을 대조한다. 어긋난 파일만 캐시를 새로 읽는다. [팔의 반동](../../src/view/athlete-rebound.ts)은 발 주기를 기준으로 삼는다. phase와 lag는 라디안, 흉곽·팔의 회전은 도 단위다. [선수별 색](../../src/view/athlete-colors.ts)의 nape는 뒷머리 아랫빛, piping은 옷단의 솔기와 안감에 적용한다.
 - 기존 02–08용 [expression.py](01/expression.py)의 Blink·Inhale·Set·Ease·Drain·Win은 원래 얼굴에서 독립 변형한다. [tissue.py](01/tissue.py)에 Breath와 좌우의 Knee·Curl·Sleeve·Crease 보정 키가 있다. 게임의 [표정](../../src/view/athlete-expression.ts)과 [관절](../../src/view/athlete-muscle.ts)에서 실제 굴곡과 호흡으로 가중치를 준다.
 - S52 이전 원형과 현행 02–08에 해당하는 [S43](../../docs/review/S43.md)에서 시작한 [입술](01/lips.py)을 [S46](../../docs/review/S46.md)에서 8인에 맞췄다. 01의 `sculpt`와 02–08의 `paint`에서 단면·입꼬리·힘주기·반사색을 `Mouth`로 지정한다. 마지막 두상 변형 뒤 위아래 입술과 입 안 두 줄을 같은 접촉선으로 모은다. `InkPalate`는 `Pigment` 정점색을 읽는다. Blender에서 `Inhale`을 0.92에 두고 `OpenLips`만 올리면 가슴의 힘을 유지한 채 입술이 떨어진다. 깊게 열었을 때만 `MouthDepth`로 접어 둔 아래 면을 드러낸다. 게임은 벌림 0.54부터 안쪽 빛을 서서히 올린다. [개인별 날숨](../../src/view/athlete-breath.ts)은 소개 동작과 연속 호흡을 따르고, 병주와 결승은 [상황별 표정](../../src/view/athlete-expression.ts)에서 우선한다.
