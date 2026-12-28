@@ -84,6 +84,14 @@ describe('Tier 1 — Broadcast Highlight Director', () => {
 
     // A highlight cuts away the uneventful stretches. Full coverage is opt-in.
     expect(findActiveCut(cuts, 210)).toBeNull();
+    expect(findActiveCut(cuts, 400)).toMatchObject({
+      angle: 'side_track',
+      comparison: true,
+      startTick: 361,
+      endTick: 446,
+      rivalId: 'rival_1',
+    });
+    expect(findActiveCut(cuts, 446)?.comparison).toBeUndefined();
     const full = buildHighlightCuts(tape, true);
     expect(full.slice(1).every((cut, i) => cut.startTick === full[i]!.endTick)).toBe(true);
     expect(findActiveCut(full, 1800)?.angle).toBe('finish_photo');

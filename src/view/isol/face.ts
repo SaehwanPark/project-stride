@@ -52,6 +52,8 @@ export function face(root: THREE.Group) {
     const free = power * (1 - 0.68 * pose.corner) * (1 - pose.tired) * (1 - 0.72 * pose.release);
     const { eyes: lead, chin, reply, stand } = pose.attention;
     const answer = free * Math.abs(reply);
+    const relief = Math.min(answer, free * pose.attention.relief);
+    const contest = answer - relief;
     const lift = free * Math.abs(stand);
     const amplitude = (0.17 + effort * 0.42) * (frame.finishDrive ? 1.24 : 1);
     const open = amplitude * exhale * power;
@@ -62,17 +64,21 @@ export function face(root: THREE.Group) {
       shape.add('Breath', open * effort);
       shape.add('Focus', shut * (1 - pose.tired));
       shape.add('BreathHalf', shut * pose.tired);
-      // Keep the brief upturn through the return to the racing line.
-      const smile = answer * 0.83 + lift * 0.55;
-      shape.scale(1 - smile);
+      // Draw breath through a tense mouth while still alongside.
+      const strain = contest * 0.84;
+      const smile = relief * 0.83 + lift * 0.55;
+      shape.scale(1 - strain - smile);
+      shape.add('Focus', strain * (0.27 - 0.2 * exhale));
+      shape.add('Breath', strain * (0.32 + 0.2 * exhale));
+      shape.add('Uneasy', strain * 0.41);
       shape.add('Smile', smile * (0.73 - 0.46 * exhale));
       shape.add('OpenHalf', smile * (0.27 + 0.46 * exhale));
     }
     const dip = (0.012 + 0.024 * effort) * power;
-    head.rotateX(dip * (exhale - 0.21) - 0.051 * answer - 0.061 * lift);
+    head.rotateX(dip * (exhale - 0.21) - 0.124 * contest - 0.051 * relief - 0.061 * lift);
     head.rotateY(-free * (0.318 * chin + 0.105 * stand));
     head.rotateZ(free * (0.065 * chin + 0.028 * stand));
-    rib.rotateX(0.57 * dip * (exhale - rest) - 0.024 * lift + 0.042 * answer);
+    rib.rotateX(0.57 * dip * (exhale - rest) - 0.024 * lift + 0.113 * contest + 0.042 * relief);
     rib.rotateY(-free * (0.066 * reply + 0.026 * stand));
     const swing = Math.sin(frame.phase * 2 * Math.PI);
     for (const { wrist, index, sign } of hands) {
@@ -83,8 +89,11 @@ export function face(root: THREE.Group) {
     }
 
     const weary = pose.tired * power;
-    const delight = answer * 0.73 + lift * 0.57;
-    eyes.scale(1 - delight - 0.37 * weary);
+    const delight = relief * 0.73 + lift * 0.57;
+    const pressure = contest * 0.8;
+    eyes.scale(1 - pressure - delight - 0.37 * weary);
+    eyes.add('LidFocus', pressure * 0.77);
+    eyes.add('LidUneasy', pressure * 0.23);
     eyes.add('LidSmile', delight);
     eyes.add('LidBreath', 0.37 * weary * exhale);
     eyes.add('LidBreathHalf', 0.37 * weary * (1 - exhale));
@@ -102,11 +111,12 @@ export function face(root: THREE.Group) {
     if (target.tag === 'drafting') {
       const rival = frame.field.find((peer) => peer.id === target.targetId);
       const side = (rival?.d ?? r.d) - r.d;
+      const ahead = Math.max(1, (rival?.s ?? r.s) - r.s);
       eyes.add(
         side > 0 ? 'GlanceR' : 'GlanceL',
-        Math.min(0.38, Math.abs(side) * 0.42) *
+        Math.min(0.38, (Math.abs(side) * 0.42) / ahead) *
           Math.max(0, 1 - 2 * blink) *
-          (1 - Math.abs(glance)) *
+          (1 - Math.min(1, Math.abs(glance) + Math.abs(chin) + answer)) *
           power,
       );
     }

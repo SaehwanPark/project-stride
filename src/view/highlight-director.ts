@@ -9,6 +9,10 @@ import type {
   Tick,
 } from '@shared/index';
 
+// Presentation metadata only. Pair the track view and portrait for a normal
+// overtake without changing the interval, priority or recorded inputs.
+type BroadcastCut = CameraCut & { readonly comparison?: boolean };
+
 const player = asRunnerId('player');
 const shot = (
   start: number,
@@ -30,7 +34,7 @@ const shot = (
 interface Sequence {
   readonly kind: DomainEvent['tag'] | 'combination';
   readonly weight: number;
-  readonly shots: CameraCut[];
+  readonly shots: BroadcastCut[];
 }
 
 // Score complete sequences. A reaction never displaces the approach that explains it.
@@ -85,14 +89,17 @@ const candidate = (event: DomainEvent): Sequence | null => {
       weight: event.newRank === 1 ? 12 : 8 - event.newRank / 10,
       shots: [
         shot(t - 102, t - 39, 'chase', '거리 좁히기', 7, rival),
-        shot(
-          t - 39,
-          t + 46,
-          'side_track',
-          event.newRank === 1 ? '선두 경합' : '순위 경합',
-          7,
-          rival,
-        ),
+        {
+          ...shot(
+            t - 39,
+            t + 46,
+            'side_track',
+            event.newRank === 1 ? '선두 경합' : '순위 경합',
+            7,
+            rival,
+          ),
+          comparison: true,
+        },
         shot(t + 46, t + 125, 'chase', gaining ? '추월 성공' : '선두 내줌', 7, rival),
       ],
     };
@@ -142,7 +149,7 @@ export const buildHighlightCuts = (
   tape: ReplayTape,
   full = false,
   lastPackTick?: Tick,
-): CameraCut[] => {
+): BroadcastCut[] => {
   const total = Math.max(1, tape.totalTicks);
   const photo = Math.max(0, total - 64);
   const runIn = Math.max(0, total - 254);
@@ -188,7 +195,7 @@ export const buildHighlightCuts = (
   }
   cuts.sort((a, b) => a.startTick - b.startTick);
 
-  const program: CameraCut[] = [];
+  const program: BroadcastCut[] = [];
   for (const cut of cuts) {
     const previous = program[program.length - 1];
     if (previous && previous.endTick < cut.startTick) {
@@ -202,7 +209,7 @@ export const buildHighlightCuts = (
   return program;
 };
 
-export const findActiveCut = (cuts: readonly CameraCut[], tick: number): CameraCut | null => {
+export const findActiveCut = (cuts: readonly BroadcastCut[], tick: number): BroadcastCut | null => {
   const last = cuts[cuts.length - 1];
   if (last && tick === last.endTick) return last;
   return cuts.find((c) => tick >= c.startTick && tick < c.endTick) ?? null;

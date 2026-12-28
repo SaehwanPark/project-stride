@@ -9,6 +9,7 @@ interface CameraPair {
   readonly forward: Vector3;
   readonly field?: readonly RunnerSnapshot[];
   readonly mode: CameraCutAngle;
+  readonly comparison?: boolean;
   /** Defined for the continuous follow → pass → reaction, including caption changes. */
   readonly age?: number;
   readonly aspect: number;
@@ -90,15 +91,17 @@ const fitPair = (
 // turns lateral steering into a false lead as they spread across the road.
 function crossTrack(across: number, along: number, aspect: number) {
   const width = Math.abs(across);
-  const elevation = degToRad(54);
+  const elevation = degToRad(
+    56 + 7 * (1 - smoothstep(width, 1.38, 2.71)) + 11 * (1 - smoothstep(width, 0.46, 1.1)),
+  );
   const range = 16;
   const height = 1.88 * Math.cos(elevation) + (width + 0.54) * Math.sin(elevation);
-  const span = Math.max(height / 0.8, (2.3 + Math.abs(along)) / (0.84 * aspect));
+  const span = Math.max(height / 0.84, (2.3 + Math.abs(along)) / (0.53 * aspect));
   return {
     x: across / 2,
-    y: 0.84 - (0.06 * span) / Math.cos(elevation),
+    y: 0.91 - (0.036 * span) / Math.cos(elevation),
     z: along / 2,
-    side: Math.sign(across) * range * Math.cos(elevation),
+    side: range * Math.cos(elevation),
     back: 0,
     eye: range * Math.sin(elevation),
     fov: radToDeg(2 * Math.atan(span / (2 * range))),
@@ -107,8 +110,20 @@ function crossTrack(across: number, along: number, aspect: number) {
 
 export const createDuelShot = () => {
   const offset = new Vector3();
-  return ({ focus, rival, field, mode, age, aspect, reduced, forward, right }: CameraPair) => {
+  return ({
+    focus,
+    rival,
+    field,
+    mode,
+    age,
+    aspect,
+    reduced,
+    forward,
+    right,
+    comparison,
+  }: CameraPair) => {
     offset.subVectors(rival.worldPos, focus.worldPos);
+    if (comparison) return crossTrack(offset.dot(right), offset.dot(forward), aspect);
     // Gradually follow the winner once the runners separate, even at a fork.
     offset.multiplyScalar(1 - smoothstep(offset.length(), 8.6, 16));
     const along = offset.dot(forward),
@@ -157,16 +172,6 @@ export const createDuelShot = () => {
           4.8 + 0.66 * gap,
           38.9,
         );
-      if (
-        mode === 'side_track' &&
-        focus.isPlayer &&
-        focus.branchId === rival.branchId &&
-        focus.lap === rival.lap &&
-        focus.aero.tag !== 'slingshot_burst' &&
-        Math.abs(across) >= 0.82 &&
-        gap < 4.5
-      )
-        return crossTrack(across, along, aspect);
       // Only the broadcast pair shot comes down to the runners' eyeline.
       // Keep both footprints in fitPair and lift again in single file.
       const level =

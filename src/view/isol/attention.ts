@@ -1,7 +1,7 @@
 import { MathUtils } from 'three';
 import type { AthleteFrame } from '../athlete-cue';
 
-const { smoothstep, clamp } = MathUtils;
+const { smoothstep, clamp, lerp } = MathUtils;
 
 function beat(t: number, start: number, crest: number, hold: number, end: number) {
   return smoothstep(t, start, crest) * (1 - smoothstep(t, hold, end));
@@ -10,7 +10,7 @@ function beat(t: number, start: number, crest: number, hold: number, end: number
 // Read the same approach on a seek as in a continuous shot. Signed time to
 // level shoulders makes the eyes lead even when two runners close slowly.
 export function attention({ runner, field, track, showcase, cue, reduced }: AthleteFrame) {
-  const still = { eyes: 0, chin: 0, reply: 0, stand: 0 };
+  const still = { eyes: 0, chin: 0, reply: 0, relief: 0, stand: 0 };
   if (
     showcase ||
     reduced ||
@@ -21,7 +21,8 @@ export function attention({ runner, field, track, showcase, cue, reduced }: Athl
     return still;
   let eyes = 0,
     chin = 0,
-    reply = 0;
+    reply = 0,
+    relief = 0;
   for (const peer of field) {
     if (
       peer.id === runner.id ||
@@ -38,13 +39,26 @@ export function attention({ runner, field, track, showcase, cue, reduced }: Athl
     const until = gap / clamp(Math.abs(speed), 0.79, 3.6);
     const gaining = side * smoothstep(speed, 0.06, 1.02);
     const losing = side * smoothstep(-speed, 0.11, 1.32);
-    // A runner coming from behind enters peripheral vision later. Only
-    // catching someone prompts the short smile and stronger arm drive.
-    eyes += gaining * beat(until, -0.12, 0.09, 0.44, 0.78);
-    eyes += losing * 0.74 * beat(until, -0.25, -0.05, 0.09, 0.29);
-    chin += gaining * beat(until, -0.24, -0.01, 0.23, 0.54);
-    chin += losing * 0.45 * beat(until, -0.16, 0.08, 0.22, 0.43);
-    reply += gaining * beat(until, -0.38, -0.11, 0.085, 0.34);
+    const glance =
+      gaining * beat(until, -0.12, 0.09, 0.44, 0.78) +
+      losing * 0.74 * beat(until, -0.25, -0.05, 0.09, 0.29);
+    const turn =
+      gaining * beat(until, -0.24, -0.01, 0.23, 0.54) +
+      losing * 0.45 * beat(until, -0.16, 0.08, 0.22, 0.43);
+    const effort = gaining * beat(until, -0.38, -0.11, 0.085, 0.34);
+
+    // As shoulders separate sideways the longitudinal speed can reverse.
+    // Let the eyes release before the chin, without a second look at the
+    // same person when their speed crosses ours. This also works on a seek.
+    const opening = Math.sign(across) * (peer.lateralVel - runner.lateralVel);
+    const parting = smoothstep(opening, 0.32, 1.89) * (1 - smoothstep(Math.abs(gap), 0.24, 0.55));
+    const away = Math.max(0, Math.abs(across) - 1.35) / clamp(opening, 1.6, 3.6);
+    eyes += lerp(glance, side * (1 - smoothstep(away, 0.015, 0.234)), parting);
+    chin += lerp(turn, side * (1 - smoothstep(away, 0.095, 0.4)), parting);
+    reply += lerp(effort, side * beat(away, -0.045, 0.114, 0.283, 0.53), parting);
+    // A shoulder just ahead of another is still under pressure. Let the
+    // familiar half-smile return only as she actually pulls clear.
+    relief = Math.max(relief, Math.abs(effort) * smoothstep(-gap, 0.07, 0.24) * (1 - parting));
   }
   const limit = (n: number) => clamp(n, -1, 1);
   // The crowd swells over the last 100 m. A glance at the first bank of
@@ -59,5 +73,5 @@ export function attention({ runner, field, track, showcase, cue, reduced }: Athl
       smoothstep(100 - left, 0, 9) *
       (1 - Math.min(1, Math.abs(eyes) + Math.abs(chin) + Math.abs(reply)))
     : 0;
-  return { eyes: limit(eyes), chin: limit(chin), reply: limit(reply), stand };
+  return { eyes: limit(eyes), chin: limit(chin), reply: limit(reply), relief, stand };
 }
