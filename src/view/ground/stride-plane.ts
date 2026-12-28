@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { RunnerSnapshot, Vec3 } from '@shared/index';
-import { isolStride, push } from '@sim/isol-stride';
+import { isolStride, push, stepHeading } from '@sim/isol-stride';
 
 const { smoothstep } = THREE.MathUtils;
 
@@ -14,9 +14,12 @@ function offset(d: number) {
   return 0.7 * (1 - smoothstep(d, 0.85, 6));
 }
 
-export function groundScale(r: RunnerSnapshot) {
+const direction = (r: RunnerSnapshot) => stepHeading(r.speed, r.lateralVel, r.stridePhase);
+
+function groundScale(r: RunnerSnapshot, cos: number) {
   if (!r.isPlayer) return 1;
-  const k = isolStride(r.speed, r.style).scale;
+  // In a lane change the distance travelled per metre of s is 1 / cos.
+  const k = isolStride(r.speed, r.style).scale * cos;
   if (r.stridePhase >= Math.PI) return k;
   return 1 + (k - 1) * smoothstep(r.stridePhase / (2 * Math.PI), push.stance, 0.5);
 }
@@ -25,12 +28,15 @@ export function groundScale(r: RunnerSnapshot) {
 // on the deck seen by the runner. Keep official s, lateral motion, rivals,
 // collision height and the scoring stripe in their original coordinates.
 export function onDeck(target: THREE.Vector3, anchor: Vec3, r: RunnerSnapshot) {
-  const scale = groundScale(r);
+  const { cos, sin } = direction(r);
+  const scale = groundScale(r, cos);
   target.copy(anchor);
   if (scale === 1) return target;
   target.sub(r.worldPos);
-  const z = target.dot(r.forward);
-  const x = Math.abs(target.dot(r.right));
+  const along = target.dot(r.forward);
+  const across = target.dot(r.right);
+  const z = along * cos + across * sin;
+  const x = Math.abs(across * cos - along * sin);
   const y = Math.abs(target.dot(r.up));
   const excess =
     (1 / scale - 1) * (1 - smoothstep(x, 0.34, 0.89)) * (1 - smoothstep(y, 0.18, 0.62));
@@ -47,6 +53,8 @@ export function onDeck(target: THREE.Vector3, anchor: Vec3, r: RunnerSnapshot) {
   }
   return target
     .copy(r.forward)
+    .multiplyScalar(cos)
+    .addScaledVector(r.right, sin)
     .multiplyScalar(d < 6 ? Math.sign(z) * near - z : 0)
     .add(anchor);
 }
@@ -105,11 +113,15 @@ export function stridePlane(roads: THREE.Material[]) {
     };
   }
   return (runner?: RunnerSnapshot) => {
-    extra.value = runner ? 1 / groundScale(runner) - 1 : 0;
-    if (!runner) return;
+    if (!runner) {
+      extra.value = 0;
+      return;
+    }
+    const { cos, sin } = direction(runner);
+    extra.value = 1 / groundScale(runner, cos) - 1;
     origin.value.copy(runner.worldPos);
-    axis.value.copy(runner.forward);
-    across.value.copy(runner.right);
+    axis.value.copy(runner.forward).multiplyScalar(cos).addScaledVector(runner.right, sin);
+    across.value.copy(runner.right).multiplyScalar(cos).addScaledVector(runner.forward, -sin);
     up.value.copy(runner.up);
   };
 }

@@ -4,7 +4,7 @@ import { BONK_TICKS, SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared
 import type { PassingLine } from './passing-line';
 import { footPath } from './passing-path';
 import { placement, planTread } from './foot-placement';
-import { isolStride, push } from '../isol-stride';
+import { footprint, isolStride, push, stepHeading, treadForward } from '../isol-stride';
 import { stepDraft } from './drafting';
 import { zoneStatus } from './zone';
 import {
@@ -486,14 +486,17 @@ export const stepRunner = (
     const side = foot === 'left' ? -1 : 1;
     const braces = locomotion.tag === 'corner_lean' && locomotion.side !== side;
     const width = (braceStart ? 0.11 : gait?.width ?? 0.11) + (braces ? Math.abs(leanAngle) * 0.12 : 0);
+    const turn = gait ? stepHeading(speed, clampedLatVel, stridePhase) : undefined;
+    const mark = turn ? footprint(reach, side * width, turn) : { advance: reach, across: side * width };
     // The leading foot can cross before the timing point at the runner's hips.
-    const beyond = placed + reach - track.totalLength;
+    const beyond = placed + mark.advance - track.totalLength;
     const onRunOut = nextBranchId === MAIN_BRANCH_ID && track.laps === 1 &&
       track.serviceRoad.length > 0 && beyond > 0;
     const { lane, landing } = onRunOut
       ? { lane: track.serviceRoad, landing: interpolateSampleAtS(track.serviceRoad, beyond) }
-      : placement(track, nextBranchId, placed + reach, treadGoal);
-    const lateral = occupied + side * width;
+      : placement(track, nextBranchId, placed + mark.advance, treadGoal);
+    const rail = landing.width / 2 - 0.045;
+    const lateral = turn ? clamp(occupied + mark.across, -rail, rail) : occupied + mark.across;
     const toe = landing.surface === 'stairs'
       ? treadPoint(lane, landing, lateral)
       : trackToWorldPos(landing, lateral);
@@ -515,7 +518,7 @@ export const stepRunner = (
       cycle: Math.floor(footstepHalfCycle / 2),
       foot,
       up: landing.up,
-      forward: landing.forward,
+      forward: turn ? treadForward(landing, turn) : landing.forward,
       contact: ground ? { ...toe, y: ground.height } : toe,
       runnerId: runner.id,
       surface,

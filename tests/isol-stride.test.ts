@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isolStride, push, startTime, steps } from '@sim/isol-stride';
+import { footprint, isolStride, push, startTime, stepHeading, steps } from '@sim/isol-stride';
 
 describe('01 contact clock', () => {
   it('passes from the starting push through the first wrap without replaying the launch', () => {
@@ -7,6 +7,23 @@ describe('01 contact clock', () => {
     expect(startTime(0.5)).toBeCloseTo(0.475);
     expect(startTime(1)).toBeCloseTo(0.475 + 0.5 / steps.Piston.hz);
     expect(startTime(push.end)).toBeCloseTo(1.3);
+  });
+
+  it('keeps each pad under its hip on a diagonal push', () => {
+    // The left foot used to finish 40 cm outside its keyed trajectory.
+    const speed = 22.52;
+    const step = isolStride(speed, 'balanced');
+    for (const velocity of [-4.8, 4.8]) {
+      const turn = stepHeading(speed, velocity, 10 * Math.PI);
+      const width = Math.sign(velocity) * step.width;
+      const pad = footprint(step.reach, width, turn);
+      const duration = step.stance / step.cyclesPerSec;
+      const z = pad.advance - speed * duration;
+      const x = pad.across - velocity * duration;
+      const along = (z * turn.cos + x * turn.sin) * step.scale * turn.cos;
+      expect(along).toBeCloseTo(step.lead - step.stance * step.metres);
+      expect(x * turn.cos - z * turn.sin).toBeCloseTo(width);
+    }
   });
 
   it('advances cadence across clip transitions without changing the race distance', () => {

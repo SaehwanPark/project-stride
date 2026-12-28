@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { DECK_LIFT, treadPoint } from '@sim/tread';
-import { push, type IsolStride } from '@sim/isol-stride';
+import { footprint, push, stepHeading, treadForward, type IsolStride } from '@sim/isol-stride';
 import { onDeck } from '../ground/stride-plane';
 import type { AthleteFrame } from '../athlete-cue';
 import { rubberRack } from '../athlete-sole';
@@ -59,7 +59,9 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
       // Project the animated ankle onto the slope without replacing
       // the key's toe pitch or the slight outward turn of the foot.
       normal.copy(event?.up ?? r.up).normalize();
-      lateral.crossVectors(normal, event?.forward ?? r.forward).normalize();
+      const direction = stepHeading(r.speed, r.lateralVel, r.stridePhase);
+      const heading = event?.forward ?? treadForward(r, direction);
+      lateral.crossVectors(normal, heading).normalize();
       forward.crossVectors(lateral, normal).normalize();
       root.getWorldQuaternion(rootRotation);
       correction
@@ -71,8 +73,9 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
       const width = gait.width + (brace ? 0.12 * Math.abs(r.leanAngle) : 0);
       if (event) onDeck(centre, event.contact, r);
       else if (stairs) {
-        const { lane, landing } = stairPath(frame, gait.strideLen, t, gait.reach);
-        onDeck(centre, treadPoint(lane, landing, r.d - sign * width), r);
+        const mark = footprint(gait.reach - t * gait.strideLen, -sign * width, direction);
+        const { lane, landing } = stairPath(frame, gait.strideLen, 0, mark.advance);
+        onDeck(centre, treadPoint(lane, landing, r.d + mark.across), r);
       } else {
         centre
           .copy(r.worldPos)
@@ -124,6 +127,10 @@ export function contacts(root: THREE.Group, shoes: Shoes) {
     right = sole(root, shoes, 'R');
   return (frame: AthleteFrame, gait: IsolStride) => {
     const { runner: r, phase } = frame;
+    // Local +X is the runner's left. Steer the entire body, including the
+    // free knee and reaching hand, before evaluating the support chain.
+    const turn = stepHeading(r.speed, r.lateralVel, r.stridePhase);
+    root.rotation.y = -Math.atan2(turn.sin, turn.cos);
     root.position.y = DECK_LIFT;
     if (frame.cue === 'grid') {
       // Inhale with the signal. The original Start take is crouched:
