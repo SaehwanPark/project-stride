@@ -44,7 +44,7 @@ function raceCues(frame: AthleteFrame) {
   const release = drive?.extension ?? 0;
   const tired =
     locomotion.tag === 'bonk'
-      ? smoothstep(BONK_TICKS - locomotion.recoveryTicks, 0, 11)
+      ? smoothstep(BONK_TICKS - locomotion.recoveryTicks, 0, 8)
       : r.recovery;
   const corner = smoothstep(Math.abs(lean), 0.014, 0.37);
   const tuck = Math.max(
@@ -70,6 +70,28 @@ function phaseAt(phase: number, support: number, name: Gait) {
   const active =
     p < support ? (span * p) / support : span + ((0.5 - span) * (p - support)) / (0.5 - support);
   return phase - p + active;
+}
+
+// The tired take has a shorter stride. Borrow its low heel only between
+// toe-off and the next reach, leaving the loaded leg and root on the race gait.
+function fatigue(frame: AthleteFrame, support: number, tired: number, seconds: number): Layer {
+  const { runner: r, phase } = frame;
+  const age = r.locomotion.tag === 'bonk' ? BONK_TICKS - r.locomotion.recoveryTicks : BONK_TICKS;
+  const swing = (t: number) =>
+    0.68 * smoothstep(t, support + 0.03, 0.31) * (1 - smoothstep(t, 0.44, 0.71));
+  return {
+    name: 'Tired',
+    seconds,
+    weight: tired,
+    lower: 0,
+    regions: {
+      leftLeg: swing(phase),
+      rightLeg: swing((phase + 0.5) % 1),
+      torso: smoothstep(age, 1, 9),
+      head: smoothstep(age, 3, 12),
+      loose: smoothstep(age, 5, 17) * (1 - 0.56 * smoothstep(frame.speed, 11, 23)),
+    },
+  };
 }
 
 export function performance(root: THREE.Group, clips: readonly THREE.AnimationClip[]) {
@@ -110,11 +132,12 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
       };
       const { corner, tuck, pass, release, last, tired } = cues;
       const free = 1 - Math.abs(pass);
+      const slack = tired * fade * (1 - coast);
+      if (slack > 0) layers.push(fatigue(frame, support, slack, timing('Piston')));
       delta(frame.lean > 0 ? 'CornerR' : 'CornerL', 'Drive', corner);
-      delta('Tuck', 'Drive', tuck * (1 - 0.38 * corner) * free);
+      delta('Tuck', 'Drive', tuck * (1 - 0.38 * corner) * free * (1 - tired));
       delta('Release', 'Sprint', release * (1 - 0.42 * corner) * free, 0.72);
       delta('Last', 'Sprint', last * free);
-      delta('Tired', 'Piston', tired, 0.6);
       if (frame.showcase && pass > 0) {
         // Preserve the full original gesture, including the far hand and
         // early knee extension. The timing still belongs to the chosen style.

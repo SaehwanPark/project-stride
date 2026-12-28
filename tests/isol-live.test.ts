@@ -3,7 +3,8 @@ import { Group } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { expect, it } from 'vitest';
-import { asMeters, asMps, asShoeId } from '@shared/branded';
+import { asMeters, asMps, asShoeId, asTick } from '@shared/branded';
+import { BONK_TICKS } from '@shared/index';
 import {
   buildWorldSnapshot,
   compileTrack,
@@ -73,6 +74,19 @@ it('rejects stale 01 and restores the displayed feet, face and hair after a repl
   const expected = read();
   expect(visible()).toEqual([runner.shoeId]);
   expect(Object.keys(expected.fieldModel.face)).not.toHaveLength(0);
+
+  // Exhaustion changes the returning foot without shortening its next plant.
+  const spent: AthleteFrame = {
+    ...frame,
+    mode: 'bonk',
+    runner: { ...runner, locomotion: { tag: 'bonk', recoveryTicks: asTick(BONK_TICKS - 20) } },
+  };
+  athlete.pose(spent);
+  expect(read().toeLWorld.y).toBeLessThan(expected.toeLWorld.y);
+  athlete.pose({ ...frame, phase: 0.05 });
+  const plant = read().toeLWorld;
+  athlete.pose({ ...spent, phase: 0.05 });
+  expect(read().toeLWorld).toEqual(plant);
 
   const next = { ...runner, rank: 2, shoeId: asShoeId('hydro_runner'), afterLineSec: 1.6 };
   athlete.pose({ ...frame, runner: next, time: 79, phase: 0.04, speed: 7 });
