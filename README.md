@@ -5,13 +5,13 @@
 웹 브라우저에서 즐기는 **초고속 달리기 3D 아케이드 레이싱 게임**(PC 키보드 + 마우스, 싱글플레이 & 고스트 타임어택)입니다.  
 차량 레이싱의 코너링·슬립스트림·튜닝 문법을 인간형 캐릭터의 보폭, 기울기, 체력 배분, 바람 물리로 재해석했습니다.
 
-[변경 이력](CHANGELOG.md) · [해안 신사 33초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4) · [노을항 30초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4) · [추월 중계와 저장 검수](docs/review/S35.md) · [S25 이후 Blender 캐릭터·질주 로드맵](docs/03-roadmap-qa-strategy.md#s25-이후-제작-순서)
+[변경 이력](CHANGELOG.md) · [한이솔의 첫발부터 하이라이트까지 9.48초](docs/review/s69/track.mp4) · [실제 경기와 입력](docs/review/S69.md) · [편집할 수 있는 Blender 원본](assets-pipeline/characters/01-rebuild/README.md)
 
-![해안 신사 하이라이트에서 한이솔이 두 선수를 앞지르는 순간](docs/review/s35/breakaway.jpg)
+![한이솔이 신호를 기다리며 숨을 들이마시는 해안 신사 출발 소개](docs/review/s69/grid.jpg)
 
-[현재 01 원화 기반 파츠별 완전 신규 리빌드 S58–69](docs/review/isol-from-scratch.md) · [참조 시트](docs/review/isol-reference-sheets.md) · [현행 검수](docs/06-review-guide.md#pass-gate) · [과거 개발 이력](docs/review/INDEX.md)
+**v0.63.0**부터 01 한이솔은 [S58–69에서 새로 만든 모습](docs/review/isol-from-scratch.md)으로 달립니다. 라이벌 02–08은 기존 모델과 주법을 유지합니다. [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [과거 개발 이력](docs/review/INDEX.md)
 
-01의 기존 모델은 미적 품질 목표 미달로 기각됐으며 현재 게임의 역사적 비교본이다. 02–08은 새 01 기준점이 완성될 때까지 동결한다.
+두 대회와 저장 기능을 소개하는 [해안 신사 33초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4), [노을항 30초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4), [추월 중계와 저장 검수](docs/review/S35.md)는 이전 버전 자료입니다.
 
 ## 첫 경기에서 다음 대회까지
 

@@ -11,6 +11,8 @@ description: Create Blender runner models, rigs, skin weights, facial shape keys
 
 선수와 전신 동작은 Blender를 주 제작 도구로 사용한다. Bob은 정적 프롭, 스플라인 에디터는 트랙에 쓴다. 도구 역할과 리스크 대응은 [02-tech-architecture-domain.md](../../../docs/02-tech-architecture-domain.md)와 [03-roadmap-qa-strategy.md](../../../docs/03-roadmap-qa-strategy.md)를 따른다.
 
+v0.63.0의 01은 [전용 Blender 원본과 내보내기](../../../assets-pipeline/characters/01-rebuild/README.md#게임용-01-내보내기), [게임 인수](../../../docs/review/S69.md)를 따른다. `assets-pipeline/characters/build.py`는 검수한 `01-rebuild/field.blend`를 내보낸다. 이전 `01/runner.blend`와 다른 선수들은 건드리지 않는다.
+
 ## Blender 제작 순서 (신규 01은 S58–S67을 먼저 충족)
 
 1. [전달 계약](../../../docs/02-tech-architecture-domain.md#13-blender-제작과-게임-전달-계약)에 따라 원본과 게임 출력을 나눈다. Blender 실행 파일을 찾아 직접 제작한다. macOS에서 PATH에 없으면 `/Applications/Blender.app/Contents/MacOS/Blender`를 확인한다. 반복 추출과 회전 렌더에는 Blender 백그라운드 실행과 내장 bpy를 쓴다.

@@ -213,3 +213,23 @@
 - S68의 [anatomy.blend](anatomy.blend)는 S67을 옆에 둔 관절 배치 원본이다. 완성 동작은 [field.blend](field.blend)의 독립 데이터가 정본이다. 두 파일을 한꺼번에 붙이지 않는다. 추월할 때 옆 선수를 보는 방향도 L은 선수의 왼쪽, R은 오른쪽이다.
 - [motion.json](motion.json)은 원본 해시, 단위와 드라이버 명칭, 초 단위 구령·발 디딤·표정 순서 및 루프 길이를 담았다. `Iseol`을 선택하고 Action Editor에서 동작 한 개와 연결된 슬롯을 고른다. 60fps의 0프레임부터 `Duration × 60`까지가 한 구간이다. 프레임을 정수로 반올림한 포즈 표식보다 초 단위 시점이 우선이다. `base`가 있는 동작도 파일에서는 온전한 전신을 볼 수 있다. 엔진에서 같은 위상의 기본 동작과 비교해 차이를 적용한다.
 - `Source01`은 각 메시의 파츠 식별자다. 표정·시선, 소매, 골반, 머리 모양을 고칠 때는 해당 조형의 셰이프 키와 `Role=key` 본의 로컬 X 위치를 연결한 드라이버를 보존한다. 0.00216m가 1이다. 위치 이동과 코스 경사는 게임에서 더한다. [제작·검수 기록](../../../docs/review/S68.md)에 추월 자세와 정상 속도 재생 방법을 남겼다.
+
+## 게임용 01 내보내기
+
+[실제 경기와 검수 기록](../../../docs/review/S69.md) · [런타임 로더](../../../src/view/athlete.ts) · [슬롯 계약](../../../src/view/isol/slot.ts)
+
+v0.63.0의 01은 `field.blend`에서 읽은 374개 관절과 33개 제어 본에서 온 모프 채널을 쓴다. [동작표](motion.json)와 입력 해시를 확인하고 16개 Action의 초 단위 키를 보존한다. [신발 구성표](footwear.json)에 따른 추가 신발 부품도 이 디렉터리에 있어야 한다. 원화나 참조 시트는 내보내기에 필요하지 않다.
+
+1. 프로젝트 루트에서 `pnpm install --frozen-lockfile`로 인코더를 준비한다. Blender가 실행하는 하위 프로세스에서 `node`를 찾을 수 있어야 한다.
+2. [배포 명령](../README.md)은 [build.py](../build.py)에서 [export.py](export.py)의 `main`을 호출한다. 배포본을 덮어쓰지 않고 따로 확인하려면 아래처럼 기존 출력 디렉터리에 다른 파일명을 지정한다. macOS에서 `blender` 대신 `/Applications/Blender.app/Contents/MacOS/Blender`를 사용할 수 있다.
+3. S68 이후 작업으로 원본이 바뀌면 실제 변경 파츠 검수 후 `motion.json`의 해시와 [슬롯](../../../src/view/isol/slot.ts)의 `source`를 함께 갱신한다. 전달물이 바뀔 때마다 `export.py`의 `revision`과 로더의 `edition`을 맞춰 이전 캐시와 분리한다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 \
+  --python assets-pipeline/characters/01-rebuild/export.py -- preview-01.glb
+```
+
+- [takes.py](takes.py)가 각 본의 정지 축을 게임의 단위 회전으로 맞춘다. `Pelvis`가 `Iseol`의 자식이다. 주행 거리와 경사는 게임 좌표를 쓴다. 얼굴은 `Portrait`, 눈·눈썹과 시선은 `Gaze`, 입 안과 볼 표시는 `Expression`에서 움직인다. `Stride`와 `Shoulders`는 관절 보정, `Indigo`는 모발 변형을 포함한다.
+- [surfaces.py](surfaces.py)는 스플릿 노멀, 스킨과 모프를 같은 점 순서로 분리한다. `Brush`와 발광 강도는 선형 `COLOR_0`에 담는다. `uv.y`가 0이면 뒤집힌 윤곽, 0.5이면 표면이며 `uv.x`가 확산광의 비중이다. 고무의 태그는 (0.5, 1)이다.
+- [equipment.py](equipment.py)는 신발마다 좌우 `Foot`와 `Toe`의 굽힘축에 맞춰 한 쌍을 스키닝한다. `Ball`·`Tip`·`Heel` 각각의 안쪽·바깥쪽에 실제 고무 좌표를 둔다. [게임](../../../src/view/isol/runner.ts)에서는 선택한 신발만 보이고 기록용 복제는 본과 표정, 신발을 별도로 갖는다.
+- [packet.py](packet.py)와 [encode.mjs](encode.mjs)가 `EXT_meshopt_compression`을 사용하는 독립 GLB를 쓴다. 일반 뷰어에서 열 때는 디코더가 필요하다. 반전 윤곽과 얼굴의 빛은 [게임 셰이더](../../../src/view/isol/paint.ts)에서 최종 판정한다.
