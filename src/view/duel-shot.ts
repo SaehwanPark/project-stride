@@ -144,12 +144,15 @@ export const createDuelShot = () => {
         mode === 'side_track' && focus.isPlayer && focus.branchId === rival.branchId
           ? smoothstep(Math.abs(across), 0.38, 1.06) * (1 - smoothstep(gap, 2.77, 4.89))
           : 0;
+      // Look down the player's lane. From the opponent's shoulder the
+      // player's sideways glance lands on the lens, not the other runner.
+      const range = lerp(4.18 + 0.641 * gap, 4.37 + 0.29 * gap, level);
       return aim(
-        lerp(-0.347 * flank, 0.233 * Math.tanh(across) - 0.09 * flank, level),
+        lerp(-0.347 * flank, Math.atan2(-0.65 * across, range), level),
         0.49,
         0.106,
         lerp(1.04 + rise + 0.225 * gap, 0.69, level),
-        lerp(4.18 + 0.641 * gap, 4.37 + 0.29 * gap, level),
+        range,
         lerp(36.84, 26.86, level),
       );
     }
