@@ -33,3 +33,11 @@ blender -b --factory-startup --python-exit-code 1 \
 - `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/03-rebuild/build.py -- .stride-03.local/prints/body athlete fit parts`에서 S113–114를 검수할 때만 붙인다. `digits hand`로 왼손을 분리해 본다.
 - 03Z01 목, 02 파란 상의 재단면, 03–04 팔, 05–06 손바닥, 07–08 엄지, 09–10 네 손가락, 11 쇼츠, 12–13 다리다. 손가락의 `joints`에 손가락마다 굽히는 중심 세 곳과 끝점을 원화 좌표로 남겼다.
 - `body.knit`과 `shorts.panel`은 미나 전용 의상 원단의 좌표다. `legs.contour`는 양말을 신길 때 사용할 발목까지의 윤곽이다. 다리 메시는 흰 양말 안쪽에서 끝난다.
+
+## S116 · 비대칭 경기복
+
+[경기복](uniform.blend) · [개별 12개](uniform/) · [해시](s116.sha256) · [검수](../../../docs/review/S116.md)
+
+- `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/03-rebuild/kit.py -- .stride-03.local/prints/kit uniform head parts`. `watch wrist`는 시계를 찬 왼쪽 팔만 보여 준다.
+- 03W00이 S115의 03Z02 연습복 재단면을 대신한다. 함께 붙이지 않는다. 01–04는 테두리와 옆선, 사선과 03, 05–06은 오른팔 소매와 끝, 07–08은 왼손 시곗줄과 문자판이다. 09는 쇼츠 밑단과 솔기다.
+- 10과 11은 왼쪽과 오른쪽의 독립 옆자락이다. `ribs`는 위에서 아래로 다섯 점씩, 앞에서 뒤로 다섯 줄이다. 뒷면은 반대로 감긴 별도 원단이다. 불투명한 아래 테두리와 `opacity`가 있는 원단을 구분해 내보내야 한다.
