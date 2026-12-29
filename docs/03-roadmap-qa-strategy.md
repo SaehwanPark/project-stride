@@ -2,7 +2,7 @@
 
 **시연 가능한 main 우선** · 정상 실행되는 체크포인트는 부분 범위와 미달·미확인 사항을 기록하고 병합한다. 미학·사용자 인수 대기로 Draft를 장기 유지하지 않는다. 미완료 이슈는 열어 두고 후속 교정은 최신 main에서 새 브랜치와 PR로 시작한다. 2026-12-28 18:51 EST 사용자 지시로 01 품질 과제가 끝나면 02부터 08까지 한 명씩 진행한다. 01 미완료 중 동시 제작은 금지한다.
 
-**[2026-12-28 사용자 재검수](review/isol-motion-reassessment.md) 우선** · 01 한이솔의 조형·얼굴·의상은 채택하고 주행 모션 합격은 철회한다. 실제 사람 같은 자세와 동작, 역동적인 질주감, 지정 우마무스메 달리기 포즈 참조가 모두 필요하다. S76–82 (#193–199)는 보류다. 01 실제 경기의 자세·질주·외형 검수와 잔여 교정을 완료한 뒤 02–08을 순차 진행한다. 01의 인수를 다른 선수에게 자동 적용하지 않는다.
+**[한이솔 실거리 제작 판정](review/S102.md)** · 2026-12-28 18:51 EST 지시를 따른다. [주행 재감사](review/isol-motion-reassessment.md)에서 기각한 구판은 보존한다. 01.100.1의 실제 지지와 전경·양팔, 가감속, 경합과 채택 외형을 검수했다. 02 아오이부터 한 명씩 [순서](03-roadmap-qa-strategy.md)를 지킨다. #209·#212의 사용자 확인은 별도다.
 
 **01 직접 선행** · [재감사와 단계별 인수](review/isol-motion-reassessment.md) → S83 전신 동작 원본 → S84 실주 보폭과 위상 → S85 전신 전환과 관성 → S86 경합 → [실주 감사](review/isol-s86-play-audit.md) → [S87 고정 노면과 주행 개정](review/S87.md). S76–82 번호는 보류 설계에 남긴다.
 
@@ -12,7 +12,7 @@
 
 한이솔의 채택 외형과 원래 사선의 연속 표정(#209), 실제 경기에서의 질주·발 지지·가감속·소재 지연과 상대 경합(#201–204, #216)을 같은 판본에서 확인한다. 미달과 미확인을 남긴 시연 체크포인트만으로 선수 확대를 시작하지 않는다. 제작 중 검수와 비동기 사용자 평가는 구분한다.
 
-조건을 충족하면 [02 아오이](https://github.com/SaehwanPark/project-stride/issues/193) → [03 미나](https://github.com/SaehwanPark/project-stride/issues/194) → [04 렌](https://github.com/SaehwanPark/project-stride/issues/195) → [05 카이](https://github.com/SaehwanPark/project-stride/issues/196) → [06 소라](https://github.com/SaehwanPark/project-stride/issues/197) → [07 유즈](https://github.com/SaehwanPark/project-stride/issues/198) → [08 아키](https://github.com/SaehwanPark/project-stride/issues/199) 순이다. 기존 이슈는 보류 이력과 개별 과제의 색인으로 남긴다. 착수할 선수의 원본 콘셉트와 피드백을 다시 확인하고 해당 이슈의 인수 기준을 갱신한다. 기각된 시안·제작 브랜치는 이어받지 않는다.
+[S102](review/S102.md)에서 01 제작 검수를 마쳤다. 다음은 [02 아오이](https://github.com/SaehwanPark/project-stride/issues/193) → [03 미나](https://github.com/SaehwanPark/project-stride/issues/194) → [04 렌](https://github.com/SaehwanPark/project-stride/issues/195) → [05 카이](https://github.com/SaehwanPark/project-stride/issues/196) → [06 소라](https://github.com/SaehwanPark/project-stride/issues/197) → [07 유즈](https://github.com/SaehwanPark/project-stride/issues/198) → [08 아키](https://github.com/SaehwanPark/project-stride/issues/199) 순이다. 기존 이슈는 보류 이력을 유지하고 착수 시 그 선수 한 건만 다시 연다. 착수할 선수의 원본 콘셉트와 피드백을 다시 확인하고 해당 이슈의 인수 기준을 갱신한다. 기각된 시안·제작 브랜치는 이어받지 않는다.
 
 각 선수의 고유한 얼굴·체형·머리·의상과 뒤 실루엣을 개별 시트에서 먼저 검수한다. 파츠별 원본 → 전신 조립 → 리깅 → 고유 주법과 표정 → 실제 대열에서 가림·접지·가감속 검수까지 한 명을 마치고 다음 번호로 간다. 공통 물리를 쓰더라도 01의 메시·키·통과 판정을 복사하지 않는다.
 
@@ -22,7 +22,7 @@
 
 [독립 비교 감사](review/isol-066-audit.md) 후속은 #179 → [S73 #184 기본 추격에서 힘의 변화](review/S73.md) → [S74 #185 재역전 중계](review/S74.md) 순이다. 두 건 모두 01 한정이며 최종 채택은 별도 판정한다.
 
-**정적 제작 기준** · [S58–S69 원화 기반 전면 리빌드](review/isol-from-scratch.md) — 이전 01 모델은 기각됐다. 02–08 동결. [마스터 및 파츠 시트](review/isol-reference-sheets.md) → 각 파츠별 제작/검수 → S67 정적 전신 → S68 리깅/동작 → S69 실제 게임 인수. 하나라도 미달/미확인되면 원인 단계부터 재작업한다. 기존 PR 병합 및 수치만으로 미감 합격 판단 금지.
+**01 당시 정적 제작 기준** · [S58–S69 원화 기반 전면 리빌드](review/isol-from-scratch.md) — 이전 01 모델은 기각됐다. 02–08 동결. [마스터 및 파츠 시트](review/isol-reference-sheets.md) → 각 파츠별 제작/검수 → S67 정적 전신 → S68 리깅/동작 → S69 실제 게임 인수. 하나라도 미달/미확인되면 원인 단계부터 재작업한다. 기존 PR 병합 및 수치만으로 미감 합격 판단 금지.
 
 **기존 제작 순서** · #149 → #150–151 (S58–59 시트) → #152–158 (S60–66 개별 신규 파츠) → #159 (S67 정적 전신) → #160 (S68 신규 리깅·동작) → #161 (S69 게임 통합). [정본 DAG](review/isol-from-scratch.md#순차-이슈-dag)와 [원화·전문가 의견](review/expert-feedback-2.md)을 따른다. 기존 #138–143은 대체됐으며 새 작업으로 재개하지 않는다.
 
