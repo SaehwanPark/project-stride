@@ -28,3 +28,7 @@ blender -b -noaudio --factory-startup --python-exit-code 1 -P stare.py -- <출�
 ## S162 템포화
 
 `tempo08.py`의 `shoe parts`가 신발을 따로 저장한 뒤 S161의 양말을 끼운다. `opening`은 왼발 당김끈 아래, `underside`는 밑면과 양쪽 옆면이다. `seat08.fit()`으로 신발에 들어간 양말 아랫부분을 맞춘다. [SHA-256](s162.sha256) · [판정](../../../docs/review/S162.md)
+
+## S163 정적 전신
+
+`cast08.py`의 `stance parts`가 `stance.blend`를 보존한다. `face`는 양 사선의 얼굴과 목, `back`은 머리를 숨긴 등과 다리다. `finish08.py`에서 조합에만 적용한 어깨와 옷깃, 허리 안쪽의 색을 추적할 수 있다. [SHA-256](s163.sha256) · [판정](../../../docs/review/S163.md)
