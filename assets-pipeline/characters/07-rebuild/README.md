@@ -13,3 +13,7 @@ Blender 5.3.1에서 `blender -b -noaudio --factory-startup --python-exit-code 1 
 ## S150 양갈래
 
 `pine.py`에 `hair parts`를 넘긴다. K 바탕, L 앞머리, M 정수리, N 목덜미, O 관자, P 잔가닥, QL·QR 땋은 머리, R 끈, SL·SR 짧은 다발이 `hair/`에 저장된다. `hair.blend`를 저장한 뒤 S149 얼굴을 불러와 여섯 방향의 조합을 검수한다. [SHA-256](s150.sha256) · [판정](../../../docs/review/S150.md)
+
+## S151 체형
+
+`hill.py`에 `body parts`를 넘기면 T 목과 쇄골, U·V 비례 확인용 상하의, W 허벅지와 무릎, X 종아리 훈련용 양말, Y 팔, Z 손바닥, ZA 열 손가락, ZB 손톱과 마디가 `body/`에 저장된다. 경기복 조합에서 U·V·X를 뺀다. [SHA-256](s151.sha256) · [판정](../../../docs/review/S151.md)
