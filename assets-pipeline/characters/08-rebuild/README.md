@@ -1,0 +1,14 @@
+# 08 히노모토 아키 · 전달 원본
+
+[S34 X 정본](../08/turnaround.png)과 [S157의 개인별 도면](../../../docs/review/S157.md)에서 시작했다. 제작은 Project STRIDE의 Codex, Apple M1 Max 로컬 Blender 5.3.1이다. 이 프로젝트의 08을 제작·검수할 때 쓴다. 시트는 비공개로 둔다. 기존 선수의 조형과 생성 함수, 리그와 키는 가져오지 않는다. 저장본마다 입력과 출력을 해시로 구분한다.
+
+- `grid08.py`의 좌표는 정면 237열에서 본인 왼쪽 거리, 위에서 읽은 행, 측면 587열에서 앞쪽 거리 순이다. 바닥은 985행이며 Blender에서 1단위는 1 m, 위쪽은 +Z, 전방은 -Y다. 화면에서 읽은 픽셀당 0.00170 m는 경기 배치를 위한 제작 값이다.
+- `tint08.py`의 색은 sRGB 두 단계 또는 정점별 선형 RGB 쌍이다. 얼굴은 별도 밝기 마스크를 쓴다. `rack08.py`가 조립 전 원본을 보존하고 사본만 나열한다. 각 명령은 새 출력 폴더에서 실행한다.
+
+```sh
+blender -b -noaudio --factory-startup --python-exit-code 1 -P stare.py -- <출력 폴더> jaw
+```
+
+## S158 얼굴
+
+`stare.py`의 `face plain parts`로 A–J와 조합 `face.blend`를 만든다. `sheet`는 표정 12개와 입 주변 교차를 읽고 `profile`은 측면의 입선을 펼친다. 눈의 위아래 경계와 홍채는 같은 곡면에 맞춘다. [SHA-256](s158.sha256) · [판정](../../../docs/review/S158.md)
