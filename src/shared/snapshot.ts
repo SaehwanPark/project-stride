@@ -48,6 +48,10 @@ export interface StrideLoad {
   readonly fatigue: Ratio01;
   /** Signed carry of a nearby shoulder through the next support. */
   readonly contest?: number;
+  /** Signed, fixed-clock gaze and response to a rival regaining ground. */
+  readonly look?: number;
+  readonly chin?: number;
+  readonly chase?: number;
 }
 
 export interface RunnerSnapshot {

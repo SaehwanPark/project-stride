@@ -10,7 +10,15 @@ function beat(t: number, start: number, crest: number, hold: number, end: number
 // Read the same approach on a seek as in a continuous shot. Signed time to
 // level shoulders makes the eyes lead even when two runners close slowly.
 export function attention({ runner, field, track, showcase, cue, reduced }: AthleteFrame) {
-  const still = { eyes: 0, chin: 0, reply: 0, relief: 0, stand: 0, contest: 0 };
+  const still = {
+    eyes: 0,
+    chin: 0,
+    reply: 0,
+    relief: 0,
+    stand: 0,
+    contest: 0,
+    ...(track.metric.kind === 'metre' ? { chase: 0 } : {}),
+  };
   if (
     showcase ||
     reduced ||
@@ -69,6 +77,17 @@ export function attention({ runner, field, track, showcase, cue, reduced }: Athl
     // familiar half-smile return only as she actually pulls clear.
     relief = Math.max(relief, Math.abs(effort) * smoothstep(-gap, 0.07, 0.24) * (1 - parting));
   }
+  const history = runner.strideLoad;
+  const exchange = track.metric.kind === 'metre' && history?.look !== undefined;
+  const chase = exchange ? (history.chase ?? 0) : 0;
+  if (exchange) {
+    // On a counter-pass the eyes have already returned to the road.
+    // Keep the effort in the face, and let the next strike answer it.
+    eyes = history.look ?? 0;
+    chin = history.chin ?? 0;
+    reply = lerp(reply, 0.72 * chase, Math.abs(chase));
+    relief *= 1 - Math.abs(chase);
+  }
   const limit = (n: number) => clamp(n, -1, 1);
   // The crowd swells over the last 100 m. A glance at the first bank of
   // seats is secondary to racing the person beside her.
@@ -88,6 +107,7 @@ export function attention({ runner, field, track, showcase, cue, reduced }: Athl
     reply: limit(reply),
     relief,
     stand,
+    ...(exchange ? { chase } : {}),
     contest: lerp(limit(contest), runner.strideLoad?.contest ?? limit(contest), 0.66),
   };
 }
