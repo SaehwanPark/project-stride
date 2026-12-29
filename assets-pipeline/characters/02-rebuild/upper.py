@@ -89,7 +89,6 @@ def polish(obj,steps=1):
 
 def torso(sleeve=None):
   verts,tiles = base()
-  panel = len(tiles)
   if sleeve:
     for side in (-1,1):
       prev = [r*64+(side*i)%64 for r,i in map(window,range(48))]
@@ -102,9 +101,5 @@ def torso(sleeve=None):
         prev = seq
       tiles.append(tuple(prev))
   ob = geometry('02A1 Shoulders','Aoi.upper',verts,tiles,dermis())
-  ob.data.materials.append(fabric())
-  for p in ob.data.polygons[:panel]:
-    if 980-p.center.z/UNIT > 191:
-      p.material_index = 1
   polish(ob)
   shell(ob, UNIT*.87, '#6c2320')
