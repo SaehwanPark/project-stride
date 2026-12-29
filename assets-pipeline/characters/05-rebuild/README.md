@@ -23,3 +23,7 @@
 ## S135 트레일화
 
 `shoe.py -- EMPTY_FOLDER trail pair parts`로 [trail.blend](trail.blend)와 [낱개 파일](trail)을 만든다. base / split / claws / siping / mesh / lip / heel / cap / quarter / tongue / lace / bow 순서로 오른발을 본 뒤 왼발을 조립한다. 바닥을 보려면 `siping under`를 쓴다. `rubber` 표시가 있는 돌기의 `soleIndex`가 각 `contact`의 실제 정점이다. [SHA-256](s135.sha256) · [판정](../../../docs/review/S135.md)
+
+## S136 전신
+
+`assemble.py -- EMPTY_FOLDER kai`로 [kai.blend](kai.blend)를 만든다. 어깨와 손의 회색 가봉용 의상 AM·AN은 제외한다. grin / drive는 상의 목선과 얼굴 도판이고 back은 머리카락을 숨긴 진단용이다. 조립본의 기준 표정은 calm이다. [SHA-256](s136.sha256) · [판정](../../../docs/review/S136.md)
