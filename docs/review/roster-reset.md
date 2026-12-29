@@ -1,6 +1,6 @@
 # 02–08 전면 기각 반성회와 Dot 승인 장부
 
-**G0·G1 승인. 02 아오이 G2 시트만 개시, 미승인. 02 G3–6과 03–08 G2–6은 잠금.** 감사 기준은 v0.79.2 `2481d340b529ef6328453f461940dd6ef1d12829`다. 사용자가 02–08의 외형을 전원 기각하고 01과 기본 몸 쓰는 방식이 다르다고 지적했다. #193–199의 종결과 S103–167의 채택은 당시 제작 이력이다. #294·#295는 전면 기각으로 폐기하고 #296·#297과 시연본을 보존한다. #209·#212는 별도 사용자 확인 대기다. [01.100.1](S102.md)의 원화·모델·모션은 고정한다.
+**G0·G1 및 02 아오이 G2 승인. 02 G3 얼굴 후보는 미승인으로 Dot 독립 심사 대기. 02의 나머지 파츠와 G4–6, 03–08 G2–6은 잠금.** 감사 기준은 v0.79.2 `2481d340b529ef6328453f461940dd6ef1d12829`다. 사용자가 02–08의 외형을 전원 기각하고 01과 기본 몸 쓰는 방식이 다르다고 지적했다. #193–199의 종결과 S103–167의 채택은 당시 제작 이력이다. #294·#295는 전면 기각으로 폐기하고 #296·#297과 시연본을 보존한다. #209·#212는 별도 사용자 확인 대기다. [01.100.1](S102.md)의 원화·모델·모션은 고정한다.
 
 ## 우리가 놓친 판단
 
@@ -47,6 +47,8 @@ G5 검수 메모 · 해당 선수 G4 승인 후에만 적용한다. 정적 시�
 
 G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이다. G1 승인 B와 02 G2 후보의 기반은 `b51939c8f43d55d3ad85ded14633f47ce6f5e47f`다. 비공개 파일은 식별자와 SHA-256으로 표시한다.
 
+02 G2 승인 C와 G3 얼굴 후보의 기준은 main `79e4afcc3951f5152b643f63eb3a8ca3659697de`다. 후속 문서 병합 [#306](https://github.com/SaehwanPark/project-stride/pull/306)은 G5 계획만 추가했다. G3 얼굴의 비공개 식별자는 `g3/02/face`이며 Blender 원본, 소스, 내장 텍스처 두 장, 실제 렌더 51장과 조형·와이어 10장의 파일별 SHA-256은 아래 목록에 고정한 `manifest.json`에 있다.
+
 | 대상 | 단계 | 증거 | Dot 원문 | 상태 |
 | --- | --- | --- | --- | --- |
 | 02–08 전체 | G0 | 이 문서의 최초 병합본과 #298 | 없음 | 최초 기록 · 당시 승인 대기 |
@@ -60,13 +62,24 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 08 히노모토 아키 | G1 | 비공개 `aki-01.png` · `77cd2d45ea4ce2d5b780c9c289d3dec700c96a69067acb4230bbcc4590d8158a` | [Dot G1 승인 원문 B](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8189019736) | 개별 원화 승인 |
 | 8인 로스터 · 전신 | G1 | 비공개 `roster-01/full-01.png` · `a511bf8409b38ebb416bee43cf510af2c56b6566715de697bdf70e73d51669da` | [Dot G1 승인 원문 B](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8189019736) | 로스터 승인 |
 | 8인 로스터 · 얼굴 | G1 | 비공개 `roster-01/face-01.png` · `5ed1a86ed63299203ea8a2209692ed27a44c760da9245d336e42ced9c1efd80a` | [Dot G1 승인 원문 B](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8189019736) | 로스터 승인 |
-| 02 아오이 스칼렛 | G2 | 비공개 `master-02.png` · `16732517a112593df76d9b6357b1c4d38c3f135f4563bd196401d4a064e0ee19` | 없음 | Dot 독립 심사 대기 |
-| 02 아오이 스칼렛 | G2 | 비공개 `face-03.png` · `7bdcaafc3ed0f7d7d0be21f0d735e6595a52ac96a8d1b16534c32b3ff872a3b5` | 없음 | Dot 독립 심사 대기 |
-| 02 아오이 스칼렛 | G2 | 비공개 `hair-01.png` · `44b09781e4ea834dbf20716a371a65c0cf96cc8eba7dbb01be7a7c3f2044c6c5` | 없음 | Dot 독립 심사 대기 |
-| 02 아오이 스칼렛 | G2 | 비공개 `costume-03.png` · `fec0019bf130059585fd5240eabd24e92f2a31a08f5350e265373cdd34211dc9` | 없음 | Dot 독립 심사 대기 |
-| 02 아오이 스칼렛 | G2 | 비공개 `gear-03.png` · `9c893feef89cf2a26fcf4e68ac8a5cf78ce7511349563a86824e6849a3838959` | 없음 | Dot 독립 심사 대기 |
-| 02 | G3–6 | 없음 | 없음 | 잠금 |
+| 02 아오이 스칼렛 | G2 | 비공개 `master-02.png` · `16732517a112593df76d9b6357b1c4d38c3f135f4563bd196401d4a064e0ee19` | [Dot G2 승인 원문 C](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8189652142) | 02 상세 시트 승인 |
+| 02 아오이 스칼렛 | G2 | 비공개 `face-03.png` · `7bdcaafc3ed0f7d7d0be21f0d735e6595a52ac96a8d1b16534c32b3ff872a3b5` | [Dot G2 승인 원문 C](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8189652142) | 02 상세 시트 승인 |
+| 02 아오이 스칼렛 | G2 | 비공개 `hair-01.png` · `44b09781e4ea834dbf20716a371a65c0cf96cc8eba7dbb01be7a7c3f2044c6c5` | [Dot G2 승인 원문 C](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8189652142) | 02 상세 시트 승인 |
+| 02 아오이 스칼렛 | G2 | 비공개 `costume-03.png` · `fec0019bf130059585fd5240eabd24e92f2a31a08f5350e265373cdd34211dc9` | [Dot G2 승인 원문 C](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8189652142) | 02 상세 시트 승인 |
+| 02 아오이 스칼렛 | G2 | 비공개 `gear-03.png` · `9c893feef89cf2a26fcf4e68ac8a5cf78ce7511349563a86824e6849a3838959` | [Dot G2 승인 원문 C](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8189652142) | 02 상세 시트 승인 |
+| 02 아오이 스칼렛 | G3 얼굴 | 얼굴 후보 R18 `aoi-face.blend` · `eefbb1de6e39b824f6a72fe43fa39459a426b6fb28d31e54df75bc3b03e010fd` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 02 아오이 스칼렛 | G3 얼굴 | 파일별 해시·참조·시점 `manifest.json` · `54d072e92a2e34f14aa5ec38df84f71b0ca9799267bb1addf415ba644808c8f2` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 얼굴 | 전달 파일 검증 `SHA256SUMS` · `f192427cb3c29b8dbab3a4baeeda0cf237d7dcac8af1fd241fe6a9fa753cbd62` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 얼굴 | 원화 대조 `review/01-reference.png` · `5122c32c8f1ee9648f674de2f2d2c3d72f228ce1b2ed1f6ce4987a6fc67f7af3` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 얼굴 | 좌우·상하 각도 `review/02-angles.png` · `b15182f42de6cc0a6e17c3d27420d6094a38ef53c073b02467f9d52d973f0a2d` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 얼굴 | 여섯 표정 `review/03-expressions.png` · `06768404c2fbb7bd9e95e7e0a94961000302e7965db2393a50772f159a27d47a` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 얼굴 | 벌린 입과 중간 표정 `review/04-open-and-mixed.png` · `610d4d0ccf80aeca0e7f537d5525ab4171bb1b0b964002bcdb95f9ae84ce7d17` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 얼굴 | 조형·와이어 `review/05-surface.png` · `c4341589c2f772719da51303b153d04d825a833960319fb83c332c09d5d0685c` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 얼굴 | 세부 확대 `review/06-details.png` · `e52c85485e8377c6a9f736c6d5fc300ac857e81c4922d46d5e7bc2d729f15425` | 없음 | 미승인 |
+| 02 | G3 머리카락·체형·의상·신발 및 G4–6 | 없음 | 없음 | 잠금 |
 | 03–08 | G2–6 | 없음 | 없음 | 잠금 |
+
+02 G3 얼굴 후보에는 머리카락이 없다. 두피 형태와 귀가 붙는 위치는 추정했다. 정확한 측면의 미소는 기울어진 그림보다 좁고 사선의 먼 눈은 일부 가려진다. 원화 대조용 근사 시점과 정확한 45°·90° 렌더를 분리했다. 정지상과 메시 확인만으로 미감을 승인하지 않는다. Dot의 얼굴 독립 승인과 별도 재개 지시 전까지 다음 파츠는 잠금이다.
 
 대기하면 산출물 위치와 SHA-256, 한계, 다음 잠금 범위를 보고하고 세션을 끝낸다. G0는 최초 병합 커밋에서 이 파일의 바이트를 해시해 #298에 남긴다. 이후에는 대상 번호·단계·파츠·파일별 SHA-256과 기반 커밋, Dot의 승인 또는 기각 원문 위치·시각·허용 범위를 판정마다 행으로 추가한다. 비공개 자료는 로컬 식별자와 해시만 기록한다.
 
@@ -89,4 +102,10 @@ Dot 독립 G1 03–08 개별 원화 및 01–08 전체 로스터 APPROVED (원�
 07 yuzu-01.png SHA-256 ac346fc6fa5a811813fe35342371246fb21ff2947b637b3911ae8cbb555f2d51: 윙크와 친근함, 산 문양 케이프·감귤 파우치 및 풍성한 양갈래. G2에서 번호를 가리지 않는 케이프 구조 확정.
 08 aki-01.png SHA-256 77cd2d45ea4ce2d5b780c9c289d3dec700c96a69067acb4230bbcc4590d8158a: 무표정에 가까운 잔잔한 미소, 분홍 단발과 사선 겹단·뒤 매듭. G2에서 양말 좌우·매듭과 겹단 확정.
 01–08 로스터 비교판 full-01.png SHA-256 a511bf8409b38ebb416bee43cf510af2c56b6566715de697bdf70e73d51669da, face-01.png SHA-256 5ed1a86ed63299203ea8a2209692ed27a44c760da9245d336e42ced9c1efd80a. 01 원화 297d6e378dededf842efc4bbb08054a0138b89eda8ef4d75ff7eb4f322a33431 및 이전 02 승인 e3d45d12eb1cf6f1e5bd27f4ed9a2495afae7114db6ca185c8d58b4b2576340e 그대로. 유사 질주 구도는 작화 비교를 위한 것이며 보행 또는 3D 성능, 인체 협응, 인간 소비자 선호 판정 아님. 코·입의 평면화/실루엣을 3D 단계에서 놓치지 않도록 각 파츠 독립 심사. 이제 02 G2 상세 시트만 개방하며, 02 G3 및 이후 단계와 03–08 모델 작업은 Dot 별도 승인까지 잠금.
+```
+
+### [승인 원문 C · 2026-12-29T14:59:45Z](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8189652142)
+
+```text
+Dot 독립 G2 02 APPROVED (상세 참조 시트에 한함). 기준 main 79e4afcc3951f5152b643f63eb3a8ca3659697de, G1 승인 원화 e3d45d12eb1cf6f1e5bd27f4ed9a2495afae7114db6ca185c8d58b4b2576340e. 실제 다섯 시트를 원화와 직접 비교. master-02.png 16732517a112593df76d9b6357b1c4d38c3f135f4563bd196401d4a064e0ee19; face-03.png 7bdcaafc3ed0f7d7d0be21f0d735e6595a52ac96a8d1b16534c32b3ff872a3b5; hair-01.png 44b09781e4ea834dbf20716a371a65c0cf96cc8eba7dbb01be7a7c3f2044c6c5; costume-03.png fec0019bf130059585fd5240eabd24e92f2a31a08f5350e265373cdd34211dc9; gear-03.png 9c893feef89cf2a26fcf4e68ac8a5cf78ce7511349563a86824e6849a3838959. 얼굴의 금빛 홍채·작은 코와 입·경쟁심 있는 표정, 단발의 앞/뒤 겹·본인 좌측 핀, 5방향과 등번호, 독립된 날개형 겉자락과 합리적 보완 디자인, 양말·신발을 확인. 원화보다 규칙적인 자락·대칭 턱은 허용하되 원화의 부드러운 볼과 미감 우선. 시트의 정확한 3D 공간 치수나 천 동역학은 승인 아님. 이제 G3 02 얼굴 한 파츠만 개방. 머리카락·체형·의상·신발·리깅/게임·다른 인물 등은 별도 Dot 승인 전 제작 금지.
 ```
