@@ -31,3 +31,16 @@
 ## S137 추입
 
 Blender 5.3.1에서 `practice.py -- ROOT/02 skin` → `ROOT/03 express 02` → `ROOT/12 take 03`을 각각 빈 하위 폴더에서 실행한다. [runner.blend](runner.blend)의 Action Editor에서 0–100을 쓰고, 각 길이는 Action의 `seconds`에 있다. `ROOT/13 draw 12`와 `ROOT/14 attack 12`, `ROOT/15 line 12`는 저장본 렌더다. `ROOT/16 cross 12`는 세 자세의 겹침을 조사한다. [SHA-256](s137.sha256) · [판정](../../../docs/review/S137.md)
+
+## S138 · 05 경기 전달
+
+[전달 목록](s138.sha256) · [경기 판정](../../../docs/review/S138.md) · [표현과 판본](../../../src/view/kai)
+
+빈 경로에서 S137의 해시, 안면 마스크, 컬과 주름의 명암층, 800개 메시와 110개 관절, 양쪽 신발의 접지점 12개를 확인한다. 익스포터는 17개 표면, 표정 16종, 골격 동작 12개와 Acting을 기록한다.
+
+```sh
+mkdir -p .stride-05.local/delivery
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/05-rebuild/delivery.py -- .stride-05.local/delivery/05.glb
+```
+
+`05.glb?kai=05.138.1`의 내부 태그와 신발, 표면, 관절과 동작을 대조한다. 주행 중에는 같은 경로에서 앞 주자와의 거리가 줄어들거나 후반으로 진입하면 뒤로 뻗는 팔이 커진다. 나란히 있을 때는 상대 쪽 팔을 접는다. 감속은 통과 이후의 시간과 실제 속도, 머리카락 끝은 노출된 바람과 몸의 위상을 따른다.
