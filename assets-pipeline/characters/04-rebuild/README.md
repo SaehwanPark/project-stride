@@ -50,3 +50,13 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/carbon.py -- .stride-04.local/prints/pair aero pair parts
 blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/carbon.py -- .stride-04.local/prints/underside aero tread
 ```
+
+## S127 · 조립 원본
+
+[`ren.blend`](ren.blend) · [다섯 방향의 판정](../../../docs/review/S127.md) · [해시](s127.sha256). `meet.make`가 72개 파츠를 불러오고 `neckline`이 T01에서 칼라 안쪽을 부분 보정한다. 원본과 이 조합의 차이를 유지한다. 제작 조명은 S122부터 동일하다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/meet.py -- .stride-04.local/prints/assembly ren
+```
+
+마지막 인수를 `shape`, `effort`, `joy`, `seam`으로 바꾸면 실루엣, 표정, 칼라 가림을 볼 수 있다. 중립 파일의 파츠 이름과 `Satin`, `SatinDark`, `FaceLight`, `contact`, `flow`를 리그와 GLB 전달 때 유지한다.
