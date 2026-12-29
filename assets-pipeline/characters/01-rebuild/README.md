@@ -306,3 +306,7 @@ done
 ## S90 · 01.90.1 실거리 8인전
 
 [S90 검수 기록](../../../docs/review/S90.md). [바인드 원본](https://github.com/SaehwanPark/project-stride/commit/835133cd0eef7df2ff5cc44a89112aaeea16bd48)에서 `performance/bake.py`를 실행해 `field.blend`와 `motion.json`을 만들고 `export.py`로 내보냈다. 새 `Race`는 기존 대회 `Sprint`와 직선 `Straight`를 유지한 채 실거리 경기의 최고속 쪽에만 혼합한다. 0.076주기 접근 키, 손목·앞팔 통로와 뒤꿈치 회수, 굽힘선에서 발끝으로 넘어가는 지지 오프셋은 함께 갱신한다. 해당 GLB의 기존 18개 클립과 스킨 메시를 디코딩해 비교했다. 채택된 신체·얼굴·의상과 표정은 변하지 않았다.
+
+## S100 · 01.100.1 실거리 전경과 뒤팔
+
+[S100 검수 기록](../../../docs/review/S100.md). S90의 바인드에서 같은 순서로 굽는다. `performance/chart.py`의 `RACE_CORE`와 `RACE_ARM`은 실거리 전용이다. 지지 이탈까지 흉곽의 기울기를 남기고 팔꿈치를 열어 손이 골반 뒤로 빠지게 한다. 앞손은 반대편 어깨가 돌아 나올 때 볼 바깥을 지나간다. 다음 재출력에서도 [동작표](motion.json)·블렌드 파일·[내보낸 파일](../../../public/assets/characters/01.glb)과 [검사 코드](../../../src/view/isol/slot.ts)를 함께 맞춘다.
