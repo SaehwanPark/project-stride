@@ -1,4 +1,3 @@
-import { COURSE_SCALE } from '@sim/course-scale';
 import { batchScenery, disposeScenery } from './static-scenery';
 import { includeInBay, SEA_LEVEL } from './bay-reflection';
 import { plantGardens } from './court-gardens';
@@ -120,8 +119,8 @@ export const buildTrackWorld = (
   // Distant scenery has absolute authoring coordinates. The bridge,
   // grandstand and other roadside props use the projected spline itself.
   const horizon = new THREE.Group();
-  horizon.scale.setScalar(COURSE_SCALE);
-  horizon.position.y = (1 - COURSE_SCALE) * SEA_LEVEL;
+  horizon.scale.setScalar(track.metric.scale);
+  horizon.position.y = (1 - track.metric.scale) * SEA_LEVEL;
   group.add(horizon);
   const wheel = harbor ? buildHarbor(group, track, horizon) : undefined;
   if (track.biome === 'coastal_shrine') {

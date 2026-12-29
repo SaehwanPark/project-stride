@@ -19,7 +19,10 @@ export const createFinishMotion =
     if (remaining > leadIn) {
       // Preserve actual spurt, fatigue and ZONE acting, even in a solo close-up.
       if (!finishDrive || mode !== 'cruising' || r.recovery > 0.68) return;
-      const drive = smoothstep(r.speed, 11, 20) * (1 - 0.58 * smoothstep(remaining, 21, 61));
+      const effort = track.metric.kind === 'metre'
+        ? smoothstep(r.speed, 5.4, 9.1)
+        : smoothstep(r.speed, 11, 20);
+      const drive = effort * (1 - 0.58 * smoothstep(remaining, 21, 61));
       return driveToLine(body, phase, r.breathCount, drive);
     }
     const winner = r.rank === 1;

@@ -4,9 +4,9 @@ import { straight } from '@sim/straight';
 import { DECK_LIFT } from '@sim/tread';
 
 // These fixed offsets come from the fitted, flexed pair in the same bake.
-export function straightTransfer(root: THREE.Group) {
+export function straightTransfer(root: THREE.Group, take: 'Straight' | 'Race' = 'Straight') {
   const read = (side: 'L' | 'R') => {
-    const v: unknown = root.userData.gait?.Straight?.transfer?.[side];
+    const v: unknown = root.userData.gait?.[take]?.transfer?.[side];
     if (!Array.isArray(v) || v.length !== 2 || !v.every(Number.isFinite)) {
       throw new Error('Missing straight tread transfer');
     }

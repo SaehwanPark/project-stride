@@ -7,6 +7,7 @@ import {
   type InputFrame,
   type Tick,
 } from '@shared/index';
+import { tour, type RaceMetric } from '../course-scale';
 import type { RunnerState } from '../state';
 
 const CHARGE_TICKS = 72;
@@ -29,6 +30,7 @@ export const stepDraft = (
   steering: number,
   width: number,
   tick: Tick,
+  metric: RaceMetric = tour,
 ): DraftStep => {
   const prev = runner.aero;
   const cooldown = Math.max(0, runner.draftCooldownTicks - 1);
@@ -49,7 +51,7 @@ export const stepDraft = (
     return free(cooldown);
 
   let target: RunnerState | undefined;
-  let nearest = 14;
+  let nearest: number = metric.draftReach;
   for (const other of others) {
     if (
       other.id === runner.id ||
@@ -60,7 +62,7 @@ export const stepDraft = (
       continue;
     const gap = other.s - runner.s;
     const locked = prev.tag === 'drafting' && prev.targetId === other.id;
-    if (gap <= 0.35 || gap > 14 || Math.abs(other.d - runner.d) > (locked ? 2.6 : 2.15)) continue;
+    if (gap <= 0.35 || gap > metric.draftReach || Math.abs(other.d - runner.d) > (locked ? 2.6 : 2.15)) continue;
     // A third runner cutting in cannot steal the accumulated charge.
     if (locked) {
       target = other;

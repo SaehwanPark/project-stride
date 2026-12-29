@@ -1,5 +1,5 @@
 """Original contact sheet. One cycle starts on the left metatarsals."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True)
@@ -90,6 +90,7 @@ ARM = [
 # Isolated flying straight. Its metres are world metres, never race stations.
 STRAIGHT = Gait('Straight', 10.5 / 2.28, 2.28, .085 * 2.28, .439, .062, 1., 22.)
 GROUPS['Straight'] = STRAIGHT
+GROUPS['Race'] = replace(STRAIGHT, name='Race', pitch=23.5)
 
 # Time here is measured from strike. The belt starts across the loaded
 # hip, then the trailing elbow draws the thorax past its turn in flight.
@@ -140,4 +141,21 @@ STRAIGHT_ARM = [
   (.770, -91, -29, 14,   6,   5,-11,  -4,  13, .38),
   (.835, -89, -35, 15,   7,   4, -8,  -7,  14, .37),
   (.921, -76, -24, 18,   8,   2, -5,  -4,  12, .40),
+]
+
+# Shoulder first, fist beside the lower cheek, then let the elbow open
+# before the cuff changes direction. The opposite forearm clears the pouch.
+RACE_ARM = [
+  *STRAIGHT_ARM[:3],
+  (.168,  27, 108, 16,  -3,   1, 10,   2,   2, .50),
+  (.232,  49, 137, 17,  -2,   4, 12,  -2,  -3, .58),
+  (.287,  60, 152, 20,   2,   5, 10,  -5,  -6, .66),
+  (.337,  58, 158, 20,   1,   4,  6,  -5,  -9, .72),
+  (.404,  44, 151, 18,  -2,   1,  3,   0,  -7, .73),
+  (.480,  11, 121, 21,  -2,  -2,  0,   5,  -4, .67),
+  *STRAIGHT_ARM[9:11],
+  (.687, -80,  -1, 14,   5,   4,-12,   2,  10, .41),
+  (.768, -92, -31, 15,   7,   5,-12,  -3,  13, .34),
+  (.830, -88, -39, 16,   8,   4, -9,  -6,  14, .32),
+  (.921, -75, -28, 18,   8,   2, -5,  -4,  12, .39),
 ]

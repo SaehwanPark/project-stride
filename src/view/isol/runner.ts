@@ -3,6 +3,7 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AthleteFrame } from '../athlete-cue';
 import { createProbe } from '../athlete-probe';
 import { FIGURE_LAYER, type FigureLight } from '../figure-light';
+import { straightTransfer } from '../straight';
 import { shoeModels } from '../shoes';
 import { WATER_LAYER } from '../water-reflection';
 import { contacts } from './contact';
@@ -34,6 +35,7 @@ export function dressIsol(
     previous.dispose();
   });
   for (const pair of shoes.values()) pair.visible = false;
+  const raceTransfer = straightTransfer(root, 'Race');
   const sample = performance(root, animations);
   const contact = contacts(root, shoes);
   const balance = transfer(root);
@@ -93,6 +95,8 @@ export function dressIsol(
         worn = pair;
         worn.visible = true;
       }
+      if (frame.track.metric.kind === 'metre' && pair.name === 'tempo_hybrid')
+        frame = { ...frame, treadTransfer: raceTransfer };
       const pose = sample(frame);
       const weight = balance(frame, pose);
       const step = frame.runner.lastContact;

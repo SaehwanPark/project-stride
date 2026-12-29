@@ -32,16 +32,17 @@ export function sameDraft(previous: DraftHint | null, next: DraftHint | null) {
 
 const actions = { ready: '100% · A / D', left: '← 돌파', right: '돌파 →' };
 
-export function draftLabel(player: Viewpoint, hint: DraftHint | null) {
+export function draftLabel(player: Viewpoint, hint: DraftHint | null, measured = false) {
   if (!hint) return null;
   const { target, action } = hint;
   const label = action === 'charging' ? `추종 ${Math.floor(100 * hint.charge)}%` : actions[action];
   const dx = target.worldPos.x - player.worldPos.x;
   const dz = target.worldPos.z - player.worldPos.z;
+  const dy = measured ? target.worldPos.y - player.worldPos.y : 0;
   const side = dx * player.right.x + dz * player.right.z;
   const ahead = dx * player.forward.x + dz * player.forward.z;
   const direction = Math.abs(side) < 0.45 ? '' : side > 0 ? '오른쪽' : '왼쪽';
   const depth = Math.abs(ahead) < 0.65 ? '' : ahead > 0 ? '앞' : '뒤';
   const bearing = [direction, depth].filter(Boolean).join(' ') || '옆';
-  return `${label} · ${bearing} ${Math.hypot(dx, dz).toFixed(1)}m`;
+  return `${label} · ${bearing} ${Math.hypot(dx, dz, dy).toFixed(1)}m`;
 }

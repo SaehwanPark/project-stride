@@ -253,8 +253,12 @@ export interface DebugVisualMetrics {
   readonly cameraSwingYawDeg: number;
 }
 
+export type RaceEntry = 1 | 2 | 'metre';
+
 export interface CampaignStatus {
-  readonly round: 1 | 2 | null;
+  readonly round: RaceEntry | null;
+  readonly metreAvailable: boolean;
+  readonly recordMismatch: boolean;
   readonly coastAvailable: boolean;
   readonly harborAvailable: boolean;
   readonly unlocked: boolean;

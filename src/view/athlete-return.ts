@@ -1,5 +1,5 @@
 import { MathUtils, Vector3, type Group } from 'three';
-import { computeBlendedStrideMeta } from '@sim/constants';
+import { fieldStride } from '@sim/isol-stride';
 import type { Body } from './athlete-body';
 import type { AthleteFrame, AthleteModel } from './athlete-cue';
 
@@ -88,10 +88,10 @@ export const createArmReturn = (root: Group, body: Body, model: AthleteModel) =>
   const left = bind(body.left, 'L', 1),
     right = bind(body.right, 'R', -1);
   const fingers = { left: left.fingers, right: right.fingers };
-  return ({ cue, speed, phase, runner, reduced }: AthleteFrame) => {
+  return ({ track, cue, speed, phase, runner, reduced }: AthleteFrame) => {
     if (cue !== 'run') return;
     const weight =
-      computeBlendedStrideMeta(speed, runner.style).fullSprint *
+      fieldStride(speed, runner.style, track.metric).fullSprint *
       (1 - smoothstep(runner.afterLineSec ?? 0, 0.06, 0.52)) *
       (reduced ? 0.4 : 1);
     if (!weight) return;

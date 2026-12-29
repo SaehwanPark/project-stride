@@ -28,6 +28,15 @@ const line = (samples: readonly SplineSample[]) =>
 // Recut fork noses at the actual new rim intersection, then index those
 // exact triangles for the shoes. Never change the physics track or race s.
 export function courseSpace(course: CompiledTrack) {
+  // The measured edition already uses the surveyed road, including
+  // junction triangles, recorded splits and contact points.
+  if (course.metric.kind === 'metre') {
+    return {
+      track: course,
+      race: (race: WorldSnapshot) => race,
+      record: (record: PersonalBest | undefined) => record,
+    };
+  }
   const samples = line(course.samples);
   const serviceRoad = line(course.serviceRoad);
   const branchList = course.branchList.map((b) => {

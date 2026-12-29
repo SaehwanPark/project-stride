@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { computeBlendedStrideMeta } from '@sim/constants';
-import { isolStride } from '@sim/isol-stride';
+import { fieldStride, isolStride } from '@sim/isol-stride';
 import { straightStride } from '@sim/straight';
 import { DECK_LIFT } from '@sim/tread';
 import { toeSupport } from './athlete-stairs';
@@ -156,7 +155,7 @@ export const createProbe = (
         pressure.copy(ball);
         if (roll) {
           pressure.lerp(sole.tip(tip), roll);
-          const span = current.flyingStraight?.[step.foot] ?? sole.span;
+          const span = (current.treadTransfer ?? current.flyingStraight)?.[step.foot] ?? sole.span;
           anchor.addScaledVector(temp.copy(step.forward), roll * span.z);
           anchor.addScaledVector(
             temp.crossVectors(normal, step.forward).normalize(),
@@ -170,9 +169,9 @@ export const createProbe = (
       const player = current.flyingStraight
         ? straightStride
         : runner.isPlayer
-          ? isolStride(speed, runner.style, runner.strideLoad)
+          ? isolStride(speed, runner.style, runner.strideLoad, current.track.metric)
           : undefined;
-      const gait = player ?? computeBlendedStrideMeta(speed, runner.style);
+      const gait = player ?? fieldStride(speed, runner.style, current.track.metric);
       const stance = step?.stance ?? player?.stance ?? Math.min(0.16, 0.84 / gait.strideLen);
       return {
         hipHeightM: root.worldToLocal(hip.getWorldPosition(temp)).y,

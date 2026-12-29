@@ -9,7 +9,7 @@ import { sampler, type Layer } from './sampler';
 import type { Take } from './slot';
 
 const { smoothstep, clamp } = THREE.MathUtils;
-type Gait = 'Piston' | 'Drive' | 'Sprint';
+type Gait = 'Piston' | 'Drive' | 'Sprint' | 'Race';
 
 // A glance is tied to the other runner's position. A distant release is
 // still a burst, but never an invitation to look into the camera.
@@ -57,7 +57,7 @@ function raceCues(frame: AthleteFrame) {
 // cycle at each impact used to reverse the speed of both hands and the
 // free knee at the other foot's release. Keep the arm stroke on the beat.
 function clock(phase: number, support: number, name: Gait, length: number) {
-  const span = steps[name].support;
+  const span = steps[name === 'Race' ? 'Straight' : name].support;
   const leg = (offset: number) => {
     const p = (phase + offset) % 1;
     // Settle back on the common clock by the opposite footfall.
@@ -97,7 +97,7 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
     const { cue, time, runner: r, phase } = frame;
     const gait = frame.flyingStraight
       ? straightStride
-      : isolStride(frame.speed, r.style, r.strideLoad);
+      : isolStride(frame.speed, r.style, r.strideLoad, frame.track.metric);
     const event = r.lastContact;
     const support =
       event && event.pushOff !== 'start' && event.foot === (phase < 0.5 ? 'left' : 'right')
@@ -127,8 +127,10 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
           ...timing('Drive'),
           weight: gait.runDrive / (gait.jog + gait.runDrive),
         });
-      if (gait.fullSprint > 0)
-        layers.push({ name: 'Sprint', ...timing('Sprint'), weight: gait.fullSprint });
+      if (gait.fullSprint > 0) {
+        const name = frame.track.metric.kind === 'metre' ? 'Race' : 'Sprint';
+        layers.push({ name, ...timing(name), weight: gait.fullSprint });
+      }
       if (fade < 1)
         layers.push({ name: 'Start', seconds: launchSeconds + launch, weight: 1 - fade });
 

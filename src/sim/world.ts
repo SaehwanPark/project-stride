@@ -196,8 +196,11 @@ export const createInitialSimState = (options: CreateWorldOptions): SimState => 
     const col = i % 4;
     const spread = Math.min(2.7, (startSample.width as number) / 4.8);
     const rowOffset = row % 2 === 1 ? spread * 0.52 : 0;
-    const d = isPlayer ? 0 : (col - 1.5) * spread + rowOffset + (Math.abs((col - 1.5) * spread + rowOffset) < 1.3 ? 1.85 : 0);
-    const startS = isPlayer ? 4.5 : Math.max(2, 9.2 - row * 2.8);
+    const line = [-0.85, -5.95, 2.55, -4.25, 0.85, 5.95, -2.55, 4.25];
+    const d = track.metric.kind === 'metre'
+      ? line[i] ?? 0
+      : isPlayer ? 0 : (col - 1.5) * spread + rowOffset + (Math.abs((col - 1.5) * spread + rowOffset) < 1.3 ? 1.85 : 0);
+    const startS = track.metric.kind === 'metre' ? 0 : isPlayer ? 4.5 : Math.max(2, 9.2 - row * 2.8);
     const sample = sampleTrackAt(track, MAIN_BRANCH_ID, startS);
 
     const biasStep = nextRange(prng, isPlayer ? 1.0 : 0.968, isPlayer ? 1.0 : 1.028);

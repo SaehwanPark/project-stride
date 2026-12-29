@@ -1,3 +1,4 @@
+import { METRE_RACE_ID } from '@sim/course-scale';
 import type {
   DomainEvent,
   RunnerSnapshot,
@@ -277,7 +278,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       if (!refresh && sameAction && sameDraft(lastDraft, draft)) return;
       lastPlayer = player;
       lastDraft = draft;
-      setDraft(draftLabel(player, draft));
+      setDraft(draftLabel(player, draft, snapshot.stageId === METRE_RACE_ID));
       lastRenderAt = now;
 
       const mins = Math.floor(snapshot.elapsedSec / 60);
@@ -288,7 +289,11 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       elTime.textContent = `${String(mins).padStart(2, '0')}:${secs}`;
       setLabel(elSurface, `${surf.icon} ${surf.label}`);
       setProgress(elProgress, Math.round((player.progress01 as number) * 100));
-      setLabel(elModeLabel, `진행률 ${Math.round((player.progress01 as number) * 100)}%`);
+      const progress = Math.round(player.progress01 * 100);
+      const left = Math.ceil((1 - player.progress01) * snapshot.totalLength);
+      setLabel(elModeLabel, snapshot.stageId === METRE_RACE_ID
+        ? `${progress}% · 본선 기준 ${left} m 남음`
+        : `진행률 ${progress}%`);
       elBranch.classList.toggle('hidden', player.branchId === 'main');
 
       positionDots(snapshot.runners);

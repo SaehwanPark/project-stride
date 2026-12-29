@@ -5,8 +5,8 @@ import type { PassingLine } from './passing-line';
 import { footPath } from './passing-path';
 import { placement, planTread } from './foot-placement';
 import { strideLoad } from './stride-load';
-import { COURSE_SCALE } from '../course-scale';
-import { footprint, isolStride, push, stepHeading, treadForward } from '../isol-stride';
+import { metreAdvance } from './metre-lane';
+import { fieldStride, footprint, isolStride, push, stepHeading, treadForward } from '../isol-stride';
 import { stepDraft } from './drafting';
 import { zoneStatus } from './zone';
 import {
@@ -27,7 +27,6 @@ import type {
   Tick,
 } from '@shared/index';
 import {
-  computeBlendedStrideMeta,
   SIM_DT,
   SURFACE_BASE_DRAG,
   SURFACE_STAMINA_MULT,
@@ -97,15 +96,17 @@ export const stepRunner = (
 ): StepRunnerOutcome => {
   const events: DomainEvent[] = [];
   const { track, tick } = ctx;
+  const { metric } = track;
+  const measured = metric.kind === 'metre';
   const totalCourseLen = (track.totalLength as number) * track.laps;
 
   if (runner.finishTick !== null) {
     // Cooldown into an easy victory jog (never freezes upright on the finish line)
-    const nextSpeed = Math.max(3.2, (runner.speed as number) - 7.5 * SIM_DT);
+    const nextSpeed = Math.max(3.2, (runner.speed as number) - metric.deceleration * SIM_DT);
     const sample = sampleTrackAt(track, runner.branchId, runner.s);
     const strideMeta = runner.isPlayer
-      ? isolStride(nextSpeed, runner.stats.style.tag, runner.strideLoad)
-      : computeBlendedStrideMeta(nextSpeed, runner.stats.style.tag);
+      ? isolStride(nextSpeed, runner.stats.style.tag, runner.strideLoad, metric)
+      : fieldStride(nextSpeed, runner.stats.style.tag, metric);
     return {
       runner: {
         ...runner,
@@ -147,7 +148,7 @@ export const stepRunner = (
     effectiveMainS(track, runner.branchId, runner.s);
   const progress01 = clamp(currMainS / Math.max(1, totalCourseLen), 0, 1);
 
-  const draft = stepDraft(runner, ctx.allRunners, rawInput, steerSmoothed, sample.width, tick);
+  const draft = stepDraft(runner, ctx.allRunners, rawInput, steerSmoothed, sample.width, tick, metric);
   const { aero, cooldown: draftCooldownTicks } = draft;
   if (draft.event) events.push(draft.event);
   const justTriggeredSlingshot = draft.event?.tag === 'slingshot_triggered';
@@ -161,7 +162,7 @@ export const stepRunner = (
   let cornerExitBoostTicks = Math.max(0, runner.cornerExitBoostTicks - 1);
   let justExitedCornerLean = false;
 
-  const isInCorner = Math.abs(sample.curvature) > 0.004 || Math.abs(steerSmoothed) > 0.25;
+  const isInCorner = Math.abs(sample.curvature) > (measured ? 0.009 : 0.004) || Math.abs(steerSmoothed) > 0.25;
   const wantsLean = rawInput.leanOrDraft && isInCorner && aero.tag === 'clean_air' && draft.event?.tag !== 'draft_lost';
 
   if (locomotion.tag === 'bonk') {
@@ -256,22 +257,26 @@ export const stepRunner = (
   }
 
   // Speed & Target Velocity
-  const baseTop = (runner.stats.baseTopSpeed as number) * runner.raceTimeBias;
+  // The original equipment table is a relative tuning index here. The
+  // balanced kit cruises near 9.1 m/s, leaving room for a finishing kick.
+  const baseTop = runner.stats.baseTopSpeed * runner.raceTimeBias * metric.equipmentSpeed;
   let targetSpeed = baseTop * (0.28 + 0.72 * throttle) * combinedGrip;
-  targetSpeed -= brake * 9.5;
+  targetSpeed -= brake * (measured ? 4.2 : 9.5);
 
   // Slope physics: uphill drains speed, downhill builds momentum & recovers stamina
   if (sample.slope > 0.01) {
-    targetSpeed -= sample.slope * 26.0 * (runner.stats.style.tag === 'pitch' ? 0.8 : 1.0);
+    targetSpeed -= sample.slope * (measured ? 10.4 : 26.0) * (runner.stats.style.tag === 'pitch' ? 0.8 : 1.0);
   } else if (sample.slope < -0.01) {
-    targetSpeed += Math.abs(sample.slope) * 24.0 * runner.stats.downhillBonus;
+    targetSpeed += Math.abs(sample.slope) * (measured ? 8.5 : 24.0) * runner.stats.downhillBonus;
   }
 
   // Cornering drag reduced significantly when leaning into the corner
   const cornerLoad = Math.abs(sample.curvature) * Math.max(0, (runner.speed as number) - 8);
   const effectiveGrip =
     runner.stats.cornerGrip * (locomotion.tag === 'corner_lean' ? 1.48 : 1.0);
-  const cornerPenalty = Math.max(0, cornerLoad * 2.15 - effectiveGrip * 0.55);
+  const cornerPenalty = measured
+    ? 0.34 * Math.max(0, Math.abs(sample.curvature) * runner.speed ** 2 - 1.45 * effectiveGrip)
+    : Math.max(0, cornerLoad * 2.15 - effectiveGrip * 0.55);
   targetSpeed -= Math.min(6.0, cornerPenalty);
 
   // Mode bonuses
@@ -279,47 +284,53 @@ export const stepRunner = (
     case 'cruising':
       break;
     case 'corner_lean':
-      targetSpeed += 0.9 + (locomotion.bankAssist as number) * 1.1;
+      targetSpeed += measured
+        ? 0.19 + locomotion.bankAssist * 0.35
+        : 0.9 + (locomotion.bankAssist as number) * 1.1;
       break;
     case 'last_spurt':
-      targetSpeed += 4.35;
+      targetSpeed += measured ? 1.65 : 4.35;
       break;
     case 'zone':
-      targetSpeed += 6.15;
+      targetSpeed += measured ? 2.35 : 6.15;
       break;
     case 'bonk':
-      targetSpeed = Math.min(targetSpeed, 10.6 * combinedGrip);
+      targetSpeed = Math.min(targetSpeed, (measured ? 4.4 : 10.6) * combinedGrip);
       break;
   }
 
   if (cornerExitBoostTicks > 0) {
-    targetSpeed += 1.95;
+    targetSpeed += measured ? 0.71 : 1.95;
   }
   if (aero.tag === 'slingshot_burst') {
-    targetSpeed += 3.6;
+    targetSpeed += measured ? 1.34 : 3.6;
   } else if (aero.tag === 'drafting') {
-    targetSpeed += 1.05;
+    targetSpeed += measured ? 0.34 : 1.05;
   }
   if (activeSkillTicks > 0) {
-    targetSpeed += activeSkillSpeedBonus;
+    targetSpeed += activeSkillSpeedBonus * (measured ? 0.4 : 1);
   }
 
   targetSpeed = Math.max(0, targetSpeed);
-  const accelRate =
+  const tourAccel =
     targetSpeed > (runner.speed as number)
       ? runner.stats.accel * (locomotion.tag === 'zone' ? 1.55 : locomotion.tag === 'last_spurt' ? 1.3 : 1.0)
       : 11.5;
+  // The first push uses the rig's launch acceleration. Successive steps
+  // add less speed as the runner becomes upright, even in a burst.
+  const drive = runner.stats.accel * 0.97 * clamp((11 - runner.speed) / 7, 0.16, 1);
+  const accelRate = measured ? (targetSpeed > runner.speed ? drive : 5.2) : tourAccel;
   const speed = clamp(
     (runner.speed as number) +
       clamp(targetSpeed - (runner.speed as number), -accelRate * SIM_DT, accelRate * SIM_DT),
     0,
-    33.0,
+    measured ? metric.effortSpeed : 33.0,
   );
 
   // Stamina economics ("actively earned & spent")
   let staminaDelta = 0;
   if (locomotion.tag !== 'bonk') {
-    const baseBurn = 1.95 * (speed / Math.max(10, baseTop)) * surfaceStaminaMult;
+    const baseBurn = (measured ? 1.87 : 1.95) * (speed / Math.max(measured ? 4 : 10, baseTop)) * surfaceStaminaMult;
     const uphillBurn = sample.slope > 0.01 ? sample.slope * 28.0 : 0;
     const spurtBurn =
       locomotion.tag === 'last_spurt'
@@ -355,7 +366,7 @@ export const stepRunner = (
 
   // Lateral physics & centrifugal drift
   const lateralControl = 14.5 * (0.85 + 0.2 * runner.stats.cornerGrip);
-  const targetLatVel = steerSmoothed * 7.8;
+  const targetLatVel = steerSmoothed * metric.turnSpeed;
   const centrifugal = -sample.curvature * speed * speed * 0.11;
   const bankAssistForce = Math.sin(sample.bank as number) * speed * 0.42;
   const netLateralForce =
@@ -388,7 +399,19 @@ export const stepRunner = (
   let finishTick: Tick | null = null;
 
   const activeBranch = track.branches.get(nextBranchId);
-  if (activeBranch) {
+  const movement = measured
+    ? metreAdvance(track, runner, speed, nextD + (ctx.lane?.tag === 'yield' ? ctx.lane.correction : 0))
+    : undefined;
+  if (movement) {
+    nextBranchId = movement.branch;
+    nextS = movement.s;
+    nextD = movement.d;
+    clampedLatVel = (nextD - runner.d) / SIM_DT;
+    if (runner.branchId !== nextBranchId && nextBranchId !== MAIN_BRANCH_ID) {
+      events.push({ tag: 'shortcut_entered', runnerId: runner.id, branchId: nextBranchId, tick });
+    }
+    if (nextBranchId === MAIN_BRANCH_ID && nextS >= track.totalLength) finishTick = tick;
+  } else if (activeBranch) {
     if (nextS >= (activeBranch.length as number)) {
       const overshoot = nextS - (activeBranch.length as number);
       const mergeEnd = sampleTrackAt(track, activeBranch.id, activeBranch.length);
@@ -446,7 +469,7 @@ export const stepRunner = (
     }
   }
 
-  const avoidance = ctx.lane?.tag === 'yield' ? ctx.lane.line : undefined;
+  const avoidance = !measured && ctx.lane?.tag === 'yield' ? ctx.lane.line : undefined;
   const placed = nextS + (avoidance?.offset ?? 0);
   const { lane: bodyLane, target: nextSample } = footPath(track, nextBranchId, placed);
   const occupied = avoidance?.d ?? nextD;
@@ -461,20 +484,23 @@ export const stepRunner = (
 
   // Derive footfalls from the completed physics tick. Never feed the
   // presentation distance back into race s, gap, steering or finish ticks.
-  const load = runner.isPlayer ? strideLoad(runner, speed, aero, locomotion, ctx.allRunners) : undefined;
-  const gait = load ? isolStride(speed, runner.stats.style.tag, load) : undefined;
-  const strideMeta = gait ?? computeBlendedStrideMeta(speed, runner.stats.style.tag);
+  const load = runner.isPlayer ? strideLoad(runner, speed, aero, locomotion, ctx.allRunners, metric) : undefined;
+  const gait = load ? isolStride(speed, runner.stats.style.tag, load, metric) : undefined;
+  const strideMeta = gait ?? fieldStride(speed, runner.stats.style.tag, metric);
   const launch = tick === 1 && speed > 0;
   const rising = gait && runner.stridePhase < Math.PI &&
     (launch ? runner.speed < 0.25 : runner.lastContact?.pushOff === 'start' &&
       runner.lastContact.stance === push.stance);
-  const cycles = rising ? (speed * COURSE_SCALE) / (2 * push.metres) : strideMeta.cyclesPerSec;
-  const stridePhase = runner.stridePhase + cycles * Math.PI * 2 * SIM_DT;
+  const cycles = rising ? (speed * metric.scale) / (2 * push.metres) : strideMeta.cyclesPerSec;
+  const phaseDelta = movement
+    ? movement.travelled / (rising ? 2 * push.metres : strideMeta.strideLen) * (2 * Math.PI)
+    : cycles * Math.PI * 2 * SIM_DT;
+  const stridePhase = runner.stridePhase + phaseDelta;
   const footstepHalfCycle = Math.floor(stridePhase / Math.PI);
-  const turn = gait ? stepHeading(speed, clampedLatVel, stridePhase) : undefined;
+  const turn = gait ? stepHeading(speed, clampedLatVel, stridePhase, metric) : undefined;
   const treadGoal = planTread(
     track, nextBranchId, placed, stridePhase, strideMeta.strideLen, runner.treadGoal,
-    gait && turn ? gait.lead * turn.cos / COURSE_SCALE : undefined,
+    gait && turn ? gait.lead * turn.cos / metric.scale : undefined,
   );
   let lastContact = runner.lastContact;
   // Phase zero is the leading foot pushing against the starting line.
@@ -484,7 +510,7 @@ export const stepRunner = (
     const phase = (stridePhase % Math.PI) / (2 * Math.PI);
     const braceStart = rising && launch;
     const stance = braceStart ? push.stance
-      : gait && turn ? gait.stance * turn.cos : Math.min(0.16, 0.84 / strideMeta.strideLen);
+      : gait && turn ? gait.stance * (measured ? 1 : turn.cos) : Math.min(0.16, 0.84 / strideMeta.strideLen);
     const reach = braceStart
       ? push.lead - phase * 2 * push.metres
       : gait ? gait.lead
@@ -530,7 +556,7 @@ export const stepRunner = (
       landing: { branch, s: landing.s, d: lateral },
       runnerId: runner.id,
       surface,
-      intensity: clampRatio01(speed / 24),
+      intensity: clampRatio01(speed / metric.effortSpeed),
       tick,
     };
     events.push(lastContact);

@@ -1,11 +1,10 @@
-import { COURSE_SCALE } from '@sim/course-scale';
-import { isolStride } from '@sim/isol-stride';
+import { raceMetric, type RaceMetric } from '@sim/course-scale';
+import { fieldStride, isolStride } from '@sim/isol-stride';
 import type { RunnerSnapshot, WorldSnapshot } from '@shared/index';
-import { computeBlendedStrideMeta, SIM_DT } from '@sim/index';
-
-export const DECELERATION = 7.5;
+import { SIM_DT } from '@sim/index';
 
 export interface CoastPath {
+  readonly metric: RaceMetric;
   readonly runner: RunnerSnapshot;
   readonly at: number;
   readonly pace: number;
@@ -19,12 +18,12 @@ export interface CoastPath {
 const floor = (path: CoastPath) => Math.min(3.2, path.pace);
 
 export const speedAt = (path: CoastPath, age: number) =>
-  Math.max(floor(path), path.pace - DECELERATION * Math.max(0, age));
+  Math.max(floor(path), path.pace - path.metric.deceleration * Math.max(0, age));
 
 export function distanceAt(path: CoastPath, age: number) {
   // Negative distance is the approach of a rival still behind the photo.
   if (age < 0) return age * path.pace;
-  const braking = Math.min(age, (path.pace - floor(path)) / DECELERATION);
+  const braking = Math.min(age, (path.pace - floor(path)) / path.metric.deceleration);
   return 0.5 * braking * (path.pace + speedAt(path, age)) + floor(path) * (age - braking);
 }
 
@@ -34,6 +33,7 @@ export const acrossAt = (path: CoastPath, distance: number) =>
   path.runner.d + path.offset * ease((distance - path.start) / path.span);
 
 function entryFor(runner: RunnerSnapshot, race: WorldSnapshot): CoastPath {
+  const metric = raceMetric(race.stageId);
   const pace = runner.finishEntry?.pace ?? runner.speed;
   const left = (1 - runner.progress01) * race.totalLength;
   const approach = left / Math.max(0.1, pace);
@@ -45,11 +45,11 @@ function entryFor(runner: RunnerSnapshot, race: WorldSnapshot): CoastPath {
         Math.PI *
         approach *
         (runner.isPlayer
-          ? isolStride(pace, runner.style, runner.strideLoad)
-          : computeBlendedStrideMeta(pace, runner.style)
+          ? isolStride(pace, runner.style, runner.strideLoad, metric)
+          : fieldStride(pace, runner.style, metric)
         ).cyclesPerSec;
   const earliest = runner.finishTick === null ? -left : 0;
-  return { runner, at, pace, phase, earliest, offset: 0, start: 0, span: 1 };
+  return { metric, runner, at, pace, phase, earliest, offset: 0, start: 0, span: 1 };
 }
 
 interface Neighbour {
@@ -69,7 +69,7 @@ function neighbours(path: CoastPath, earlier: CoastPath[]) {
       const age = start + (i * (4.8 - start)) / 200;
       const at = distanceAt(path, age);
       const ahead = distanceAt(other, lag + age);
-      const gap = Math.abs(ahead - at) * COURSE_SCALE;
+      const gap = Math.abs(ahead - at) * path.metric.scale;
       if (gap > 2.35) continue;
       const width = 1.215 * Math.sqrt(1 - (gap / 2.35) ** 2);
       marks.push({ at, x: acrossAt(other, ahead), width });

@@ -281,6 +281,7 @@ export const createBasicScene = (
             place.forest > 0,
             options?.comparison && !compare ? undefined : options?.shotAge,
             compare,
+            track.metric,
           );
       }
 

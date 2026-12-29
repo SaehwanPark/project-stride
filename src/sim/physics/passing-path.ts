@@ -79,14 +79,16 @@ export function planPath(track: CompiledTrack, r: RunnerState) {
   const offset = r.avoidance?.offset ?? 0;
   const edge = rail(sampleTrackAt(track, r.branchId, r.s));
   // Keep the set pose planted. Recover the commanded line over the next step.
-  const maxSpeed = Math.min(8.13, 0.055 + 0.037 * r.speed * r.speed);
+  const maxSpeed = track.metric.kind === 'metre'
+    ? Math.min(track.metric.turnSpeed, r.speed * 0.42)
+    : Math.min(8.13, 0.055 + 0.037 * r.speed * r.speed);
   const error = limit(r.d + 0.222 * r.lateralVel, edge) - d;
   const desired = limit(limit(error * 6.6, Math.sqrt(58 * Math.abs(error))), maxSpeed);
   const samples = HORIZONS.map((time) => {
     const road = predict(track, r, time, r.d + time * r.lateralVel);
     const half = rail(road);
     const accel = r.isPlayer
-      ? limit((7.8 * r.steerSmoothed - velocity) * 4.4, 31)
+      ? limit((track.metric.turnSpeed * r.steerSmoothed - velocity) * 4.4, 31)
       : limit((desired - velocity) / time, 34);
     const speed = r.isPlayer
       ? velocity + (time === SIM_DT ? 1 : 0.32) * accel * time

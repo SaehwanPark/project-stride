@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { computeBlendedStrideMeta } from '@sim/constants';
+import { fieldStride } from '@sim/isol-stride';
 import { lead } from '@sim/physics/foot-placement';
 import { stairPath, toeSupport, transfer } from './athlete-stairs';
 import { floorContact } from '@sim/ground';
@@ -9,7 +9,7 @@ import { createLeg } from './athlete-leg';
 import { rubberRack, type Sole } from './athlete-sole';
 import { coastStep, type Support } from './run-out';
 
-type Gait = ReturnType<typeof computeBlendedStrideMeta>;
+type Gait = ReturnType<typeof fieldStride>;
 type Step = Support | undefined;
 type Rack = ReadonlyMap<string, THREE.SkinnedMesh>;
 const { smoothstep } = THREE.MathUtils;
@@ -216,7 +216,7 @@ export const soleController = (root: THREE.Group, shoes: Rack) => {
     right = makeFoot(root, pelvis, shoes, 'R');
   return (frame: AthleteFrame) => {
     root.position.y = DECK_LIFT;
-    const gait = computeBlendedStrideMeta(frame.speed, frame.runner.style);
+    const gait = fieldStride(frame.speed, frame.runner.style, frame.track.metric);
     const shift = transfer(frame, gait.strideLen, pelvis);
     // Move the mass over the approaching shoe before the heel descends.
     if (frame.cue === 'run' && !frame.runner.treadGoal) {

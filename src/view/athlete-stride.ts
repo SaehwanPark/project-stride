@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { computeBlendedStrideMeta, GAIT_STRIDE_TABLE } from '@sim/constants';
+import { fieldStride } from '@sim/isol-stride';
+import { GAIT_STRIDE_TABLE } from '@sim/constants';
 import { type AthleteFrame, firstStep, launchSeconds } from './athlete-cue';
 
 type Actions = readonly THREE.AnimationClip[];
@@ -58,8 +59,8 @@ export const createStride = (root: THREE.Group, mixer: THREE.AnimationMixer, cli
   const initial = start?.tracks[0]?.times[0];
   if (!start || initial === undefined || !push || !drive || !sprint) return null;
   const intro = mixer.clipAction(start).play();
-  return ({ cue, speed, phase, runner, time }: AthleteFrame) => {
-    const gait = computeBlendedStrideMeta(speed, runner.style);
+  return ({ track, cue, speed, phase, runner, time }: AthleteFrame) => {
+    const gait = fieldStride(speed, runner.style, track.metric);
     const support = Math.min(0.16, 0.84 / gait.strideLen);
     const launch = firstStep(phase);
     const fade =

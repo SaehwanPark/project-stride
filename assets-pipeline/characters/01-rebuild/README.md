@@ -301,4 +301,8 @@ done
 
 ## S89 · 01.89.1 직선 착지 접근
 
-[S89 검수 기록](../../../docs/review/S89.md). 동일한 S88 전신 바인드와 조립 규칙에서 Straight 전용 접근 키를 조정했다. 현재 field.blend·motion.json·GLB 및 런타임 소스 해시는 01.89.1로 연결한다. 경기용 Sprint는 이전 동작을 유지하며 새 실거리 경기 통합은 별도다.
+[S89 검수 기록](../../../docs/review/S89.md). 동일한 S88 전신 바인드와 조립 규칙에서 Straight 전용 접근 키를 조정했다. 당시 field.blend·motion.json·GLB 및 런타임 소스는 01.89.1이다. 경기용 Sprint는 이전 동작을 유지하며 새 실거리 경기 통합은 별도다.
+
+## S90 · 01.90.1 실거리 8인전
+
+[S90 검수 기록](../../../docs/review/S90.md). [바인드 원본](https://github.com/SaehwanPark/project-stride/commit/835133cd0eef7df2ff5cc44a89112aaeea16bd48)에서 `performance/bake.py`를 실행해 `field.blend`와 `motion.json`을 만들고 `export.py`로 내보냈다. 새 `Race`는 기존 대회 `Sprint`와 직선 `Straight`를 유지한 채 실거리 경기의 최고속 쪽에만 혼합한다. 0.076주기 접근 키, 손목·앞팔 통로와 뒤꿈치 회수, 굽힘선에서 발끝으로 넘어가는 지지 오프셋은 함께 갱신한다. 해당 GLB의 기존 18개 클립과 스킨 메시를 디코딩해 비교했다. 채택된 신체·얼굴·의상과 표정은 변하지 않았다.

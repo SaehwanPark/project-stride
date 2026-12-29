@@ -91,7 +91,7 @@ def stance(gait, side, hip, t):
   u = t / gait.support
   d = handed(side)
   gain = .74 + gait.effort * .26
-  straight = gait.name == 'Straight'
+  straight = gait.name in ('Straight', 'Race')
   if t < 0.:
     # The last FK breakdowns follow the sole down to the incoming tangent.
     # Match horizontal speed at impact, and lose vertical speed as the
@@ -108,6 +108,13 @@ def stance(gait, side, hip, t):
       sweep = gait.metres * window * (q - q ** 3 + .5 * q ** 4)
       # Lift the ankle through the longer backsweep to keep the knee soft.
       tuck = .019 * blend(-t, 0., .021) * (1. - blend(-t, .031, .074))
+      if gait.name == 'Race':
+        # Spend 33 ms lowering the foot into contact.
+        # Integral of (1-q)^3 (1+3q) gives zero acceleration at both ends.
+        window = .076
+        q = min(1., -t / window)
+        sweep = gait.metres * window * (q - 2*q**3 + 2*q**4 - .6*q**5)
+        tuck = .031 * blend(-t, 0., .033) * (1. - blend(-t, .040, .094))
       height = lift * 1.32 + .011 * blend(-t, 0., .042) + tuck
       return plant(side, hip, d * gait.width, gait.lead + sweep, 9 - 14 * turn_in,
                    -8.1 + 7 * turn_in, d * 2.6, 0., height)
@@ -133,7 +140,7 @@ def free_chart(gait, side, edge, spent=False):
   rate = .79 / (1. - gait.support)
   keys = [(.21 + rate * q, *edge(gait.support + q)) for q in (-.003, 0.)]
   power = gait.effort if not spent else -.12
-  free = STRAIGHT_FREE if gait.name == 'Straight' else FAST
+  free = STRAIGHT_FREE if gait.name in ('Straight', 'Race') else FAST
   for easy, fast in zip(EASY, free, strict=True):
     row = [a + (b - a) * power for a, b in zip(easy, fast)]
     u = row[0]
@@ -142,8 +149,10 @@ def free_chart(gait, side, edge, spent=False):
       row[4] -= .8
     keys.append(free_key(row))
   approach = (-.11, -.074, -.042, -.021, -.009, -.003, 0., .003)
-  if gait.name == 'Straight':
+  if gait.name in ('Straight', 'Race'):
     approach = (-.11, -.074, -.046, -.034, -.023, -.015, -.009, -.003, 0., .003)
+  if gait.name == 'Race':
+    approach = (-.11, -.091, -.076, -.061, -.046, -.034, -.023, -.015, -.009, -.003, 0., .003)
   return keys + [[1 + rate * q, *edge(q)] for q in approach]
 
 

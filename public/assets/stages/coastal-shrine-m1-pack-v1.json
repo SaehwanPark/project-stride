@@ -1,0 +1,115 @@
+{
+  "id": "coastal-shrine-m1-pack-v1",
+  "nameKo": "해안 신사 · 실거리 8인전",
+  "nameEn": "Coastal Shrine · Metre race",
+  "descriptionKo": "숲길 오르막에서 힘을 모아 절벽 다리와 도리이 계단을 넘으세요. 이 경기의 기록은 대회와 따로 저장됩니다.",
+  "laps": 1,
+  "biome": "coastal_shrine",
+  "points": [
+    {"position": {"x": 0, "y": 3.5, "z": 0}, "width": 15.6, "bank": 0},
+    {"position": {"x": 0, "y": 3.5, "z": -41}, "width": 14.6, "bank": 0},
+    {"position": {"x": -5, "y": 6, "z": -80}, "width": 12.6, "bank": -0.035},
+    {"position": {"x": -15, "y": 9.5, "z": -119}, "width": 11.8, "bank": 0.012},
+    {"position": {"x": -11, "y": 12.7, "z": -157}, "width": 11.6, "bank": 0.082},
+    {"position": {"x": 12, "y": 14.2, "z": -188}, "width": 13.2, "bank": 0.123},
+    {"position": {"x": 53, "y": 14.7, "z": -202}, "width": 14.1, "bank": 0.1},
+    {"position": {"x": 94, "y": 14.2, "z": -194}, "width": 13.9, "bank": 0.105},
+    {"position": {"x": 123, "y": 13.2, "z": -164}, "width": 13.5, "bank": 0.118},
+    {"position": {"x": 130, "y": 11.2, "z": -125}, "width": 12.7, "bank": 0.072},
+    {"position": {"x": 124, "y": 9.7, "z": -86}, "width": 12.2, "bank": -0.06},
+    {"position": {"x": 132, "y": 7.9, "z": -49}, "width": 11.9, "bank": 0.032},
+    {"position": {"x": 126, "y": 6.1, "z": -10}, "width": 11.6, "bank": 0.095},
+    {"position": {"x": 101, "y": 4.5, "z": 24}, "width": 12.2, "bank": 0.068},
+    {"position": {"x": 62, "y": 3.5, "z": 41}, "width": 14.5, "bank": 0.015},
+    {"position": {"x": 20, "y": 3.5, "z": 42}, "width": 15.5, "bank": 0}
+  ],
+  "surfaces": [
+    {"startT": 0.0, "endT": 0.15, "surface": "asphalt"},
+    {"startT": 0.15, "endT": 0.24, "surface": "turf"},
+    {"startT": 0.24, "endT": 0.32, "surface": "dirt"},
+    {"startT": 0.32, "endT": 0.56, "surface": "asphalt"},
+    {"startT": 0.56, "endT": 0.69, "surface": "dirt"},
+    {"startT": 0.69, "endT": 0.79, "surface": "shallow_water"},
+    {"startT": 0.79, "endT": 0.9, "surface": "stairs"},
+    {"startT": 0.9, "endT": 1.0, "surface": "asphalt"}
+  ],
+  "tunnels": [
+    {"startT": 0.14, "endT": 0.31, "height": 7.5, "style": "forest_canopy"}
+  ],
+  "branches": [
+    {
+      "id": "cliff_ledge_cut",
+      "labelKo": "절벽 능선 지름길",
+      "forkT": 0.32,
+      "mergeT": 0.56,
+      "isShortcut": true,
+      "side": 1,
+      "points": [
+        {"position": {"x": 9.729, "y": 14.127, "z": -186.297}, "width": 13.101, "bank": 0.071},
+        {"position": {"x": 26.61, "y": 14.205, "z": -193.017}, "width": 8.829, "bank": 0.069},
+        {"position": {"x": 44.885, "y": 13.785, "z": -192.339}, "width": 6.725, "bank": 0.061},
+        {"position": {"x": 60.976, "y": 13.236, "z": -187.722}, "width": 6.6, "bank": 0.057},
+        {"position": {"x": 75.315, "y": 12.747, "z": -183.187}, "width": 6.6, "bank": 0.059},
+        {"position": {"x": 88.927, "y": 12.613, "z": -180.264}, "width": 6.6, "bank": 0.061},
+        {"position": {"x": 104.537, "y": 12.82, "z": -175.086}, "width": 6.725, "bank": 0.067},
+        {"position": {"x": 119.579, "y": 13.002, "z": -165.081}, "width": 8.829, "bank": 0.069},
+        {"position": {"x": 127.981, "y": 12.454, "z": -149.159}, "width": 13.197, "bank": 0.063}
+      ],
+      "surfaces": [
+        {"startT": 0.0, "endT": 0.55, "surface": "turf"},
+        {"startT": 0.55, "endT": 1.0, "surface": "dirt"}
+      ]
+    },
+    {
+      "id": "shrine_back_alley",
+      "labelKo": "신사 뒷길 돌계단",
+      "forkT": 0.675,
+      "mergeT": 0.885,
+      "isShortcut": true,
+      "side": 1,
+      "points": [
+        {"position": {"x": 124.72, "y": 9.409, "z": -79.556}, "width": 12.137, "bank": -0.033},
+        {"position": {"x": 127.177, "y": 8.676, "z": -63.539}, "width": 9.013, "bank": -0.008},
+        {"position": {"x": 125.319, "y": 7.649, "z": -48.219}, "width": 7.355, "bank": 0.019},
+        {"position": {"x": 120.075, "y": 6.381, "z": -33.578}, "width": 6.6, "bank": 0.038},
+        {"position": {"x": 115.608, "y": 5.208, "z": -20.51}, "width": 6.6, "bank": 0.052},
+        {"position": {"x": 112.09, "y": 4.634, "z": -7.412}, "width": 6.6, "bank": 0.055},
+        {"position": {"x": 107.978, "y": 4.534, "z": 7.345}, "width": 7.355, "bank": 0.05},
+        {"position": {"x": 100.876, "y": 4.411, "z": 21.569}, "width": 9.013, "bank": 0.04},
+        {"position": {"x": 88.66, "y": 4.071, "z": 31.761}, "width": 12.921, "bank": 0.029}
+      ],
+      "surfaces": [
+        {"startT": 0.0, "endT": 0.35, "surface": "dirt"},
+        {"startT": 0.35, "endT": 1.0, "surface": "stairs"}
+      ]
+    }
+  ],
+  "props": [
+    {"kind": "start_gate", "branchId": "main", "t": 0, "lateralOffset": 0, "scale": 1.0, "yawOffset": 0},
+    {"kind": "start_gate", "branchId": "main", "t": 1, "lateralOffset": 0, "scale": 1.0, "yawOffset": 0},
+    {"kind": "grandstand", "branchId": "main", "t": 0.03, "lateralOffset": -12.5, "scale": 1.05, "yawOffset": -1.5708},
+    {"kind": "grandstand", "branchId": "main", "t": 0.055, "lateralOffset": 12.5, "scale": 1.05, "yawOffset": 1.5708},
+    {"kind": "grandstand", "branchId": "main", "t": 0.946, "lateralOffset": -12.5, "scale": 1.05, "yawOffset": -1.5708},
+    {"kind": "grandstand", "branchId": "main", "t": 0.946, "lateralOffset": 12.5, "scale": 1.05, "yawOffset": 1.5708},
+    {"kind": "grandstand", "branchId": "main", "t": 0.9635, "lateralOffset": -12.5, "scale": 1.05, "yawOffset": -1.5708},
+    {"kind": "grandstand", "branchId": "main", "t": 0.9635, "lateralOffset": 12.5, "scale": 1.05, "yawOffset": 1.5708},
+    {"kind": "grandstand", "branchId": "main", "t": 0.9811, "lateralOffset": -12.5, "scale": 1.05, "yawOffset": -1.5708},
+    {"kind": "grandstand", "branchId": "main", "t": 0.9811, "lateralOffset": 12.5, "scale": 1.05, "yawOffset": 1.5708},
+    {"kind": "grandstand", "branchId": "main", "t": 0.9987, "lateralOffset": -15.45, "scale": 1.05, "yawOffset": -1.5708},
+    {"kind": "bridge_pillar", "branchId": "main", "t": 0.36, "lateralOffset": 0, "scale": 1.15, "yawOffset": 0},
+    {"kind": "bridge_pillar", "branchId": "main", "t": 0.42, "lateralOffset": 0, "scale": 1.2, "yawOffset": 0},
+    {"kind": "bridge_pillar", "branchId": "main", "t": 0.48, "lateralOffset": 0, "scale": 1.15, "yawOffset": 0},
+    {"kind": "bridge_pillar", "branchId": "main", "t": 0.54, "lateralOffset": 0, "scale": 1.05, "yawOffset": 0},
+    {"kind": "torii_gate", "branchId": "main", "t": 0.8, "lateralOffset": 0, "scale": 0.98, "yawOffset": 0},
+    {"kind": "torii_gate", "branchId": "main", "t": 0.835, "lateralOffset": 0, "scale": 0.98, "yawOffset": 0},
+    {"kind": "torii_gate", "branchId": "main", "t": 0.87, "lateralOffset": 0, "scale": 0.98, "yawOffset": 0},
+    {"kind": "lantern", "branchId": "main", "t": 0.79, "lateralOffset": -7.6, "scale": 1.15, "yawOffset": 0},
+    {"kind": "lantern", "branchId": "main", "t": 0.79, "lateralOffset": 7.6, "scale": 1.15, "yawOffset": 0},
+    {"kind": "lantern", "branchId": "main", "t": 0.825, "lateralOffset": -7.6, "scale": 1.15, "yawOffset": 0},
+    {"kind": "lantern", "branchId": "main", "t": 0.825, "lateralOffset": 7.6, "scale": 1.15, "yawOffset": 0},
+    {"kind": "lantern", "branchId": "main", "t": 0.86, "lateralOffset": -7.6, "scale": 1.15, "yawOffset": 0},
+    {"kind": "lantern", "branchId": "main", "t": 0.86, "lateralOffset": 7.6, "scale": 1.15, "yawOffset": 0},
+    {"kind": "lantern", "branchId": "main", "t": 0.895, "lateralOffset": -7.6, "scale": 1.15, "yawOffset": 0},
+    {"kind": "lantern", "branchId": "main", "t": 0.895, "lateralOffset": 7.6, "scale": 1.15, "yawOffset": 0}
+  ]
+}

@@ -4,21 +4,14 @@ import {
   type StrideLoad,
   type WorldSnapshot,
 } from '@shared/index';
-import { footprint, isolStride, stepHeading, treadForward } from '@sim/isol-stride';
+import { fieldStride, footprint, isolStride, stepHeading, treadForward } from '@sim/isol-stride';
 import { asMeters, asMps, asRadians } from '@shared/branded';
 import { headingYawFromForward, type CompiledTrack } from '@sim/track-math';
 import { interpolateSampleAtS, trackToWorldPos } from '@sim/track-sampling';
-import { computeBlendedStrideMeta, SIM_DT } from '@sim/index';
+import { SIM_DT } from '@sim/index';
 
 import { lead } from '@sim/physics/foot-placement';
-import {
-  acrossAt,
-  coastPaths,
-  DECELERATION,
-  distanceAt,
-  speedAt,
-  type CoastPath,
-} from './finish-spacing';
+import { acrossAt, coastPaths, distanceAt, speedAt, type CoastPath } from './finish-spacing';
 
 export type PresentedRunner = RunnerSnapshot & {
   readonly afterLineSec?: number;
@@ -45,7 +38,7 @@ function afterLine(path: CoastPath, age: number): StrideLoad | undefined {
     return x * x * (3 - 2 * x);
   };
   const carry = 1 - ease(age / 0.41);
-  const remaining = Math.max(0, path.pace - 3.2) / DECELERATION - age;
+  const remaining = Math.max(0, path.pace - 3.2) / path.metric.deceleration - age;
   const brake = ease((age - 0.044) / 0.38) * ease(remaining / 0.56);
   return {
     shelter: clampRatio01((old?.shelter ?? 0) * carry),
@@ -58,8 +51,8 @@ function afterLine(path: CoastPath, age: number): StrideLoad | undefined {
 
 const strideAt = (path: CoastPath, t: number) =>
   path.runner.isPlayer
-    ? isolStride(speedAt(path, t), path.runner.style, afterLine(path, t))
-    : computeBlendedStrideMeta(speedAt(path, t), path.runner.style);
+    ? isolStride(speedAt(path, t), path.runner.style, afterLine(path, t), path.metric)
+    : fieldStride(speedAt(path, t), path.runner.style, path.metric);
 
 // A post-race step is visual only. It must never emit a gameplay event.
 export const coastStep = (
@@ -87,11 +80,11 @@ export const coastStep = (
       const rate = Math.max(0.1, strideAt(path, at).cyclesPerSec);
       at -= h / Math.max(0.1, strideAt(path, at - h / (2 * rate)).cyclesPerSec);
     }
-    const strike = isolStride(speedAt(path, at), r.style, afterLine(path, at));
+    const strike = isolStride(speedAt(path, at), r.style, afterLine(path, at), path.metric);
     const mark = distanceAt(path, at);
     const left = phase < 0.5;
     const speed = speedAt(path, at);
-    const turn = stepHeading(speed, coastVelocity(path, mark, speed), r.stridePhase);
+    const turn = stepHeading(speed, coastVelocity(path, mark, speed), r.stridePhase, path.metric);
     const pad = footprint(strike.lead, left ? -strike.width : strike.width, turn);
     const target = roadAt(track, mark + pad.advance);
     return {
@@ -99,7 +92,7 @@ export const coastStep = (
       up: target.up,
       forward: treadForward(target, turn),
       foot: left ? 'left' : 'right',
-      stance: strike.stance * turn.cos,
+      stance: strike.stance * (path.metric.kind === 'metre' ? 1 : turn.cos),
       surface: target.surface,
     };
   }
@@ -108,9 +101,9 @@ export const coastStep = (
   const backward = (meters: number) => {
     const speed = Math.min(
       roadPoint.path.pace,
-      Math.sqrt(r.speed * r.speed + 2 * DECELERATION * meters),
+      Math.sqrt(r.speed * r.speed + 2 * roadPoint.path.metric.deceleration * meters),
     );
-    return computeBlendedStrideMeta(speed, r.style).strideLen;
+    return fieldStride(speed, r.style, track.metric).strideLen;
   };
   let back = 0;
   for (let i = 0; i < 4; i++) {
@@ -146,7 +139,7 @@ const roadAt = (track: CompiledTrack, s: number) => {
 function cyclesAt(path: CoastPath, age: number) {
   const rate = (t: number) => strideAt(path, t).cyclesPerSec;
   if (age <= 0) return age * rate(0);
-  const cool = Math.min(age, Math.max(0, (path.pace - 3.2) / DECELERATION));
+  const cool = Math.min(age, Math.max(0, (path.pace - 3.2) / path.metric.deceleration));
   let total = 0;
   for (let t = 0; t < cool; t += SIM_DT) {
     const step = Math.min(cool - t, SIM_DT);
