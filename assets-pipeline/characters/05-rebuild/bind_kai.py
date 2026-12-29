@@ -73,3 +73,117 @@ def rest():
   rig=layout.install(NAME)
   print('JOINTS',len(rig.data.bones))
   return rig,layout
+
+
+def owner(o):
+  return bpy.data.objects[o['ink']] if o.get('ink') else o
+
+
+def tag(o):
+  return o['part'].split()[0][2:]
+
+
+def fixed(name):
+  return {name:1.}
+
+
+def hair_weights(o,x,y,z):
+  if o.get('curl'):
+    k=o['curl']
+    for parent,next_,a,b in [('Head','Button',101,116),('Button'+k,'Coil',117,132),
+                            ('Coil'+k,'Spring',135,153),('Spring'+k,'End',155,173)]:
+      if y<b:
+        return mix(parent,next_+k,ease(y,a,b))
+    return fixed('End'+k)
+  if 'plume' in o:
+    # The reflection panels share the mass's exact spatial weights.
+    side='L' if x>=0 else 'R'
+    outside=ease(abs(x),18,69)
+    tail=ease(y,71,139)
+    top=mix('Clasp','Crest',ease(-z+abs(x)*.26,49,87))
+    ends=mix('Fall','Roll'+side,outside)
+    return combine(top,ends,tail)
+  if o.name=='Bound root':
+    return mix('Head','Clasp',ease(z,-49,-63))
+  return fixed('Head')
+
+
+def torso(o,x,y,z):
+  shoulder='L' if x>0 else 'R'
+  if y<299:
+    if tag(o)=='V' and y<192:
+      if y<167:
+        return mix('Head','Neck',ease(y,133,168))
+      return mix('Neck','Rib',ease(y,167,192))
+    place=ease(abs(x),29,84)*ease(y,284,223)
+    if o.get('sash'):
+      k='R' if o['sash']<0 else 'L'
+      centre=ease(y,201,224)*ease(y,277,239)
+      return combine(mix('Rib','Blade'+shoulder,place),fixed('Strap'+k),.73*centre)
+    return mix('Rib','Blade'+shoulder,place)
+  if y<365:
+    return mix('Rib','Core',ease(y,299,364))
+  trunk=mix('Core','Pelvis',ease(y,365,423))
+  hem=ease(y,380,447)*ease(abs(x),1,34)
+  return combine(trunk,fixed('Tail'+shoulder),.85*hem)
+
+
+def weight(layout,o,p):
+  x,y,z=drawing(p)
+  part=tag(o)
+  if len(part)==1 and part<'V':
+    return hair_weights(o,x,y,z)
+  if o.get('arm') or o.get('hand'):
+    k=o.get('arm') or o.get('hand')
+    if 'ray' in o:
+      ray=o['ray']
+      axis=Vector((abs(x),y,z))
+      before='Hand'+k
+      for n in range(3):
+        a=Vector(FINGERS[ray][n][:3])
+        b=Vector(FINGERS[ray][n+1][:3])
+        name=ray+str(n+1)+k
+        delta=(axis-a).dot((b-a).normalized())
+        width=6 if n==0 else 3.86
+        if delta<=width:
+          return mix(before,name,ease(delta,-width,width))
+        before=name
+      return fixed(before)
+    if y<291:
+      t=ease(y,204,276)+.174*ease(abs(x),88,116)
+      return layout.arc('Upper'+k,t)
+    if y<411:
+      return layout.arc('Fore'+k,ease(y,313,390))
+    return layout.arc('Hand'+k,ease(y,451,498))
+  if o.get('shorts'):
+    return fixed('Pelvis')
+  if o.get('thigh'):
+    k=o['thigh']
+    crease=ease(abs(x),.2,46)
+    take=ease(y,467,545)*crease
+    return layout.arc('Thigh'+k,blend(ease(y,503,572),take,1))
+  if o.get('leg'):
+    k=o['leg']
+    if y<764:
+      return layout.arc('Shin'+k,ease(y,607,719))
+    return layout.arc('Foot'+k,ease(y,892,947))
+  if o.get('shoe'):
+    k=o['shoe']
+    if y<955 and not o.get('rubber') and z<15:
+      f=ease(y,892,951)
+      return layout.arc('Foot'+k,blend(ease(z,-21,15),f,1))
+    return mix('Foot'+k,'Toe'+k,ease(z,32,58))
+  assert part=='V' or o.get('jersey') or o.get('sash'),o.name
+  return torso(o,x,y,z)
+
+
+def skin():
+  rig,layout=rest()
+  for ob in list(bpy.context.scene.objects):
+    if ob.type!='MESH':
+      continue
+    base=owner(ob)
+    v=base.data.vertices
+    paint(ob,rig,lambda vertex:weight(layout,base,v[vertex.index].co))
+  print('SKIN',len(rig.children))
+  return rig

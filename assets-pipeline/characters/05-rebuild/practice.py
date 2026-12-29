@@ -7,9 +7,19 @@ import bind_kai
 
 
 def build(folder,stage,*args):
-  rig,layout=bind_kai.rest()
   if stage=='rest':
+    bind_kai.rest()
     keep(folder,'rest')
+    return
+  if stage=='skin':
+    bind_kai.skin()
+    keep(folder,'skin')
+    return
+  if stage=='express':
+    import bpy,expression
+    bpy.ops.wm.open_mainfile(filepath=str((folder.parent/args[0]/'skin.blend').resolve()),load_ui=False)
+    expression.transfer()
+    keep(folder,'express')
     return
   raise KeyError(stage)
 
