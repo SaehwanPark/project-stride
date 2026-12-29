@@ -31,7 +31,7 @@ export function transfer(root: THREE.Group) {
     const brake = pose.gait.braking * fade;
     const effort = fade * (1 - coast) * (1 - tired);
     const contest = Math.abs(pose.attention.contest) * (1 - 0.57 * pose.corner);
-    const counter = pose.attention.chase * effort * (1 - 0.57 * pose.corner);
+    const counter = (pose.attention.chase ?? 0) * effort * (1 - 0.57 * pose.corner);
     const answer = Math.abs(counter);
     const gather = pose.regain * tired * (frame.runner.strideLoad?.accelerate ?? 0);
     const drive = Math.max(

@@ -10,7 +10,15 @@ function beat(t: number, start: number, crest: number, hold: number, end: number
 // Read the same approach on a seek as in a continuous shot. Signed time to
 // level shoulders makes the eyes lead even when two runners close slowly.
 export function attention({ runner, field, track, showcase, cue, reduced }: AthleteFrame) {
-  const still = { eyes: 0, chin: 0, reply: 0, relief: 0, stand: 0, contest: 0, chase: 0 };
+  const still = {
+    eyes: 0,
+    chin: 0,
+    reply: 0,
+    relief: 0,
+    stand: 0,
+    contest: 0,
+    ...(track.metric.kind === 'metre' ? { chase: 0 } : {}),
+  };
   if (
     showcase ||
     reduced ||
@@ -99,7 +107,7 @@ export function attention({ runner, field, track, showcase, cue, reduced }: Athl
     reply: limit(reply),
     relief,
     stand,
-    chase,
+    ...(exchange ? { chase } : {}),
     contest: lerp(limit(contest), runner.strideLoad?.contest ?? limit(contest), 0.66),
   };
 }
