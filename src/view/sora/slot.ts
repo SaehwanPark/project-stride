@@ -1,7 +1,7 @@
 import type { FieldFile } from '../rival/field';
 
 export const sora = {
-  edition: '06.147.1',
+  edition: '06.167.1',
   source: '30fd8c730ca83f964e59bee07ea21269bd1f2ff19fec706951af6036dd173231',
   shoe: 'hydro_runner',
   crown: 0.19696,

@@ -7,7 +7,9 @@ HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE),str(HERE.parent)]
 from track_tools.field_glb import load,pack
 import skeleton
-from takes import STEPS
+from takes import STEPS,write
+from pressure import Track
+from folds06 import finish
 from eyes import NAMES
 
 SHOE='hydro_runner'
@@ -48,7 +50,12 @@ def deliver(dest):
   crown=max(v.co.z for o in actor.children if surface(o) in ('Forest','Plaits','Pins')
             for v in o.data.vertices)
   print('CROWN',crown,crown-actor.data.bones['Head'].head_local.z)
-  pack(dest,'Sora','06.147.1',sha,actor,surface,SHOE,list(STEPS),len(NAMES))
+  actor.animation_data_clear()
+  for name in STEPS:
+    bpy.data.actions.remove(bpy.data.actions[name])
+  write(Track(actor))
+  finish(actor)
+  pack(dest,'Sora','06.167.1',sha,actor,surface,SHOE,list(STEPS),len(NAMES))
 
 
 if __name__=='__main__':
