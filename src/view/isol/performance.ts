@@ -56,14 +56,30 @@ function raceCues(frame: AthleteFrame) {
 // The two legs have independent recovery arcs. Retiming an entire half
 // cycle at each impact used to reverse the speed of both hands and the
 // free knee at the other foot's release. Keep the arm stroke on the beat.
+function supportPhase(p: number, support: number, span: number) {
+  return p < support
+    ? (span * p) / support
+    : p + (span - support) * (1 - smoothstep(p, support, 0.5));
+}
+
+// Start continues on the Piston clock after the first right strike.
+// At 6 m/s the toe must roll sooner than in that source take. Warp
+// only the loaded leg, leaving the first push and arm clock intact.
+function starting(launch: number, phase: number, support: number, measured: boolean) {
+  const seconds = launchSeconds + launch;
+  if (!measured || launch < startTime(0.5)) return { seconds };
+  const { hz, support: span } = steps.Piston;
+  const leg = (p: number) => seconds + (supportPhase(p, support, span) - p) / hz;
+  return { seconds, legs: { leftLeg: leg(phase), rightLeg: leg((phase + 0.5) % 1) } };
+}
+
 function clock(phase: number, support: number, name: Gait, length: number) {
   const span = steps[name === 'Race' ? 'Straight' : name].support;
   const leg = (offset: number) => {
     const p = (phase + offset) % 1;
     // Settle back on the common clock by the opposite footfall.
     // A new stamp can change support at precisely that boundary.
-    const mapped =
-      p < support ? (span * p) / support : p + (span - support) * (1 - smoothstep(p, support, 0.5));
+    const mapped = supportPhase(p, support, span);
     return length * ((mapped + offset) % 1);
   };
   return { seconds: length * phase, legs: { leftLeg: leg(0), rightLeg: leg(0.5) } };
@@ -131,8 +147,10 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
         const name = frame.track.metric.kind === 'metre' ? 'Race' : 'Sprint';
         layers.push({ name, ...timing(name), weight: gait.fullSprint });
       }
-      if (fade < 1)
-        layers.push({ name: 'Start', seconds: launchSeconds + launch, weight: 1 - fade });
+      if (fade < 1) {
+        const start = starting(launch, phase, support, frame.track.metric.kind === 'metre');
+        layers.push({ name: 'Start', ...start, weight: 1 - fade });
+      }
 
       const delta = (name: Take, reference: Gait, strength: number, lower = 1) => {
         const weight = strength * fade * (1 - coast);
