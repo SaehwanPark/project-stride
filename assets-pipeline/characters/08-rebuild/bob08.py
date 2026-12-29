@@ -29,9 +29,9 @@ def bell(a,t,raise_by=.0):
   return x+j*raise_by,t+crown,d+span*raise_by
 
 
-LENGTH=Rail((.0,75.),(.45,74.7),(.691,73.),(.795,85.),(.914,113.8),
-            (1.23,125.),(1.349,111.),(1.471,80.),(1.633,78.),(1.88,125.),
-            (2.23,130.),(2.78,130.41),(pi,133.))
+LENGTH=Rail((.0,79.),(.45,78.7),(.691,79.5),(.795,85.),(.914,116.8),
+            (1.06,112.),(1.164,85.),(1.294,76.),(1.696,76.),(1.904,120.),
+            (2.23,128.),(2.78,130.2),(pi,129.4))
 
 
 def draw():
@@ -43,10 +43,12 @@ def draw():
       a=(u-.5)*tau
       t=mix(9.6,LENGTH(abs(a))[0],v*v)
       gap=gate(v,.0,.2)*(.88+5.*gate(t,60.,120.))
+      gap+=gate(abs(a),.6,.87)*gate(abs(a),1.46,1.13)*gate(t,34.,84.)*15.8
       x,y,d=bell(a,t,-gap)
       line.append((x,y+.78,d))
     shape.append(line)
   fabric(c,'Grape',shape,cell('#53132E','#360F22'),loop=True)
+
 
 def tucked(x,z,t,wide):
   return x*wide,t,z*wide-2.
@@ -56,7 +58,7 @@ def nape():
   c=group('L','Short back')
   # Sweep from the top into the concave edge at the nape. Stagger the tips
   # so the short inner layer stays above the high collar through a head turn.
-  stops=[1.49,1.812,2.087,2.41,2.794,pi]
+  stops=[1.651,1.847,2.129,2.395,2.53,2.72,2.92,pi]
   for j,k in [(1,'L'),(-1,'R')]:
     for i,(a,b) in enumerate(zip(stops,stops[1:])):
       surface=[]
@@ -66,12 +68,15 @@ def nape():
           u=mix(a-.046,b+.041,r)
           sweep=gate(v,.49,1.)
           hairpin=(i%2-.5)*.27+.19
-          end=[130.2,138.4,142.6,134.8,138.6][i]-6.3*abs(r-.5-hairpin)
+          end=[130.1,132.9,134.8,134.3,137.65,142.1,136.2][i]-9.27*abs(r-.5-hairpin)
           t=mix(65.,end,v)
-          angle=j*(u+sweep*(.196+.051*i))
+          dip=.28*gate(t,112.,131.) if i==0 else .0
+          angle=j*(u+sweep*(.15+.023*i)-dip)
           x,y,d=bell(angle,t,-4.36)
-          wide=mix(.83,.99,sin(v*pi))-.138*sweep+.028*sin(r*pi)
-          row.append(tucked(x,d,y,wide))
+          wide=mix(.83,.99,sin(v*pi))-.072*sweep+.028*sin(r*pi)
+          w=wide+.069*sweep*gate(i,3.,1.)
+          row.append(tucked(x,d+10.05*gate(y,116.,134.),y,w))
         surface.append(row)
-      part=fabric(c,'Pointed '+k+str(i),surface,cell('#5E112D','#350E20'),inside=j<0)
+      part=fabric(c,'Pointed '+k+str(i),surface,cell('#5E112D','#350E20'),inside=j<0,
+                  row08='down',side08=k)
       lining(c,part,.53,'#2A0C1D')
