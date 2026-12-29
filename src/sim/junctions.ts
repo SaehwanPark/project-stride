@@ -1,5 +1,6 @@
 import { asMeters, type SurfaceType, type Vec3 } from '@shared/index';
 import type { CompiledBranch } from './track-math';
+import type { RaceMetric } from './course-scale';
 import {
   interpolateSampleAtS,
   lerp,
@@ -9,7 +10,7 @@ import {
   vecNormalize,
   type SplineSample,
 } from './track-sampling';
-import { along, outerRim, fanSteps, type Join } from './junction-profile';
+import { along, outerRim, fanSteps, splitSurfaces, type Join } from './junction-profile';
 import { DECK_LIFT, FORK_FRACTION, deckStrip, surfaceBands } from './tread';
 
 type Lane = readonly SplineSample[];
@@ -94,7 +95,7 @@ const nose = (main: (s: number) => Vec3, branch: (s: number) => Vec3, limit: num
   return null;
 };
 
-const junction = (path: Lane, branch: CompiledBranch, direction: Side) => {
+const junction = (path: Lane, branch: CompiledBranch, direction: Side, metric: RaceMetric) => {
   const start = direction > 0 ? branch.forkS : branch.mergeS;
   const local = direction > 0 ? 0 : branch.length;
   const side = branch.side;
@@ -112,17 +113,17 @@ const junction = (path: Lane, branch: CompiledBranch, direction: Side) => {
   const divider: Vec3[] = [];
   const mainSurface = main(0).surface;
   const branchSurface = cut(0).surface;
-  // Only merge stairs where both paths retain the same material throughout.
-  // Preserve the full strips at unsupported transitions in custom courses.
+  // Dry or flooded strips can share a divider across material changes.
+  // A staircase still needs matching risers for the entire junction.
+  const uniform = metric.kind === 'tour' || mainSurface === 'stairs' || branchSurface === 'stairs';
   for (let i = 0; i <= steps; i++) {
     const t = i / steps,
       m = main(a * t),
       s = cut(b * t);
     if (
       (m.surface === 'stairs') !== (s.surface === 'stairs') ||
-      (m.surface === 'stairs' && direction > 0) ||
-      m.surface !== mainSurface ||
-      s.surface !== branchSurface
+      (m.surface === 'stairs' && (direction > 0 || !uniform)) ||
+      (uniform && (m.surface !== mainSurface || s.surface !== branchSurface))
     )
       return null;
     divider.push(along(edge(m, side), edge(s, -side), 0.5 - FORK_FRACTION));
@@ -220,17 +221,27 @@ const sections = (path: Lane, joins: Join[], branch: boolean): Deck[] => {
 };
 
 /** A common partition for display, contact queries and Rapier. Racing lines stay unchanged. */
-export const courseDecks = (main: Lane, branches: readonly CompiledBranch[]): Deck[] => {
+export const courseDecks = (
+  main: Lane,
+  branches: readonly CompiledBranch[],
+  metric: RaceMetric,
+): Deck[] => {
   const joins: Join[] = [];
   const others: Deck[] = [];
   for (const branch of branches) {
     const local: Join[] = [];
     for (const direction of [1, -1] as const) {
-      const joint = junction(main, branch, direction);
+      const joint = junction(main, branch, direction, metric);
       if (!joint || joins.some((j) => j.start < joint.main.end && j.end > joint.main.start))
         continue;
-      joins.push(joint.main);
-      local.push(joint.branch);
+      const parts =
+        metric.kind === 'metre'
+          ? splitSurfaces(joint.main, joint.branch, main, branch.samples)
+          : [joint];
+      for (const part of parts) {
+        joins.push(part.main);
+        local.push(part.branch);
+      }
     }
     others.push(...sections(branch.samples, local, true));
   }

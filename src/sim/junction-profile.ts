@@ -1,6 +1,6 @@
 import type { Vec3 } from '@shared/index';
-import { lerp } from './track-sampling';
-import { TREAD_METERS } from './tread';
+import { lerp, type SplineSample } from './track-sampling';
+import { surfaceBands, TREAD_METERS } from './tread';
 
 export interface Join {
   readonly start: number;
@@ -52,6 +52,42 @@ const sample = (points: readonly Vec3[], t: number) => {
   // A valid junction has at least three cross sections. t is clamped to [0, 1].
   return along(points[i]!, points[Math.min(i + 1, points.length - 1)]!, f - i);
 };
+
+// A material can change on just one road inside the fork. Insert that
+// cross-section on both sides so the water film, bed and dry lane share
+// the exact same edge. Each road still uses its own arc-length stations.
+export function splitSurfaces(
+  main: Join,
+  branch: Join,
+  path: readonly SplineSample[],
+  cut: readonly SplineSample[],
+) {
+  const ends = (join: Join, lane: readonly SplineSample[]) => {
+    const span = join.end - join.start;
+    return surfaceBands(lane)
+      .map((band) => band[0]!.s)
+      .filter((s) => s > join.start && s < join.end)
+      .map((s) => ({ t: (s - join.start) / span, s }));
+  };
+  const a = ends(main, path);
+  const b = ends(branch, cut);
+  if (!a.length && !b.length) return [{ main, branch }];
+  const stops = [...new Set([0, 1, ...a.map((p) => p.t), ...b.map((p) => p.t)])].sort(
+    (x, y) => x - y,
+  );
+  return stops.slice(1).map((to, i) => {
+    const from = stops[i]!;
+    const n = Math.ceil((to - from) * (main.divider.length - 1));
+    const divider = Array.from({ length: n + 1 }, (_, k) =>
+      sample(main.divider, k === n ? to : lerp(from, to, k / n)),
+    );
+    const portion = (join: Join, boundaries: typeof a) => {
+      const at = (t: number) => boundaries.find((p) => p.t === t)?.s ?? lerp(join.start, join.end, t);
+      return { ...join, start: from ? at(from) : join.start, end: to === 1 ? join.end : at(to), divider };
+    };
+    return { main: portion(main, a), branch: portion(branch, b) };
+  });
+}
 
 // Both halves must use the same number, phase and height of risers even
 // though their own arc lengths differ. The end rows meet adjacent full strips.
