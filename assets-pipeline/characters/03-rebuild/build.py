@@ -6,6 +6,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from drafting import BASE,reset
 from studio import print_page,save
 import body
+import hands
+import shorts
+import legs
 
 
 def attach(basename):
@@ -27,6 +30,30 @@ STEPS['arms']=body.arms
 SETTINGS['arms']=((0,90,180,-51),(0,272,0),356,436,362)
 
 
+STEPS['palm']=hands.palms
+SETTINGS['palm']=((0,38,90,157,-93),(134,477,12),82,115,227)
+
+
+STEPS['thumb']=hands.thumbs
+SETTINGS['thumb']=((0,46,93,-30),(134,489,12),81,106,230)
+
+
+STEPS['digits']=hands.fingers
+SETTINGS['digits']=((0,47,87,151,-79),(134,495,12),88,131,247)
+
+
+STEPS['shorts']=shorts.shorts
+SETTINGS['shorts']=((0,47,90,180,-143),(0,439,0),334,251,341)
+
+
+STEPS['legs']=legs.legs
+SETTINGS['legs']=((0,90,180,-46),(0,610,0),292,451,342)
+
+
+STEPS['athlete']=lambda:None
+SETTINGS['athlete']=((0,90,180,-35),(0,413,0),399,867,383)
+
+
 def review(name,options,folder):
   reset()
   for key,fn in STEPS.items():
@@ -39,7 +66,13 @@ def review(name,options,folder):
   if 'fit' in options:
     attach('ready')
     attach('tied')
-  spec=SETTINGS['full' if 'full' in options else name]
+  if 'hand' in options:
+    for ob in tuple(bpy.context.scene.objects):
+      zone=bpy.data.objects[ob['ink']] if ob.get('ink') else ob
+      if zone.get('side')!='L':
+        for group in tuple(ob.users_collection):
+          group.objects.unlink(ob)
+  spec=SETTINGS[name]
   print_page(folder/(name+'.png'),*spec,clay='clay' in options)
 
 
