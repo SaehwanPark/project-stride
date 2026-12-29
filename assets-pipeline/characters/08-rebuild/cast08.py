@@ -1,7 +1,6 @@
 """S163. Static assembly. Keep the face part names for expression targets."""
 import sys
 from pathlib import Path
-from collections import Counter
 import bpy
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from rack08 import verify,load,store,page,entrypoint,prepare
@@ -37,6 +36,8 @@ def assemble():
       load(label)
     index(label)
   seat08.fit()
+  import finish08
+  finish08.apply()
   parts=bpy.context.scene.objects
   assert not any(ob.get('practice') for ob in parts)
   assert not any(ob['piece'] in wear08.EXCLUDE for ob in parts)
@@ -50,6 +51,12 @@ def assemble():
 
 def build(out,stage,save=''):
   assemble()
+  if stage=='back':
+    for ob in bpy.context.scene.objects:
+      if ob['bundle08'] in ('face','hair'):ob.hide_render=True
+    return page(out/'back.png',[134.,180.,-152.],(.0,580.,14.),(412.,837.),px=355)
+  if stage=='face':
+    return page(out/'face.png',[.0,34.45,-47.,(108.,-14.)],(.0,98.,8.),(216.,212.),px=349)
   if save=='parts':store(out,stage)
   page(out/(stage+'.png'),[.0,34.45,90.,180.,-147.],(0.,494.,0.),(402.,1011.),px=333)
 
