@@ -60,3 +60,16 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 ```
 
 마지막 인수를 `shape`, `effort`, `joy`, `seam`으로 바꾸면 실루엣, 표정, 칼라 가림을 볼 수 있다. 중립 파일의 파츠 이름과 `Satin`, `SatinDark`, `FaceLight`, `contact`, `flow`를 리그와 GLB 전달 때 유지한다.
+
+## S128 · 스트라이드
+
+[runner.blend](runner.blend) · [검수](../../../docs/review/S128.md) · [해시](s128.sha256). Shirayuki 리그의 액션 편집 범위는 0–100이다. 각 액션의 seconds와 loop를 사용한다. Measure 5.2초의 마지막 자세에서 Pitch의 첫발로 이어진다. Long은 0과 50에서 각각 왼발과 오른발이 닿고 16과 66에서 이지한다. 얼굴의 Key 데이터에는 전체 표정 견본이 들어 있다. 별도로 볼 때는 Key 애니메이션을 해제하고 원하는 채널만 올린다.
+
+```sh
+d=.stride-04.local/prints
+mkdir -p "$d"/{take,study}
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/fitting.py -- "$d"/take record
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/fitting.py -- "$d"/study race take
+```
+
+마지막 명령에서 race를 measure 또는 long으로 바꾸면 준비와 측면 인쇄본을 얻는다. check는 두 번째 인자 없이 출발·제동·가속·질주의 표본을 검사한다.
