@@ -5,8 +5,8 @@ from atelier import UNIT, grid, paper, shell
 from upper import dermis, polish
 
 # y, centre x, ahead, width, depth and rotation (x by depth)
-PALM = [(452,151,24.1,11.0,15.4,-1.5),(458,151.7,24.2,11.3,15.8,-1.9),
-        (465,153,24.5,12.1,16.2,-2.5),(473,154,25.2,13.1,18.2,-3.4),
+PALM = [(449,150.2,23.4,9.3,14,.5),(456,151.5,24.2,11.5,16,0),
+        (465,153,24.5,11.9,16.1,-1.1),(473,154,25.2,13.1,18.2,-3.4),
         (483,155.5,25.4,14.5,21.7,-4.5),(493,157.9,24.8,14.2,22.5,-3.9),
         (500,161,23,12.5,21.7,-2.6),(506,161,22.5,10.9,20.5,-2.2),
         (510,161,22,8.5,17.7,-1.7),(512,161,22,5.6,14.5,-1.4)]
@@ -16,6 +16,7 @@ def palm(s):
   side = 'L' if s==1 else 'R'
   rows = []
   for y,x,a,w,d,rot in PALM:
+    wrist = min(1,max(0,(471-y)/15))
     ring = []
     for i in range(32):
       t = i*pi/16
@@ -23,7 +24,7 @@ def palm(s):
       thumb = exp(-((y-487)/13)**2 - ((v-.68)/.35)**2)
       x1 = x + w*u + rot*v - 4.6*thumb*max(0,-u)
       h = y + min(1,max(0,(y-492)/18))*(4*v+1.8*u)
-      ring.append(paper(s*x1,h,a+d*v))
+      ring.append(paper(s*x1,h-3.2*u*wrist,a+d*v+2.2*u*wrist))
     rows.append(ring)
   ob = grid('02B1 Palm','Palm.'+side,rows,dermis(),wrap=True,close=True,reverse=s<0)
   polish(ob)
