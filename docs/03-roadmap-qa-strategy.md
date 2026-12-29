@@ -12,6 +12,14 @@
 
 [S88](review/S88.md) 일반 경기와 분리 직선 → [재인수](review/isol-reacceptance.md) #201 → #202·#216 [해안 신사 한 경기](review/coastal-real-distance.md) · [S90 선택 경기](review/S90.md) · [S91 지지 이탈과 추격](review/S91.md) → #203 [S92 출발과 회복](review/S92.md) · [S93 분기 시야](review/S93.md) → #204 [S94 카이와의 경합](review/S94.md) → #216 [S96 분기 노면](review/S96.md) → #204 [S97 실제 경합 중계](review/S97.md) → #201 [S98 실주 접지](review/S98.md) → #202 [S99 기본 추격](review/S99.md) → #201 [S100 뒤팔과 상체](review/S100.md) → #211·#212 [S101 준비와 일시정지](review/S101.md). #209 [S95 소개 표정](review/S95.md)은 사용자 확인을 남긴다.
 
+### G5 질주 모션과 NVIDIA Kimodo
+
+02 아오이의 G4 정적 전신을 Dot가 승인하고 별도 재개 지시를 내리면 [G5 #301](https://github.com/SaehwanPark/project-stride/issues/301)에서 [NVIDIA 공식 구현](https://github.com/nv-tlabs/kimodo)의 [Kimodo-SOMA-RP-v1.2](https://research.nvidia.com/labs/sil/projects/kimodo/docs/getting_started/quick_start.html)를 우선 평가한다. 현재는 계획 단계다. 개발 중 오프라인에서만 추론하며 게임 런타임·물리·능력치는 바꾸지 않는다.
+
+1. **도구 검증(PoC)** · 별도 환경에서 짧은 출발과 정속 두 구간을 직접 생성해 Blender와 GLB까지 왕복한다. [공식 설치 안내](https://research.nvidia.com/labs/sil/projects/kimodo/docs/getting_started/installation.html)의 Linux·CUDA 중심 환경을 기준으로 GPU·여유 디스크와 텍스트 인코더의 Hugging Face 제한 접근 권한을 확인한다. M3 Max의 Apple Silicon MPS 실행과 [비공식 Blender 애드온](https://github.com/atticus-lv/kimodo_motion)은 각각 미검증이다. [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/)와 코드·인코더·기타 구성요소별 조건을 따로 확인한다. 사용자 토큰은 요청·저장·공유하지 않으며 모델·가중치·인증 정보·외부 코드는 저장소에 넣지 않는다.
+2. **전달 검증** · [SOMA 출력 규격](https://research.nvidia.com/labs/sil/projects/kimodo/docs/user_guide/output_formats.html)에 따라 77관절 BVH와 NPZ를 함께 보존한다. NPZ의 양발 뒤꿈치·발끝 접지 표시(`foot_contacts`)와 실제 루트 경로(`root_positions`)를 대조한다. NPZ의 T 포즈와 기본 BVH의 BONES-SEED 기준 자세 차이를 해소하고 Blender에서 별도 관절 대응표로 기준 자세·축·단위와 프레임률을 맞춘다. 리타기팅 후 발 IK·접지·루프 경계를 보정하고 키프레임을 수작업으로 다듬어 GLB 애니메이션에 굽는다. 왕복 후 축·발 지지·진행 거리와 위상이 어긋나면 도구 검증에서 멈춘다.
+3. **후보 제작과 판정** · 도구 검증에 합격하면 승인 01과 기존의 자연스러운 질주를 읽기 전용으로 참고해 출발·정속·감속·코너 진입·출구 재가속·회복 클립을 만든다. 실제 초고속 구간에서 보폭과 접지가 어긋나면 제작 단계에서 속도대별 주법을 접지 위상에 맞춰 혼합하고 지지발의 미끄러짐·관통을 다시 본다. 기존 절차식 동작과 새 후보, 01을 동일 노면·속도·카메라·배율의 1배속으로 나란히 비교한다. [기존 G5 생체역학 기준](review/roster-reset.md#승인-순서)과 02의 경쟁적인 출발·팔 구동을 함께 판정한다. 자동 생성이나 도구 검증만으로 채택하지 않는다. 무편집 원본과 비교 영상, 생성 조건·판본·SHA-256을 남기고 Dot 독립 승인 전에는 G6를 열지 않는다.
+
 ### 과거 제작 이력 · 02–08 전체 기각 · 2026-12-28 18:51 EST
 
 한이솔의 채택 외형과 원래 사선의 연속 표정(#209), 실제 경기에서의 질주·발 지지·가감속·소재 지연과 상대 경합(#201–204, #216)을 같은 판본에서 확인한다. 미달과 미확인을 남긴 시연 체크포인트만으로 선수 확대를 시작하지 않는다. 제작 중 검수와 비동기 사용자 평가는 구분한다.
