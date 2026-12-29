@@ -55,7 +55,7 @@ export function shoulderLoad(
       const inView = rise(until, -0.08, 0.15) * (1 - rise(until, 0.44, 0.94));
       look += lane * inView * rise(closing, 0.06, 0.86) * (1 - rise(ahead, 0.6, 1.24));
       const counter = rise(-closing, 0.1, 0.48) * rise(old * lane, 0.33, 0.85);
-      chase += lane * counter * rise(ahead, -0.12, 0.01) * (1 - rise(ahead, 0.06, 0.26));
+      chase += lane * counter * rise(ahead, -0.12, 0.01) * (1 - rise(ahead, 0.055, 0.16));
     }
   const pressure = limit(side);
   const release = Math.abs(pressure) < Math.abs(old);

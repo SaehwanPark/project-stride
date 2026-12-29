@@ -120,6 +120,7 @@ export function face(root: THREE.Group) {
         Math.min(0.38, (Math.abs(side) * 0.42) / ahead) *
           Math.max(0, 1 - 2 * blink) *
           (1 - Math.min(1, Math.abs(glance) + Math.abs(chin) + answer)) *
+          (frame.track.metric.kind === 'metre' ? 1 - Math.abs(pursuit) : 1) *
           power,
       );
     }

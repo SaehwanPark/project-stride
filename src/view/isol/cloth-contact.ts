@@ -84,9 +84,13 @@ export function hemContact(model: THREE.Group) {
       let target = pitch;
       for (const leg of legs) {
         const offset = fold.position.x - leg.x;
-        target = Math.max(target, leg.angle + 0.1 - 100 * offset * offset);
+        const high = smoothstep(leg.angle, 1.56, 1.73);
+        const depth = leg.angle + 0.1 + 0.047 * high;
+        target = Math.max(target, depth - (100 - 26 * high) * offset * offset);
       }
-      const lift = clamp(Math.min(1.68, target) - pitch, 0, 0.94);
+      // A knee above the belt line can carry the centre pleat beyond
+      // horizontal. Leave the side folds some travel to meet that crest.
+      const lift = clamp(Math.min(1.87, target) - pitch, 0, 1.21);
       if (lift > 0) fold.quaternion.premultiply(turn.setFromAxisAngle(axis, lift));
     }
   };
