@@ -8,13 +8,41 @@ from rack08 import entrypoint,store,verify
 from links08 import RIG,frame
 
 
-def build(out,stage,*options):
+def bind(out,stage):
   verify(163)
   bpy.ops.wm.open_mainfile(filepath=str(ROOT/'stance.blend'),load_ui=False)
   layout=frame()
   rig=layout.install(RIG)
   print('BIND',len(layout),tuple(layout.arcs))
   if stage=='frame':return
+  import bend08
+  bend08.skin(layout,rig)
+  if stage=='bind':
+    store(out,stage)
+    return
+  raise KeyError(stage)
+
+
+def work(out,name):
+  file=out.parent/name
+  assert file.is_file(),file
+  bpy.ops.wm.open_mainfile(filepath=str(file),load_ui=False)
+  return bpy.data.objects[RIG]
+
+
+def build(out,stage,*options):
+  if stage in ('frame','bind'):return bind(out,stage)
+  if stage=='faces':
+    import mood08
+    bank=mood08.sample()
+    work(out,options[0]+'/bind.blend')
+    mood08.record(bank)
+    store(out,stage)
+    return
+  if stage=='look':
+    work(out,options[0]+'/faces.blend')
+    import prints08
+    return prints08.faces(out/'look.png')
   raise KeyError(stage)
 
 
