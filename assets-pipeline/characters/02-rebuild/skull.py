@@ -28,7 +28,7 @@ def relief(x, y):
   orbit = exp(-((abs(x)-34)/19)**2 - ((y-156)/12.5)**2)
   mouth, = rail([(196, 0), (206, 3.5), (210, 4.4), (212, 3.5), (215, 4.8),
                  (221, 0.4), (226, -0.7), (232, 0)], y)
-  return high * exp(-(x/span)**2) - 2.0*orbit + mouth*exp(-(x/11.5)**2)
+  return high * exp(-(x/span)**2) - 0.45*orbit + mouth*exp(-(x/11.5)**2)
 
 
 def surface(x, y):

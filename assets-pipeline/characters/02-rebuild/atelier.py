@@ -196,3 +196,16 @@ def proof(path, focus, width, height, angles, *, cell=384, clay=False):
   scene.render.image_settings.file_format = 'PNG'
   scene.render.filepath = str(Path(path).resolve())
   bpy.ops.render.render(write_still=True)
+
+
+def archive(folder, stem):
+  """Editable files for the individual parts, independent of the proof camera."""
+  folder = Path(folder) / stem
+  folder.mkdir(parents=True, exist_ok=True)
+  for group in list(bpy.context.scene.collection.children):
+    scene = bpy.data.scenes.new(group.name)
+    scene.unit_settings.system = 'METRIC'
+    scene.collection.children.link(group)
+    path = folder / (group.name.replace(' ', '-') + '.blend')
+    bpy.data.libraries.write(str(path), {scene}, compress=True)
+    bpy.data.scenes.remove(scene)
