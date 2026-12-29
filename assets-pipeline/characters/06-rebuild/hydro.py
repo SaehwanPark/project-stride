@@ -11,6 +11,45 @@ def draw(stop):
   last.sock()
   if stop=='crew':
     return
+  last.outsole()
+  if stop=='rubber':
+    return
+  last.foam()
+  if stop=='foam':
+    return
+  import grips
+  grips.anchors()
+  if stop=='anchor':
+    return
+  grips.studs()
+  if stop=='pods':
+    return
+  import instep
+  instep.mesh()
+  if stop=='knit':
+    return
+  instep.padding()
+  if stop=='rim':
+    return
+  instep.guard()
+  if stop=='reinforced':
+    return
+  instep.swell()
+  if stop=='wake':
+    return
+  import lace
+  lace.tongue()
+  if stop=='tongue':
+    return
+  lace.hooks()
+  if stop=='hooks':
+    return
+  lace.ties()
+  if stop=='ties':
+    return
+  instep.bridge()
+  if stop=='hydro':
+    return
   raise KeyError(stop)
 
 
@@ -24,7 +63,8 @@ def run(path,stop,*args):
     layout(path/(stop+'.png'),(0,819.,26),(305,148),[0,54,180],427)
     return
   for obj in bpy.context.scene.objects:
-    if obj.get('shoe')=='R' or obj.get('ankle')=='R':
+    source=bpy.data.objects[obj['outline']] if obj.get('outline') else obj
+    if source.get('shoe')=='R' or source.get('ankle')=='R':
       obj.hide_render=True
   views=[0,51,90,158]
   if 'sole' in args:
