@@ -224,6 +224,7 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
     setVisible(visible) {
       root.classList.toggle('hidden', !visible);
       if (!visible) {
+        setLabel(elModeLabel, '진행률');
         lastDraft = null;
         lastPlayer = null;
         setDraft(null);
@@ -268,6 +269,17 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
         pipHideAt = 0;
       }
 
+      // Distance and the call use this same snapshot. Even a short gauge
+      // delay can leave "101 m" under the last-100 caption.
+      const measured = snapshot.stageId === METRE_RACE_ID;
+      const progress = Math.round(player.progress01 * 100);
+      if (measured) {
+        const left = Math.ceil((1 - player.progress01) * snapshot.totalLength);
+        const pct = left > 0 ? Math.min(99, progress) : 100;
+        setProgress(elProgress, pct);
+        setLabel(elModeLabel, `${pct}% · 본선 기준 ${left} m 남음`);
+      }
+
       const now = performance.now();
       // A new action and its neighboring gauges must agree on the first visible frame.
       const draft = draftHint(player.aero, snapshot.runners);
@@ -288,12 +300,10 @@ export const createHud = (parent: HTMLElement, callbacks: HudCallbacks): HudHand
       setLabel(elTotal, `/ ${snapshot.runners.length}`);
       elTime.textContent = `${String(mins).padStart(2, '0')}:${secs}`;
       setLabel(elSurface, `${surf.icon} ${surf.label}`);
-      setProgress(elProgress, Math.round((player.progress01 as number) * 100));
-      const progress = Math.round(player.progress01 * 100);
-      const left = Math.ceil((1 - player.progress01) * snapshot.totalLength);
-      setLabel(elModeLabel, snapshot.stageId === METRE_RACE_ID
-        ? `${progress}% · 본선 기준 ${left} m 남음`
-        : `진행률 ${progress}%`);
+      if (!measured) {
+        setProgress(elProgress, progress);
+        setLabel(elModeLabel, `진행률 ${progress}%`);
+      }
       elBranch.classList.toggle('hidden', player.branchId === 'main');
 
       positionDots(snapshot.runners);

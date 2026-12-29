@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { sampleTrackAtNormalizedT, type CompiledTrack } from '@sim/track-math';
 import { SEA_LEVEL } from './bay-reflection';
 import { FURNITURE_LAYER } from './static-shade';
+import { shrineClearance } from './shrine-clearance';
 import { fittings } from './rim-fixture';
 
 // Support both feet at the same level even where there is no road below
@@ -22,14 +23,22 @@ export function colonnade(
     const prop = door ? gate : lantern;
     if (!prop) continue;
     const { position: p, right: r, forward: f } = sampleTrackAtNormalizedT(track, a.branchId, a.t);
-    const q = a.lateralOffset,
-      k = a.scale;
+    // Keep the inner post on its own bank. Extend the lintel and move
+    // the opposite post past both roads, without raising either foot.
+    const left = shrineClearance(track, a.t, -1, 1.4);
+    const right = shrineClearance(track, a.t, 1, 1.4);
+    const side = Math.sign(a.lateralOffset);
+    const room = track.metric.kind === 'metre' ? 0.94 : 0;
+    const q = door
+      ? (right - left) / 2
+      : a.lateralOffset + side * (room + (side < 0 ? left : right));
+    const k = a.scale;
     const footing = new THREE.Group();
     footing.name = a.kind;
     const y = p.y + q * r.y - (door ? 0.55 * k : 0);
     footing.position.set(p.x + r.x * q, y, p.z + r.z * q);
     footing.rotation.y = Math.atan2(f.x, f.z) + a.yawOffset;
-    footing.scale.setScalar(k);
+    footing.scale.set(k + (door ? (right + left) / (2 * halfSpan) : 0), k, k);
     root.add(footing);
     footing.add(prop.clone(true));
     const depth = Math.max(0.91, (y - SEA_LEVEL + 1.42) / k);

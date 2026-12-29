@@ -8,6 +8,7 @@ import type { FoliageCardAssets } from './foliage-cards';
 import { type Verge, verge } from './grove/verge';
 import { coastModels, type Point } from './coast/coast-models';
 import { type Paint, paintedFaces } from './coast/painted-faces';
+import { shrineClearance } from './shrine-clearance';
 import { createViewRng } from './toon-utils';
 
 type Rock = readonly [station: number, level: number, scale: number];
@@ -129,7 +130,7 @@ export function plantGardens(track: CompiledTrack, group: THREE.Group, leaves: F
     const site = verge(track, Math.abs(n), Math.sign(n)),
       { aim } = site;
     const place = reef(stone, site, dusk, roll);
-    const d = 6.417 + roll() * 0.413;
+    const d = 6.417 + roll() * 0.413 + shrineClearance(track, Math.abs(n), Math.sign(n), 6);
     place(d, level, 0, 3.197);
     for (let i = 0; i < 7; i++) {
       const a = 0.326 + (tau * i) / 7;

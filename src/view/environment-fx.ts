@@ -1,3 +1,4 @@
+import type { RaceMetric } from '@sim/course-scale';
 import type { StageDefinition } from '@shared/index';
 import { buildCoastalSailboats } from './coast/regatta';
 import { createSea } from './sea';
@@ -17,6 +18,7 @@ export interface EnvironmentFxHandle {
 export const createEnvironmentFx = (
   sunDirection: THREE.Vector3,
   biome: StageDefinition['biome'],
+  metric: RaceMetric,
 ): EnvironmentFxHandle => {
   const group = new THREE.Group();
   const dusk = biome === 'sunset_harbor';
@@ -27,7 +29,7 @@ export const createEnvironmentFx = (
 
   const sea = biome === 'test_oval' ? null : createSea(sunDirNorm, dusk);
   if (sea) group.add(sea.mesh);
-  const sailboats = sea && !dusk ? buildCoastalSailboats() : null;
+  const sailboats = sea && !dusk ? buildCoastalSailboats(metric) : null;
   if (sailboats) {
     group.add(sailboats.group);
     sailboats.group.traverse((item) => item.layers.enable(BAY_LAYER));

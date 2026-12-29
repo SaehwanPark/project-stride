@@ -124,7 +124,7 @@ export const buildTrackWorld = (
   group.add(horizon);
   const wheel = harbor ? buildHarbor(group, track, horizon) : undefined;
   if (track.biome === 'coastal_shrine') {
-    buildIslands(horizon);
+    buildIslands(horizon, track.metric);
   } else if (!harbor) {
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(1800, 1800),

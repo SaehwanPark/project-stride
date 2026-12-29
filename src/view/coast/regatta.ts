@@ -1,16 +1,19 @@
+import type { RaceMetric } from '@sim/course-scale';
 import { Group, Vector3, type Texture } from 'three';
 import { paintedFaces } from './painted-faces';
 import { coastModels, type Point } from './coast-models';
 import { SEA_LEVEL } from '../bay-reflection';
 import { cutSail, silkTexture } from './cut-sail';
 const bowEye: Point = [0, 1.121, 4.811];
-const tacks: ReadonlyArray<readonly [x: number, z: number, yaw: number, scale: number]> = [
+type Mooring = readonly [x: number, z: number, yaw: number, scale: number];
+const tacks = (metre: boolean): Mooring[] => [
   [120, -324, 0.22, 1.01],
   [102, -339, 0.12, 0.89],
   [136, -349, 0.36, 1.22],
-  [113, -10, 2.66, 1.17],
-  [126, -27, 2.49, 0.88],
-  [100, 39, 2.81, 0.97],
+  // Keep the swinging masts seaward of the flooded bend and stair cut.
+  metre ? [157, -9, 2.66, 1.17] : [113, -10, 2.66, 1.17],
+  metre ? [170, -25, 2.49, 0.88] : [126, -27, 2.49, 0.88],
+  metre ? [129, 56, 2.81, 0.97] : [100, 39, 2.81, 0.97],
   [339, -425, 2.3, 1.13],
   [367, -419, 2.46, 1.28],
   [353, -449, 2.36, 1.415],
@@ -80,11 +83,11 @@ const swell = (x: number, z: number, t: number) =>
   0.16 * Math.sin(0.044 * x - 0.029 * z + 0.494 * t) +
   0.12 * Math.cos(0.025 * x + 0.043 * z - 0.714 * t);
 const inks = [0xf25545, 0x2a77dc, 0x0cac9b, 0xf79a25] as const;
-export const buildCoastalSailboats = () => {
+export const buildCoastalSailboats = (metric: RaceMetric) => {
   const group = new Group();
   const palette = new Map<number, Texture | null>(inks.map((c) => [c, silkTexture(c)]));
   const eye = new Vector3(...bowEye);
-  const yachts = tacks.map(([x, z, yaw, size], i) => {
+  const yachts = tacks(metric.kind === 'metre').map(([x, z, yaw, size], i) => {
     const dye = inks[i % inks.length] ?? inks[0];
     const { body: craft, sail } = hull(dye, palette.get(dye) ?? null);
     const tie = coastModels();

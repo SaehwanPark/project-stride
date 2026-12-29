@@ -20,6 +20,7 @@ import { METRE_RACE_ID } from '@sim/course-scale';
 import { isolStride } from '@sim/isol-stride';
 import { strideLoad } from '@sim/physics/stride-load';
 import { metreAdvance } from '@sim/physics/metre-lane';
+import { contours } from '@view/course-rim';
 import { courseSpace } from '@view/course-space';
 import { createCampaign } from '@app/campaign';
 import { createPlayback } from '@app/personal-playback';
@@ -55,6 +56,27 @@ it('preserves the tour clock, tread and shoulder through the recorded S69 pass',
   expect(runner.lastContact!.landing!.s).toBeCloseTo(137.27080007713187, 9);
   expect(runner.strideLoad!.contest).toBeCloseTo(0.991341388486122, 9);
   expect(runner.strideLoad!.brakePosture).toBeUndefined();
+});
+
+it('keeps the rail on the four outside contours with no barriers through either fork', () => {
+  const track = compileTrack(event);
+  const rims = contours(track.decks, track.metric);
+  // The coast has an inside and outside edge, plus an island between
+  // the roads at each of the two shortcuts. No loose ends or tiny loops.
+  expect(rims).toHaveLength(2 + track.branchList.length);
+  expect(rims.every((path) => path.length > 2 && path.at(-1)!.length > 0)).toBe(true);
+  for (const road of [track.samples, ...track.branchList.map((cut) => cut.samples)]) {
+    let nearest = Infinity;
+    for (const s of road) {
+      for (const path of rims) {
+        for (const p of path) {
+          const gap = Math.hypot(p.x - s.position.x, p.z - s.position.z);
+          nearest = Math.min(nearest, gap - s.width / 2);
+        }
+      }
+    }
+    expect(nearest).toBeGreaterThan(-0.65);
+  }
 });
 
 it('spends the same metre budget in all eight lanes, including a banked lane change', () => {

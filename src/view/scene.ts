@@ -170,7 +170,7 @@ export const createBasicScene = (
     rimLight.intensity = 0.721;
     updateSharedMToonLighting(sunDirection, rimDirection);
     rimLight.color.setHex(dusk ? 0xffac70 : 0x7fd8ff);
-    return createEnvironmentFx(sunDirection, course.biome);
+    return createEnvironmentFx(sunDirection, course.biome, course.metric);
   };
   let envFx = createSky(track);
   scene.add(envFx.group);

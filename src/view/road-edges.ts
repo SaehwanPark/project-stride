@@ -32,7 +32,7 @@ export const buildRoadEdges = (track: CompiledTrack, group: THREE.Group) => {
       bottom.tri(base + indices[i]!, base + indices[i + 1]!, base + indices[i + 2]!);
   }
   bottom.install(group).name = 'Girders';
-  const rails = contours(track.decks).map(frames);
+  const rails = contours(track.decks, track.metric).map(frames);
   for (const points of rails) {
     let meter = 0,
       serial = 0;

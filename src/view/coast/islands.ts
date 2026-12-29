@@ -1,3 +1,4 @@
+import type { RaceMetric } from '@sim/course-scale';
 import { islandShade } from './island-shade';
 import type { Group } from 'three';
 import { createViewRng } from '../toon-utils';
@@ -9,7 +10,7 @@ import { lodge } from './lodging';
 import { gradeIsland, type Site } from './island-heights';
 import { haze } from './haze';
 
-const sites: Site[] = [
+const sites = (metre: boolean): Site[] => [
   [-143, -323, 77, 84, 45, 11],
   [-179, -211, 91, 71, 57, 20],
   [-151, -88, 104, 59, 25, 24],
@@ -20,8 +21,10 @@ const sites: Site[] = [
   [478, -103, 85, 66, 42, 13],
   [391, -216, 106, 101, 36, 25],
   [356, -321, 53, 49, 27, 7, 'lighthouse'],
-  [154, -186, 57, 73, 29, 11],
-  [89, -96, 54, 48, 14, 6],
+  // Leave the cliff merge outside the village. The inner island must
+  // also fit inside the narrower loop through both shrine approaches.
+  metre ? [225, -205, 52, 62, 29, 11] : [154, -186, 57, 73, 29, 11],
+  metre ? [60, -93, 33, 41, 14, 6] : [89, -96, 54, 48, 14, 6],
   [281, -526, 71, 63, 42, 24],
   [158, -572, 69, 62, 34, 9],
   [463, -402, 62, 64, 27, 14],
@@ -31,7 +34,7 @@ const sites: Site[] = [
   [168, 392, 173, 83, 66, 14],
   [-301, -185, 137, 125, 99, 26],
 ];
-export const buildIslands = (group: Group) => {
+export const buildIslands = (group: Group, metric: RaceMetric) => {
   const art = coastModels();
   const sheet = paintedFaces(),
     groundPaint = paintedFaces();
@@ -123,7 +126,7 @@ export const buildIslands = (group: Group) => {
       );
     }
   };
-  sites.forEach(island);
+  sites(metric.kind === 'metre').forEach(island);
   shade.install(group, groundPaint);
   sheet.install(group);
   groveTrees.install(group);
