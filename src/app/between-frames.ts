@@ -35,8 +35,9 @@ export function betweenFrames(
         cr.worldPos.z - pr.worldPos.z,
       );
       if (jumpDist > 6.0) return cr;
-      const load = (key: keyof StrideLoad) =>
-        clampRatio01(lerpNum(pr.strideLoad?.[key] ?? 0, cr.strideLoad?.[key] ?? 0, alpha));
+      const signed = (key: keyof StrideLoad) =>
+        lerpNum(pr.strideLoad?.[key] ?? 0, cr.strideLoad?.[key] ?? 0, alpha);
+      const load = (key: keyof StrideLoad) => clampRatio01(signed(key));
       return {
         ...cr,
         strideLoad: cr.strideLoad && {
@@ -48,7 +49,10 @@ export function betweenFrames(
             : { brakePosture: load('brakePosture') }),
           spurt: load('spurt'),
           fatigue: load('fatigue'),
-          contest: lerpNum(pr.strideLoad?.contest ?? 0, cr.strideLoad.contest ?? 0, alpha),
+          contest: signed('contest'),
+          ...(cr.strideLoad.look === undefined
+            ? {}
+            : { look: signed('look'), chin: signed('chin'), chase: signed('chase') }),
         },
         // An interpolated shoe can still be approaching the next tick's
         // strike. Keep the previous event until the corresponding half-cycle.
