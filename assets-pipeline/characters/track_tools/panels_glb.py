@@ -74,6 +74,15 @@ def geometry(objects,joints,sole,blend=False):
     links,weights=skin(ob,joints)
     pigment=np.array([rgb(m['paint']) for m in mesh.materials])[mats]
     shade=np.array([rgb(m['shade']) for m in mesh.materials])[mats]
+    if 'Satin' in mesh.color_attributes:
+      # Blender stores the authored hair and folded fabric ramps in linear RGB.
+      bright=mesh.color_attributes['Satin']
+      dark=mesh.color_attributes['SatinDark']
+      assert bright.domain==dark.domain=='POINT',ob.name
+      pigment=read(bright.data,'color',4)[ids,:3]
+      shade=read(dark.data,'color',4)[ids,:3]
+      for ink in (pigment,shade):
+        assert np.min(ink)>=0 and np.max(ink)<=1,ob.name
     uv=np.zeros((len(ids),2),dtype='f')
     if 'FaceLight' in mesh.color_attributes:
       uv[:,0]=read(mesh.color_attributes['FaceLight'].data,'color',4)[ids,0]
