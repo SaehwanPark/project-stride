@@ -11,7 +11,7 @@
 | [카제노 미나](03-rebuild/README.md) | 03.120.1 | [03.glb](../../public/assets/characters/03.glb) | [mina](../../src/view/mina/slot.ts) | [S120](../../docs/review/S120.md) |
 | [시라유키 렌](04-rebuild/README.md) | 04.129.1 | [04.glb](../../public/assets/characters/04.glb) | [ren](../../src/view/ren/slot.ts) | [S129](../../docs/review/S129.md) |
 | [쿠로사키 카이](05-rebuild/README.md) | 05.138.1 | [05.glb](../../public/assets/characters/05.glb) | [kai](../../src/view/kai/slot.ts) | [S138](../../docs/review/S138.md) |
-| [하야세 소라](06-rebuild/README.md) | 06.147.1 | [06.glb](../../public/assets/characters/06.glb) | [sora](../../src/view/sora/slot.ts) | [S147](../../docs/review/S147.md) |
+| [하야세 소라](06-rebuild/README.md) | 06.167.1 | [06.glb](../../public/assets/characters/06.glb) | [sora](../../src/view/sora/slot.ts) | [S167](../../docs/review/S167.md) |
 | [타카네 유즈](07-rebuild/README.md) | 07.156.1 | [07.glb](../../public/assets/characters/07.glb) | [yuzu](../../src/view/yuzu/slot.ts) | [S156](../../docs/review/S156.md) |
 | [히노모토 아키](08-rebuild/README.md) | 08.166.1 | [08.glb](../../public/assets/characters/08.glb) | [aki](../../src/view/aki/slot.ts) | [S166](../../docs/review/S166.md) |
 

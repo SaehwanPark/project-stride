@@ -15,7 +15,7 @@
 
 ## 실거리 8인전 출전표
 
-선수별 경기 장면은 각 판본을 검수할 때 기록했습니다. 최신 여덟 명이 함께 나오는 경기는 [최근 검수 기록](docs/review/S166.md)에서 볼 수 있습니다. [제작 원본](assets-pipeline/characters/README.md) · [실거리 플레이](docs/review/S90.md) · [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [개발 이력](docs/review/INDEX.md)
+선수별 경기 장면은 각 판본을 검수할 때 기록했습니다. 최신 여덟 명이 함께 나오는 경기는 [최근 검수 기록](docs/review/S167.md)에서 볼 수 있습니다. [제작 원본](assets-pipeline/characters/README.md) · [실거리 플레이](docs/review/S90.md) · [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [개발 이력](docs/review/INDEX.md)
 
 | 선수와 제작 검수 | 판본 | 경기에서 볼 부분 |
 | --- | --- | --- |
@@ -24,7 +24,7 @@
 | [03 카제노 미나](docs/review/S120.md) | 03.120.1 | [낮은 묶음과 한쪽 소매, 시계를 보는 손](docs/review/s120/balance.mp4) |
 | [04 시라유키 렌](docs/review/S129.md) | 04.129.1 | [세 고리와 긴 보폭, 결승 직전의 추월](docs/review/s129/pass.mp4) |
 | [05 쿠로사키 카이](docs/review/S138.md) | 05.138.1 | [높게 말린 곱슬머리, 간격을 줄이며 커지는 팔치기](docs/review/s138/pursuit.mp4) |
-| [06 하야세 소라](docs/review/S147.md) | 06.147.1 | [짧은 매듭과 민트색 끝가닥, 초반에 치고 나가는 발](docs/review/s147/lead.mp4) |
+| [06 하야세 소라](docs/review/S167.md) | 06.167.1 | [소라의 턱 아래와 옷깃, 두 팔의 교대](docs/review/s167/pair.mp4) |
 | [07 타카네 유즈](docs/review/S156.md) | 07.156.1 | [짧은 양갈래와 주황 반바지, 오르막과 결승 재가속](docs/review/s156/summit.mp4) |
 | [08 히노모토 아키](docs/review/S166.md) | 08.166.1 | [아키의 뒤팔과 장갑 회수](docs/review/s166/pair.mp4) |
 
