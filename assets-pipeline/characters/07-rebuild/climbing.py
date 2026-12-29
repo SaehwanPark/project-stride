@@ -82,7 +82,7 @@ def pump(pose,k,j,t,way):
   reach(pose,k,j,up,inside,spread,back,curl,load,high)
 
 
-def settle(pose,t,pace,bob,load,stop=.0):
+def settle(pose,t,pace,bob,load,stop=.0,clear=.0):
   head=pose.rotation('Head')
   for k,j in LR:
     phase=t+(.5 if j<0 else 0.)
@@ -93,7 +93,7 @@ def settle(pose,t,pace,bob,load,stop=.0):
     bend=wind*(10.+5.74*sin(2.*a-1.63)+6.71*sin(a-.33))
     tip=wind*(12.+8.3*sin(2.*a-2.69)+6.13*sin(a-1.07))
     play=2.08*bob+stop*4.2
-    plait=rx(sweep+play)@ry(-j*(5.6*wind+load*.61+play))
+    plait=rx(sweep+play)@ry(-j*(5.6*wind+load*.61+play+clear*(13.8 if j>0 else 1.)))
     tail=rx(bend)@ry(j*3.41*sin(a)*wind)
     pose.set('Plait'+k,head@plait)
     pose.set('Braid'+k,head@plait@tail)

@@ -33,6 +33,10 @@ def rig_up(path):
 
 def build(path,stage,source=''):
   if stage=='bind':return rig_up(path)
+  if stage in ('launch','stride','finish','spark'):
+    import crossing
+    bpy.ops.wm.open_mainfile(filepath=str((path.parent/source/'runner.blend').resolve()),load_ui=False)
+    return crossing.screen(path,stage,bpy.context.scene.objects[RIG])
   from trailroll import Sole,LINES
   from climbing import run
   import expose
@@ -59,6 +63,27 @@ def build(path,stage,source=''):
     shots=[('Climb'+str(t),run(rig,feet,LINES['Climb'],t/100.),yaw)
            for t,yaw in [(0,90.),(12,65.),(23,-90.),(31,-53.),(74,174.),(82,0.)]]
     return expose.board(path/'fabric.png',rig,shots,6,(1.26,.93),(.0,-.039,.874),px=293)
+  if stage=='push':
+    import trailhead
+    shots=[(name+str(t),getattr(trailhead,name)(rig,feet,t/100.),yaw)
+           for name,t,yaw in [('grid',0,12.),('grid',24,59.),('grid',60,-60.),('grid',100,90.),
+              ('start',9,68.),('start',16,90.),('start',24,90.),('start',29,90.),
+              ('start',37,68.),('start',49,90.),('start',56,90.),('start',64,6.)]]
+    return expose.board(path/'push.png',rig,shots,4)
+  if stage=='field':
+    import trailhead
+    shots=[('Ready',trailhead.grid(rig,feet,1.),-42.),
+           ('Out',trailhead.start(rig,feet,.09),0.)]
+    shots.extend((name+str(t),run(rig,feet,LINES[name],t/100.),yaw)
+         for name,t,yaw in [('Easy',12,-34.),('Level',42,51.),('ClearL',37,0.),
+         ('ClearR',89,-23.),('Jump',91,90.),('Tired',6,-65.),('Brake',0,90.),('Brake',22,0.)])
+    shots.extend(('Rest'+str(j),trailhead.rest(rig,feet,t,j),yaw)
+         for j,t,yaw in [(1,.24,21.),(-1,.67,-90.)])
+    return expose.board(path/'field.png',rig,shots,4)
+  if stage=='runner':
+    import crossing
+    crossing.record(rig,feet)
+    return archive(path,'runner')
   raise KeyError(stage)
 
 
