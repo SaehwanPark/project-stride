@@ -61,7 +61,7 @@ def morph_set(objects):
   return dict(sorted(result.items()))
 
 
-def geometry(objects,joints,sole):
+def geometry(objects,joints,sole,blend=False):
   buffers=defaultdict(list)
   targets=morph_set(objects)
   size=0
@@ -84,6 +84,8 @@ def geometry(objects,joints,sole):
     buffers['JOINTS_0'].append(links[ids])
     buffers['WEIGHTS_0'].append(weights[ids])
     buffers['COLOR_0'].append(pigment)
+    if blend:
+      buffers['opacity'].append(np.array([m['opacity'] for m in mesh.materials])[mats])
     buffers['_SHADE'].append(shade)
     buffers['TEXCOORD_0'].append(uv)
     buffers['INDEX'].append(tri+size)
@@ -102,14 +104,18 @@ def compact_weights(weights):
   return data
 
 
-def panel(dst,name,objects,joints,sole,marks=None):
-  data,keys=geometry(objects,joints,sole)
+def panel(dst,name,objects,joints,sole,marks=None,*,material=0):
+  blend=dst.json['materials'][material].get('alphaMode')=='BLEND'
+  data,keys=geometry(objects,joints,sole,blend)
   add=dst.stream
   count=len(data['POSITION'])
   def color(tag):
-    # Four shorts keep each attribute aligned. Alpha remains opaque.
+    # Four shorts keep each attribute aligned. Only the fabric carries opacity.
     rgba=np.ones((count,4))
     rgba[:,:3]=data[tag]
+    if blend and tag=='COLOR_0':
+      assert np.all((data['opacity']>=0) & (data['opacity']<=1))
+      rgba[:,3]=data['opacity']
     return add(np.rint(rgba*65535),4,dtype='u2',unit=True,target=ARRAY)
   attrs={
     'POSITION':add(data['POSITION'],3,bounds=True,target=ARRAY),
@@ -120,7 +126,7 @@ def panel(dst,name,objects,joints,sole,marks=None):
     'WEIGHTS_0':add(compact_weights(data['WEIGHTS_0']),4,dtype='u2',unit=True,target=ARRAY),
   }
   indices=add(data['INDEX'],1,dtype='u2' if count<65535 else 'u4',target=34963)
-  primitive={'attributes':attrs,'indices':indices,'material':0}
+  primitive={'attributes':attrs,'indices':indices,'material':material}
   mesh={'name':name,'primitives':[primitive]}
   if keys:
     mesh['weights']=[0.]*len(keys)
