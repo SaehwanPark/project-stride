@@ -5,6 +5,10 @@ description: Write or refactor contract unit tests, run Tier 1 Vitest headless s
 
 # Stride Headless QA
 
+**[02–08 전면 기각 · Dot 승인 장부](../../../docs/review/roster-reset.md)** · 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
+
+#298 반성회 G0 승인 전 제작 금지 → #299 신규 원화 7인 각각과 8인 로스터 전부 승인 전 시트·Blender 금지 → 한 명씩 #300 시트·각 파츠·정적 전신 → #301 공통 질주와 원속도 비교 → #302 실제 경기 승인 후 해당 선수만 main 병합. 매 단계 Dot의 독립 검수와 대상·단계·산출물 SHA-256을 명시한 승인 원문을 대조한다. 대기 시 보고하고 종료한다. 별도 재개 지시가 필요하다. 이 규칙이 아래 자체 검수·선병합·구 제작 순서보다 우선한다.
+
 [현행 Pass Gate](../../../docs/06-review-guide.md#pass-gate)와 [01 신규 제작 순서](../../../docs/review/isol-from-scratch.md)를 따른다. 독립안 비교는 해당 단계에 실질적인 대안 가설이 있을 때만 [절차](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)를 적용한다. 도메인·음향 계약을 관련 없는 시각 비교로 판정하지 않는다.
 
 `project-stride`의 3계층 검증 중 Tier 1(Vitest Headless)과 Tier 3(Playwright MCP + 디버그 브릿지)을 저비용·고신뢰도로 수행한다. 테스트 원칙은 [testing-strategy.md](../../../docs/engineering/testing-strategy.md), 마일스톤 게이트는 [03-roadmap-qa-strategy.md](../../../docs/03-roadmap-qa-strategy.md)를 따른다.
