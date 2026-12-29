@@ -146,7 +146,18 @@ def preview_material(mat, clay):
   r.elements[1].color = rgb(b)
   link(light.outputs['Value'], tone.inputs[0])
   paint = node('ShaderNodeEmission')
-  link(tone.outputs[0], paint.inputs[0])
+  if not clay and mat.get('portrait'):
+    mask = node('ShaderNodeVertexColor')
+    mask.layer_name = 'FaceLight'
+    floor = node('ShaderNodeMixRGB')
+    link(mask.outputs['Color'], floor.inputs[0])
+    link(tone.outputs[0], floor.inputs[1])
+    floor.inputs[2].default_value = rgb(b)
+    r.elements[0].position = 0
+    r.elements[1].position = 0.46
+    link(floor.outputs[0], paint.inputs[0])
+  else:
+    link(tone.outputs[0], paint.inputs[0])
   mix = node('ShaderNodeMixShader')
   link(g.outputs['Backfacing'], mix.inputs[0])
   link(paint.outputs[0], mix.inputs[1])
@@ -202,10 +213,12 @@ def archive(folder, stem):
   """Editable files for the individual parts, independent of the proof camera."""
   folder = Path(folder) / stem
   folder.mkdir(parents=True, exist_ok=True)
-  for group in list(bpy.context.scene.collection.children):
-    scene = bpy.data.scenes.new(group.name)
-    scene.unit_settings.system = 'METRIC'
-    scene.collection.children.link(group)
-    path = folder / (group.name.replace(' ', '-') + '.blend')
-    bpy.data.libraries.write(str(path), {scene}, compress=True)
-    bpy.data.scenes.remove(scene)
+  source = folder.with_suffix('.blend')
+  with bpy.data.libraries.load(str(source)) as (original, _):
+    names = sorted(original.collections)
+  for name in names:
+    clean()
+    with bpy.data.libraries.load(str(source)) as (_, copied):
+      copied.collections = [name]
+    bpy.context.scene.collection.children.link(copied.collections[0])
+    save(folder / (name.replace(' ', '-') + '.blend'))

@@ -18,6 +18,10 @@ class Look:
   narrow: float = 0
   alert: float = 0
   joy: float = 0
+  breath: float = 0
+  smile: float = 0
+  grit: float = 0
+  wink: float = 0
 
 
 def lid(x, how):
@@ -25,7 +29,9 @@ def lid(x, how):
   arch = exp(-((x-35)/15)**2)
   a += (2.4*how.narrow - 5*how.alert)*arch
   b -= (2.5*how.narrow - 0.8*how.alert + 2*how.joy)*arch
-  line = b - (1.2 + 9*how.joy)*arch
+  relaxed, happy = rail([(16,162,162),(24,164,156),(35,165,152),
+                        (44,164.7,153),(52,161,155.3),(56,158,155)],x)
+  line = relaxed + (happy-relaxed)*how.joy
   mid = (a+b)*0.5*(1-how.close) + line*how.close
   gap = max(.12, (b-a)*(1-how.close))
   return mid-gap/2, mid+gap/2
@@ -48,7 +54,7 @@ def sclera(side, how):
 def disc(side, how, name, color, u, v, rx, ry, offset):
   # Clip the curved lens to the aperture, including during a blink.
   cx = 34.4 + side*how.glance + u
-  cy = 155.25 + v
+  cy = 155.25 + 1.4*how.narrow + v
   def cut(x):
     wh = sqrt(max(0, 1-((x-cx)/rx)**2)) * ry
     a,b = lid(x,how)
@@ -120,7 +126,12 @@ def brow(side, how):
   def arch(x):
     a,b = rail([(10.5,151,151.3),(15.1,145.7,152.9),(28,140,145.3),
                 (41,133.1,136.3),(50,130.4,132.5),(59,131.7,131.8)],x)
-    shift = (0.7-x/60) * (4.2*how.narrow - 14*how.joy - 21*how.alert)
+    shift = (0.7-x/60) * 4.2*how.narrow
+    if how.grit:
+      shift -= (24.3*exp(-((x-9)/21)**2) - 2.8)*how.alert
+    else:
+      shift -= (2.4 + 15*exp(-((x-14)/24)**2))*how.alert
+    shift += (5 - 23*exp(-((x-19)/22)**2))*how.joy
     return a+shift,b+shift
   pigment = swatch('Sienna','#823322', '#592018')
   row = stroke('02G Brow','Taper',side,(10.5,59,arch),swatch('Espresso','#461d1a'),

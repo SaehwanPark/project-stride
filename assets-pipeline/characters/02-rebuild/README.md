@@ -13,3 +13,11 @@ blender -b --factory-startup --python-exit-code 1 \
   --python assets-pipeline/characters/02-rebuild/portrait.py -- \
   .stride-02.local/prints/face skull clay
 ```
+
+## S104 · 얼굴
+
+정본은 이 디렉터리의 생성 스크립트와 그에 대응하는 조립본 [ready.blend](ready.blend)다. [파츠](ready/)는 별도 편집이 가능한 같은 리비전의 작업 파일이다. [저장 당시의 파일 해시](s104.sha256) · [비교 기록](../../../docs/review/S104.md). 원 출처는 프로젝트가 제공한 S32 Y, 상세 도판은 S103 내장 ImageGen, 실제 메시는 이 프로젝트 전용으로 신규 제작했다. 원본 도판과 지시문은 비공개로 유지한다.
+
+- `portrait.py`의 마지막 단계를 `ready parts`로 두면 조립본, 인쇄용 PNG와 02A–J를 저장한다. `exhale`, `smile`, `laugh`, `wink`, `blink`, `alert`, `effort`는 정적인 변형을 확인하기 위한 입력이다. 등록된 본과 애니메이션은 없다.
+- 02A의 관자와 02B 귓바퀴는 귀 중심 (±62.8, 162, 5) 부근에서 만난다. 02C–G의 각막·홍채·눈꺼풀·속눈썹·눈썹은 같은 두상 표면에 맞춘다. 02H–J의 코끝, 입술, 입 안은 각각 y≈186, 212, 213에 해당한다. 얼굴 1단위는 약 1.06 mm다.
+- `Scarlet.mask`의 `FaceLight`는 얼굴 정점에 붙은 최소 밝기다. 앞으로 내보낼 때 보존해야 한다. `paint`와 `shade`는 표시용 sRGB다. `ink`는 안쪽으로 법선을 뒤집은 선에만 지정한다. 선에는 뒷면 제거가 필요하다.

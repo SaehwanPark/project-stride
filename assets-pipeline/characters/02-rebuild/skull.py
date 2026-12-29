@@ -52,11 +52,28 @@ def skin():
   return swatch('Apricot', '#ffb880', '#c7714e')
 
 
+def light_mask(head):
+  """Reserve the mid-face for drawn detail. Let light describe the outer plane."""
+  mesh = head.data
+  head.data.materials[0]['portrait'] = True
+  mask = mesh.color_attributes.new(name='FaceLight', type='FLOAT_COLOR', domain='POINT')
+  for p in mesh.vertices:
+    x = abs(p.co.x/FACE)
+    ahead = -p.co.y/FACE
+    # The floor is carried with the face, not the camera or a screen mask.
+    u = max(0, min(1, (ahead - 16) / 68))
+    temple = max(0, min(1, (x-46) / 25))
+    floor = 0.19 + 0.81 * u*u*(3-2*u) * (1-0.37*temple*temple)
+    mask.data[p.index].color = (floor, floor, floor, 1)
+  mesh.color_attributes.active_color = mask
+
+
 def sculpt():
   levels = [22, 23, 24, 26, 30, 34, 39, 45, 52, 60, 70, 80, 90, 100, 110, 120, 127,
             134, 139, 143, 147, 150, 153, 156, 159, 162, 166, 170, 174, 177, 180, 183,
             185, 186, 188, 190, 192, 194, 196, 198, 200, 202, 204, 206, 208, 210, 212,
             214, 215, 217, 219, 221, 224, 227, 230, 233, 236, 238, 240, 241, 242, 243]
-  head = grid('02A Cranial','Scarlet.face',[section(y) for y in levels],skin(),
+  head = grid('02A Cranial','Scarlet.face',[section(y) for y in levels],swatch('Scarlet.mask','#ffb77f','#ce724d'),
               wrap=True,close=True)
+  light_mask(head)
   shell(head, FACE * 1.35, '#692529')
