@@ -7,6 +7,7 @@ from draft import start
 from printroom import save,pull,plate
 from reach import printbuild
 import stripe
+import leggings
 import palm
 import mantle
 import bib
@@ -49,6 +50,14 @@ def sew(stage):
   palm.glove("R",-1)
   palm.shield("R",-1)
   if stage=='gloves':
+    return omit
+  omit.append("04T07")
+  leggings.race()
+  if stage=='white':
+    return omit
+  leggings.ankle("L",1)
+  leggings.ankle("R",-1)
+  if stage=='kit':
     return omit
   raise KeyError(stage)
 
