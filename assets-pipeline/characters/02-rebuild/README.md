@@ -29,3 +29,11 @@ blender -b --factory-startup --python-exit-code 1 \
 - 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/bob.py -- .stride-02.local/prints/bob bolt cast parts`. 조립본에는 헤어만 저장한다. `cast`는 출력에만 날숨 표정을 덧붙인다. `cast` 대신 `ready` 또는 `laugh`를 쓰면 그 표정과 함께 저장한다.
 - 이마의 가르마는 얼굴 좌표 (+33, 55, 98) 근처다. 뒤쪽 가르마까지 이어지는 다발은 `guide`에 지나는 점, `root`와 `tip`에 시작점과 끝점을 미터로 보존한다. `lock`이 같은 몸체와 색면·윤곽은 함께 움직여야 한다. 핀은 본인 왼쪽 관자 (+83, 100, 65)에서 머리를 모은다. 목덜미·단발 끝과 칼라·어깨의 간격은 전신에서 본다.
 - S104 조립본·조형은 그대로다. 작업 중 현재 열려 있는 파일을 라이브러리로 다시 읽으려던 파츠 분리 명령을 고쳤다. `atelier.py`의 현행 해시는 S105에 있다.
+
+## S106 · 체형과 손발
+
+[몸 조립본](stance.blend) · [독립 파츠](stance/) · [저장 해시](s106.sha256) · [검수](../../../docs/review/S106.md). S32 Y와 S103 전신의 정면, 왼쪽과 뒤쪽에서 단면을 잡았다. 옷에 가려진 부분은 훈련복 기준의 보완이다. 머리는 S104·105의 조형을 출력할 때만 올린다. 생성 스크립트를 정본으로 삼는다.
+
+- 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/athlete.py -- .stride-02.local/prints/body stance cast parts`. 손은 `hand fingers`, 발은 `foot ankle`로 본다.
+- 02A1은 흉곽 양쪽 48점 경계에 삼각근을 직접 잇고 손목까지 하나로 연결했다. 02A2는 옆구리 단면이다. 02B1–6은 손바닥과 손가락, 02C1–3은 허리에서 갈라지는 훈련용 하의, 다리와 발이다. `Practice`는 임시 훈련복 윗판이다. 손톱과 근육의 색은 각 부위와 같은 파츠에 두었다.
+- 뼈의 출발점은 원화 눈금으로 어깨 (±78, 218, 5), 팔꿈치 (±111, 332, 7), 손목 (±151, 453, 24), 엉덩 관절 (±48, 445, 24), 무릎 (±66, 654, 28), 발목 (±102, 886, 4) 부근이다. 실제 회전축·장비 접지·동작은 전신 조합 뒤에 정한다.
