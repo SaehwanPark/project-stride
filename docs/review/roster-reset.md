@@ -1,6 +1,6 @@
 # 02–08 전면 기각 반성회와 Dot 승인 장부
 
-**G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. R19 얼굴과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. G3 의상 C01은 미승인으로 Dot 독립 심사 대기. 02 양말·신발과 G4–6, 03–08 G2–6은 잠금.** 감사 기준은 v0.79.2 `2481d340b529ef6328453f461940dd6ef1d12829`다. 사용자가 02–08의 외형을 전원 기각하고 01과 기본 몸 쓰는 방식이 다르다고 지적했다. #193–199의 종결과 S103–167의 채택은 당시 제작 이력이다. #294·#295는 전면 기각으로 폐기하고 #296·#297과 시연본을 보존한다. #209·#212는 별도 사용자 확인 대기다. [01.100.1](S102.md)의 원화·모델·모션은 고정한다.
+**G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. R19 얼굴과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. G3 양말·신발 F01은 미승인으로 Dot 독립 심사 대기. 02 G4–6, 03–08 G2–6은 잠금.** 감사 기준은 v0.79.2 `2481d340b529ef6328453f461940dd6ef1d12829`다. 사용자가 02–08의 외형을 전원 기각하고 01과 기본 몸 쓰는 방식이 다르다고 지적했다. #193–199의 종결과 S103–167의 채택은 당시 제작 이력이다. #294·#295는 전면 기각으로 폐기하고 #296·#297과 시연본을 보존한다. #209·#212는 별도 사용자 확인 대기다. [01.100.1](S102.md)의 원화·모델·모션은 고정한다.
 
 ## 우리가 놓친 판단
 
@@ -57,6 +57,8 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 
 [Dot 승인 원문 G](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)의 체형 단독 판정과 별도 재개 지시로 제작한 의상 C01의 기준은 main `47aacf8c86777f06c06f791a745cdf27b80d54ca`이다. 비공개 식별자는 `g3/02/costume-c01`이다. C01 `manifest.json`에 의상 단독 Blender 파일, 제작·재현 소스, 실제 렌더 14장과 비교판 5장의 SHA-256을 기록했다. R19·H01·B01은 정지 핏 검토 때만 읽기 전용으로 임시 연결했고 세 승인본의 해시와 각 파일 목록을 다시 대조했다.
 
+[Dot 승인 원문 H](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)의 의상 단독 판정과 별도 재개 지시로 제작한 G3 양말·신발 F01의 기준은 main `01ffde413e49bb81510ae67638e1533aa827da60`이다. 비공개 식별자는 `g3/02/footwear-f01`이다. F01 `manifest.json`에 양말·신발 단독 Blender 파일, 재현 소스, 1280×720 렌더 16장과 비교판 5장의 SHA-256을 기록했다. R19·H01·B01·C01 승인본의 체크섬 124개 항목을 재검증했다. 정지 핏 확인에는 B01만 읽기 전용으로 임시 연결했다.
+
 | 대상 | 단계 | 증거 | Dot 원문 | 상태 |
 | --- | --- | --- | --- | --- |
 | 02–08 전체 | G0 | 이 문서의 최초 병합본과 #298 | 없음 | 최초 기록 · 당시 승인 대기 |
@@ -103,15 +105,23 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 02 아오이 스칼렛 | G3 체형 B01 | 같은 배율의 다섯 방향 `review/01-fit.png` · `684839a53fdbca61593ff86c0442cbb4c85dc0c637d6560ac5b904e0eeeb5dc5` | [Dot 승인 원문 G](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779) | B01 승인 근거 |
 | 02 아오이 스칼렛 | G3 체형 B01 | G1 원화·G2 전신 시트 대조 `review/02-reference.png` · `50dde6328e5f6511989fc1146782e32f6fc76d368a2741f269786f0c2a52976f` | [Dot 승인 원문 G](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779) | B01 승인 근거 |
 | 02 아오이 스칼렛 | G3 체형 B01 | 무채색 체형과 관절 세부 `review/03-construction.png` · `77f0dbc15742950a31bf7600ff11b049bd68447d8f586dd77ebb0ed38bfbd139` | [Dot 승인 원문 G](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779) | B01 승인 근거 |
-| 02 아오이 스칼렛 | G3 의상 C01 | 의상 단독 정지 후보 `aoi-costume-c01.blend` · `4e5d1c617db5bc3f3608fff77763f5c72a9e60ad90a47130d7976d1520a7f31d` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 02 아오이 스칼렛 | G3 의상 C01 | 파일별 해시·참조·시점 `manifest.json` · `cf1f2c635773bb8c0b1fb3de39ac51a419fa9826c93671b02c4dc5834ff776be` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G3 의상 C01 | 전달 파일 검증 `SHA256SUMS` · `9fa70f30820fb7954f1bb6bbb6e0f52539b263a8aa258e51eea9d6476941d69a` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G3 의상 C01 | 같은 배율의 착용 다섯 방향 `review/01-fit.png` · `7f8b39c8a15d5ac42f2aab38a4b04d474fd59b8873430b449ff6a1ceee076e37` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G3 의상 C01 | G1 원화·G2 전신 의상 대조 `review/02-reference.png` · `2b0730880c02d3225419a9d03a810af3d2e4a8c49798e3584c58d8cefa8a1766` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G3 의상 C01 | 후방 카메라 정지 비교와 실루엣 `review/03-rear.png` · `be33340347bd44932d27b08284410ab5c3293a32d30eaa2c300ebc9b5e9b6aca` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G3 의상 C01 | G2 의상 분해도·분리 메시·무채색 조형 `review/04-construction.png` · `568e247f17a9e4ea48dca11973eba85d07a355b3bca4156b4e7c53c664589d70` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G3 의상 C01 | 깃·목덜미·퍼프·허리·손목 세부 `review/05-details.png` · `f3b8054353dbee63ab20220d5ccae318f2fc59a42a0175308b262fb6723bbcd8` | 없음 | 미승인 |
-| 02 | G3 양말·신발 및 G4–6 | 없음 | 없음 | 잠금 |
+| 02 아오이 스칼렛 | G3 의상 C01 | 의상 단독 정지 조형 `aoi-costume-c01.blend` · `4e5d1c617db5bc3f3608fff77763f5c72a9e60ad90a47130d7976d1520a7f31d` | [Dot 승인 원문 H](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162) | C01 단독 정지 조형 승인 |
+| 02 아오이 스칼렛 | G3 의상 C01 | 파일별 해시·참조·시점 `manifest.json` · `cf1f2c635773bb8c0b1fb3de39ac51a419fa9826c93671b02c4dc5834ff776be` | [Dot 승인 원문 H](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162) | C01 승인 근거 |
+| 02 아오이 스칼렛 | G3 의상 C01 | 전달 파일 검증 `SHA256SUMS` · `9fa70f30820fb7954f1bb6bbb6e0f52539b263a8aa258e51eea9d6476941d69a` | [Dot 승인 원문 H](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162) | C01 승인 근거 |
+| 02 아오이 스칼렛 | G3 의상 C01 | 같은 배율의 착용 다섯 방향 `review/01-fit.png` · `7f8b39c8a15d5ac42f2aab38a4b04d474fd59b8873430b449ff6a1ceee076e37` | [Dot 승인 원문 H](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162) | C01 승인 근거 |
+| 02 아오이 스칼렛 | G3 의상 C01 | G1 원화·G2 전신 의상 대조 `review/02-reference.png` · `2b0730880c02d3225419a9d03a810af3d2e4a8c49798e3584c58d8cefa8a1766` | [Dot 승인 원문 H](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162) | C01 승인 근거 |
+| 02 아오이 스칼렛 | G3 의상 C01 | 후방 카메라 정지 비교와 실루엣 `review/03-rear.png` · `be33340347bd44932d27b08284410ab5c3293a32d30eaa2c300ebc9b5e9b6aca` | [Dot 승인 원문 H](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162) | C01 승인 근거 |
+| 02 아오이 스칼렛 | G3 의상 C01 | G2 의상 분해도·분리 메시·무채색 조형 `review/04-construction.png` · `568e247f17a9e4ea48dca11973eba85d07a355b3bca4156b4e7c53c664589d70` | [Dot 승인 원문 H](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162) | C01 승인 근거 |
+| 02 아오이 스칼렛 | G3 의상 C01 | 깃·목덜미·퍼프·허리·손목 세부 `review/05-details.png` · `f3b8054353dbee63ab20220d5ccae318f2fc59a42a0175308b262fb6723bbcd8` | [Dot 승인 원문 H](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162) | C01 승인 근거 |
+| 02 아오이 스칼렛 | G3 양말·신발 F01 | 양말·신발 단독 정지 후보 `aoi-footwear-f01.blend` · `6e55cd4a72169337505f1fd303dcdd7861ce25c975e3c51b72b6dde8ed1f2ecd` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 02 아오이 스칼렛 | G3 양말·신발 F01 | 파일별 해시·참조·시점 `manifest.json` · `f081ed31578d375a847af4b5a1a9c6cae971130be9f95512e1a4051845d7bdc0` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 양말·신발 F01 | 전달 파일 검증 `SHA256SUMS` · `736bb80824ec2dcecbc0b5e005f188a03d09d85509fb0454a630520415ff825e` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 양말·신발 F01 | G2 다섯 방향·B01 정지 착용과 바닥선 `review/01-fit.png` · `0f76ef0b6ccb10a1bd2afde43546ea30a3b20ffa4eea1afe1a7c26006c0206cc` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 양말·신발 F01 | G2 바깥·안쪽·앞코·뒤축 대조 `review/02-shoe.png` · `4760da6f6e124425e85c91c958b7537a40793ed1adee7ffe02c7ff1e6dc0c346` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 양말·신발 F01 | 발등과 바닥 패턴 대조 `review/03-outsole.png` · `21b04ffb85bad57070a75be989167f10d54f6722e5d9d26cb3061364b2061638` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 양말·신발 F01 | 분리 메시·무채색 뒤 사선·끈과 재질 `review/04-construction.png` · `2ae10c634b207f97bf3ca07100809ec952455669d960534dd7b8ff44809cbe48` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G3 양말·신발 F01 | 후방 정지 화면·G1 크롭과 앞 사선 `review/05-rear.png` · `acadf85bee980facf59367bac7b659001f718994bad75edc7c0ab732b7fb2006` | 없음 | 미승인 |
+| 02 | G4–6 | 없음 | 없음 | 잠금 |
 | 03–08 | G2–6 | 없음 | 없음 | 잠금 |
 
 R18은 회전 시 입의 먼쪽 경계가 잘리고 하관이 길고 날카로우며 눈꼬리가 두꺼워 기각됐다. R19는 입 재질의 시선 방향 마스크를 제거하고 입구와 치열·혀를 잇는 면, 턱과 볼의 곡면, 속눈썹을 수정했다. Dot의 승인은 R19 얼굴 단독 정지 조형에 한정된다. 90°에서 좁게 보이는 치열과 62° 미소의 짧은 직선 경계는 추후 G4에서 헤어·목을 결합한 뒤 다시 살핀다. R19의 승인 바이트를 보존하며 변경 시 재승인이 필요하다.
@@ -122,7 +132,11 @@ B01은 G1 원화와 G2 `master-02.png`를 기준으로 목부터 손끝과 발�
 
 C01은 G1과 G2 `costume-03.png`·`master-02.png`를 기준으로 깃과 어깨 케이프, 퍼프와 손목 밴드, 배번과 앞 여밈, 벨트·번개 버클, 쇼츠, 좌우 한 쌍씩의 짧고 긴 자락과 중앙 덮개를 의상 메시로 제작했다. 안쪽의 자주색 끝은 접힌 안감으로 해석했고 원단 깊이와 허리 고정부는 추정했다. 측면은 손이 번개 일부를 가리고 사선에서는 먼쪽 무늬가 좁아진다. 후방 시점은 기본 카메라 수치를 적용한 Blender 정지 렌더다. 1280×720에서 등번호와 큰 번개에 비해 작은 금색 고리와 문양은 약하게 보였다. 실제 경기와 동작 중 간섭은 미검증이다.
 
-이 정지 자세에서 깃·케이프와 R19·H01·B01의 표면 교차는 검출되지 않았다. 목덜미 가닥이 금테에 가깝게 보인다. G4에서 목·깃·잔머리와 어깨·등 실루엣, 손과 자락의 간격을 다시 판정한다. C01은 Dot 독립 심사 대기다. 명시적 승인과 별도 재개 지시 전까지 양말·신발과 후속 단계는 잠금이다.
+이 정지 자세에서 깃·케이프와 R19·H01·B01의 표면 교차는 검출되지 않았다. 목덜미 가닥이 금테에 가깝게 보인다. G4에서 목·깃·잔머리와 어깨·등 실루엣, 손과 자락의 간격을 다시 판정한다. Dot의 C01 승인은 의상 단독 정지 조형에 한정된다. 퍼프와 어깨 케이프의 간격, 달릴 때 팔·천·머리카락이 서로 미치는 영향은 후속 검토 항목이다.
+
+F01은 G1 원화와 G2 `gear-03.png`·`master-02.png`를 기준으로 양말의 접힌 입구와 산호색 갈래, 갑피와 패널, 바깥쪽 금색 번개와 안쪽 붉은 절개선, 끈받이의 관통 구멍과 끈·혀, 뒤축·중창·접지 조각을 만들었다. 좌우 각도는 B01에 맞췄다. 정지 상태에서 양발 모두 뒤꿈치와 앞꿈치가 같은 바닥선에 닿았다. B01과 양말·신발 사이의 면 교차는 검출되지 않았다.
+
+시트보다 혀가 곧게 서고 위에서 본 입구가 더 길다. 옆에서 짧아지는 양말의 갈래와 밑창 홈의 간격·아치 구조에는 해석이 들어갔다. 후방 카메라를 적용한 Blender 정지 렌더에서는 뒤축의 빨강·흰색·금색이 보이며 옆 번개와 박음질은 작다. 전신 핏, 발목 굽힘과 발 구름, 접지 동작, 실제 경기 시인성은 미검증이다. F01은 Dot 독립 심사 대기다. 명시적 승인과 별도 재개 지시 전까지 G4–6 및 03–08은 잠금이다.
 
 대기하면 산출물 위치와 SHA-256, 한계, 다음 잠금 범위를 보고하고 세션을 끝낸다. G0는 최초 병합 커밋에서 이 파일의 바이트를 해시해 #298에 남긴다. 이후에는 대상 번호·단계·파츠·파일별 SHA-256과 기반 커밋, Dot의 승인 또는 기각 원문 위치·시각·허용 범위를 판정마다 행으로 추가한다. 비공개 자료는 로컬 식별자와 해시만 기록한다.
 
@@ -183,4 +197,18 @@ M1 Max에서 실제 B01 파일, 전체 SHA256SUMS 및 세 심사판을 직접 �
 - `SHA256SUMS` SHA-256 `34d854844256041b986c683bcd66ed1aaa6877f28204d6cdada3993971a824d1`
 
 차기 G4에서 목-칼라-잔머리 간섭, 어깨/등의 의상 실루엣 및 손끝 간격 재확인; G5에서 특히 달리기 손의 자연스러운 반쯤 쥐는 동작과 팔꿈치/무릎/발목 변형을 별도로 감사한다. 측면의 손가락 간격과 정면 겹침, 맨발 기준 바닥선·종아리 음영은 실제 착용과 움직임 단계에서 재평가한다. 의상, 신발, 리깅, 게임플레이, 전체 캐릭터 및 03–08 승인이 아니다. 다음은 별도 재개 지시에 따른 02 의상 단독 파츠만 허용한다.
+```
+
+### [승인 원문 H · 2026-12-29T18:14:48Z](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)
+
+```text
+### Dot 독립 승인 — 02 G3 의상 C01 정지 파츠 (2026-12-29)
+
+M1 Max에서 실제 C01 원본 및 체크섬, 5개 심사판을 직접 열어 고정 G1 및 G2 master-02/costume-03와 대조했다. R19/H01/B01 기존 승인 파일의 전체 체크섬도 재검증했다. 원화의 금테가 있는 높은 깃과 어깨 케이프, 볼륨 퍼프, 앞 여밈 및 02 등번호, 번개 버클과 양쪽 긴 패널, 자주색 안감과 짧은 겹자락을 실제 입체 메시로 분리 구현했다. 5방향 및 후면 고정 카메라의 정지 모습에서 원화의 개성과 레이어 실루엣이 설득력 있게 남는다. **C01 의상 정지 파츠만 승인**한다.
+
+- `aoi-costume-c01.blend` SHA-256 `4e5d1c617db5bc3f3608fff77763f5c72a9e60ad90a47130d7976d1520a7f31d`
+- `manifest.json` SHA-256 `cf1f2c635773bb8c0b1fb3de39ac51a419fa9826c93671b02c4dc5834ff776be`
+- `SHA256SUMS` SHA-256 `9fa70f30820fb7954f1bb6bbb6e0f52539b263a8aa258e51eea9d6476941d69a`
+
+잔머리-깃 간격이 좁고 퍼프와 어깨 케이프가 근접하므로 G4에서 다각도 목 회전/정적 핏, G5에서 달리기 팔·천·머리카락의 자연스러운 상호작용을 재확인한다. 측면 손과 번개 장식 겹침, 두 겹 자락의 동적 움직임 및 실제 인게임 시인성 역시 별도 단계다. 정지 파츠의 승인이지 완성 캐릭터, 실제 게임, 시장 선호 또는 모션 합격이 아니다. 다음은 별도 재개 지시에 따른 02 양말·신발 파츠만 허용하며 G4–6 및 03–08 잠금을 유지한다.
 ```
