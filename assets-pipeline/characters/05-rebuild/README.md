@@ -11,3 +11,7 @@
 ## S132 곱슬머리
 
 `curl_study.py -- EMPTY_FOLDER curls large grin parts`로 [curls.blend](curls.blend)와 [낱개 파일](curls)을 만든다. cap / fray / combed / right / left / gold / heart / fore / crest / hooks / curls에서 멈출 수 있다. 장면에는 머리카락과 밴드를 저장하고, 도판에만 얼굴을 추가한다. `curl`은 양쪽 관자, `plume`은 높은 묶음의 영역이다. [SHA-256](s132.sha256) · [판정](../../../docs/review/S132.md)
+
+## S133 체형
+
+`build.py -- EMPTY_FOLDER athlete full parts`가 [athlete.blend](athlete.blend)와 [낱개 파일](athlete)을 쓴다. 목 neck, 팔 right / left, 손 palm / thumb / index / middle / ring / little / crease / mirror, 가봉 vest / shorts, 다리 lower / athlete 순이다. `crease hand study`와 `mirror hand study`는 양손을 따로 본다. 05AM과 05AN은 가봉용으로만 쓴다. [SHA-256](s133.sha256) · [판정](../../../docs/review/S133.md)
