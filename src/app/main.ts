@@ -75,10 +75,9 @@ const bootstrap = async (): Promise<void> => {
     ensureRapierInit(),
   ]));
   if (cast === 'atelier' && !performers?.get('player')) {
-    const missing = performers ? '한이솔의 선수 파일을' : '러닝화 파일을';
     performers?.dispose();
     return loading.fail(new Error('Required cast unavailable'),
-      missing + ' 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.');
+      '한이솔의 선수 파일을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.');
   }
   loading.show('경기장 준비 중', '경기장 준비에 실패했습니다. 연결 상태와 WebGL 2 지원 여부를 확인해 주세요.');
   if (performers && new URLSearchParams(window.location.search).get('isol') === 'straight') {
