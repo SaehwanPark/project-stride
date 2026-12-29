@@ -68,3 +68,10 @@ blender -b --factory-startup --python-exit-code 1 \
 - 앞은 −Y, 위는 Z다. 진행 거리는 게임의 지면이 담당하며 골반의 작은 앞뒤 왕복은 남겼다. 0–100이 한 주기다. 왼발 0–16, 오른발 50–66 지지다. 끝 100은 처음과 겹친다. `Set`은 정렬, `Break`는 출발 두 걸음이다. 출발 첫 50은 `50·√(phase/0.5)`로 읽으며 진입 뒤 84까지는 100배한 실제 위상이다. 첫발 이탈은 28.2843이다. `Short`, `Tempo`, `Pitch`는 2.10, 3.25, 4.43m에 맞췄다. 실제 거리는 시뮬레이션이 정한다.
 - `Kick`, `Winded`, `Brake`, `InsideL`, `InsideR`, `Recover`는 추격, 소진, 감속, 좌우 경합, 완주 후 숨 고르기다. 타임라인 초기 선택은 `Pitch` 0–99, 주기당 약 0.422초다. 다른 동작은 Action의 `seconds`와 `loop`를 쓴다. 53가닥은 각각 시작과 끝에 별도 본이 있다. 손가락, 어깨와 무릎 보정, 앞꿈치·발끝과 옷단을 구분한다.
 - 얼굴·눈매 12종과 어깨·무릎 4종은 메시별 편집 키다. `Read.*`는 시선·입·깜박임 및 실루엣 보정의 예시다. 게임에서는 달리는 위상과 독립적인 경합 시간으로 시선을 한 번 보낸다. 셰이더의 `FaceLight`와 `ink`, 신발 바닥의 실제 정점을 전달해야 한다.
+
+## S111 · 02 게임용 출력
+
+[시연 기록](../../../docs/review/S111.md) · [게임 파일](../../../public/assets/characters/02.glb) · [출력 해시](s111.sha256). Blender 5.3.1에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/field.py -- .stride-02.local/prints/02.glb`로 내보낸다. `runner.blend`의 SHA-256을 확인하고 자체 모델만 기록한다.
+
+- 게재 판본은 02.111.1이다. +Y가 위, +Z가 진행 방향이다. 단위는 m다. `COLOR_0`과 `_SHADE`에 두 색을 넣고, 얼굴은 UV의 첫 좌표에 빛 마스크, 밑창은 (0.5,1)에 고무를 표시했다. 뒤축·앞꿈치·발끝의 실제 좌우 정점은 신발의 extras에 있다.
+- 11개 몸 동작은 골반과 각 관절 키를 전달한다. `Scan`은 눈과 입을 검수할 수 있는 예시다. 게임에서는 실제 경합과 호흡을 읽어 시선과 표정을 혼합한다. 기존 02는 [교체 직전](https://github.com/SaehwanPark/project-stride/blob/6fb1bbe/public/assets/characters/02.glb)에 남아 있다. 기록 형식과 주행 규칙을 바꾸지 않았다.

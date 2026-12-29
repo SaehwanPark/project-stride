@@ -1,5 +1,7 @@
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { dressIsol } from './isol/runner';
+import { dressAoi } from './aoi/runner';
+import { edition as aoiEdition, matchesAoi } from './aoi/slot';
 import { edition, isField } from './isol/slot';
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -110,6 +112,7 @@ const dress = (
   const root = glb.scene;
   try {
     if (model === 'Iseol') return dressIsol(glb, () => release(root), light);
+    if (model === 'Aoi') return dressAoi(glb, () => release(root), light);
     const shoes = mountShoes(root, library);
     const mixer = new THREE.AnimationMixer(root);
     const sample = createStride(root, mixer, glb.animations);
@@ -183,6 +186,7 @@ const dress = (
       },
     };
   } catch (reason) {
+    if (model === 'Aoi') console.warn('Could not bind the 02 field model', reason);
     if (model === 'Iseol') console.warn('Could not bind the 01 field model', reason);
     release(root);
     return null;
@@ -194,6 +198,7 @@ const dress = (
 const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
   if (scene.getObjectByName('Pelvis')?.parent?.name !== model) return false;
   if (model === 'Iseol') return isField({ scene, animations });
+  if (model === 'Aoi') return matchesAoi({ scene, animations });
   const joints = ['Head', 'Tail3', 'BowL', 'BowR', 'HemL', 'HemR', 'EdgeL', 'EdgeR'];
   if (!joints.every((name) => scene.getObjectByName(name) instanceof THREE.Bone)) return false;
   const layers = new Set(['Complexion', 'Eyes', 'InkPalate', 'Fringe', 'Suit', 'Yoke', 'Flaps']);
@@ -242,7 +247,7 @@ export const loadCast = async (
     const key = slot === 'shoes' ? slot : slot.asset;
     const loader = key === '01' ? field : standard;
     const get = async (cache: RequestCache) => {
-      const revision = key === '01' ? '?isol=' + edition : '';
+      const revision = key === '01' ? '?isol=' + edition : key === '02' ? '?aoi=' + aoiEdition : '';
       const response = await fetch('/assets/characters/' + key + '.glb' + revision, {
         cache,
         // All eight models share the same connection during the opening.
@@ -283,6 +288,8 @@ export const loadCast = async (
   const light = createFigureLight();
   for (const [index, runner] of runners.entries()) {
     if (runner.status !== 'fulfilled') {
+      if (castModels[index]?.model === 'Aoi')
+        console.warn('Could not load 02 field model', runner.reason);
       if (castModels[index]?.id === playerSlot.id)
         console.warn('Could not load 01 field model', runner.reason);
       continue;
@@ -295,7 +302,8 @@ export const loadCast = async (
   release(library.scene);
   return {
     personalBest,
-    standIns: castModels.filter((slot) => slot !== playerSlot && !cast.has(slot.id))
+    standIns: castModels
+      .filter((slot) => slot !== playerSlot && !cast.has(slot.id))
       .map((slot) => slot.asset),
     light,
     get(id) {
