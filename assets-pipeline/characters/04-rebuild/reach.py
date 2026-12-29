@@ -6,6 +6,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from draft import start
 from printroom import save,pull,plate
 import clavicle
+import stride
+import seat
 import grasp
 import drive
 import training
@@ -37,6 +39,15 @@ def cut(stage):
   grasp.fingers("R",-1,True)
   grasp.fingers("R",-1)
   if stage=='hands':
+    return
+  seat.fit()
+  if stage=='fit':
+    return
+  stride.leg("L",1)
+  if stage=='support':
+    return
+  stride.leg("R",-1)
+  if stage=='figure':
     return
   raise KeyError(stage)
 
