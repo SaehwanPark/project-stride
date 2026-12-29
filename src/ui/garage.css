@@ -59,6 +59,18 @@
   color: white;
   font-weight: 750;
 }
+.garage-retry {
+  margin-top: 4px;
+  color: #ffdbb7;
+}
+.garage-retry button {
+  padding: 3px 5px;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--ice);
+}
 .stride-wordmark i {
   width: 0.19em;
   height: 0.76em;

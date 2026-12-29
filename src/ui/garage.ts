@@ -30,6 +30,7 @@ const formatTuningError = (error: TuningError): string => {
 export interface GarageCallbacks {
   readonly isolEdition: string | null;
   readonly campaign: () => CampaignStatus;
+  readonly standIns: readonly string[];
   readonly onSelectRound: (round: RaceEntry) => void;
   readonly onStartRace: (loadout: TuningLoadout) => void;
   readonly onLoadoutChange: (loadout: TuningLoadout) => void;
@@ -154,6 +155,10 @@ export const createGarageOverlay = (
     );
     const { round, unlocked, coastAvailable, harborAvailable, metreAvailable, sessionOnly, recordMismatch } = callbacks.campaign();
     const locked = !unlocked || !harborAvailable;
+    const warnings = [
+      callbacks.standIns.length ? callbacks.standIns.join('·') + '번 선수 파일 오류로 기본 모델을 씁니다.' : '',
+      coastAvailable && harborAvailable && metreAvailable ? '' : '일부 코스를 불러오지 못했습니다.',
+    ].filter(Boolean);
     const status = recordMismatch ? '기록 판본 확인 불가 · 이 탭 한정' :
       !round ? '연습' : sessionOnly ? '이 탭 한정' : round === 'metre' ? '별도 기록' : '';
     const hint = !harborAvailable ? '불러오기 실패' : !unlocked ? '01 완주 시 열림' : '';
@@ -161,7 +166,9 @@ export const createGarageOverlay = (
     root.innerHTML = `
       <section class="garage-hero" aria-label="선수 미리보기">
         <div class="stride-wordmark"><i></i>STRIDE</div>
-        <div class="garage-build"><strong></strong><span></span></div>
+        <div class="garage-build"><strong></strong><span></span>
+          ${warnings.length ? '<div class="garage-retry" role="status"><span></span> <button type="button" data-act="reload">다시 시도</button></div>' : ''}
+        </div>
         <div class="runner-id">
           <div><strong>한이솔</strong><b>01</b></div>
           <span>${STYLE_CATALOG[loadout.style].nameKo} · ${shoe?.nameKo ?? '러닝화 선택'}</span>
@@ -206,6 +213,8 @@ export const createGarageOverlay = (
       </div>`;
     syncBuildLabel();
     root.querySelector('h1')!.textContent = track.nameKo;
+    const warning = root.querySelector('.garage-retry span');
+    if (warning) warning.textContent = warnings.join(' ');
     const description = root.querySelector('[data-course-description]');
     if (description) description.textContent = track.descriptionKo;
     const container = root.querySelector('.kit-body')!;
@@ -257,6 +266,9 @@ export const createGarageOverlay = (
     if (!button) return;
     if (button.dataset.panel !== undefined) selectPanel(Number(button.dataset.panel));
     switch (button.dataset.act) {
+      case 'reload':
+        location.reload();
+        break;
       case 'coast':
       case 'harbor':
       case 'metre':
