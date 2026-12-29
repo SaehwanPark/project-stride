@@ -22,3 +22,12 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/gather.py -- .stride-04.local/prints/hair tied wide album parts
 ```
+
+## S124 · 체형 04T01–08
+
+`figure.blend` · [판정](../../../docs/review/S124.md) · [해시](s124.sha256). T01 목과 쇄골, T02 상의 바탕, T03 양팔, T04 손바닥 바탕, T05 엄지, T06 나머지 네 손가락, T07 쇼츠, T08 양다리. 양손과 양다리는 L·R 별도 원본이다. 각 말단 좌표가 팔과 다리의 단면과 함께 다음 단계의 의상에 쓰인다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/reach.py -- .stride-04.local/prints/fit figure total parts
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/reach.py -- .stride-04.local/prints/digits hands hand
+```
