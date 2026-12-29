@@ -15,3 +15,7 @@
 ## S133 체형
 
 `build.py -- EMPTY_FOLDER athlete full parts`가 [athlete.blend](athlete.blend)와 [낱개 파일](athlete)을 쓴다. 목 neck, 팔 right / left, 손 palm / thumb / index / middle / ring / little / crease / mirror, 가봉 vest / shorts, 다리 lower / athlete 순이다. `crease hand study`와 `mirror hand study`는 양손을 따로 본다. 05AM과 05AN은 가봉용으로만 쓴다. [SHA-256](s133.sha256) · [판정](../../../docs/review/S133.md)
+
+## S134 경기복
+
+`uniform.py -- EMPTY_FOLDER kit full parts`가 [kit.blend](kit.blend)와 [낱개 파일](kit)을 쓴다. tank / neck / binding / shoulder / flank / blue / pearl / under / over / chest / back / hem까지는 block을 붙여 가봉 반바지와 함께 본다. belt / rshort / lshort / seam은 short, rwrap / lwrap은 wrist, rsock / lsock은 ankle을 붙인다. 05AX는 안쪽, 05AY는 겉의 사선 끈이다. [SHA-256](s134.sha256) · [판정](../../../docs/review/S134.md)
