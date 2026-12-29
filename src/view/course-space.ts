@@ -51,8 +51,8 @@ export function courseSpace(course: CompiledTrack) {
     });
     return { ...b, samples: joined };
   });
-  const decks = courseDecks(samples, branchList);
-  if (serviceRoad.length) decks.push(...courseDecks(serviceRoad, []));
+  const decks = courseDecks(samples, branchList, course.metric);
+  if (serviceRoad.length) decks.push(...courseDecks(serviceRoad, [], course.metric));
   const track: CompiledTrack = {
     ...course,
     samples,

@@ -271,11 +271,12 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
     stage.surfaces,
   );
 
+  const metric = raceMetric(stage.id);
   const branches = new Map<BranchId, CompiledBranch>();
   const branchList: CompiledBranch[] = [];
 
   for (const spec of stage.branches) {
-    const compiled = compileBranch(spec, samples, totalLength, raceMetric(stage.id));
+    const compiled = compileBranch(spec, samples, totalLength, metric);
     branches.set(compiled.id, compiled);
     branchList.push(compiled);
   }
@@ -300,11 +301,11 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
   };
 
   const service = stage.biome === 'test_oval' ? [] : serviceRoad(samples);
-  const decks = courseDecks(samples, branchList);
-  if (service.length) decks.push(...courseDecks(service, []));
+  const decks = courseDecks(samples, branchList, metric);
+  if (service.length) decks.push(...courseDecks(service, [], metric));
   return {
     id: stage.id,
-    metric: raceMetric(stage.id),
+    metric,
     nameKo: stage.nameKo,
     nameEn: stage.nameEn,
     descriptionKo: stage.descriptionKo,
@@ -314,7 +315,8 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
     biome: stage.biome,
     decks,
     serviceRoad: service,
-    floor: compileFloor(decks),
+    // A foot directly on the common edge can round outside both faces.
+    floor: compileFloor(decks, metric.kind === 'metre' ? 1e-9 : 0),
     samples,
     branches,
     branchList,
