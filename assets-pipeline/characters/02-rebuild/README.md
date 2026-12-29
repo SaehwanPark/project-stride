@@ -59,3 +59,12 @@ blender -b --factory-startup --python-exit-code 1 \
 
 - 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/lineup.py -- .stride-02.local/prints/lineup lineup`. 이 파일은 자체 완결형이다. 외부 링크와 프린트용 카메라가 들어가지 않는다. 마지막 인자를 `cut`, `effort`, `laugh`로 바꾸면 무채색 후방이나 해당 감정으로 바꾼 얼굴을 볼 수 있다.
 - 교정 원본은 `bob.py`에서 `bolt cast parts`로 제작했다. 시트와 원화는 [S103](../../../docs/review/S103.md)의 로컬 원본을 참조한다. 이번에는 중립 착장까지만 판정했다. 출발과 주행 중 어깨·팔과 머리카락의 간격은 리그와 경기에서 검수한다.
+
+## S110 · 피치 주법과 리깅
+
+[리그·동작 원본](runner.blend) · [저장 해시](s110.sha256) · [검수](../../../docs/review/S110.md). [S109](lineup.blend)에서 출발한다. 관절 위치는 `joints.py`, 분포는 `weights.py`, 주행 키는 `pitch.py`, `pace.py`, `launch.py`, `race_takes.py`, `air.py`에 있다. 공통 기록 도구인 `../track_tools`에는 선수의 형상과 키가 없다.
+
+- 생성 명령은 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/training.py -- .stride-02.local/prints/rig runner`다. 마지막 인자 대신 `Pitch assets-pipeline/characters/02-rebuild/runner.blend 13.5/90 24/57 34/90 45/90 50/-117 58.5/177 66/-90 91/-27`을 쓰면 저장본에서 지정한 프레임과 각도를 본다.
+- 앞은 −Y, 위는 Z다. 진행 거리는 게임의 지면이 담당하며 골반의 작은 앞뒤 왕복은 남겼다. 0–100이 한 주기다. 왼발 0–16, 오른발 50–66 지지다. 끝 100은 처음과 겹친다. `Set`은 정렬, `Break`는 출발 두 걸음이다. 출발 첫 50은 `50·√(phase/0.5)`로 읽으며 진입 뒤 84까지는 100배한 실제 위상이다. 첫발 이탈은 28.2843이다. `Short`, `Tempo`, `Pitch`는 2.10, 3.25, 4.43m에 맞췄다. 실제 거리는 시뮬레이션이 정한다.
+- `Kick`, `Winded`, `Brake`, `InsideL`, `InsideR`, `Recover`는 추격, 소진, 감속, 좌우 경합, 완주 후 숨 고르기다. 타임라인 초기 선택은 `Pitch` 0–99, 주기당 약 0.422초다. 다른 동작은 Action의 `seconds`와 `loop`를 쓴다. 53가닥은 각각 시작과 끝에 별도 본이 있다. 손가락, 어깨와 무릎 보정, 앞꿈치·발끝과 옷단을 구분한다.
+- 얼굴·눈매 12종과 어깨·무릎 4종은 메시별 편집 키다. `Read.*`는 시선·입·깜박임 및 실루엣 보정의 예시다. 게임에서는 달리는 위상과 독립적인 경합 시간으로 시선을 한 번 보낸다. 셰이더의 `FaceLight`와 `ink`, 신발 바닥의 실제 정점을 전달해야 한다.
