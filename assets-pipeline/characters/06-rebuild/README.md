@@ -1,0 +1,9 @@
+# 06 하야세 소라 · Blender 제작 원본
+
+[정본과 제작 도면의 판정](../../../docs/review/S139.md) · [#197](https://github.com/SaehwanPark/project-stride/issues/197)
+
+Blender 5.3.1을 저장소 루트에서 `blender -b -noaudio --factory-startup --python-exit-code 1 -P assets-pipeline/characters/06-rebuild/파일명.py -- 인수`로 실행한다. 출력 경로는 기존 결과를 덮어쓰지 않도록 빈 폴더를 쓴다. 상대 길이는 1774×887 원화의 픽셀을 기준으로 한다. 본인의 왼쪽이 +x, 아래가 +y, 정면이 +z이고 Blender에서는 정면이 −Y다. 게임 공간으로 옮기는 계수는 픽셀당 1.955 mm다. 설정 키를 뜻하지 않는다.
+
+## S140 얼굴
+
+`feature.py -- EMPTY_FOLDER face still parts`가 [face.blend](face.blend)와 [낱개 파일](face)을 쓴다. jaw / ear / white / iris / lash / rims / brows / tip / sun / mouth / enamel 순이다. 표정은 `enamel grin profile`처럼 고른다. `tiles.py -- EMPTY_FOLDER moods`와 `move`에서 표정과 사선을 본다. [SHA-256](s140.sha256) · [판정](../../../docs/review/S140.md)
