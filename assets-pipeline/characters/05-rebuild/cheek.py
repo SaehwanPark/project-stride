@@ -62,7 +62,9 @@ def draw(pressure):
       x=w*sin(a)
       z=skin(x,y) if q>=0 else blend(-q,d,occ)
       ring.append(hinge(x,y,z,pressure))
-      light=ease(q,-.17,.56)*(.953+.031*ease(y,161,149))
+      # A single soft change across the turning cheek. The projecting
+      # mandible needs a wider mask than the vertical temple.
+      light=ease(q,-.42,.49)*(.978+.02*ease(y,161,149))
       field.append((light,light,light,1))
     bands.append(ring)
   o=cloth(c,'Terracotta',bands,paint('#B8663B','#7E3722','face'),inward=True,wrap=True,seal=True)
