@@ -1,5 +1,8 @@
-import type { BranchId } from '@shared/branded';
-import type { TreadGoal } from '@shared/snapshot';
+import { clampRatio01, type BranchId } from '@shared/branded';
+import type { StrideLoad, TreadGoal } from '@shared/snapshot';
+import type { RunnerState } from '../state';
+import type { RaceMetric } from '../course-scale';
+import { footprint, isolStride, stepHeading } from '../isol-stride';
 import type { CompiledTrack } from '../track-math';
 import { interpolateSampleAtS } from '../track-sampling';
 import { stairLanding } from '../tread';
@@ -36,4 +39,42 @@ export function placement(track: CompiledTrack, branch: BranchId, s: number, goa
   const mark = goal && inReach(goal, road) ? interpolateSampleAtS(lane, goal.s) : target;
   const landing = mark.surface === 'stairs' ? stairLanding(lane, mark) : mark;
   return { lane, landing, branch: road.branchId, advance: landing.s - target.s };
+}
+
+// Outside a bend the hips travel farther than the centreline. Locate the
+// strike inside the actual station and lateral intervals of this tick.
+// The visible foot uses the same fractional speed, turn and load.
+export function metreStrike(
+  runner: RunnerState,
+  metric: Extract<RaceMetric, { kind: 'metre' }>,
+  next: {
+    s: number;
+    d: number;
+    speed: number;
+    lateralVel: number;
+    phase: number;
+    load: StrideLoad;
+    lean: number;
+    brace: boolean;
+    side: number;
+  },
+) {
+  const phase = Math.floor(next.phase / Math.PI) * Math.PI;
+  const t = clampRatio01((phase - runner.stridePhase) / (next.phase - runner.stridePhase));
+  const at = (a: number, b: number) => a + t * (b - a);
+  const speed = at(runner.speed, next.speed);
+  const turn = stepHeading(speed, at(runner.lateralVel, next.lateralVel), phase, metric);
+  const gait = isolStride(
+    speed,
+    runner.stats.style.tag,
+    {
+      ...next.load,
+      brake: clampRatio01(at(runner.strideLoad?.brake ?? 0, next.load.brake)),
+      fatigue: clampRatio01(at(runner.strideLoad?.fatigue ?? 0, next.load.fatigue)),
+    },
+    metric,
+  );
+  const width = gait.width + (next.brace ? 0.12 * Math.abs(at(runner.leanAngle, next.lean)) : 0);
+  const mark = footprint(gait.lead, next.side * width, turn);
+  return { turn, s: at(runner.s, next.s) + mark.advance, d: at(runner.d, next.d) + mark.across };
 }
