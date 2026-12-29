@@ -1,6 +1,6 @@
 # 02–08 전면 기각 반성회와 Dot 승인 장부
 
-**G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. 02 G5 M01 리깅·동작은 미승인으로 Dot 독립 심사 대기. M01에는 Kimodo 미사용. 02 G6와 03–08 G2–6은 잠금.** 감사 기준은 v0.79.2 `2481d340b529ef6328453f461940dd6ef1d12829`다. 사용자가 02–08의 외형을 전원 기각하고 01과 기본 몸 쓰는 방식이 다르다고 지적했다. #193–199의 종결과 S103–167의 채택은 당시 제작 이력이다. #294·#295는 전면 기각으로 폐기하고 #296·#297과 시연본을 보존한다. #209·#212는 별도 사용자 확인 대기다. [01.100.1](S102.md)의 원화·모델·모션은 고정한다.
+**G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). 02 G5 M02 국소 수정은 Dot 독립 심사 대기 중이며 미승인. Kimodo 미사용. 02 G6와 03–08 G2–6은 잠금.** 감사 기준은 v0.79.2 `2481d340b529ef6328453f461940dd6ef1d12829`다. 사용자가 02–08의 외형을 전원 기각하고 01과 기본 몸 쓰는 방식이 다르다고 지적했다. #193–199의 종결과 S103–167의 채택은 당시 제작 이력이다. #294·#295는 전면 기각으로 폐기하고 #296·#297과 시연본을 보존한다. #209·#212는 별도 사용자 확인 대기다. [01.100.1](S102.md)의 원화·모델·모션은 고정한다.
 
 ## 우리가 놓친 판단
 
@@ -133,20 +133,27 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 02 아오이 스칼렛 | G4 정적 전신 A01 | G1·G2 고개 각도·앞머리와 깃 조정 전후 `review/03-head-fit.png` · `4ef0fa72753392796ed71caf481e05eb3b9084848d69135245eb6d74c327b370` | [승인 원문 J · 2026-12-29 19:17:49 UTC](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550) | 정적 전신 승인 |
 | 02 아오이 스칼렛 | G4 정적 전신 A01 | 손·자락·발목·신발 접합 `review/04-joints.png` · `246ec81b569b112d1254d12e84190d02bccd4aa10a0c37d4a6dacaa6e19a5639` | [승인 원문 J · 2026-12-29 19:17:49 UTC](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550) | 정적 전신 승인 |
 | 02 아오이 스칼렛 | G4 정적 전신 A01 | 기본 후방 정지 구도·G1과 G2 후면 `review/05-rear.png` · `15dc716c28b93328409c50f486501f47278102a7d9fba5ebd35b705ef96030fb` | [승인 원문 J · 2026-12-29 19:17:49 UTC](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550) | 정적 전신 승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 리그와 동작 6종 `aoi-motion-m01.blend` · `ebdd1de76124d7bd733d8d9f42c5216fb50e07a0eb51506c0fec51fcba68bf62` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 모든 산출물과 승인 입력의 해시·촬영 조건 `manifest.json` · `dc264b2056e4df0c16c842c4a2343720caa1a99de741a022fdddc8bd842b2681` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 전달 파일 검증 `SHA256SUMS` · `bdf7a906c185a36bb810352df1a6666dd8b67c681272f46f379c4916df58ddd5` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 비공개 원본·동조건 비교 재생 `index.html` · `9968e6cf8c5d3d0c5c9f70e0f55f64ad9ec140cb263eaabc8b1f3b801dc7775a` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 02 출발부터 재가속까지 측면 8.4초 `video/02-passage-side.mp4` · `8caf82ee43b55a50cdd764ad6fb172b97b3d27737e64ea1a8e5665bbb50fd2d9` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 02 전 구간 정면 `video/02-passage-front.mp4` · `97ad163548d43ee83aed7d91771b06e0a956b540474195aea54b8eaddd1db34d` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 02 전 구간 후면 `video/02-passage-rear.mp4` · `ff8c89468acc21a5c02dc44602061d9bcd068a1ac5cb179a00677866f9a27f4d` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 01·02 정속 측면 1배속 대조 `video/pair-race-side.mp4` · `f99a59640d623c49c327b5e61aacb75bd4cbf08fb5172af8c79687d77b3f0828` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 26개 영상의 길이·시각·인접 프레임 대조 `data/video.json` · `58537e5e1c44f61fa8e6cae37970e5eacd1defc47c3e5439901b738ee4e7a470` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 관절 대응·체격·위상과 가동 범위 `data/comparison.json` · `2ff44ce4e513dada7ba773285a1dbf41b87298b55c11ed265a89f7483ccbb4fe` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 지지·추진·비행·회수 `review/01-phase.png` · `e8bb815e8c430b3826728803bf57553bb5f9242e9551996d83b4de0dcd1ad667` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 원화와 정면·후면 실루엣 `review/02-views.png` · `470a51368d09b5a7f00187399251f3193fd02b9f0074e07e12c7a2c8c4503963` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 출발과 코너·재가속 `review/03-passage.png` · `d071ea9fe2cb360a17aaea8e8bb64759b88bc785293f3b9001ffc22d1beebf0b` | 없음 | 미승인 |
-| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 표정·손·깃·자락·앞꿈치 `review/04-details.png` · `0d25dafa88dad0e89523c5dde8404a3108baf563fccf4044eb9f7d5a58e0fd22` | 없음 | 미승인 |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 리그와 동작 6종 `aoi-motion-m01.blend` · `ebdd1de76124d7bd733d8d9f42c5216fb50e07a0eb51506c0fec51fcba68bf62` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 모든 산출물과 승인 입력의 해시·촬영 조건 `manifest.json` · `dc264b2056e4df0c16c842c4a2343720caa1a99de741a022fdddc8bd842b2681` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 전달 파일 검증 `SHA256SUMS` · `bdf7a906c185a36bb810352df1a6666dd8b67c681272f46f379c4916df58ddd5` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 비공개 원본·동조건 비교 재생 `index.html` · `9968e6cf8c5d3d0c5c9f70e0f55f64ad9ec140cb263eaabc8b1f3b801dc7775a` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 02 출발부터 재가속까지 측면 8.4초 `video/02-passage-side.mp4` · `8caf82ee43b55a50cdd764ad6fb172b97b3d27737e64ea1a8e5665bbb50fd2d9` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 02 전 구간 정면 `video/02-passage-front.mp4` · `97ad163548d43ee83aed7d91771b06e0a956b540474195aea54b8eaddd1db34d` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 02 전 구간 후면 `video/02-passage-rear.mp4` · `ff8c89468acc21a5c02dc44602061d9bcd068a1ac5cb179a00677866f9a27f4d` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 01·02 정속 측면 1배속 대조 `video/pair-race-side.mp4` · `f99a59640d623c49c327b5e61aacb75bd4cbf08fb5172af8c79687d77b3f0828` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 26개 영상의 길이·시각·인접 프레임 대조 `data/video.json` · `58537e5e1c44f61fa8e6cae37970e5eacd1defc47c3e5439901b738ee4e7a470` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 관절 대응·체격·위상과 가동 범위 `data/comparison.json` · `2ff44ce4e513dada7ba773285a1dbf41b87298b55c11ed265a89f7483ccbb4fe` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 지지·추진·비행·회수 `review/01-phase.png` · `e8bb815e8c430b3826728803bf57553bb5f9242e9551996d83b4de0dcd1ad667` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 원화와 정면·후면 실루엣 `review/02-views.png` · `470a51368d09b5a7f00187399251f3193fd02b9f0074e07e12c7a2c8c4503963` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 출발과 코너·재가속 `review/03-passage.png` · `d071ea9fe2cb360a17aaea8e8bb64759b88bc785293f3b9001ffc22d1beebf0b` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 리깅·동작 M01 | 표정·손·깃·자락·앞꿈치 `review/04-details.png` · `0d25dafa88dad0e89523c5dde8404a3108baf563fccf4044eb9f7d5a58e0fd22` | [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616) | HOLD |
+| 02 아오이 스칼렛 | G5 동작 M02 | `aoi-motion-m02.blend` · `44f6b31158ab75ed83ed31807d076685afaf5acee78eaac8f4dc82064768a39a` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 02 아오이 스칼렛 | G5 동작 M02 | `manifest.json` · `b74fdacc68bef60cf139f3c1f1cd8281fd1ba444963cc5c3f41987214def7c84` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 02 아오이 스칼렛 | G5 동작 M02 | `SHA256SUMS` · `8ca8f668753e60bc34e8a46868828bb236776f968bfce8262f73e67e09a83a5a` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 02 아오이 스칼렛 | G5 동작 M02 | `review/passage.png` · `09e3a07af32a122a572629c85e58b2fe51ea5d029da50dcf5b5d48c315ff28b0` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 02 아오이 스칼렛 | G5 동작 M02 | `review/race.png` · `70f1fb715feea361ad677d57277ffea13dca0ff6d5983b09d16b8156217b69bf` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 02 아오이 스칼렛 | G5 동작 M02 | `video/pair-passage-side.mp4` · `0a8217a6b2c78a82333fd01f25906e91bcb2a6512b34e0d90157b61b66f3bcbd` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 02 아오이 스칼렛 | G5 동작 M02 | `index.html` · `2fad753d7254fcb2a5569a0c52ce16afb0ecb21b0d8905fc513de6e09d16f443` | 없음 | 미승인 · Dot 독립 심사 대기 |
 | 02 | G6 | 없음 | 없음 | 잠금 |
 | 03–08 | G2–6 | 없음 | 없음 | 잠금 |
 
@@ -174,7 +181,11 @@ M01은 승인된 A01 작업 사본에서 690개 메시를 78개 본에 연결했
 
 1280×720 DPR 1 High, 60 Hz 무음으로 01·02의 원본 18개와 나란히 영상 8개를 저장했다. 정면·측면·후면의 정속 및 02 연속 동작, 출발·추진·제동·양쪽 코너를 분리했다. 디코딩한 3,624프레임에서 표시 시각 누락과 인접 동일 화상은 검출되지 않았다. 01 출발은 신호만 맞추고 노면 이동을 추정했다. 제동 대조는 고정 속도이며 실제 감속·왼쪽 기울기·재가속은 02의 연속 동작에 담았다. 코너는 국소 진행 방향에서의 자세 연구다.
 
-02 접지 때 발목 상대각이 한 프레임에 최대 약 27° 변한다. 측면 치열 폭, 단단한 목덜미, 앞손의 얼굴 가림과 옷자락 후행을 다시 살핀다. 지정한 39개 자세에서 어깨 안쪽 덧감과 망토가 36회 겹쳤다. 다른 20개 지정 조합과 측면에서 뒤꿈치와 옷단이 겹쳐 보인 네 자세의 해당 메시에서는 교차가 검출되지 않았다. 표본 외의 순간은 미확인이다. **M01은 미승인이다. Dot가 원속도 원본과 비교 영상을 직접 검수하고 별도로 재개를 지시하기 전까지 02 G6·런타임과 03–08의 후속 제작은 잠근다.**
+02 접지 때 발목 상대각이 한 프레임에 최대 약 27° 변한다. 측면 치열 폭, 단단한 목덜미, 앞손의 얼굴 가림과 옷자락 후행을 다시 살핀다. 지정한 39개 자세에서 어깨 안쪽 덧감과 망토가 36회 겹쳤다. 다른 20개 지정 조합과 측면에서 뒤꿈치와 옷단이 겹쳐 보인 네 자세의 해당 메시에서는 교차가 검출되지 않았다. 표본 외의 순간은 미확인이다. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616)에 따라 M01을 보존했다.
+
+M02는 main `16b0b3f513515001b41d6c3b421b3d4e46f02db2` 기반이며 비공개 식별자는 `g5/02/motion-m02`이다. 접지 직전 발을 미리 내리고 골반 이동과 앞꿈치 구름을 조정했다. P492→493 오른 발목 상대각의 변화 폭은 26.78°에서 16.55°로, 무릎 굽힘 변화 폭은 22.80°에서 17.69°로 줄었다. 하중 이동은 여전히 빠르다. 6개 자세에서 덧감 교차 삼각형 중심이 네 방향의 외면으로 드러난 표본은 없었다. 어깨·손·머리·의상은 유지했다.
+
+측면 P479–503과 정속 측면·후면 F000–024만 새로 렌더했다. 기존 이솔 및 M01 영상을 사용한 대조 4편과 M02 원본 3편을 무음 1배속으로 재생했다. 모든 영상과 저장본 관절·밑창 기록의 해시는 비공개 manifest에 있다. **M02는 미승인이다. Dot가 원속도 원본과 비교 영상을 직접 검수하고 별도로 재개를 지시하기 전까지 02 G6·런타임과 03–08의 후속 제작은 잠근다.**
 
 대기하면 산출물 위치와 SHA-256, 한계, 다음 잠금 범위를 보고하고 세션을 끝낸다. G0는 최초 병합 커밋에서 이 파일의 바이트를 해시해 #298에 남긴다. 이후에는 대상 번호·단계·파츠·파일별 SHA-256과 기반 커밋, Dot의 승인 또는 기각 원문 위치·시각·허용 범위를 판정마다 행으로 추가한다. 비공개 자료는 로컬 식별자와 해시만 기록한다.
 
@@ -277,4 +288,16 @@ M1 Max에서 실제 A01 원본·manifest·SHA256SUMS, 41개 전달본 체크섬 
 - SHA256SUMS SHA-256 `0dbb90b2f5d39bbdab22161ecbee15f7a97d32663ebdd4660ec8c2c0dda7d7a7`
 
 측면 치열이 짧고 미소 가장자리 및 목덜미가 다소 단단하다. 시트보다 옆자락이 둥글며 일부 가까운 접합(칼라/헤어, 반바지/체형)과 작은 후면 금구 시인성은 실제 움직임에서 반드시 확인한다. 정적 모습에서 큰 결함은 보이지 않으나 움직임·변형·천과 머리의 후행·실제 경기·시장 선호는 아직 검증되지 않았다. 실제 사용자 승인 아님. #301 G5 02 리깅·동작만 별도 재개 가능. 01과 기존 시연본 보호, G6 및 03–08 잠금 유지. Kimodo 실추론은 Meta 인코더 접근/라이선스 확인 전 금지하되 독립적인 해부학적 리그 및 모션 준비는 진행할 수 있다.
+```
+
+### [판정 원문 K · 2026-12-29T22:55:47Z](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616)
+
+```text
+Dot 독립 검수 · G5 M01 HOLD (2026-12-29)
+
+후보 `ebdd1de76124d7bd733d8d9f42c5216fb50e07a0eb51506c0fec51fcba68bf62`, manifest `dc264b2056e4df0c16c842c4a2343720caa1a99de741a022fdddc8bd842b2681`, SHA256SUMS `bdf7a906c185a36bb810352df1a6666dd8b67c681272f46f379c4916df58ddd5` 일치, 77 산출물·31 원본/01 해시를 확인했다. 네 검수판 직접 확인, 실제 02-passage-side 원속도 영상의 P490–495를 정확한 타임스탬프로 추출했다. 01 대비 02의 전경·팔동작·짧은 보폭과 빠른 리듬, 원화 의상과 얼굴 일관성은 설득력 있다. G4 조형은 보존한다.
+
+그러나 P492→493 (착지 16.7ms) 실제 측면 프레임에서 지지 다리의 꺾임이 급하게 보이고, 같은 데이터의 오른발 시상면 상대각 +21.19→−5.59°, 무릎 24.51→47.30°가 동시 급변한다. Race F0→F1 왼발 상대각 +18.47→−7.57°. 발목 관절 기준과 실제 outsole을 구분하고, 빠른 정상적 흡수는 보존하되 꺾임/슬라이딩 없는 연속적 접지·롤오프, knee/pelvis 체중 전달을 개선할 것. 39 자세 중 36에서 안쪽 armhole gusset/cowl 삼각교차가 관측돼 숨은 접합인지 가시적 관통/변형 위험인지 확인; 다른 지정 교차는 0. 모션에서 짧은 머리끝 및 옷단의 적절한 후행, R007 손의 과도한 높이/얼굴 가림을 한정 확인. 숫자만 줄이는 최적화나 01 복제 금지. 원속도 비교 영상에서 개선 여부를 확인하며 기존 합격한 형상 유지. 현재 제공된 자료가 실제 게임 물리 또는 인간의 원속도 주관 평가까지 입증하지는 않는다.
+
+M01의 개선은 G5 후보 수준이며 승인하지 않는다. 국소 수정 1회만 진행, 전체 26개 렌더 반복하지 말고 수정 구간과 기존 동조건 01 대표 측면/후면 영상만 갱신. G6 및 03–08 잠금 유지. 공식 Kimodo는 향후 보조 초안 도구만 허용; 현재 M01에 추가 추론 금지. 원본/derivatives 비공개 유지.
 ```
