@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { asMps } from '@shared/branded';
+import { asMeters, asMps, asRadians } from '@shared/branded';
 import {
   NEUTRAL_INPUT,
   type InputFrame,
@@ -19,7 +19,8 @@ import {
 import { METRE_RACE_ID } from '@sim/course-scale';
 import { compileFloor, floorContact } from '@sim/ground';
 import { DECK_LIFT } from '@sim/tread';
-import { isolStride } from '@sim/isol-stride';
+import { footprint, isolStride, stepHeading } from '@sim/isol-stride';
+import { betweenFrames } from '@app/between-frames';
 import { strideLoad } from '@sim/physics/stride-load';
 import { metreAdvance } from '@sim/physics/metre-lane';
 import { contours } from '@view/course-rim';
@@ -162,6 +163,43 @@ it('spends the same metre budget in all eight lanes, including a banked lane cha
   expect(move.travelled).toBeCloseTo(9 * SIM_DT, 6);
   expect(move.d - runner.d).toBeCloseTo(0.04, 6);
   expect(move.s).toBeGreaterThan(curve.s);
+});
+
+it('lands on the interpolated banked lane when the left foot arrives early in a tick', () => {
+  const track = compileTrack(event);
+  const state = createInitialSimState({
+    track,
+    seed: 1,
+    playerLoadout: DEFAULT_LOADOUT,
+    rivalCount: 0,
+  });
+  const curve = track.samples.find((p) => p.s > 197)!;
+  const d = asMeters(1.62);
+  const runner = {
+    ...state.runners[0]!,
+    d,
+    s: curve.s,
+    worldPos: trackToWorldPos(curve, d),
+    speed: asMps(9.9),
+    lateralVel: asMps(-0.8),
+    stridePhase: asRadians(2 * Math.PI - 0.052),
+    lastFootstepHalfCycle: 1,
+  };
+  const before = { ...state, runners: [runner] };
+  const { nextState, events } = stepRaceFrame(before, { ...NEUTRAL_INPUT, throttle: 1 }, track);
+  const after = buildWorldSnapshot(nextState, track, events);
+  const foot = after.runners[0]!.lastContact!;
+  expect(foot.foot).toBe('left');
+  const alpha =
+    (2 * Math.PI - runner.stridePhase) / (after.runners[0]!.stridePhase - runner.stridePhase);
+  expect(alpha).toBeGreaterThan(0);
+  expect(alpha).toBeLessThan(0.5);
+  const at = betweenFrames(before, after, alpha).runners[0]!;
+  const gait = isolStride(at.speed, at.style, at.strideLoad, track.metric);
+  const turn = stepHeading(at.speed, at.lateralVel, at.stridePhase, track.metric);
+  const pad = footprint(gait.lead, -gait.width, turn);
+  expect(foot.landing!.s).toBeCloseTo(at.s + pad.advance, 7);
+  expect(foot.landing!.d).toBeCloseTo(at.d + pad.across, 7);
 });
 
 it('lets the chest follow a brake without changing the measured tread', () => {
