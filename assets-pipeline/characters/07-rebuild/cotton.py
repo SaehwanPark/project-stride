@@ -1,6 +1,6 @@
 """Cream jersey. Shoulders and hem lie on Yuzu's own S151 pattern."""
 from math import sin,cos,pi
-from mountain import Stroke,LR,FULL,net,trace,part,shade,ease,sweep,lerp
+from mountain import drawing,Stroke,LR,FULL,net,trace,part,shade,ease,sweep,lerp
 from ridge import form
 from midsun import paint
 
@@ -30,14 +30,15 @@ def cloth(t,a,d=0.):
   ripple*=.41+.63*side
   roll=1.1*shade(t-.652+.171*l*h,.013)*side
   d+=ease_out+ripple-roll
-  return u+l*d,y,f+h*d
+  tucked=1.-.085*ease(t,.907,.957)
+  return (u+l*d)*tucked,y,(f+h*d)*tucked
 
 
-def shell(dyed=False):
+def shell(dyed=False,striped=False):
   c=part('AA','Vanilla')
-  if dyed:
+  if dyed or striped:
     import printwork
-    top=printwork.peaks(c)
+    top=printwork.peaks(c,dyed)
   else:
     rows=[[cloth(.957*t,FULL*r) for r in sweep(96,True)] for t in sweep(69)]
     top=net(c,'Vanilla',rows,cream(),ring=True,shirt=True)
@@ -75,7 +76,7 @@ def cover(j,t,a,d=0.):
   return j*(x+s*(w+size)),y,z+h*(l+size)
 
 
-def sleeves():
+def sleeves(striped):
   c=part('AC','Raglan')
   for k,j in LR:
     rows=[]
@@ -88,34 +89,24 @@ def sleeves():
       rows.append([cover(j,t,FULL*s,d) for s in sweep(48,True)])
     cuff=net(c,'Arm hem '+k,rows,cream(),ring=True,reverse=j<0,sleeve=k)
     trace(c,cuff,.694,HEMMED)
+    if striped:
+      stripe(piece)
+      stripe(cuff)
 
 
-YOKE=Stroke((0.,36.,177.,-7.),(.069,57.,181.,-3.),
-             (.119,68.,183.6,-3.),(.178,78.,186.7,-5.),
-             (.229,89.,190.,-2.6),(.309,99.9,199.,-2.4),(.46,108.,214.,-1.2))
-
-
-def shoulder(j,t,d):
-  b=1.446+d*(.327+.044*ease(t,.48,.23))
-  dist=1.35+.69*ease(t,.871,.912)
-  target=cover(j,t,b,dist)
-  if t>=.46:return target
-  u,y,f=YOKE(t)
-  w=ease(t,.186,.46)
-  x,h,z=target
-  dip=1.9*d*d-2.8*d-.13
-  front=1.-w
-  return (j*u*front+x*w,
-          (y+dip)*front+(h-1.2*front)*w,
-          (f-d*10.2)*front+z*w)
+def stripe(ob):
+  ob.data.materials.append(orange())
+  for face in ob.data.polygons:
+    x,y,f=drawing(face.center)
+    # Keep a constant width across the top of the shoulder cap.
+    lower=y>207.
+    if (lower and 8<=face.index%48<14) or (not lower and -17.<f<4.):
+      face.material_index=1
 
 
 def panels():
   c=part('AD','Summit')
   for k,j in LR:
-    rows=[[shoulder(j,t,2.*s-1.) for s in sweep(14)]
-          for t in [i*.01 for i in range(27)]+[.26+.74*i/36 for i in range(1,37)]]
-    net(c,'Trail tape '+k,rows,orange(),reverse=j<0,sleeve=k)
     for tag,m in [('Sun',1),('Pine',-1)]:
       rows=[]
       for t in sweep(22):

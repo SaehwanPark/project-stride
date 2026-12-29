@@ -19,8 +19,9 @@ RIDGES=(
   (1.571,.694,.794,.843,.909))
 
 
-def peaks(c):
+def peaks(c,dyed):
   lines=[]
+  stripes=[]
   for half in range(2):
     for first,last in zip(RIDGES,RIDGES[1:]):
       for r in sweep(max(4,round((last[0]-first[0])*24)),True):
@@ -35,10 +36,17 @@ def peaks(c):
             trail.append(cloth(t,a))
             tags.append(n)
         lines.append(trail+[cloth(.957,a)])
+        stripes.append([abs(x)<83. and y<209. and -17.<f<4. and abs(x)>32. for x,y,f in lines[-1]])
   ob=net(c,'Vanilla',list(zip(*lines)),cream(),ring=True,shirt=True)
   for day,dusk in [('#F26C21','#B84218'),('#FF8726','#CF4712'),('#C74C11','#942C0C'),('#EF691F','#B0390D')]:
     ob.data.materials.append(paint(day,dusk))
-  for face in ob.data.polygons:face.material_index=tags[face.index//len(lines)]
+  ob.data.materials.append(paint('#FF7516','#CA460E'))
+  for face in ob.data.polygons:
+    j,i=divmod(face.index,len(lines))
+    side=(i+1)%len(lines)
+    count=sum((stripes[q][r] for q in (i,side) for r in (j,j+1)))
+    if count>=2:face.material_index=5
+    elif dyed:face.material_index=tags[j]
   return ob
 
 

@@ -8,17 +8,41 @@ import cotton
 
 
 def make(stage):
-  cotton.shell(stage not in ['tee','band','sleeve','raglan'])
+  striped=stage not in ('tee','band','sleeve')
+  cotton.shell(striped and stage!='raglan',striped)
   if stage=='tee':return
   cotton.piping()
   if stage=='band':return
-  cotton.sleeves()
+  cotton.sleeves(striped)
   if stage=='sleeve':return
   cotton.panels()
   if stage in ('raglan','peaks'):return
   import printwork
   printwork.bib()
   if stage=='bib':return
+  import shorts
+  shorts.liner()
+  if stage=='liner':return
+  shorts.belt()
+  if stage=='belt':return
+  shorts.shell()
+  if stage=='vent':return
+  shorts.piping()
+  if stage=='binding':return
+  import knit
+  knit.sock()
+  if stage=='stock':return
+  knit.bars()
+  if stage=='bars':return
+  import mitt
+  mitt.palm_piece()
+  if stage=='palm':return
+  mitt.wrists()
+  if stage=='cuff':return
+  mitt.stubs()
+  if stage=='roots':return
+  mitt.patches()
+  if stage in ('patch','kit'):return
   raise KeyError(stage)
 
 

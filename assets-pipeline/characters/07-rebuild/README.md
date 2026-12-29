@@ -17,3 +17,7 @@ Blender 5.3.1에서 `blender -b -noaudio --factory-startup --python-exit-code 1 
 ## S151 체형
 
 `hill.py`에 `body parts`를 넘기면 T 목과 쇄골, U·V 비례 확인용 상하의, W 허벅지와 무릎, X 종아리 훈련용 양말, Y 팔, Z 손바닥, ZA 열 손가락, ZB 손톱과 마디가 `body/`에 저장된다. 경기복 조합에서 U·V·X를 뺀다. [SHA-256](s151.sha256) · [판정](../../../docs/review/S151.md)
+
+## S152 경기복
+
+`trail.py`에 `kit parts`를 넘긴다. `kit/`의 AA–AE는 몸판·목둘레·반소매·절개선·앞뒤 07, AF–AI는 속바지·허리·겉바지·테두리, AJ–AK는 양말·사선, AL–AO는 반장갑·손목·손가락·손등과 손바닥이다. 조합은 S151의 U·V·X를 뺀다. [SHA-256](s152.sha256) · [판정](../../../docs/review/S152.md)
