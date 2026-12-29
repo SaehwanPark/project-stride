@@ -44,3 +44,11 @@ blender -b --factory-startup --python-exit-code 1 \
 
 - 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/kit.py -- .stride-02.local/prints/kit racekit cast parts`. 몸은 출력에만 붙는다. `vest fit`, `wedge hip`, `wrist bands`로 다른 조합을 본다.
 - 02D1–8은 두 판과 파이핑, 옆판, 흰 곡선, Y, 쐐기, 앞뒤 번호다. 어깨 y=170과 옆구리 y=270에서 만난다. 02E1–5는 팬츠와 밑단, 두 색의 띠와 봉제선이다. 02F1은 양쪽 y=425–464의 밴드다. 쇼츠 뒤쪽 띠는 원화의 팔에 가린 구간을 보완했다. 달릴 때 상단과 밑단의 무게는 각각 인접한 몸통·골반을 따라야 한다.
+
+## S108 · 아오이의 에어로 카본
+
+[조립본](aero.blend) · [독립 파츠](aero/) · [해시](s108.sha256) · [검수](../../../docs/review/S108.md). S32와 S103의 `kit-01`에 맞춘 양말과 신발이다. 제작 스크립트를 정본으로 삼는다.
+
+- 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/shoes.py -- .stride-02.local/prints/shoes aero fit parts`. `rubber bottom`으로 밑창을 따로 볼 수 있다. 양쪽을 모두 저장하고 왼발의 착장만 뽑는다. 견본 발 02C3은 출력에만 쓴다.
+- 02G1–3은 양말, 중창과 밑창, 02G4–7은 갑피와 뒤축 둘레, 빨간 옆선과 앞코, 02G8–10은 설포, 구멍과 교차 끈이다. 지면 높이는 Z=0이다. 왼발의 뒤축은 원화 깊이 -21.88에서 -7.44, 앞꿈치는 56.56에서 86.67에 접지 정점이 있다. 깊이는 Blender의 -Y를 원화 단위로 환산한 값이다. 양말은 발목에서 종아리로 이어줘야 한다.
+- 게임의 `rival_1`은 에어로 카본 고정이다. 흰색 솔의 굴곡과 검붉은 고무 분할을 직접 그렸다. 옆선은 안쪽으로 이어지고 발바닥 안쪽의 고무는 독립되어 있다. 보이지 않는 내부 판재는 모델링하지 않았다.
