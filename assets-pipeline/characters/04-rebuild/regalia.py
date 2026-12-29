@@ -7,12 +7,27 @@ from draft import start
 from printroom import save,pull,plate
 from reach import printbuild
 import stripe
+import bib
 
 
 def sew(stage):
   omit=['04T02']
   stripe.jersey()
   if stage=='base':
+    return omit
+  stripe.chest()
+  if stage=='panel':
+    return omit
+  stripe.gild()
+  if stage=='pipe':
+    return omit
+  bib.setnumber(False)
+  bib.setnumber(True)
+  if stage=='bib':
+    return omit
+  stripe.sleeve("L",1)
+  stripe.sleeve("R",-1)
+  if stage=='sleeves':
     return omit
   raise KeyError(stage)
 

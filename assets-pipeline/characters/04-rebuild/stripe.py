@@ -37,7 +37,7 @@ def folds(h,a):
 
 
 def shell(h,a,drift=0):
-  ease=.86+folds(h,a)+1.19*fade(352,392,h)
+  ease=.86+folds(h,a)-.34*fade(352,392,h)
   return back(h,a,ease+drift)
 
 
@@ -68,3 +68,76 @@ def jersey():
   for h,shade in [(388.37,'#40143E'),(389.27,'#A55594')]:
     line(g,'Seam'+str(int(h)),[shell(h,(2*t-1)*pi,.27) for t in ticks(156)],
          .336,silk(shade),count=6)
+
+
+# Pin the seam to the moving outer boundary of the white panel.
+SELVEDGE=Profile(
+ (205,.686,1.121),(220,.797,1.047),(232,.959,1.025),(251,1.241,1.012),
+ (263,1.169,.986),(279,.912,.971),(294,.808,.931),(317,.757,.918),
+ (336,.733,.889),(349,.716,.864),(368,.77,.855),(392,.834,.847))
+
+
+def chest():
+  g=item('U02 Front panel')
+  rows=[]
+  for t in ticks(36):
+    row=[]
+    for s in ticks(78):
+      u=s*2-1
+      v=abs(u)
+      start=231.87-13.63*v**.942
+      end=287.3-36.85*v**.961
+      h=mix(start,end,t)
+      a=u*SELVEDGE(h)[0]
+      row.append(shell(h,a,.645))
+    rows.append(row)
+  grid(g,'Chevron',rows,silk(PEARL,DOVE),reverse=True)
+
+
+def gild():
+  for k,j in PAIR.items():
+    group=item('U03'+k+' Piping')
+    for rear in [0,1]:
+      rows=[]
+      stem='Dorsal' if rear else 'Front'
+      for t in ticks(92):
+        h=mix(213 if rear else 218.14,391.93,t)
+        path=SELVEDGE(h)[rear]
+        center=j*(pi-path if rear else path)
+        spread=(2.11 if rear else 1.91)/WALE(h)[0]
+        row=[]
+        for u in [-1,-.75,0,.75,1]:
+          row.append(shell(h,center+u*spread,.974+.143*(1-u*u)))
+        rows.append(row)
+      ob=grid(group,stem+'Trim'+k,rows,silk(GILT,BRONZE),reverse=True)
+      ob.data.materials.append(silk('#FFDA66','#C06D27'))
+      for f in ob.data.polygons:
+        if f.index%4 in (1,2):
+          f.material_index=1
+      for i in [0,-1]:
+        line(group,stem+'Cord'+k+str(i),[row[i] for row in rows],.309,
+             silk('#64294A'),count=5)
+
+
+def sleeve(k,j):
+  from drive import section
+  g=item('U06'+k+' Sleeve')
+  def cloth(h,a,relief=0):
+    fullness=fade(206,223,h)
+    hold=1.37*exp(-((h-245-.955*sin(a))/3.13)**2)
+    x,y,d=section(j,h,a,2.04+fullness*3.38-hold+relief)
+    y-=sin(a)*9.92*fade(207,253,h)
+    return (x,y,d)
+  rows=[]
+  for t in ticks(24):
+    rows.append([cloth(mix(205,249.48,t),s*2*pi) for s in ticks(49,True)])
+  for h,r in [(250.34,-.82),(249.95,-2.14),(247.51,-2.37)]:
+    rows.append([cloth(h,s*2*pi,r) for s in ticks(49,True)])
+  ob=grid(g,'Sleeve'+k,rows,silk('#672961','#3B153D'),reverse=j>0,join=True)
+  ob.data.materials.append(silk('#381434','#291126'))
+  for f in ob.data.polygons:
+    if f.index//49>=25:
+      f.material_index=1
+  ink(g,ob,.521,'#2B112C')
+  edge=[cloth(246.06,s*2*pi,.269) for s in ticks(65)]
+  line(g,'SleeveEdge'+k,edge,.382,silk('#461840'),count=6)
