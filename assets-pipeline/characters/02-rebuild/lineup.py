@@ -15,12 +15,15 @@ OMIT = {'02C1-Hips','02C3-Last','Practice'}
 
 
 def accepted():
+  changes = {Path(path).stem:(key,path) for key,path in
+             [line.split(maxsplit=1) for line in (ROOT/'s109-parts.sha256').read_text().splitlines()]}
   for n,kit in enumerate(SETS,104):
     for row in (ROOT/f's{n}.sha256').read_text().splitlines():
       key,filename = row.split(maxsplit=1)
       p = Path(filename)
       if p.parent.name == kit and p.stem not in OMIT:
-        path = ROOT/p
+        key,filename = changes.get(p.stem,(key,filename))
+        path = ROOT/filename
         assert hashlib.sha256(path.read_bytes()).hexdigest() == key,filename
         yield kit,path
 
@@ -58,8 +61,8 @@ def print_pose(folder,stage):
     proof(folder/'cut.png',paper(0,559,15),UNIT*391,UNIT*879,[135,180,-135],
           cell=298,clay=True)
   elif stage in MOODS:
-    proof(folder/f'{mood}.png',paper(0,114,18),UNIT*240,UNIT*224,
-          [0,39,-39,90],cell=309)
+    proof(folder/f'{mood}.png',paper(0,114,6),UNIT*366,UNIT*224,
+          [0,39,-39,90],cell=403)
   else:
     proof(folder/'lineup.png',paper(0,496,14),UNIT*413,UNIT*1006,
           [0,39,90,139,180],cell=352)

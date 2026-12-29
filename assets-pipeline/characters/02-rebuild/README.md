@@ -52,3 +52,10 @@ blender -b --factory-startup --python-exit-code 1 \
 - 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/shoes.py -- .stride-02.local/prints/shoes aero fit parts`. `rubber bottom`으로 밑창을 따로 볼 수 있다. 양쪽을 모두 저장하고 왼발의 착장만 뽑는다. 견본 발 02C3은 출력에만 쓴다.
 - 02G1–3은 양말, 중창과 밑창, 02G4–7은 갑피와 뒤축 둘레, 빨간 옆선과 앞코, 02G8–10은 설포, 구멍과 교차 끈이다. 지면 높이는 Z=0이다. 왼발의 뒤축은 원화 깊이 -21.88에서 -7.44, 앞꿈치는 56.56에서 86.67에 접지 정점이 있다. 깊이는 Blender의 -Y를 원화 단위로 환산한 값이다. 양말은 발목에서 종아리로 이어줘야 한다.
 - 게임의 `rival_1`은 에어로 카본 고정이다. 흰색 솔의 굴곡과 검붉은 고무 분할을 직접 그렸다. 옆선은 안쪽으로 이어지고 발바닥 안쪽의 고무는 독립되어 있다. 보이지 않는 내부 판재는 모델링하지 않았다.
+
+## S109 · 전신
+
+[전신](lineup.blend) · [검수](../../../docs/review/S109.md) · [해시](s109.sha256). `lineup.py`는 S104–108의 독립 원본 56개를 라이브러리에서 가져온다. 훈련용 윗판·하의와 견본 발은 뺀다. 02U와 02V는 옆얼굴을 교정한 [04 앞머리](fringe/)로 대신한다. 최초 파츠 해시는 그대로 두고 [교정 해시](s109-parts.sha256)를 먼저 적용한다. Blender에서 각 컬렉션의 `source`로 원본을 찾을 수 있다.
+
+- 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/lineup.py -- .stride-02.local/prints/lineup lineup`. 이 파일은 자체 완결형이다. 외부 링크와 프린트용 카메라가 들어가지 않는다. 마지막 인자를 `cut`, `effort`, `laugh`로 바꾸면 무채색 후방이나 해당 감정으로 바꾼 얼굴을 볼 수 있다.
+- 교정 원본은 `bob.py`에서 `bolt cast parts`로 제작했다. 시트와 원화는 [S103](../../../docs/review/S103.md)의 로컬 원본을 참조한다. 이번에는 중립 착장까지만 판정했다. 출발과 주행 중 어깨·팔과 머리카락의 간격은 리그와 경기에서 검수한다.
