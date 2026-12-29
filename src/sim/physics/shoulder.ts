@@ -12,6 +12,15 @@ const limit = (x: number) => Math.min(1, Math.max(-1, x));
 const follow = (previous: number, goal: number, seconds: number) =>
   goal + (previous - goal) * Math.exp(-SIM_DT / seconds);
 
+const shoulderRange = 3.24;
+
+export function passProximity(a: RunnerState, b: RunnerState) {
+  if (a.branchId !== b.branchId || a.lap !== b.lap) return 'split';
+  const { x, y, z } = a.worldPos;
+  const gap = Math.hypot(b.worldPos.x - x, b.worldPos.y - y, b.worldPos.z - z);
+  return gap < shoulderRange ? 'near' : 'wide';
+}
+
 // Pose history only. An exchange is between two bodies travelling on the
 // same road. It must not depend on who won the previous scoring tick.
 export function shoulderLoad(
@@ -43,7 +52,7 @@ export function shoulderLoad(
       const across = (peer.avoidance?.d ?? peer.d) - (runner.avoidance?.d ?? runner.d);
       const width = Math.abs(across);
       const close = clampRatio01((0.46 - Math.abs(ahead)) / 0.31);
-      const near = clampRatio01((3.24 - width) / 1.31) * clampRatio01((width - 0.29) / 0.54);
+      const near = clampRatio01((shoulderRange - width) / 1.31) * clampRatio01((width - 0.29) / 0.54);
       const lane = Math.sign(across) * near;
       side += lane * close;
       if (metric.kind === 'tour' || !lane) continue;

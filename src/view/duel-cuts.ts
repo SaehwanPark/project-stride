@@ -39,6 +39,10 @@ export const duels = (events: readonly DomainEvent[], player: RunnerId) => {
   const matches: Duel[] = [];
   for (const e of events) {
     if (e.tag === 'overtake' && e.passerId === player && pursuit?.id === e.passedId) {
+      if (e.proximity === 'split') {
+        pursuit = undefined;
+        continue;
+      }
       if (pursuit.tag === 'attack' && e.tick - pursuit.trigger <= 128) {
         pursuit = { ...pursuit, tag: 'won', pass: e.tick, rank: e.newRank };
       } else {

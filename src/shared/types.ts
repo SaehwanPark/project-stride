@@ -217,6 +217,8 @@ export type DomainEvent =
       readonly tag: 'overtake';
       readonly passerId: RunnerId;
       readonly passedId: RunnerId;
+      /** Physical relation at the exchange. Absent in the original tour. */
+      readonly proximity?: 'near' | 'wide' | 'split';
       readonly newRank: number;
       readonly tick: Tick;
     }
