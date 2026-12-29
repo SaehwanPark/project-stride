@@ -1,5 +1,6 @@
 import type { ReplayTape, StageId, Vec3 } from '@shared/index';
 import { readRun, type RecordedRun } from './personal-record';
+import { METRE_RACE_ID } from '@sim/course-scale';
 import { SIM_DT } from '@sim/constants';
 
 export interface GhostSample extends Vec3 {
@@ -23,7 +24,7 @@ export const parseGhostRecord = (stageId: StageId, raw: string | null): GhostRec
   try {
     const parsed = JSON.parse(raw) as Partial<GhostRecord>;
     if (
-      (parsed.stageId !== undefined && parsed.stageId !== stageId) ||
+      ((stageId === METRE_RACE_ID || parsed.stageId !== undefined) && parsed.stageId !== stageId) ||
       typeof parsed.bestTimeSec !== 'number' ||
       !Number.isFinite(parsed.bestTimeSec) ||
       parsed.bestTimeSec <= 0 ||

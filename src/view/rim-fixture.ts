@@ -86,7 +86,8 @@ export function print(w: number, h: number, art: (ctx: CanvasRenderingContext2D)
 
 export function stations(track: CompiledTrack) {
   const posts = [];
-  for (let metres = 200; metres <= track.totalLength - 150; metres += 200) {
+  const interval = track.metric.kind === 'metre' ? 100 : 200;
+  for (let metres = interval; metres <= track.totalLength - 150; metres += interval) {
     const t = 1 - metres / track.totalLength;
     if (t <= 0.04 || t >= 0.96) continue;
     const side: Side = track.branchList.some(

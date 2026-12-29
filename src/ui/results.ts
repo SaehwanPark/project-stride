@@ -50,7 +50,8 @@ export const createResultsOverlay = (
       const dnf = kind === 'dnf';
       const next = !dnf && campaign.round === 1 && campaign.unlocked && campaign.harborAvailable;
       const tourComplete = !dnf && campaign.round === 2 && campaign.unlocked;
-      const note = !campaign.round ? '연습' : campaign.sessionOnly ? '이 탭에만 저장' : '';
+      const note = campaign.recordMismatch ? '다른 판본 보존 · 이 탭 한정' :
+        !campaign.round ? '연습' : campaign.sessionOnly ? '이 탭에만 저장' : campaign.round === 'metre' ? '별도 기록' : '';
       const rows = summary.standings
         .slice(0, 8)
         .map((entry) => {

@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { COURSE_SCALE } from '@sim/course-scale';
 import type { CompiledTrack } from '@sim/track-math';
 import { FURNITURE_LAYER } from './static-shade';
 import { contours, frames } from './course-rim';
@@ -38,7 +37,7 @@ export const buildRoadEdges = (track: CompiledTrack, group: THREE.Group) => {
     let meter = 0,
       serial = 0;
     const perimeter = points.reduce((a, b) => a + b.length, 0);
-    const pitch = perimeter / Math.max(1, Math.round(perimeter / (3.346 * COURSE_SCALE)));
+    const pitch = perimeter / Math.max(1, Math.round(perimeter / (3.346 * track.metric.scale)));
     let next = pitch * 0.517;
     points.forEach((p, i) => {
       if (!p.length) return;

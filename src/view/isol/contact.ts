@@ -45,7 +45,9 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
     // Outside support keep the authored recovery. Give the tangent a
     // short run-in/out measured in metres, so a faster step never drags
     // an ankle half a metre beyond its last reachable point.
-    const blend = Math.min(t < 0 ? 0.048 : 0.033, 0.16 / gait.bodyStride);
+    const measured = track.metric.kind === 'metre';
+    const sweep = measured && t < 0 && !still && !start;
+    const blend = sweep ? 0.076 : Math.min(t < 0 ? 0.048 : 0.033, 0.16 / gait.bodyStride);
     // Straight already brings the tread to rest. Pulling it to the eventual
     // footprint before impact would cancel the authored horizontal deceleration.
     const freeSweep = frame.flyingStraight && t < 0;
@@ -63,7 +65,7 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
       // Project the animated ankle onto the slope without replacing
       // the key's toe pitch or the slight outward turn of the foot.
       normal.copy(event?.up ?? r.up).normalize();
-      const direction = stepHeading(r.speed, r.lateralVel, r.stridePhase);
+      const direction = stepHeading(r.speed, r.lateralVel, r.stridePhase, track.metric);
       const heading = event?.forward ?? treadForward(r, direction);
       lateral.crossVectors(normal, heading).normalize();
       forward.crossVectors(lateral, normal).normalize();
@@ -81,9 +83,15 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
         const { lane, landing } = stairPath(frame, gait.strideLen, 0, mark.advance);
         centre.copy(treadPoint(lane, landing, r.d + mark.across));
       } else {
+        // Match the Race bake through the last backsweep. Its velocity at
+        // contact cancels the actual diagonal travel, including on a bend.
+        const q = -t / blend;
+        const residual = sweep
+          ? gait.bodyStride * blend * (q - 2 * q ** 3 + 2 * q ** 4 - 0.6 * q ** 5)
+          : (-t * gait.bodyStride) / (measured ? 1 : direction.cos);
         centre
           .copy(r.worldPos)
-          .addScaledVector(forward, gait.lead - (t * gait.bodyStride) / direction.cos)
+          .addScaledVector(forward, gait.lead + residual)
           .addScaledVector(lateral, width * sign);
       }
       const tip = stairs && toeSupport(track.floor, centre, forward, temp);
@@ -99,7 +107,8 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
       if (!tip && t > 0.7 * end) {
         const roll = smoothstep(t / end, 0.7, 0.83);
         temp.copy(shoe.end(rotation, flex)).sub(pivot);
-        const span = frame.flyingStraight?.[left ? 'left' : 'right'] ?? shoe.span;
+        const span =
+          (frame.treadTransfer ?? frame.flyingStraight)?.[left ? 'left' : 'right'] ?? shoe.span;
         temp.addScaledVector(forward, -span.z).addScaledVector(lateral, -span.x);
         pivot.addScaledVector(temp, roll);
       }
@@ -134,7 +143,7 @@ export function contacts(root: THREE.Group, shoes: Shoes) {
     const { runner: r, phase } = frame;
     // Local +X is the runner's left. Steer the entire body, including the
     // free knee and reaching hand, before evaluating the support chain.
-    const turn = stepHeading(r.speed, r.lateralVel, r.stridePhase);
+    const turn = stepHeading(r.speed, r.lateralVel, r.stridePhase, frame.track.metric);
     root.rotation.y = -Math.atan2(turn.sin, turn.cos);
     root.position.y = DECK_LIFT;
     if (frame.cue === 'grid') {

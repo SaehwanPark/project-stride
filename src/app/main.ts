@@ -4,6 +4,7 @@ import {
   type DebugTelemetry,
   type DomainEvent,
   type InputFrame,
+  type RaceEntry,
   type RaceSummary,
   type ReplayTape,
   type CameraCut,
@@ -13,7 +14,6 @@ import {
   buildReplayTape,
   buildWorldSnapshot,
   compileTrack,
-  computeBlendedStrideMeta,
   createInitialSimState,
   ensureRapierInit,
   type SimState,
@@ -22,6 +22,7 @@ import {
   stepRaceFrame,
   TrackPhysicsWorld,
 } from '@sim/index';
+import { fieldStride } from '@sim/isol-stride';
 import { raceControls } from './race-controls';
 import { loadingScreen } from '@ui/loading';
 import { createPauseMenu } from '@ui/pause';
@@ -310,7 +311,7 @@ const bootstrap = async (): Promise<void> => {
     hud.setCourse(stage.surfaces);
   };
 
-  const selectRound = (round: 1 | 2) => {
+  const selectRound = (round: RaceEntry) => {
     if ((mode !== 'garage' && mode !== 'finished') || !campaign.select(round)) return;
     changeCourse();
     openGarage();
@@ -743,11 +744,12 @@ const bootstrap = async (): Promise<void> => {
     if (controls.paused) return;
     const t0 = performance.now();
     const base = buildWorldSnapshot(simState, track, pendingEvents);
-    const previewSpeed = previewRunning ? 18 : 0;
+    const measured = track.metric.kind === 'metre';
+    const previewSpeed = previewRunning ? (measured ? 9.1 : 18) : 0;
     if (mode === 'garage') {
       previewTime += dt;
-      const stride = computeBlendedStrideMeta(previewSpeed, activeLoadout.style);
-      previewPhase += stride.cyclesPerSec * Math.PI * 2 * dt * 0.55;
+      const stride = fieldStride(previewSpeed, activeLoadout.style, track.metric);
+      previewPhase += stride.cyclesPerSec * Math.PI * 2 * dt * (measured ? 1 : 0.55);
     }
     const currSnap = mode === 'garage' ? {
       ...base,

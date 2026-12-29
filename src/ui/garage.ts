@@ -4,7 +4,7 @@ import { version } from '../../package.json';
 import { courseDetails } from './garage-details';
 import { asShoeId, asSkillId } from '@shared/branded';
 import { bindSettings, raceSettings, type RaceSettings } from './race-settings';
-import type { CampaignStatus, ResolvedStats, StyleTag, TuningError, TuningLoadout } from '@shared/index';
+import type { CampaignStatus, RaceEntry, ResolvedStats, StyleTag, TuningError, TuningLoadout } from '@shared/index';
 import {
   resolveTuning,
   SHOE_CATALOG,
@@ -30,7 +30,7 @@ const formatTuningError = (error: TuningError): string => {
 export interface GarageCallbacks {
   readonly isolEdition: string | null;
   readonly campaign: () => CampaignStatus;
-  readonly onSelectRound: (round: 1 | 2) => void;
+  readonly onSelectRound: (round: RaceEntry) => void;
   readonly onStartRace: (loadout: TuningLoadout) => void;
   readonly onLoadoutChange: (loadout: TuningLoadout) => void;
   readonly settings: RaceSettings;
@@ -88,8 +88,9 @@ export const createGarageOverlay = (
     if (!lastValidStats) return '';
     const a = lastValidStats;
     const b = prevStats ?? a;
+    const speed = 3.6 * track.metric.equipmentSpeed;
     return `<div class="kit-stats" aria-live="polite" aria-label="현재 능력과 직전 선택 대비 변화">
-        ${stat('최고속 km/h', a.baseTopSpeed * 3.6, b.baseTopSpeed * 3.6, 1)}
+        ${stat(track.metric.kind === 'metre' ? '기본 km/h' : '최고속 km/h', a.baseTopSpeed * speed, b.baseTopSpeed * speed, 1)}
         ${stat('가속력', a.accel, b.accel, 2)}
         ${stat('코너링', a.cornerGrip, b.cornerGrip, 2)}
         ${stat('체력 효율 %', a.staminaEfficiency * 100, b.staminaEfficiency * 100, 0)}
@@ -151,8 +152,10 @@ export const createGarageOverlay = (
       (sum, s) => sum + (loadout.skillIds.includes(s.id) ? s.cost : 0),
       0,
     );
-    const { round, unlocked, coastAvailable, harborAvailable, sessionOnly } = callbacks.campaign();
+    const { round, unlocked, coastAvailable, harborAvailable, metreAvailable, sessionOnly, recordMismatch } = callbacks.campaign();
     const locked = !unlocked || !harborAvailable;
+    const status = recordMismatch ? '기록 판본 확인 불가 · 이 탭 한정' :
+      !round ? '연습' : sessionOnly ? '이 탭 한정' : round === 'metre' ? '별도 기록' : '';
     const hint = !harborAvailable ? '불러오기 실패' : !unlocked ? '01 완주 시 열림' : '';
     const best = bestSec === null ? '첫 도전' : `내 고스트 ${bestSec.toFixed(2)}초`;
     root.innerHTML = `
@@ -172,11 +175,12 @@ export const createGarageOverlay = (
             <div class="tour" role="group" aria-label="대회 선택">
               <button data-act="coast" aria-pressed="${round === 1}" ${coastAvailable ? '' : 'disabled'}>01 해안 신사${coastAvailable ? '' : ' · 오류'}</button>
               <button data-act="harbor" aria-pressed="${round === 2}" ${locked ? 'disabled' : ''}>02 노을항${hint ? ` · ${hint}` : ''}</button>
+              <button data-act="metre" aria-pressed="${round === 'metre'}" ${metreAvailable ? '' : 'disabled'}>실거리 8인전${metreAvailable ? '' : ' · 오류'}</button>
             </div>
-            <span role="status">${!round ? '연습 · ' : sessionOnly ? '이 탭 한정 · ' : ''}${best}</span>
+            <span role="status">${status ? status + ' · ' : ''}${best}</span>
           </div>
           <h1></h1>
-          <div class="race-detail">${Math.round(track.totalLength).toLocaleString('ko-KR')} m <i></i> ${track.branchList.length}개 지름길 <i></i> 8인 레이스</div>
+          <div class="race-detail">${Math.round(track.totalLength).toLocaleString('ko-KR')} m <i></i> ${track.branchList.length}개 지름길 <i></i> ${round === 'metre' ? '대회 해금 제외' : '8인 레이스'}</div>
         </header>
         ${stats()}
         <div class="kit-tabs" role="tablist" aria-label="출전 설정">
@@ -255,7 +259,9 @@ export const createGarageOverlay = (
     switch (button.dataset.act) {
       case 'coast':
       case 'harbor':
-        callbacks.onSelectRound(button.dataset.act === 'coast' ? 1 : 2);
+      case 'metre':
+        callbacks.onSelectRound(button.dataset.act === 'metre' ? 'metre' : button.dataset.act === 'coast' ? 1 : 2);
+        root.querySelector<HTMLButtonElement>('.launch')?.focus({ preventScroll: true });
         break;
       case 'start':
         launch();

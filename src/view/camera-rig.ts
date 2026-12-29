@@ -1,3 +1,4 @@
+import { tour, type RaceMetric } from '@sim/course-scale';
 import { createStrideShot } from './stride-shot';
 import { createDuelShot } from './duel-shot';
 import { createFraming } from './chase-shot';
@@ -44,6 +45,7 @@ export interface CameraRig {
     underCanopy?: boolean,
     shotAge?: number,
     comparison?: boolean,
+    metric?: RaceMetric,
   ): void;
   resize(width: number, height: number): void;
 }
@@ -136,6 +138,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
       underCanopy = false,
       shotAge,
       comparison,
+      metric = tour,
     ) {
       const safeDt = Math.min(0.1, Math.max(0.001, dt));
       const speed = overrideSpeedMps !== null ? overrideSpeedMps : (focus.speed as number);
@@ -424,6 +427,7 @@ export const createCameraRig = (screenWidth: number, screenHeight: number): Came
         }
         case 'rear': {
           const point = framing({
+            metric,
             focus,
             field: field ?? [],
             speed,

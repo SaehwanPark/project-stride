@@ -69,9 +69,11 @@ function response() {
     const { jog, runDrive, fullSprint } = pose.gait;
     const ambient = frame.flyingStraight
       ? pose.gait.bodyStride * pose.gait.nominalCps
-      : jog * 4.8 + runDrive * 12.6 + fullSprint * 20.976;
+      : frame.track.metric.kind === 'metre'
+        ? jog * 3.57 + runDrive * 6.825 + fullSprint * 10.5
+        : jog * 4.8 + runDrive * 12.6 + fullSprint * 20.976;
     const active = pose.fade * (frame.reduced ? 0.37 : 1);
-    const pulse = active * Math.min(speed / 18, 1);
+    const pulse = active * Math.min(speed / (frame.track.metric.kind === 'metre' ? 10.5 : 18), 1);
     // The run-out key already hangs under gravity. Unload the springs as
     // the runner slows, leaving the tips free to swing past their rest angle.
     const surge = Math.max(pose.release, 0.68 * pose.last);

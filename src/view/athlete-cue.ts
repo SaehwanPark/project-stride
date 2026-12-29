@@ -34,6 +34,7 @@ export interface AthleteFrame {
   readonly finishDrive?: boolean;
   readonly showcase?: boolean;
   readonly flyingStraight?: Readonly<Record<'left' | 'right', { x: number; z: number }>>;
+  readonly treadTransfer?: AthleteFrame['flyingStraight'];
   readonly reduced: boolean;
 }
 
