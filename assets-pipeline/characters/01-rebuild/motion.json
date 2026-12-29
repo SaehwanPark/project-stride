@@ -1,8 +1,8 @@
 {
-  "revision": "01.89.1",
+  "revision": "01.90.1",
   "base": "835133cd0eef7df2ff5cc44a89112aaeea16bd48",
   "source": "field.blend",
-  "sha256": "4c2ea148a9b9a34d6c9d302d3db13f2d8b553f2590511a08509b3653ea7ae7c6",
+  "sha256": "d42cb9abade5302747c3dca3dc2dd019ac9600c65edbace0b79348285a4089c2",
   "dependencies": {
     "assembly.json": "cf1883ca485208487dcd4e65df3ad5911412643166446b7d5fd82a9654f5d8dc",
     "anatomy.blend": "fbe9ead8ef967ce6ffe63d3110b0c2905f341ad7d7d3263478ab3c1ea62ff359",
@@ -88,6 +88,25 @@
       "plantLateral": 0.066
     },
     "Straight": {
+      "left": 0,
+      "right": 0.5,
+      "transfer": {
+        "L": [
+          -0.0005741062923334539,
+          0.04051332175731659
+        ],
+        "R": [
+          0.0005741062923334539,
+          0.04051332175731659
+        ]
+      },
+      "metres": 4.605263157894737,
+      "hz": 2.28,
+      "support": 0.1938,
+      "plantForward": 0.439,
+      "plantLateral": 0.062
+    },
+    "Race": {
       "left": 0,
       "right": 0.5,
       "transfer": {
@@ -558,6 +577,60 @@
       "seconds": 0.47619047619047616
     },
     "Straight": {
+      "loop": true,
+      "seconds": 0.4385964912280702,
+      "beats": [
+        [
+          0.0,
+          "Strike L"
+        ],
+        [
+          0.0368421,
+          "Load L"
+        ],
+        [
+          0.0646,
+          "Transfer L"
+        ],
+        [
+          0.085,
+          "Toe off L"
+        ],
+        [
+          0.1815789,
+          "Fold L"
+        ],
+        [
+          0.1982456,
+          "Sweep opposite L"
+        ],
+        [
+          0.2192982,
+          "Strike R"
+        ],
+        [
+          0.2561404,
+          "Load R"
+        ],
+        [
+          0.2838982,
+          "Transfer R"
+        ],
+        [
+          0.3042982,
+          "Toe off R"
+        ],
+        [
+          0.4008772,
+          "Fold R"
+        ],
+        [
+          0.4175439,
+          "Sweep opposite R"
+        ]
+      ]
+    },
+    "Race": {
       "loop": true,
       "seconds": 0.4385964912280702,
       "beats": [

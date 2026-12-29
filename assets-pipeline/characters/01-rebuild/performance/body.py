@@ -3,7 +3,7 @@ from math import cos, pi, radians, sin
 
 from mathutils import Quaternion, Vector
 
-from chart import ARM, CORE, STRAIGHT_CORE, STRAIGHT_ARM
+from chart import ARM, CORE, STRAIGHT_CORE, STRAIGHT_ARM, RACE_ARM
 from space import IDENTITY, FORWARD, blend, link, origin, orient, plane, position, ray, spline, turn
 from support import handed
 
@@ -19,7 +19,7 @@ FLYING = mirrored(STRAIGHT_CORE)
 
 
 def spine(t, gait, name, launch=0.):
-  if name == 'Straight':
+  if name in ('Straight', 'Race'):
     x, f, z, pp, pr, py, cp, cr, cy, hp, hr, hy = spline(FLYING, t, True)
     return (position(x, f, z) * .001, turn(pp, pr, py), turn(gait.pitch + cp, cr, cy),
             turn(6 + hp, hr, hy))
@@ -152,7 +152,7 @@ def arm(pose, side, values):
 def stroke(t, side, gait, name, launch=0.):
   d = handed(side)
   u = t - (.009 if d < 0 else 0)
-  drawing = STRAIGHT_ARM if name == 'Straight' else ARM
+  drawing = {'Straight': STRAIGHT_ARM, 'Race': RACE_ARM}.get(name, ARM)
   a, b, out, inside, lift, reach, flex, pronate, grip = spline(drawing, u, True)
   spent = name == 'Tired'
   effort = gait.effort

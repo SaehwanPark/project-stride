@@ -20,7 +20,7 @@ from push import BACK, PUSH, FIRST, push
 from space import RIG, bind, blend, turn
 
 RATE = 60
-EDITION = '01.89.1'
+EDITION = '01.90.1'
 SCENE = bpy.context.scene
 SIGNAL = 5.2
 
@@ -119,22 +119,24 @@ def cycle(name, gait, book):
   book['clips'][name]['seconds'] = duration
   events = [(0, 'Strike'), (.40 * gait.support, 'Load'), (.71 * gait.support, 'Extend'),
             (gait.support, 'Toe off'), (.385, 'Fold'), (.452, 'Sweep opposite')]
-  if name == 'Straight':
+  if name in ('Straight', 'Race'):
     events = [(0., 'Strike'), (.084, 'Load'), (.76 * gait.support, 'Transfer'),
               (gait.support, 'Toe off'), (.414, 'Fold'), (.452, 'Sweep opposite')]
   beats = [(round((offset + t) * duration, 7), label + ' ' + side)
            for offset, side in [(0., 'L'), (.5, 'R')] for t, label in events]
   annotate(action, beats)
-  if name in BASE or name == 'Straight':
+  if name in BASE or name in ('Straight', 'Race'):
     book['clips'][name]['beats'] = beats
     book['gait'][name].update(metres=gait.metres, hz=gait.hz, support=gait.support,
                               plantForward=gait.lead, plantLateral=gait.width)
   # Preserve roll and toe hinges even when contact is below two frames.
-  roll = STRAIGHT_ROLL if name == 'Straight' else ROLL
+  roll = STRAIGHT_ROLL if name in ('Straight', 'Race') else ROLL
   knots = [t for t, _ in events] + [u * gait.support for u, *_ in roll if u <= 1]
-  if name == 'Straight':
+  if name in ('Straight', 'Race'):
     knots += [.70 * gait.support, .83 * gait.support]
     knots += [.5 - t for t in (.046, .034, .023, .015, .009, .006)]
+  if name == 'Race':
+    knots += [.5 - t for t in (.091, .076, .061)]
   knots += [.5 - .003, .003, gait.support + .003]
   times = np.unique(np.round(np.r_[np.linspace(0., 1., 97),
                                    [u + t for u in (0., .5) for t in knots]], 6))
@@ -196,9 +198,9 @@ def main(dest):
   book['base'] = '835133cd0eef7df2ff5cc44a89112aaeea16bd48'
   sculpt()
   for name, gait in GROUPS.items():
-    if name == 'Straight':
+    if name in ('Straight', 'Race'):
       # Keep the independent locks, bow, jacket and mouth tracks. The
-      # race never samples this flying pass, even at an identical speed.
+      # two new cycles have independent hand paths and incoming sweeps.
       action = bpy.data.actions['Sprint'].copy()
       action.name = name
       action.use_fake_user = True
