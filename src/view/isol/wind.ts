@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { AthleteFrame } from '../athlete-cue';
+import { airLoad } from './air-load';
+import { hemContact, hoodContact } from './cloth-contact';
 import type { Performance } from './performance';
 import type { Transfer } from './transfer';
 
@@ -32,6 +34,7 @@ interface WindPoint {
   phase: number;
   gain: number;
   side: number;
+  bend?: number;
 }
 
 function flow(frequency: number, damping: number) {
@@ -43,7 +46,10 @@ function flow(frequency: number, damping: number) {
   });
 }
 
-function response() {
+function response(model: THREE.Group) {
+  const measured = airLoad(model);
+  const skirt = flow(19, 0.64);
+  const fall = sway(13, 0.68);
   const roots = flow(17, 0.71);
   const ends = flow(12, 0.59);
   const loops = flow(30, 0.68);
@@ -66,14 +72,28 @@ function response() {
     bank = lean;
     previous = time;
 
+    if (frame.track.metric.kind === 'metre') {
+      const load = measured(frame, pose, weight, rate);
+      const root = roots(load.hair.lift, load.hair.drift, dt, cut);
+      const loop = loops(load.silk.lift, load.silk.drift, dt, cut);
+      return {
+        pulse: load.pulse,
+        drop: fall(load.drop, dt, cut),
+        root,
+        end: ends(root.lift, root.drift, dt, cut),
+        loop,
+        tail: tails(loop.lift, loop.drift, dt, cut),
+        cloth: jacket(load.hood.lift, load.hood.drift, dt, cut),
+        edge: skirt(load.hem.lift, load.hem.drift, dt, cut),
+      };
+    }
+
     const { jog, runDrive, fullSprint } = pose.gait;
     const ambient = frame.flyingStraight
       ? pose.gait.bodyStride * pose.gait.nominalCps
-      : frame.track.metric.kind === 'metre'
-        ? jog * 3.57 + runDrive * 6.825 + fullSprint * 10.5
-        : jog * 4.8 + runDrive * 12.6 + fullSprint * 20.976;
+      : jog * 4.8 + runDrive * 12.6 + fullSprint * 20.976;
     const active = pose.fade * (frame.reduced ? 0.37 : 1);
-    const pulse = active * Math.min(speed / (frame.track.metric.kind === 'metre' ? 10.5 : 18), 1);
+    const pulse = active * Math.min(speed / 18, 1);
     // The run-out key already hangs under gravity. Unload the springs as
     // the runner slows, leaving the tips free to swing past their rest angle.
     const surge = Math.max(pose.release, 0.68 * pose.last);
@@ -88,13 +108,16 @@ function response() {
       active * clamp(lateral * 0.14 + lean + side * 0.014 + turning * 0.08 + turn * 0.16, -1, 1);
     const root = roots(up, across, dt, cut);
     const loop = loops(up, across, dt, cut);
+    const cloth = jacket(up, across, dt, cut);
     return {
       pulse,
+      drop: 0,
       root,
       end: ends(root.lift, root.drift, dt, cut),
       loop,
       tail: tails(loop.lift, loop.drift, dt, cut),
-      cloth: jacket(up, across, dt, cut),
+      cloth,
+      edge: cloth,
     };
   };
 }
@@ -116,6 +139,7 @@ export function wind(root: THREE.Group, clips: readonly THREE.AnimationClip[]) {
       hair.push({
         bone: obj,
         phase: strand * 1.73 - 0.43 * link,
+        bend: link === 4 ? 0.5 : link === 3 || link === 5 ? 0.25 : 0,
         gain: Math.min(1, link / 8),
         side: Math.sin(strand * 2.4),
       });
@@ -136,7 +160,9 @@ export function wind(root: THREE.Group, clips: readonly THREE.AnimationClip[]) {
       });
     }
   });
-  const sample = response();
+  const sample = response(root);
+  const clearHood = hoodContact(root);
+  const clearHem = hemContact(root);
   const angle = new THREE.Euler(),
     q = new THREE.Quaternion();
   function rotate(p: WindPoint, x: number, y: number, z: number) {
@@ -144,12 +170,13 @@ export function wind(root: THREE.Group, clips: readonly THREE.AnimationClip[]) {
   }
   return (frame: AthleteFrame, pose: Performance, weight: Transfer) => {
     const t = frame.time;
-    const { pulse, root, end, loop, tail, cloth } = sample(frame, pose, weight);
+    const { pulse, drop, root, end, loop, tail, cloth, edge } = sample(frame, pose, weight);
     for (const p of hair) {
       const lag = p.gain * (0.81 + 0.18 * p.side);
       const lift = lerp(root.lift, end.lift, lag);
       const drift = lerp(root.drift, end.drift, lag);
       const wave = Math.sin(p.phase + (7.1 + p.side) * t) * pulse;
+      if (p.bend && drop) p.bone.rotateX(-p.bend * drop);
       rotate(p, 0.029 * lift + 0.009 * wave, -0.047 * drift + 0.01 * wave, 0.014 * drift * p.side);
     }
     for (const p of silk) {
@@ -160,14 +187,19 @@ export function wind(root: THREE.Group, clips: readonly THREE.AnimationClip[]) {
     }
     let peak = 0;
     for (const p of hem) {
-      const up = 0.038 * Math.sin(p.phase * 3 - 12.1 * t) * pulse + 0.066 * cloth.lift;
-      rotate(p, up, -0.046 * cloth.drift, 0.063 * tail.drift + up * p.side);
+      const up = 0.038 * Math.sin(p.phase * 3 - 12.1 * t) * pulse + 0.066 * edge.lift;
+      const sway = frame.track.metric.kind === 'metre' ? edge.drift : tail.drift;
+      rotate(p, up, -0.046 * edge.drift, 0.063 * sway + up * p.side);
       peak = Math.max(peak, p.bone.quaternion.angleTo(identity));
     }
     for (const p of jacket) {
       const gust = p.bone.name.startsWith('Wing') ? loop : cloth;
       const wave = 0.046 * Math.sin(8.3 * t + p.phase) * pulse;
       rotate(p, 0.081 * gust.lift + wave, -0.076 * gust.drift, wave * p.side);
+    }
+    if (frame.track.metric.kind === 'metre' && !frame.showcase) {
+      clearHood();
+      clearHem();
     }
     return {
       springWindStrength: Math.hypot(end.lift, end.drift),
