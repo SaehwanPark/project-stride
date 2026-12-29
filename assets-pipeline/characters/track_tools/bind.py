@@ -101,17 +101,3 @@ def paint(ob,rig,rule):
   deform=ob.modifiers.new('Skin','ARMATURE')
   deform.object=rig
   deform.use_deform_preserve_volume=False
-
-
-def freeze(rig):
-  """Use evaluated triangle positions for a proof print only, never bake over the rig."""
-  graph=bpy.context.evaluated_depsgraph_get()
-  for ob in list(bpy.context.scene.objects):
-    if ob.type!='MESH':
-      continue
-    posed=ob.evaluated_get(graph)
-    data=bpy.data.meshes.new_from_object(posed)
-    ob.modifiers.clear()
-    ob.data=data
-    ob.parent=None
-  bpy.data.objects.remove(rig,do_unlink=True)

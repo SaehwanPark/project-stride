@@ -30,5 +30,8 @@ def strip(folder,name,marks,width=1.36,height=1.745,cell=346):
     bpy.data.objects.remove(ob,do_unlink=True)
   for ob in copies:
     scene.collection.objects.link(ob)
-  proof(folder/f'{name}.png',point(0,.108,.823),width,height,
-        [yaw for _,yaw in marks],cell=cell)
+  focus=point(0,.108,.823)
+  if name=='InsideL':
+    focus=point(0,.216,1.446)
+    width,height,cell=.445,.389,301
+  proof(folder/f'{name}.png',focus,width,height,[yaw for _,yaw in marks],cell=cell)
