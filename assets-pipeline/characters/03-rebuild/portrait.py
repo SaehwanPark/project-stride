@@ -5,8 +5,10 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from drafting import reset
 from studio import proof
 from contour import sculpt
+from eyes import sclera,iris,lids,tips,brows
+from features import ears,bridge
 
-COLS={'oval':sculpt}
+COLS={'oval':sculpt, 'ear':ears, 'whites':sclera, 'lagoon':iris, 'lid':lids, 'tips':tips, 'arch':brows, 'bridge':bridge}
 
 
 def build(n):

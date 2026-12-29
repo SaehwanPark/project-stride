@@ -199,3 +199,18 @@ def oval(group,name,location,radius,paint,segments=24,bands=14,**tags):
     layers.append([(x+w*sin(t)*sin(2*pi*k/segments),y-h*cos(t),
                     d+f*sin(t)*cos(2*pi*k/segments)) for k in range(segments)])
   return surface(group,name,layers,paint,True,True,**tags)
+
+
+def stroke(g,name,path,project,color,reverse=False,n=32):
+  """Vary the ink radius across a smooth trajectory in the drawing plane."""
+  fn=Curve([(i,*row) for i,row in enumerate(path)])
+  rows=[[],[],[]]
+  for t in along(n):
+    a=(len(path)-1)*t
+    x,y,r=fn(a)
+    u,v,_=fn(a-.018)
+    c,d,_=fn(a+.018)
+    factor=max(.001,r)/max(1e-5,((d-v)**2+(c-u)**2)**.5)
+    for row,q in zip(rows,(-1,0,1)):
+      row.append(project(x-(d-v)*factor*q,y+(c-u)*factor*q))
+  return surface(g,name,rows,color,flip=reverse)
