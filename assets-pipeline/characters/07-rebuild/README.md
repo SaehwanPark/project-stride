@@ -9,3 +9,7 @@ Blender 5.3.1에서 `blender -b -noaudio --factory-startup --python-exit-code 1 
 ## S149 얼굴
 
 `sunny.py`에 `face quiet parts`를 넘기면 `face.blend`와 A 볼·턱, B 귀, C 흰자, D 홍채, E 윗눈썹, F 아랫눈매, G 눈썹, H 코선, I 입선과 입안, J 치아가 각각 `face/`에 저장된다. `face smile`과 `chart`는 새 폴더에서 렌더만 만든다. [SHA-256](s149.sha256) · [판정](../../../docs/review/S149.md)
+
+## S150 양갈래
+
+`pine.py`에 `hair parts`를 넘긴다. K 바탕, L 앞머리, M 정수리, N 목덜미, O 관자, P 잔가닥, QL·QR 땋은 머리, R 끈, SL·SR 짧은 다발이 `hair/`에 저장된다. `hair.blend`를 저장한 뒤 S149 얼굴을 불러와 여섯 방향의 조합을 검수한다. [SHA-256](s150.sha256) · [판정](../../../docs/review/S150.md)

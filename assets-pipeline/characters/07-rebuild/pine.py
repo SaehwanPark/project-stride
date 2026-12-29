@@ -26,6 +26,8 @@ def make(stage):
   if stage=='twine':return
   braid.band()
   if stage=='tie':return
+  braid.acorn()
+  if stage in ('ends','hair'):return
   raise KeyError(stage)
 
 
@@ -36,7 +38,7 @@ def build(path,stage,what=''):
   if what=='parts':archive(path,stage,True)
   include('face')
   if stage in ('twine','tie','ends','hair'):
-    board(path/(stage+'.png'),[0.,34.45,-63.,90.,140.,180.],(0.,117.,-10.),(214.,238.),px=410,cols=3)
+    board(path/(stage+'.png'),[0.,34.45,-63.,90.,140.,180.],(0.,117.,-10.),(254.,245.),px=463,cols=3)
   else:
     board(path/(stage+'.png'),[0.,46.,90.,180.],(0.,84.,-6.),(176.,168.),px=355)
 
