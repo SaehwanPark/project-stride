@@ -1,0 +1,16 @@
+# 04 · 시라유키 렌
+
+[원화 X](../04/turnaround.png) · [개인 제작 시트와 채택 기준](../../../docs/review/S121.md) · [#195](https://github.com/SaehwanPark/project-stride/issues/195)
+
+각 단계의 파이썬 파일과 Blender 5.3.1 원본을 함께 관리한다. 폴더 안의 파일은 파츠별 편집용이다. 같은 이름의 통합 파일에는 해당 단계에서 처음 만든 파츠만 담는다. 제작 원화에서 똑바로 선 상태의 정면 x−244, 위에서부터의 행, 측면 570−x를 사용한다. `draft.point`가 바닥 1004, 전방 −Y, 본인 왼쪽 +X에 맞춘다. 도면 한 칸당 1.84mm는 조립 전 작업 축척이다. 신장 설정으로 쓰지 않는다.
+
+검토용 출력은 저장소 루트에서 매번 비어 있는 출력 폴더를 지정한다. 각 단계의 해시는 이 디렉터리에서 `shasum -a 256 -c s번호.sha256`로 해당 커밋에서 확인한다.
+
+## S122 · 얼굴 04A–J
+
+`head.blend` · [검수](../../../docs/review/S122.md) · [해시](s122.sha256). A 턱과 얼굴, B 귀, C 흰자, D 채색한 홍채, E 윗속눈썹, F 아래와 꼬리, G 눈썹, H 코선, I 입선, J 입 안쪽이다. 얼굴 조명은 FaceLight를 유지한다. `head.TAKES`가 눈과 입, 턱의 같은 토폴로지에 값을 보낸다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/head.py -- .stride-04.local/prints/base head still parts
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/head.py -- .stride-04.local/prints/study faces
+```
