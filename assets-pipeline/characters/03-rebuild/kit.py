@@ -7,13 +7,30 @@ from drafting import reset
 from build import attach
 from studio import print_page,save
 import jersey
+import number
+import sleeve
 
 
 STEPS={'shell':jersey.shell,'binding':jersey.band}
 DETAIL=((0,51,90,180,-129),(0,216,0),218,164,346)
 COAT=((0,90,180,-42),(0,282,0),298,323,376)
-SETTINGS={'binding':DETAIL}
+SETTINGS={'binding':DETAIL,'shell':DETAIL}
 
+
+STEPS['stream']=jersey.side_panels
+SETTINGS['stream']=COAT
+
+STEPS['cross']=jersey.crossing
+SETTINGS['cross']=COAT
+
+STEPS['bib']=number.number
+SETTINGS['bib']=COAT
+
+STEPS['blue']=sleeve.upper
+SETTINGS['blue']=((0,-63,-90,180),(0,300,0),333,346,389)
+
+STEPS['cuff']=sleeve.cuff
+SETTINGS['cuff']=((0,-45,-90,180),(0,309,0),341,348,385)
 
 def dress(stage,options,dest):
   reset()

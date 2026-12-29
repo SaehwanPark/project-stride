@@ -111,5 +111,69 @@ def band():
               pigment(ICE,OCEAN),zone='tank')
     outline(group,tube,.36,'#123453')
   for i in [0,6.64]:
-    ends=[knit(hem_y(t)-i,t,.56) for t in (k*pi/90 for k in range(180))]
-    edge(group,'Topstitch.'+str(i),ends,.54 if i==0 else .31,'#132755',zone='tank')
+    ends=[knit(hem_y(t)-i,t,1.16 if -1.1<t%(2*pi)-2*pi<-.2 or pi-1.3<t<pi-.3 else .52) for t in (k*pi/90 for k in range(180))]
+    edge(group,'Topstitch.'+str(i),ends,.54 if i==0 else .38,'#132755',zone='tank')
+
+
+def strip(group,token,palette,fn,shift=0,pad=.83):
+  trace=Curve(fn)
+  rows=[]
+  for u in along(70):
+    y=mix(fn[0][0],fn[-1][0],u)
+    low,hi=trace(y)
+    if y<251:
+      limit=abs(bound(y,shift!=0)-shift)
+      low=min(limit,max(-limit,low))
+      hi=min(limit,max(-limit,hi))
+      if y<180.2 and not shift:
+        low=max(opening(y,False),low)
+        hi=max(low,hi)
+    def sample(q):
+      t=shift+mix(low,hi,q)
+      return knit(min(hem_y(t),y),t,pad)
+    rows.append([sample(q) for q in along(12)])
+  return surface(group,token,rows,pigment(*palette),zone='tank')
+
+
+def side_panels():
+  group=part('03W02 Teal insets')
+  breadth=Curve([(250,.005),(269,.296),(292,.5),(331,.758),
+                 (348,.70),(374,.597),(408,.662)])
+  for side,j in SIDE.items():
+    rows=[]
+    for v in along(49):
+      y=mix(250.8,410,v)
+      w=breadth(y)[0]
+      row=[]
+      for u in along(26):
+        t=j*pi/2+w*(2*u-1)
+        row.append(knit(min(hem_y(t),y),t,.76))
+      rows.append(row)
+    surface(group,'Gusset.'+side,rows,pigment('#48D2E8','#278FB8'),zone='tank')
+    edge(group,'Vent.'+side,[knit(y,j*pi/2,1) for y in range(251,394)],
+         .39,'#22649A',False,zone='tank')
+  strip(group,'Stream',(ICE,OCEAN),[
+    (164,.84,.85),(173,.47,.633),(179,.398,.515),(191,.10,.267),
+    (202,-.39,-.211),(214,-.726,-.574),(230,-1.16,-.939),
+    (242,-1.517,-1.288),(251,-1.57,-1.564)])
+
+
+def crossing():
+  group=part('03W03 White diagonal')
+  strip(group,'Across',(GULL,CLOUD),[
+    (160.02,1.141,1.56),(172,.402,1.35),(181,.411,.84),(195,.553,.812),
+    (208,.752,.984),(224,.983,1.214),(237,1.107,1.5),
+    (254,1.147,1.635),(267,1.02,1.646),(289,.72,1.43),(315,.261,1.14),
+    (332,-.18,.678),(350,-.561,.254),(371,-.8,-.248),(390,-.976,-.527),
+    (409,-1.13,-.774)],pad=1.13)
+  strip(group,'Return',(GULL,CLOUD),[
+    (160.02,.001,1.56),(172,.195,1.22),(191,.418,1.02),(212,.64,1.22),
+    (236,.971,1.43),(253,1.114,1.58),(282,.887,1.51),
+    (310,.41,1.16),(337,-.29,.482),(365,-.803,-.208),
+    (394,-1.089,-.796)],pi,1.14)
+  strip(group,'Orange wake',('#FF922E','#E96322'),[
+    (364,-.165,-.159),(375,-.539,-.489),(387,-.817,-.681),
+    (400,-1.014,-.838),(409,-1.09,-.94)],pad=1.61)
+  strip(group,'Orange tail',('#FF922E','#E96322'),[
+    (351,-.064,-.049),(364,-.513,-.445),(379,-.88,-.658),
+    (396,-1.04,-.929)],pi,1.59)
