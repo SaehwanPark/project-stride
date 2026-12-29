@@ -95,9 +95,9 @@ def draw_fold(part,k,j):
   for v in steps(7):
     line=[]
     for u in steps(18):
-      a=mix(-1.14,.42,u)
-      t=329.4-9.*sin(a)-2.24*u-(1.-u)**.6*(5.3+3.4*sin(pi*u))*v
+      a=mix(-1.25,.46,u)
+      t=332.41-7.04*sin(a)-3.95*u*u-(.01+sin(pi*u)**.791)*(6.9-4.3*u)*v
       x,z=outline(a,t,.246)
       line.append((j*x,t,z))
     mark.append(line)
-  fabric(part,'Bend '+k,mark,cell('#B35940','#88402D'),aim=(.0,.0,1.),side08=k)
+  fabric(part,'Bend '+k,mark,cell('#BF6549','#964533'),aim=(.0,.0,1.),side08=k)
