@@ -315,7 +315,8 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
     biome: stage.biome,
     decks,
     serviceRoad: service,
-    floor: compileFloor(decks),
+    // A foot directly on the common edge can round outside both faces.
+    floor: compileFloor(decks, metric.kind === 'metre' ? 1e-9 : 0),
     samples,
     branches,
     branchList,

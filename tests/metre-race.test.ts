@@ -17,6 +17,8 @@ import {
   trackToWorldPos,
 } from '@sim/index';
 import { METRE_RACE_ID } from '@sim/course-scale';
+import { compileFloor, floorContact } from '@sim/ground';
+import { DECK_LIFT } from '@sim/tread';
 import { isolStride } from '@sim/isol-stride';
 import { strideLoad } from '@sim/physics/stride-load';
 import { metreAdvance } from '@sim/physics/metre-lane';
@@ -77,6 +79,46 @@ it('keeps the rail on the four outside contours with no barriers through either 
     }
     expect(nearest).toBeGreaterThan(-0.65);
   }
+});
+
+it('puts each fork surface on one side of the shared tread, including the shallow bed', () => {
+  const track = compileTrack(event);
+  const road = track.decks.filter((s) => !s.branch);
+  const cuts = track.decks.filter((s) => s.branch);
+  const main = compileFloor(road);
+  const shortcut = compileFloor(cuts);
+  const seen = new Set<string>();
+  for (const strip of road) {
+    if (strip.seamSide !== 1 || strip.surface === 'stairs') continue;
+    const n = strip.vertices.length;
+    const mate = cuts.find(
+      (s) =>
+        s.seamSide === -1 && s.vertices.length === n &&
+        s.vertices[0] === strip.vertices[3] && s.vertices[2] === strip.vertices[5],
+    )!;
+    expect(mate).toBeDefined();
+    seen.add(strip.surface + '/' + mate.surface);
+    for (let i = 0; i < n - 6; i += 6) {
+      const a = strip.vertices.slice(i + 3, i + 6);
+      expect(mate.vertices.slice(i, i + 3)).toEqual(a);
+      const point = (offset: number) => {
+        // Ten centimetres to either side of the middle of this edge.
+        const x = (a[0]! + strip.vertices[i + 9]!) * 0.5;
+        const y = (a[1]! + strip.vertices[i + 10]!) * 0.5 - DECK_LIFT;
+        const z = (a[2]! + strip.vertices[i + 11]!) * 0.5;
+        const dx = a[0]! - strip.vertices[i]!, dz = a[2]! - strip.vertices[i + 2]!;
+        const scale = offset / Math.hypot(dx, dz);
+        return { x: x + dx * scale, y, z: z + dz * scale };
+      };
+      expect(floorContact(track.floor, point(0))?.height).toBeCloseTo(point(0).y, 7);
+      expect(floorContact(main, point(-0.1))?.surface).toBe(strip.surface);
+      expect(floorContact(shortcut, point(0.1))?.surface).toBe(mate.surface);
+      expect(floorContact(main, point(0.1))).toBeNull();
+      expect(floorContact(shortcut, point(-0.1))).toBeNull();
+    }
+    expect(mate.vertices.slice(-6, -3)).toEqual(strip.vertices.slice(-3));
+  }
+  expect(seen).toEqual(new Set(['dirt/turf', 'asphalt/turf', 'asphalt/dirt', 'dirt/dirt', 'shallow_water/dirt']));
 });
 
 it('spends the same metre budget in all eight lanes, including a banked lane change', () => {

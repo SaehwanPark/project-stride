@@ -69,23 +69,27 @@ export function splitSurfaces(
       .filter((s) => s > join.start && s < join.end)
       .map((s) => ({ t: (s - join.start) / span, s }));
   };
-  const a = ends(main, path);
-  const b = ends(branch, cut);
-  if (!a.length && !b.length) return [{ main, branch }];
-  const stops = [...new Set([0, 1, ...a.map((p) => p.t), ...b.map((p) => p.t)])].sort(
-    (x, y) => x - y,
-  );
+  const roadBreaks = ends(main, path);
+  const cutBreaks = ends(branch, cut);
+  const times = [...roadBreaks, ...cutBreaks].map((p) => p.t);
+  if (!times.length) return [{ main, branch }];
+  const stops = [...new Set([0, 1, ...times])].sort((x, y) => x - y);
   return stops.slice(1).map((to, i) => {
     const from = stops[i]!;
     const n = Math.ceil((to - from) * (main.divider.length - 1));
     const divider = Array.from({ length: n + 1 }, (_, k) =>
       sample(main.divider, k === n ? to : lerp(from, to, k / n)),
     );
-    const portion = (join: Join, boundaries: typeof a) => {
+    const portion = (join: Join, boundaries: typeof roadBreaks) => {
       const at = (t: number) => boundaries.find((p) => p.t === t)?.s ?? lerp(join.start, join.end, t);
-      return { ...join, start: from ? at(from) : join.start, end: to === 1 ? join.end : at(to), divider };
+      return {
+        ...join,
+        start: from === 0 ? join.start : at(from),
+        end: to === 1 ? join.end : at(to),
+        divider,
+      };
     };
-    return { main: portion(main, a), branch: portion(branch, b) };
+    return { main: portion(main, roadBreaks), branch: portion(branch, cutBreaks) };
   });
 }
 
