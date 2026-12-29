@@ -53,6 +53,7 @@ def run(path,stop,mode='grin',*args):
   shape=(264,186)
   views=[0,-43,90,174]
   if 'back' in args:
+    shape=(264,254)
     views=[-90,-143,180,(27,68)]
   layout(path/(stop+'.png'),place,shape,views,502)
 

@@ -7,3 +7,7 @@ Blender 5.3.1을 저장소 루트에서 `blender -b -noaudio --factory-startup -
 ## S140 얼굴
 
 `feature.py -- EMPTY_FOLDER face still parts`가 [face.blend](face.blend)와 [낱개 파일](face)을 쓴다. jaw / ear / white / iris / lash / rims / brows / tip / sun / mouth / enamel 순이다. 표정은 `enamel grin profile`처럼 고른다. `tiles.py -- EMPTY_FOLDER moods`와 `move`에서 표정과 사선을 본다. [SHA-256](s140.sha256) · [판정](../../../docs/review/S140.md)
+
+## S141 매듭
+
+`comb.py -- <빈 폴더> braids grin parts`로 06L–U를 각각 기록한 뒤 얼굴을 조합해 그린다. `braids smile back`은 반대편과 위에서 본다. `braids.blend`는 머리카락과 핀만 담는다. [SHA-256](s141.sha256) · [판정](../../../docs/review/S141.md)
