@@ -44,9 +44,18 @@ def exchange(pose,k,j,t,u,snap,rival,drag,air=.0):
   effort=attack*(snap+.49*crowd)
   a+=3.4*back*snap-1.56*effort+5.2*drag+attack*(2.89*u+3.11*crowd)
   b+=4.7*back*snap-5.41*effort+8.7*drag+attack*(3.3*u+3.82*crowd)
+  # The shoulder leads the elbow back. Let the forearm trail the reversal
+  # through toe-off, then fold under the shoulder on the way forward.
+  drive=u*(1.-air)*(1.-.72*drag)
+  def sweep(peak,width):
+    return drive*spot((t-peak+.5)%1.-.5,width)
+  pull=sweep(.797,.139)
+  throw=sweep(.903,.132)
+  a+=10.6*pull-4.2*sweep(.084,.10)
+  b+=20.5*throw+8.6*sweep(.735,.113)-4.7*sweep(.133,.085)
   low=gate(b,-86.,-52.)*gate(b,4.,-16.)
   away=11.7+5.92*back+2.8*front+4.56*crowd+8.17*low
   fold=1.7+10.67*front+1.48*attack-3.26*crowd-12.65*low
   press=.68+.158*u+.108*effort-.172*drag+.028*back
   direct(pose,k,j,a,b,away+22.*air,fold-8.8*air,press-.328*air,
-    -2.1-2.54*attack,-8.-7.3*back,1.16*front+.4*effort-2.1*drag-1.38*crowd*attack)
+    -2.1-2.54*attack+5.*sweep(.962,.10)-3.*pull,-8.-7.3*back,2.7*pull+1.16*front+.4*effort-2.1*drag-1.38*crowd*attack)

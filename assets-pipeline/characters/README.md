@@ -13,7 +13,7 @@
 | [쿠로사키 카이](05-rebuild/README.md) | 05.138.1 | [05.glb](../../public/assets/characters/05.glb) | [kai](../../src/view/kai/slot.ts) | [S138](../../docs/review/S138.md) |
 | [하야세 소라](06-rebuild/README.md) | 06.147.1 | [06.glb](../../public/assets/characters/06.glb) | [sora](../../src/view/sora/slot.ts) | [S147](../../docs/review/S147.md) |
 | [타카네 유즈](07-rebuild/README.md) | 07.156.1 | [07.glb](../../public/assets/characters/07.glb) | [yuzu](../../src/view/yuzu/slot.ts) | [S156](../../docs/review/S156.md) |
-| [히노모토 아키](08-rebuild/README.md) | 08.165.1 | [08.glb](../../public/assets/characters/08.glb) | [aki](../../src/view/aki/slot.ts) | [S165](../../docs/review/S165.md) |
+| [히노모토 아키](08-rebuild/README.md) | 08.166.1 | [08.glb](../../public/assets/characters/08.glb) | [aki](../../src/view/aki/slot.ts) | [S166](../../docs/review/S166.md) |
 
 번호별 `-rebuild` 폴더에서 새 출력 경로와 전달 명령을 확인한다. Blender는 `-b -noaudio`로 실행한다. 루트의 [build.py](build.py)는 01만 배포하며 [S100에서 갱신한 원본](01-rebuild/README.md#s100--011001-실거리-전경과-뒤팔)을 쓴다.
 

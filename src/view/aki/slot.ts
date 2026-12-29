@@ -1,7 +1,7 @@
 import type { FieldFile } from '../rival/field';
 
 export const aki = {
-  edition: '08.165.1',
+  edition: '08.166.1',
   source: 'fd93ea59b46473fc76720ad3369166616fa8681814bf638008c7ca37a5eacebb',
   shoe: 'tempo_hybrid',
   crown: 0.19788,
