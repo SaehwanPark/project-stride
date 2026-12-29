@@ -147,3 +147,16 @@ def ball(c,title,centre,radii,ink,n=36,steps=20,**flags):
     u=pi*(t-.5)*.9999
     grid.append([(x+a*p*cos(u),y+b*sin(u),z+d*q*cos(u)) for p,q in ring(1,1,n)])
   return weave(c,title,grid,ink,circ=True,flip=True,**flags)
+
+
+def brush(group,title,curve,warp,dye,n=28,facing=(0,0,1),**flags):
+  # Variable-width calligraphic ribbon in a local drawing.
+  rows=[]
+  points=Rows(curve).at(n)
+  for i,(x,y,r) in enumerate(points):
+    prev=points[max(0,i-1)]
+    nxt=points[min(i+1,n)]
+    tx,ty=nxt[0]-prev[0],nxt[1]-prev[1]
+    scale=r/max(.00001,sqrt(tx*tx+ty*ty))
+    rows.append([warp(x+t*ty*scale,y-t*tx*scale) for t in [-1,0,1]])
+  return weave(group,title,rows,dye,face=facing,**flags)
