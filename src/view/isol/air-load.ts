@@ -13,6 +13,7 @@ export function airLoad(root: THREE.Group) {
   const inverse = new THREE.Quaternion();
   const down = new THREE.Vector3();
   const velocity = new THREE.Vector3();
+  const sideways = new THREE.Vector3();
   const previous = new THREE.Vector3();
   const acceleration = new THREE.Vector3();
 
@@ -22,7 +23,7 @@ export function airLoad(root: THREE.Group) {
     // still pulls on the knot. A seek has no incoming velocity sample.
     const across = clamp(r.lateralVel, -speed, speed);
     const along = Math.sqrt(Math.max(0, speed * speed - across * across));
-    velocity.copy(r.forward).multiplyScalar(along).addScaledVector(r.right, across);
+    velocity.copy(r.forward).multiplyScalar(along).addScaledVector(sideways.copy(r.right), across);
     acceleration.subVectors(velocity, previous).multiplyScalar(rate).clampLength(0, 12);
     previous.copy(velocity);
 
