@@ -5,16 +5,36 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from rack08 import prepare,verify,store,load,page,entrypoint
 import collar08
 
-TOP=['W']
-BOTTOM=['H0']
-SOCK=['H5L','H5R']
-GLOVE=[name+k for name in ('Z','F0','F1','F2','F3','F4','Nail') for k in ('L','R')]
-EXCLUDE=TOP+BOTTOM+GLOVE+SOCK
+from wear08 import fit,TOP,BOTTOM,GLOVE,SOCK,EXCLUDE
 
 
 def make(stage):
   collar08.draw()
   if stage=='neck':return
+  import jersey08
+  jersey08.draw()
+  if stage=='shell':return
+  jersey08.hem()
+  if stage=='hem':return
+  import raglan08
+  raglan08.draw()
+  if stage=='yoke':return
+  raglan08.sides()
+  if stage=='inserts':return
+  raglan08.tape()
+  if stage=='tape':return
+  import sleeve08
+  sleeve08.draw()
+  if stage=='sleeve':return
+  sleeve08.gusset()
+  if stage=='gusset':return
+  sleeve08.bound()
+  if stage=='stitch':return
+  import bib08
+  bib08.draw()
+  if stage=='front':return
+  bib08.print_kit(-1)
+  if stage=='back':return
   raise KeyError(stage)
 
 
@@ -22,9 +42,8 @@ def build(out,stage,save=''):
   prepare()
   make(stage)
   if save=='parts':store(out,stage,True)
-  verify(160)
   skip=[] if stage=='neck' else TOP
-  load('body',skip)
+  fit(skip,stage not in ('neck','shell','hem','yoke','inserts','tape'))
   verify(159)
   verify(158)
   load('hair')
