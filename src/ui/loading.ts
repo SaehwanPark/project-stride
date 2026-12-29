@@ -16,7 +16,8 @@ export function loadingScreen() {
   window.addEventListener(
     'keydown',
     (event) => {
-      if (root.hidden || event.target === retry || event.ctrlKey || event.metaKey || event.altKey)
+      if (root.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target === retry && !event.repeat && (event.key === 'Enter' || event.code === 'Space'))
         return;
       event.stopImmediatePropagation();
       if (event.code === 'Enter' || event.code === 'Space') event.preventDefault();
@@ -34,23 +35,26 @@ export function loadingScreen() {
     track.removeAttribute('aria-valuemax');
     label.textContent = text;
   }
-  function checked(count: number, total: number) {
+  function loaded(count: number, total: number) {
     if (!retry.hidden) return;
     track.setAttribute('aria-valuemax', String(total));
     track.setAttribute('aria-valuenow', String(count));
     track.style.setProperty('--fraction', String(count / total));
-    label.textContent = '선수와 장비 확인 중  ' + count + ' / ' + total;
+    label.textContent = '선수와 장비 불러오는 중  ' + count + ' / ' + total;
   }
-  function fail(error: unknown) {
+  function fail(error: unknown, detail = failure) {
     console.error('STRIDE preparation failed', error);
-    root.dispatchEvent(new CustomEvent('load-failed', { detail: failure }));
+    const timeout = error instanceof DOMException && error.name === 'TimeoutError';
+    root.dispatchEvent(new CustomEvent('load-failed', {
+      detail: timeout ? '준비 시간이 초과됐습니다. 연결을 확인한 뒤 다시 시도해 주세요.' : detail,
+    }));
   }
   return {
     get active() {
       return !root.hidden;
     },
     show,
-    checked,
+    loaded,
     fail,
     async paint() {
       // Yield a paint before synchronous scene construction blocks the
@@ -64,7 +68,8 @@ export function loadingScreen() {
         return await Promise.race([
           task,
           new Promise<never>((_, reject) => {
-            timer = window.setTimeout(() => reject(new Error('Preparation stalled')), 45000);
+            timer = window.setTimeout(() =>
+              reject(new DOMException('Preparation stalled', 'TimeoutError')), 45000);
           }),
         ]);
       } finally {
@@ -80,7 +85,8 @@ export function loadingScreen() {
         for (;;) {
           await frame();
           const status = gl.clientWaitSync(fence, 0, 0);
-          if (gl.isContextLost() || status === gl.WAIT_FAILED || timeout.aborted)
+          timeout.throwIfAborted();
+          if (gl.isContextLost() || status === gl.WAIT_FAILED)
             throw new Error('Could not display the first frame');
           if (status !== gl.TIMEOUT_EXPIRED) break;
         }

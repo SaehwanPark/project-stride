@@ -223,15 +223,18 @@ const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
 export interface Cast {
   readonly light: FigureLight;
   readonly personalBest: Athlete | null;
+  readonly standIns: readonly string[];
   get(id: string): Athlete | undefined;
   remove(id: string): void;
   dispose(): void;
 }
 
 export const loadCast = async (
-  onChecked?: (count: number, total: number) => void,
+  onLoaded?: (count: number, total: number) => void,
 ): Promise<Cast | null> => {
-  let checked = 0;
+  let loaded = 0;
+  const total = castModels.length + 1;
+  onLoaded?.(loaded, total);
   const standard = new GLTFLoader();
   const field = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   let personal: Promise<GLTF | null> = Promise.resolve(null);
@@ -259,10 +262,11 @@ export const loadCast = async (
       return glb;
     };
     // Retry only the damaged part. No late replacements during a race.
-    return get('default').catch(() => get('reload')).finally(() => {
-      // A retry and the optional PB copy still belong to one asset.
-      onChecked?.(++checked, castModels.length + 1);
-    });
+    const glb = await get('default').catch(() => get('reload'));
+    // Count one decoded file, including after a retry. An unavailable file
+    // and the optional duplicate skeleton for the PB never add a unit.
+    onLoaded?.(++loaded, total);
+    return glb;
   };
   const [library, runners] = await Promise.all([
     load('shoes').catch(() => null),
@@ -291,6 +295,8 @@ export const loadCast = async (
   release(library.scene);
   return {
     personalBest,
+    standIns: castModels.filter((slot) => slot !== playerSlot && !cast.has(slot.id))
+      .map((slot) => slot.asset),
     light,
     get(id) {
       return cast.get(id);

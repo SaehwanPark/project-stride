@@ -64,21 +64,28 @@ const loading = loadingScreen();
 const bootstrap = async (): Promise<void> => {
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
   const uiRoot = document.getElementById('ui-root');
-  if (!canvas || !uiRoot) return;
+  if (!canvas || !uiRoot) {
+    return loading.fail(new Error('Missing app root'), '게임 화면이 누락됐습니다. 다시 시도해 주세요.');
+  }
 
   const cast = new URLSearchParams(window.location.search).get('cast') ?? 'atelier';
   loading.show('선수와 장비 준비 중', '선수와 장비를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.');
   const [performers] = await loading.ready(Promise.all([
-    cast === 'atelier' ? loadCast(loading.checked) : null,
+    cast === 'atelier' ? loadCast(loading.loaded) : null,
     ensureRapierInit(),
   ]));
-  if (cast === 'atelier' && !performers?.get('player')) throw new Error('Player unavailable');
+  if (cast === 'atelier' && !performers?.get('player')) {
+    const missing = performers ? '한이솔의 선수 파일을' : '러닝화 파일을';
+    performers?.dispose();
+    return loading.fail(new Error('Required cast unavailable'),
+      missing + ' 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.');
+  }
   loading.show('경기장 준비 중', '경기장 준비에 실패했습니다. 연결 상태와 WebGL 2 지원 여부를 확인해 주세요.');
   if (performers && new URLSearchParams(window.location.search).get('isol') === 'straight') {
     const { showStraight } = await import('./straight');
     return showStraight(canvas, uiRoot, performers, loading);
   }
-  const campaign = await loadCampaign();
+  const campaign = await loading.ready(loadCampaign());
   await loading.paint();
   let track = compileTrack(campaign.current.stage);
   let stageSpace = courseSpace(track);
@@ -248,8 +255,16 @@ const bootstrap = async (): Promise<void> => {
   replayBar.querySelector('[data-act="exit-replay"]')?.addEventListener('click', () => showResults());
   replayBar.querySelector('[data-act="replay-retry"]')?.addEventListener('click', () => startRace());
 
-  window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
-  window.addEventListener('keydown', () => audio.unlock(), { once: true });
+  // A reload or the silent straight leaves this document. Starting the
+  // garage mix here would immediately cancel all of its in-flight audio.
+  const unlockForPlay = (event: Event) => {
+    if (loading.active) return;
+    if (event.target instanceof Element && event.target.closest('a[href], [data-act="reload"]')) return;
+    window.removeEventListener(event.type, unlockForPlay);
+    audio.unlock();
+  };
+  window.addEventListener('pointerdown', unlockForPlay);
+  window.addEventListener('keydown', unlockForPlay);
   window.addEventListener('resize', () => {
     sceneHandle.resize(window.innerWidth, window.innerHeight);
     if (isTestMode()) renderOnce(0, true);
@@ -348,6 +363,7 @@ const bootstrap = async (): Promise<void> => {
     {
       get isolEdition() { return performers?.get('player') ? edition : null; },
       campaign: campaign.status,
+      standIns: performers?.standIns ?? [],
       onSelectRound: selectRound,
       settings,
       get previewRunning() { return previewRunning; },
@@ -541,10 +557,11 @@ const bootstrap = async (): Promise<void> => {
     if (loading.active) return;
     if (skipIntro) return installRace(loadout, seed, true);
     clearInput();
-    loading.show('출전 선수와 경기장 준비 중', '레이스를 준비하지 못했습니다. 다시 시도해 주세요.');
+    loading.show('출전 선수와 경기장 준비 중', '경기장 파일을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.');
     const prepare = async () => {
       await loading.paint();
       await loading.ready(sceneHandle.ready);
+      loading.show('출발 화면 그리는 중', '출발 화면을 표시하지 못했습니다. WebGL 2 지원 여부를 확인해 주세요.');
       installRace(loadout, seed, false);
       await loading.present(gl);
       controls.resetClock();
