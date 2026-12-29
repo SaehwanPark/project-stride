@@ -13,18 +13,33 @@ def cloth(ob,collar):
     inks=[dye('#93D5B7','#65A28C'),dye('#163E30','#0B2B22')]
   start=len(mesh.materials)
   for ink in inks:mesh.materials.append(ink)
+  # Use narrow intermediate swatches at diagonal boundaries. Keep both
+  # original seam colours on shared vertices and preserve the back panel.
+  bands={}
+  def band(base,amount):
+    level=round(amount*6.)
+    if level==0:return base
+    if level==6:return start+base
+    if (base,level) not in bands:
+      def blend(key):
+        a,b=mesh.materials[base][key],inks[base][key]
+        return '#'+''.join(f'{round((1-level/6)*u+level/6*v):02X}'
+                           for u,v in zip(bytes.fromhex(a[1:]),bytes.fromhex(b[1:])))
+      bands[base,level]=len(mesh.materials)
+      mesh.materials.append(dye(blend('paint'),blend('shade')))
+    return bands[base,level]
   for face in mesh.polygons:
     x,y,z=cast(face.center)
     if collar:
       if face.material_index==0 and y<149.+.14*z-.18*abs(x):
-        face.material_index=start
+        face.material_index=band(0,ramp(149.,145.,y-.14*z+.18*abs(x)))
       elif face.material_index==0 and y>152.+.08*z:
         face.material_index=start+1
     elif z>0.:
-      under=246.+.0028*x*x<y<265.+.002*x*x
-      side=abs(x)>48.+.19*(y-215.) and 181.<y<251.
-      if under or side or (y<166.-.19*abs(x)):
-        face.material_index=start+face.material_index
+      under=ramp(244.,250.,y-.0028*x*x)*ramp(267.,261.,y-.002*x*x)
+      side=ramp(43.,53.,abs(x)-.19*(y-215.))*ramp(177.,187.,y)*ramp(252.,236.,y)
+      neck=ramp(168.,162.,y+.19*abs(x))
+      face.material_index=band(face.material_index,max(under,side,neck))
 
 
 def tone(tag,v):
@@ -34,7 +49,7 @@ def tone(tag,v):
     # Follow the edge of the jaw. Leave the mouth and nose mask untouched.
     return ramp(110.,115.,y)*ramp(43.,39.,z)*ramp(.1,.47,-n.z)
   if tag=='V':
-    return ramp(151.,137.,y)*ramp(-26.,0.,z)
+    return .72*ramp(151.,137.,y)*ramp(-26.,0.,z)
   if tag=='AK':
     centre=REACH(y)[0]
     return ramp(270.,227.,y)*ramp(2.,12.,centre-abs(x))
