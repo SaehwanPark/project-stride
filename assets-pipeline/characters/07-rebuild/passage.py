@@ -42,3 +42,69 @@ def road():
       rows.append([cross(j,f,FULL*s,rail-.66,bottom,width) for s in sweep(28,True)])
     rim=net(c,'Outsole '+k,rows,paint(RUBBER,BLACK),ring=True,reverse=j<0,shoe=k,rubber=True)
     trace(c,rim,.739,'#23140F')
+
+
+def tread(f):
+  return 991.-.0131*max(f-65.,0.)**2-.0097*max(-39.-f,0.)**2-2.2*shade(f,11.)
+
+
+def chevron(c,k,j,x,f,w,depth,bank,label,mark=''):
+  rings=[]
+  rim=16
+  for t,r in [(0.,1.),(.31,1.),(.89,.79),(1.,.716),(1.,.001)]:
+    row=[]
+    for s in sweep(rim,True):
+      a=FULL*s
+      u=copysign(abs(sin(a))**.51,sin(a))*r
+      v=copysign(abs(cos(a))**.51,cos(a))*r
+      z=f+v*depth+bank*u-abs(u)*.83
+      h=lerp(FLOOR(z)[3]-2.92,tread(z),t)
+      row.append((j*(x_at(z)+x+w*u),h,z))
+    rings.append(row)
+  tag=net(c,label+' '+k,rings,paint('#45372F','#221F1D'),ring=True,
+          reverse=j<0,shoe=k,rubber=True)
+  # The literal last ring is inset by less than 0.02 mm.
+  if mark:
+    tag['contact']=mark+k
+    tag['soleIndex']=rim*(len(rings)-1)
+  return tag
+
+
+def studs():
+  c=part('AQ','Bite')
+  for k,j in LR:
+    for i,f in enumerate([-45.,-27.,-9.,10.,28.,46.,64.,81.]):
+      radius=FLOOR(f)[0]
+      for side,sign in [('Lateral',1.),('Medial',-1.)]:
+        name={1:'Heel',5:'Ball',7:'Tip'}.get(i,'')
+        chevron(c,k,j,sign*.627*radius,f,radius*.307,6.23,-sign*1.84,
+                side+' lug '+str(i),name+side if name else '')
+      if i not in (2,3):
+        chevron(c,k,j,0.,f+.5,radius*.251,4.72,.0,'Bridge '+str(i))
+    chevron(c,k,j,0.,93.,13.6,3.79,0.,'Front bumper')
+    chevron(c,k,j,0.,-54.5,12.6,3.27,0.,'Rear bumper')
+
+
+def cushion():
+  c=part('AR','Foam')
+  for k,j in LR:
+    rows=[]
+    for t in sweep(62):
+      f=lerp(-62.8,101.87,t)
+      width,top,bottom,_=FLOOR(f)
+      rows.append([cross(j,f,FULL*s,top-.64,bottom+.38,width+.24,.59)
+                   for s in sweep(32,True)])
+    foam=net(c,'Mandarin sole '+k,rows,paint(FIRE,VARNISH),ring=True,reverse=j<0,shoe=k)
+    trace(c,foam,.56,'#5F301B')
+    for m in [1.,-1.]:
+      rows=[]
+      for t in sweep(42):
+        f=lerp(-54.,88.,t)
+        width,top,bottom,_=FLOOR(f)
+        line=[]
+        for h in sweep(4):
+          a=m*(pi*.5-.66*cos(pi*t*2.7)+.32*h-.167)
+          line.append(cross(j,f,a,top-.91,bottom+.51,width+.76,.59))
+        rows.append(line)
+      net(c,'Foam groove '+str(m)+' '+k,rows,paint('#E5560B','#923409'),
+          reverse=j*m<0,shoe=k)

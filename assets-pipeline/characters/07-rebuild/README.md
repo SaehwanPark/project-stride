@@ -21,3 +21,7 @@ Blender 5.3.1에서 `blender -b -noaudio --factory-startup --python-exit-code 1 
 ## S152 경기복
 
 `trail.py`에 `kit parts`를 넘긴다. `kit/`의 AA–AE는 몸판·목둘레·반소매·절개선·앞뒤 07, AF–AI는 속바지·허리·겉바지·테두리, AJ–AK는 양말·사선, AL–AO는 반장갑·손목·손가락·손등과 손바닥이다. 조합은 S151의 U·V·X를 뺀다. [SHA-256](s152.sha256) · [판정](../../../docs/review/S152.md)
+
+## S153 신발
+
+`rocks.py`에 `shoes parts`를 넘긴다. `shoes/` AP–AR은 고무창·돌기·중창, AS–AV는 갑피·발목·앞뒤 덧댐과 옆 보강선, AW–AZ는 설포·구멍·교차 끈·매듭이다. `shoes.blend`를 먼저 저장하고 조립 검수용으로만 S152의 양말을 불러온다. [SHA-256](s153.sha256) · [판정](../../../docs/review/S153.md)
