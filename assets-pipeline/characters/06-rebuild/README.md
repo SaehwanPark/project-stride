@@ -11,3 +11,7 @@ Blender 5.3.1을 저장소 루트에서 `blender -b -noaudio --factory-startup -
 ## S141 매듭
 
 `comb.py -- <빈 폴더> braids grin parts`로 06L–U를 각각 기록한 뒤 얼굴을 조합해 그린다. `braids smile back`은 반대편과 위에서 본다. `braids.blend`는 머리카락과 핀만 담는다. [SHA-256](s141.sha256) · [판정](../../../docs/review/S141.md)
+
+## S142 체형
+
+`form.py -- <빈 폴더> form all parts`로 06V–AG를 나눠 저장한다. `form hands`로 왼손을 따로 본다. 조합에서 연습복 W·X·Z는 빼고 목·다리·양손만 남긴다. [SHA-256](s142.sha256) · [판정](../../../docs/review/S142.md)
