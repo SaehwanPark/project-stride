@@ -1,5 +1,7 @@
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { dressIsol } from './isol/runner';
+import { dressMina } from './mina/runner';
+import { edition as minaEdition, matchesMina } from './mina/slot';
 import { dressAoi } from './aoi/runner';
 import { edition as aoiEdition, matchesAoi } from './aoi/slot';
 import { edition, isField } from './isol/slot';
@@ -112,6 +114,7 @@ const dress = (
   const root = glb.scene;
   try {
     if (model === 'Iseol') return dressIsol(glb, () => release(root), light);
+    if (model === 'Mina') return dressMina(glb, () => release(root), light);
     if (model === 'Aoi') return dressAoi(glb, () => release(root), light);
     const shoes = mountShoes(root, library);
     const mixer = new THREE.AnimationMixer(root);
@@ -186,6 +189,7 @@ const dress = (
       },
     };
   } catch (reason) {
+    if (model === 'Mina') console.warn('Could not bind the 03 field model', reason);
     if (model === 'Aoi') console.warn('Could not bind the 02 field model', reason);
     if (model === 'Iseol') console.warn('Could not bind the 01 field model', reason);
     release(root);
@@ -198,6 +202,7 @@ const dress = (
 const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
   if (scene.getObjectByName('Pelvis')?.parent?.name !== model) return false;
   if (model === 'Iseol') return isField({ scene, animations });
+  if (model === 'Mina') return matchesMina({ scene, animations });
   if (model === 'Aoi') return matchesAoi({ scene, animations });
   const joints = ['Head', 'Tail3', 'BowL', 'BowR', 'HemL', 'HemR', 'EdgeL', 'EdgeR'];
   if (!joints.every((name) => scene.getObjectByName(name) instanceof THREE.Bone)) return false;
@@ -240,6 +245,11 @@ export const loadCast = async (
   let loaded = 0;
   const total = castModels.length + 1;
   onLoaded?.(loaded, total);
+  const revisions: Readonly<Record<string, string>> = {
+    '01': '?isol=' + edition,
+    '02': '?aoi=' + aoiEdition,
+    '03': '?mina=' + minaEdition,
+  };
   const standard = new GLTFLoader();
   const field = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   let personal: Promise<GLTF | null> = Promise.resolve(null);
@@ -247,7 +257,7 @@ export const loadCast = async (
     const key = slot === 'shoes' ? slot : slot.asset;
     const loader = key === '01' ? field : standard;
     const get = async (cache: RequestCache) => {
-      const revision = key === '01' ? '?isol=' + edition : key === '02' ? '?aoi=' + aoiEdition : '';
+      const revision = revisions[key] ?? '';
       const response = await fetch('/assets/characters/' + key + '.glb' + revision, {
         cache,
         // All eight models share the same connection during the opening.
@@ -288,6 +298,8 @@ export const loadCast = async (
   const light = createFigureLight();
   for (const [index, runner] of runners.entries()) {
     if (runner.status !== 'fulfilled') {
+      if (castModels[index]?.model === 'Mina')
+        console.warn('Could not load 03 field model', runner.reason);
       if (castModels[index]?.model === 'Aoi')
         console.warn('Could not load 02 field model', runner.reason);
       if (castModels[index]?.id === playerSlot.id)

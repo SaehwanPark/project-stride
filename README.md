@@ -1,6 +1,6 @@
 # Project STRIDE
 
-**main 시연 · 0.73.7 / 한이솔 01.100.1 · 아오이 02.111.1** · 개러지 상단에서 **실거리 8인전**을 고르고 **레이스 출발**을 누르면 새 해안 신사 612 m를 달립니다. 주법·신발과 고스트는 이 경기 전용입니다. 기존 대회 기록과 노을항 해금은 유지됩니다. 구판은 **01 해안 신사**, 이전 등속 시안은 **직선 주행 시안**에서 시작합니다. [실거리 플레이](docs/review/S90.md) · [한이솔의 전경과 뒤팔](docs/review/S100.md) · [코스 및 기록 규칙](docs/review/coastal-real-distance.md)
+**main 시연 · 0.74.0 / 한이솔 01.100.1 · 아오이 02.111.1 · 미나 03.120.1** · 개러지 상단에서 **실거리 8인전**을 고르고 **레이스 출발**을 누르면 새 해안 신사 612 m를 달립니다. 주법·신발과 고스트는 이 경기 전용입니다. 기존 대회 기록과 노을항 해금은 유지됩니다. 구판은 **01 해안 신사**, 이전 등속 시안은 **직선 주행 시안**에서 시작합니다. [실거리 플레이](docs/review/S90.md) · [한이솔의 전경과 뒤팔](docs/review/S100.md) · [코스 및 기록 규칙](docs/review/coastal-real-distance.md)
 
 > **내가 만든 역전을 다시 보고 싶은 초고속 달리기 레이싱.**
 
@@ -11,7 +11,7 @@
 
 ![한이솔이 신호를 기다리며 숨을 들이마시는 해안 신사 출발 소개](docs/review/s69/grid.jpg)
 
-**v0.63.0**부터 01 한이솔은 [S58–69에서 새로 만든 모습](docs/review/isol-from-scratch.md)으로 달립니다. [실거리 한이솔 제작 검수](docs/review/S102.md)를 마쳤습니다. [02 아오이 스칼렛](docs/review/S111.md)이 실거리 경기와 기존 대회에 출전합니다. [아오이의 첫 걸음과 피치 주법](docs/review/s111/pack.mp4)을 볼 수 있습니다. 03부터는 한 명씩 완성해 교체합니다. [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [과거 개발 이력](docs/review/INDEX.md)
+**v0.63.0**부터 01 한이솔은 [S58–69에서 새로 만든 모습](docs/review/isol-from-scratch.md)으로 달립니다. [실거리 한이솔 제작 검수](docs/review/S102.md)를 마쳤습니다. [02 아오이 스칼렛](docs/review/S111.md)이 실거리 경기와 기존 대회에 출전합니다. [아오이의 첫 걸음과 피치 주법](docs/review/s111/pack.mp4)을 볼 수 있습니다. [03 카제노 미나](docs/review/S120.md)의 [시계 확인부터 결승 감속까지](docs/review/s120/balance.mp4)도 볼 수 있습니다. 04부터는 한 명씩 완성해 교체합니다. [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [과거 개발 이력](docs/review/INDEX.md)
 
 두 대회와 저장 기능을 소개하는 [해안 신사 33초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4), [노을항 30초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4), [추월 중계와 저장 검수](docs/review/S35.md)는 이전 버전 자료입니다.
 

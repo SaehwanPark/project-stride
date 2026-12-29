@@ -72,3 +72,11 @@ blender -b --factory-startup --python-exit-code 1 -P "$script" -- "$out/check" s
 
 - 관절과 표정이 붙은 skin에서 `read`, `start`, `beat`, `seam`, `after`, `contact`를 선택한다. `stored`만 저장된 runner의 액션과 얼굴 곡선을 읽는다. 시간 단위는 1칸에 0.01초다.
 - Balance의 처음은 왼발 지지다. Watch 끝과 First 시작, First에서 Jog로 넘기는 구간을 지킨다. 표정의 키와 이름은 `feeling.py`, 액션 목록과 루프는 `actions.py`를 따른다. 옆자락과 묶음은 각 액션에 들어 있다.
+
+## S120 · 03 경기 전달
+
+[대열 검수](../../../docs/review/S120.md) · [게임 해시](s120.sha256) · [03.120.1](../../../public/assets/characters/03.glb)
+
+- 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/03-rebuild/delivery.py -- .stride-03.local/prints/03.glb`로 내보낸다. 출력 폴더는 먼저 만든다. S119의 runner.blend를 입력으로 쓰며 SHA-256은 GLB scene의 source에 들어간다.
+- Y 위, Z 전방의 19개 경주용 메시다. ChiffonL/R은 각각 앞뒷면을 가진다. 색상의 네 번째 성분만 원단 불투명도에 쓰고 Piping은 별도로 그린다. FaceLight는 Oval의 첫 번째 UV에, 고무 표지는 tempo_hybrid의 UV와 노드에 남긴다. Acting은 눈과 입술·턱의 표정 연습이다. 경기에서는 두 부위에 호흡과 시선을 따로 적용한다.
+- [이전 경기용 03](https://github.com/SaehwanPark/project-stride/blob/d3b75b9c9f95a7163c289e95dec8a21049d04135/public/assets/characters/03.glb)은 교체 전 커밋에 보존한다. SHA-256 `b26b81e642df6a1ee473873b84d5ac67cef8d510095a1f15e23dd178f4aaa18b`.
