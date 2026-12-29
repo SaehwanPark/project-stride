@@ -24,3 +24,7 @@ blender -b -noaudio --factory-startup --python-exit-code 1 -P stare.py -- <출�
 ## S161 경기복
 
 `uniform08.py`의 `kit parts`가 의상만 저장한 다음 S158–160과 조합한다. `wear08.fit(EXCLUDE)`는 임시 옷, 손과 덧신을 빼고 몸의 가려지는 부분만 조립 사본에서 줄인다. `back`, `padding`, `mint`는 상의와 손, 종아리의 근접도다. [SHA-256](s161.sha256) · [판정](../../../docs/review/S161.md)
+
+## S162 템포화
+
+`tempo08.py`의 `shoe parts`가 신발을 따로 저장한 뒤 S161의 양말을 끼운다. `opening`은 왼발 당김끈 아래, `underside`는 밑면과 양쪽 옆면이다. `seat08.fit()`으로 신발에 들어간 양말 아랫부분을 맞춘다. [SHA-256](s162.sha256) · [판정](../../../docs/review/S162.md)

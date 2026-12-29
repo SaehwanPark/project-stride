@@ -63,3 +63,33 @@ def foam(k,j,c):
 
 def draw():
   for k,j in BOTH:foam(k,j,group('D1'+k,'Rebound '+k))
+
+
+def plane(c,j,k,up):
+  sheet=[]
+  for v in steps(72):
+    d=mix(HEEL,TIP,.5-.5*cos(pi*v))
+    row=[]
+    for q in steps(28):
+      u=(2.*q-1.)*(.946 if up else .968)
+      x,seam,y=deck(u,d)
+      t=seam-.645 if up else y-5.12+3.38*gate(d,113.,123.)
+      row.append((j*x,t,d))
+    sheet.append(row)
+  name='Insole' if up else 'Arch'
+  fabric(c,name+' '+k,sheet,cell('#FFF4F4','#E1C6CD'),aim=(.0,-1. if up else 1.,.0),shoe=k)
+
+
+def caps():
+  for k,j in BOTH:
+    c=group('D2'+k,'Arch '+k)
+    plane(c,j,k,True)
+    plane(c,j,k,False)
+    seam=[]
+    for v in steps(5):
+      ribbon=[]
+      for u,d in perimeter(144):
+        x,top,y=deck(u*(.913+.062*sin(pi*v)),d)
+        ribbon.append((j*x,top-1.56+1.78*v,d))
+      seam.append(ribbon)
+    fabric(c,'Welt line '+k,seam,cell('#D3ABB7','#995A71'),loop=True,inside=j<0,shoe=k)
