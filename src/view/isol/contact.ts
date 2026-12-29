@@ -122,8 +122,13 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
     const clearance = shoe.clearance(track.floor, goal, rotation, flex, level, stairs);
     if (Number.isFinite(clearance)) {
       const lift = 0.0012 - clearance;
-      // Preserve the flight arc, even over a descending flight of stairs.
-      goal.y += loaded ? lift : Math.max(0, lift);
+      // On a bank the authored ankle can be above a loaded toe by a few
+      // centimetres. Fade that error across release. Switching it off in
+      // one tick skips the first part of the heel's recovery.
+      const takeoff = measured && event ? approach : 0;
+      const landing = sweep && !stairs ? 1 - smoothstep(-t, 0, 0.018) : 0;
+      const weight = loaded ? 1 : Math.max(takeoff, landing);
+      goal.y += lift > 0 ? lift : weight * lift;
     } else if (planted) {
       goal.y = centre.y + DECK_LIFT + 0.0012 - shoe.pivot(rotation, flex).y;
     }

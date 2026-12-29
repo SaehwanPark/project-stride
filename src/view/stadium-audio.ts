@@ -5,6 +5,7 @@ export const createStadium = (ctx: AudioContext) => {
   let commentary: AudioBuffer | undefined;
   let cheers: AudioBuffer | undefined;
   let call: GainNode | null = null;
+  let finalVoice: GainNode | null = null;
   let crowd: GainNode | null = null;
   const load = async (name: string) => {
     const response = await fetch('/assets/audio/' + name + '.mp3');
@@ -33,7 +34,7 @@ export const createStadium = (ctx: AudioContext) => {
     announce(cue: RaceCall | null, output: AudioNode) {
       const t = ctx.currentTime;
       fade(call, t);
-      call = null;
+      call = finalVoice = null;
       if (!cue || !commentary) return;
       const [, offset, duration] = calls[cue];
       const source = ctx.createBufferSource();
@@ -44,7 +45,10 @@ export const createStadium = (ctx: AudioContext) => {
       call.gain.linearRampToValueAtTime(level, t + 0.023);
       call.gain.setValueAtTime(level, t + duration - 0.075);
       call.gain.linearRampToValueAtTime(0, t + duration);
-      source.connect(call).connect(output);
+      if (cue === 'final') {
+        finalVoice = ctx.createGain();
+        source.connect(call).connect(finalVoice).connect(output);
+      } else source.connect(call).connect(output);
       source.start(t, offset, duration);
     },
     update(race: WorldSnapshot, output: AudioNode) {
@@ -75,15 +79,25 @@ export const createStadium = (ctx: AudioContext) => {
       source.connect(crowd).connect(output);
       source.start(t, 4.4, 2.95);
     },
-    focus(at: number) {
-      fade(call, at);
-      call = null;
+    focus(at: number, measured: boolean) {
+      if (!measured || !finalVoice) {
+        fade(call, at);
+        call = finalVoice = null;
+      }
       fade(crowd, at);
+    },
+    onShout(at: number) {
+      // Make room only at the actual push-off. Keep the syllable envelope
+      // on its own gain so it cannot be truncated by the mix adjustment.
+      if (!finalVoice) return;
+      const gain = finalVoice.gain;
+      gain.setTargetAtTime(0.53, at, 0.016);
+      gain.setTargetAtTime(1, at + 0.37, 0.055);
     },
     reset() {
       fade(call, ctx.currentTime);
       fade(crowd, ctx.currentTime);
-      crowd = call = null;
+      crowd = call = finalVoice = null;
     },
   };
 };

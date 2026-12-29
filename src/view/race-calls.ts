@@ -1,4 +1,5 @@
 import type { WorldSnapshot } from '@shared/index';
+import { METRE_RACE_ID } from '@sim/course-scale';
 
 // The first live subtitle takes the green lamps’ place at the same tick.
 export const START_CALL_TICK = 19;
@@ -53,8 +54,14 @@ export const createCommentary = () => {
     }
     if (tick >= until) current = null;
     if (events.some((e) => e.tag === 'zone_activated' && e.runnerId === player.id)) {
-      available = tick + 63;
-      current = null;
+      // The final-distance call is still accurate during a kick. Keep its
+      // original expiry, including the subtitle, without replaying it.
+      if (race.stageId === METRE_RACE_ID && current === 'final') {
+        available = Math.max(available, tick + 63);
+      } else {
+        available = tick + 63;
+        current = null;
+      }
     }
     if (tick < available) return current;
 
