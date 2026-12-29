@@ -214,6 +214,8 @@ def archive(folder, stem):
   folder = Path(folder) / stem
   folder.mkdir(parents=True, exist_ok=True)
   source = folder.with_suffix('.blend')
+  if bpy.data.filepath and Path(bpy.data.filepath).resolve() == source.resolve():
+    clean()
   with bpy.data.libraries.load(str(source)) as (original, _):
     names = sorted(original.collections)
   for name in names:
