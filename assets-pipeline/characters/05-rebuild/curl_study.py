@@ -11,6 +11,22 @@ def add(stop):
   hairline.cap()
   if stop=='cap':
     return
+  hairline.fray()
+  if stop=='fray':
+    return
+  hairline.highlights()
+  if stop=='combed':
+    return
+  import tendril
+  tendril.temple("R",-1,"N")
+  if stop=='right':
+    return
+  tendril.temple("L",1,"O")
+  if stop=='left':
+    return
+  tendril.band()
+  if stop=='gold':
+    return
   raise KeyError(stop)
 
 

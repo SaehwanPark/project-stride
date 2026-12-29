@@ -52,3 +52,47 @@ def cap():
     return tone('#29191A').lerp(tone('#472C2C'),light),tone('#1C1214').lerp(tone('#2C1D21'),light)
   stroke(o,rows,pigment)
   keyline(c,o,.59,INK)
+
+
+def fray():
+  from marks import cord,path
+  c=piece('L Edge locks')
+  for j,side in [(1,'L'),(-1,'R')]:
+    for i,a in enumerate([8.09,8.64,9.26,9.93,10.57,11.18,11.74]):
+      k=a*j
+      p=root(k,.025)
+      end=p+Vector((1.6*j*cos(i*1.78),5.38+2.05*sin(1.67*i+.47*j),3.9))
+      knots=[root(k+.19*j,.212).lerp(ORIGIN,.137),root(k-.12*j,.084).lerp(ORIGIN,.103),
+             p+Vector((0,3.97,-3.32)),end]
+      t=even(19)
+      r=[(.079+3.01*(1-u**2),.13+3.72*(1-u**1.77)) for u in t]
+      tuft=cord(c,'Nape'+side+str(i),[path(knots,u) for u in t],r,paint('#27191D',INK),n=10)
+      keyline(c,tuft,.32,INK)
+    for i,a in enumerate([.23,.87,1.61,2.28,2.9,3.36,3.83,4.27,4.71,5.13]):
+      k=a*j
+      p=root(k,.013)
+      d=Vector((j*blend(ease(a,1,3.1),1,-1.3),1.41,1.01))
+      knots=[root(k+.28*j,.126).lerp(ORIGIN,.106),root(k+.1*j,.047).lerp(ORIGIN,.049),p+d*.562,p+d*1.68]
+      t=even(11)
+      tuft=cord(c,'Foxtail'+side+str(i),[path(knots,u) for u in t],
+                [.03+1.14*(1-u**1.32) for u in t],paint('#2F1B1B','#24171A'),n=9)
+
+
+def highlights():
+  c=piece('M Combed highlights')
+  for i in range(-8,8):
+    centre=.24+.068*sin(i*2.483)+.077*ease(abs(i+.5),2,7)
+    for j,(offset,shift,radius,half) in enumerate([(.416,0,.157,.086),(.607,.043,.063,.057)]):
+      if j==1 and i%3==1:
+        continue
+      rows=[]
+      for u in even(24):
+        t=centre+shift+(2*u-1)*half
+        a=i+offset+.217*(u-.5)+.039*sin(2*pi*u+i*.25)
+        row=[]
+        for v in even(4):
+          k=a+(2*v-1)*(.002+radius*sin(pi*u)**1.38)
+          q=root(k,t)
+          row.append(q+(q-ORIGIN).normalized()*.186)
+        rows.append(row)
+      cloth(c,'Comb%d.%d'%(i,j),rows,paint('#79402D' if j==0 else '#653726','#382424'))
