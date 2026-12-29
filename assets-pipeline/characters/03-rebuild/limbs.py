@@ -69,7 +69,7 @@ def coast(p,side,x,forward,level,pitch,toe=0):
   # In flight the ankle is the target. Project the end by a small amount
   # if the knee cannot straighten further under the current hip.
   j=SIDE[side]
-  miss=p.bend('Thigh'+side,'Shin'+side,point(j*x,forward,level),point(j*.1,1,0))
+  miss=p.bend('Thigh'+side,'Shin'+side,point(j*x,forward,level),point(j*.128,1,0))
   p.set('Foot'+side,rx(pitch))
   p.set('Toe'+side,rx(pitch+toe))
   return miss

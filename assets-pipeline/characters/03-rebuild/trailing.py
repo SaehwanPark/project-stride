@@ -52,7 +52,7 @@ def fabric(p,side,j,phase,speed,surge):
       distance=(n+.4)/3.4
       wave=sin(2*pi*(phase+.5*(j<0)-.069*n-.09*u))
       flap=distance*(.77+.23*u)
-      open_angle=1.47+5.9*abs(leg.y)+speed*(4.72+2.16*wave)
-      pitch=flap*(speed*(15+8.12*wave+5*u)+surge*12.46)
+      open_angle=1.14+3.9*abs(leg.y)+speed*(1.83+1.66*wave)
+      pitch=flap*(speed*(9.1+7.1*wave+4*u)+surge*12.46)
       turn=pelvis.slerp(femur,min(.94,max(0,factor+.054*(1-distance))))
       p.set('Veil'+str(k)+str(n)+side,rx(pitch) @ ry(-j*open_angle) @ turn)

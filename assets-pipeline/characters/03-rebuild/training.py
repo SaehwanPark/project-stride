@@ -11,6 +11,7 @@ from structure import anatomy
 from skin import assign
 import feeling
 import proofs
+import actions
 
 
 def base():
@@ -27,7 +28,11 @@ def compose(out,stage,opts):
   if opts:
     bpy.ops.wm.open_mainfile(filepath=str(Path(opts[0]).resolve()))
     rig=bpy.data.objects['Mina']
-    getattr(proofs,stage)(out/(stage+'.png'),rig)
+    if stage=='runner':
+      actions.write(rig)
+      save(out/(stage+'.blend'),False)
+    else:
+      getattr(proofs,stage)(out/(stage+'.png'),rig)
     return
   faces=feeling.samples() if stage=='skin' else None
   source,rig=base()

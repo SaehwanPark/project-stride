@@ -28,8 +28,8 @@ def ready(rig,t):
           -4.38*reach+9.63*lean,1.49*reach,2.1+32.7*reach+7.85*lean,4.3*reach)
   foot(p,'L',(.1,.277),0,0)
   foot(p,'R',(.113,-.211),24+21*lean,0,.0009)
-  swing(p,'R',12-47*lean,-13-117*lean,17.3-6.5*lean,-10.2+16.7*lean,9+9*lean,.18+.6*lean)
-  swing(p,'L',7+55*lean,-14-6*lean,18.9+1.41*lean,-10.52+4*lean,5+10*lean,.19+.52*lean)
+  swing(p,'R',12-47*lean,-13-117*lean,18.3-7.5*lean,-13.2+19.7*lean,9+9*lean,.18+.6*lean)
+  swing(p,'L',7+55*lean,-14-6*lean,18.9+3.2*lean,-12.13+1.15*lean,5+10*lean,.19+.52*lean)
   if reach>0:
     start={n:q for n,q in p.delta.items()}
     glance(p,reach)
