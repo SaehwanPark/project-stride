@@ -43,6 +43,9 @@ export function betweenFrames(
           shelter: load('shelter'),
           accelerate: load('accelerate'),
           brake: load('brake'),
+          ...(cr.strideLoad.brakePosture === undefined
+            ? {}
+            : { brakePosture: load('brakePosture') }),
           spurt: load('spurt'),
           fatigue: load('fatigue'),
           contest: lerpNum(pr.strideLoad?.contest ?? 0, cr.strideLoad.contest ?? 0, alpha),

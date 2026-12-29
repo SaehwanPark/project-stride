@@ -45,6 +45,9 @@ function afterLine(path: CoastPath, age: number): StrideLoad | undefined {
     spurt: clampRatio01((old?.spurt ?? 0) * carry),
     accelerate: clampRatio01((old?.accelerate ?? 0) * (1 - ease(age / 0.23))),
     brake: clampRatio01(Math.max(brake, (old?.brake ?? 0) * carry)),
+    ...(old?.brakePosture === undefined
+      ? {}
+      : { brakePosture: clampRatio01(Math.max(brake, old.brakePosture * carry)) }),
     fatigue: clampRatio01((old?.fatigue ?? 0) * (1 - ease(age / 1.92))),
   };
 }

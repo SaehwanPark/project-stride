@@ -72,6 +72,11 @@ export function strideLoad(
       mode.tag === 'bonk' ? 0 : -change / (metric.kind === 'metre' ? 5 : 11),
       planted ? 0.085 : 0.19,
     ),
+    // Keep the chest on its way forward through a short brake tap. Store
+    // the response on the fixed clock so a replay can enter mid-step.
+    ...(metric.kind === 'metre'
+      ? { brakePosture: absorb('brakePosture', before?.brake ?? 0, planted ? 0.084 : 0.126) }
+      : {}),
     spurt: absorb('spurt', spurt, 0.117),
     fatigue: absorb(
       'fatigue',

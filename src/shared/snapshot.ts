@@ -42,6 +42,8 @@ export interface StrideLoad {
   readonly shelter: Ratio01;
   readonly accelerate: Ratio01;
   readonly brake: Ratio01;
+  /** Delayed upper-body response. Never used to set speed or tread length. */
+  readonly brakePosture?: Ratio01;
   readonly spurt: Ratio01;
   readonly fatigue: Ratio01;
   /** Signed carry of a nearby shoulder through the next support. */

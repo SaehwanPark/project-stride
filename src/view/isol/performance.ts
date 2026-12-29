@@ -87,18 +87,21 @@ function clock(phase: number, support: number, name: Gait, length: number) {
 
 // The Tired action shares the Piston contact phase. Let the supporting
 // knee and belt yield before the upper body, then the head and loose ends.
-function fatigue(tired: number, time: ReturnType<typeof clock>): Layer {
+function fatigue(tired: number, time: ReturnType<typeof clock>, recovery: number): Layer {
+  // Knee drive returns before the shoulders. The slower breath and gaze
+  // keep their original recovery even after the first forceful step.
+  const legs = smoothstep(tired * (1 - 0.65 * recovery), 0, 0.85);
   return {
     name: 'Tired',
     reference: 'Piston',
     ...time,
     weight: 1,
     regions: {
-      lower: smoothstep(tired, 0, 0.85),
-      leftLeg: smoothstep(tired, 0, 0.85),
-      rightLeg: smoothstep(tired, 0, 0.85),
-      torso: smoothstep(tired, 0.05, 0.9),
-      upper: smoothstep(tired, 0.11, 0.93),
+      lower: legs,
+      leftLeg: legs,
+      rightLeg: legs,
+      torso: smoothstep(tired * (1 - 0.42 * recovery), 0.05, 0.9),
+      upper: smoothstep(tired * (1 - 0.33 * recovery), 0.11, 0.93),
       head: smoothstep(tired, 0.23, 0.96),
       loose: smoothstep(tired, 0.27, 1),
     },
@@ -125,6 +128,10 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
     const fade = cue === 'launch' ? smoothstep(launch, 0.79, 1.29) : Number(cue === 'run');
     const timing = (name: Gait) => clock(phase, support, name, native.length(name));
     const cues = raceCues(frame);
+    const measured = frame.track.metric.kind === 'metre';
+    const regain = measured
+      ? smoothstep(r.recovery, 0, 0.27) * smoothstep(frame.speed, 4.65, 8.31) * (1 - coast)
+      : 0;
     if (frame.flyingStraight) {
       layers.push({ name: 'Straight', seconds: phase * native.length('Straight'), weight: 1 });
     } else if (cue === 'idle') {
@@ -136,19 +143,23 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
     } else if (cue === 'grid') {
       layers.push({ name: 'Start', seconds: clamp(time, 0, launchSeconds), weight: 1 });
     } else {
-      if (gait.jog > 0) layers.push({ name: 'Piston', ...timing('Piston'), weight: 1 });
-      if (gait.runDrive > 0)
+      // Restore the folded heel as speed returns without changing the
+      // distance budget or the two contact clocks of the recorded stride.
+      const jog = gait.jog * (1 - 0.65 * regain);
+      const drive = gait.runDrive + (gait.jog - jog);
+      if (jog > 0) layers.push({ name: 'Piston', ...timing('Piston'), weight: 1 });
+      if (drive > 0)
         layers.push({
           name: 'Drive',
           ...timing('Drive'),
-          weight: gait.runDrive / (gait.jog + gait.runDrive),
+          weight: drive / (jog + drive),
         });
       if (gait.fullSprint > 0) {
-        const name = frame.track.metric.kind === 'metre' ? 'Race' : 'Sprint';
+        const name = measured ? 'Race' : 'Sprint';
         layers.push({ name, ...timing(name), weight: gait.fullSprint });
       }
       if (fade < 1) {
-        const start = starting(launch, phase, support, frame.track.metric.kind === 'metre');
+        const start = starting(launch, phase, support, measured);
         layers.push({ name: 'Start', ...start, weight: 1 - fade });
       }
 
@@ -161,7 +172,7 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
       const contest =
         cues.attention.contest * (1 - tired) * free * (1 - coast) * fade * (1 - 0.57 * corner);
       const slack = tired * fade * (1 - coast);
-      if (slack > 0) layers.push(fatigue(slack, timing('Piston')));
+      if (slack > 0) layers.push(fatigue(slack, timing('Piston'), regain));
       delta(frame.lean > 0 ? 'CornerR' : 'CornerL', 'Drive', corner);
       delta('Tuck', 'Drive', tuck * (1 - 0.38 * corner) * free * (1 - tired));
       delta('Release', 'Sprint', release * (1 - 0.42 * corner) * free);
@@ -185,16 +196,26 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
       }
       // The catch stride remains active underneath the later reaction.
       // Never replay the unscaled legs of a fixed-duration celebration.
-      if (gait.braking > 0) {
+      const delayed = r.strideLoad?.brakePosture;
+      const brake = delayed === undefined ? gait.braking : smoothstep(delayed, 0.04, 0.96);
+      const strength = Math.max(brake, gait.braking);
+      if (strength > 0) {
         // The chest checks the stride before the forearms and fingers
         // relax. Preserve the original arc as the braking demand fades.
-        const easeOff = smoothstep(gait.braking, 0.19, 0.88);
+        const easeOff = smoothstep(brake, 0.19, 0.88);
+        const upper = brake / strength;
         layers.push({
           name: 'Brake',
           reference: 'Drive',
           ...timing('Drive'),
-          weight: gait.braking * fade * (1 - 0.52 * tired),
-          regions: { upper: 0.37 + 0.63 * easeOff, head: 0.5 + 0.5 * easeOff },
+          weight: strength * fade * (1 - 0.52 * tired),
+          lower: gait.braking / strength,
+          regions: {
+            torso: upper,
+            upper: upper * (0.37 + 0.63 * easeOff),
+            head: upper * (0.5 + 0.5 * easeOff),
+            loose: upper,
+          },
         });
       }
       if (age !== undefined && coast > 0) {
@@ -214,7 +235,7 @@ export function performance(root: THREE.Group, clips: readonly THREE.AnimationCl
       }
     }
     native.pose(layers);
-    return { ...cues, fade, coast, gait, support };
+    return { ...cues, fade, coast, gait, support, regain };
   };
 }
 
