@@ -3,7 +3,6 @@ import bpy
 from mathutils.geometry import intersect_point_line
 
 from atelier import UNIT
-from joints import SIDES
 from palm import DIGITS
 from track_tools.bind import blend, mix, paint, ramp
 

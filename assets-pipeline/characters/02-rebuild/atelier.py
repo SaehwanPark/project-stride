@@ -181,6 +181,8 @@ def proof(path, focus, width, height, angles, *, cell=384, clay=False):
     place = Matrix.Translation(((i - (len(angles)-1)/2)*width, 0, 0))
     mat = place @ turn @ Matrix.Translation(-Vector(focus))
     for ob in subjects:
+      if ob.get('exposure',i)!=i:
+        continue
       if clay and ob.data.materials[0]['ink']:
         continue
       duplicate = bpy.data.objects.new('print.' + ob.name, ob.data)
