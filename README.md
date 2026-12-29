@@ -1,6 +1,8 @@
 # Project STRIDE
 
-**main 시연 · 0.78.7 / 한이솔 01.100.1 · 아오이 02.111.1 · 미나 03.120.1 · 렌 04.129.1 · 카이 05.138.1 · 소라 06.147.1 · 유즈 07.156.1** · 개러지 상단에서 **실거리 8인전**을 고르고 **레이스 출발**을 누르면 새 해안 신사 612 m를 달립니다. 주법·신발과 고스트는 이 경기 전용입니다. 기존 대회 기록과 노을항 해금은 유지됩니다. 구판은 **01 해안 신사**, 이전 등속 시안은 **직선 주행 시안**에서 시작합니다. [실거리 플레이](docs/review/S90.md) · [한이솔의 전경과 뒤팔](docs/review/S100.md) · [코스 및 기록 규칙](docs/review/coastal-real-distance.md)
+**main 시연 · 0.79.0** · 개러지 상단에서 **실거리 8인전**을 고르고 **레이스 출발**을 누르면 여덟 선수가 해안 신사 612 m를 달립니다. 결과에서 **하이라이트**를 누르면 방금 달린 경기를 다시 볼 수 있습니다. [아키의 코너 탈출과 결승 영상](docs/review/s165/apex.mp4) · [코스와 기록 규칙](docs/review/coastal-real-distance.md)
+
+주법·신발과 고스트는 이 경기 전용입니다. 기존 대회 기록과 노을항 해금은 유지됩니다. 구판은 **01 해안 신사**, 이전 등속 시안은 **직선 주행 시안**에서 시작합니다.
 
 > **내가 만든 역전을 다시 보고 싶은 초고속 달리기 레이싱.**
 
@@ -11,7 +13,20 @@
 
 ![한이솔이 신호를 기다리며 숨을 들이마시는 해안 신사 출발 소개](docs/review/s69/grid.jpg)
 
-**v0.63.0**부터 01 한이솔은 [S58–69에서 새로 만든 모습](docs/review/isol-from-scratch.md)으로 달립니다. [실거리 한이솔 제작 검수](docs/review/S102.md)를 마쳤습니다. [02 아오이 스칼렛](docs/review/S111.md)이 실거리 경기와 기존 대회에 출전합니다. [아오이의 첫 걸음과 피치 주법](docs/review/s111/pack.mp4)을 볼 수 있습니다. [03 카제노 미나](docs/review/S120.md)의 [시계 확인부터 결승 감속까지](docs/review/s120/balance.mp4)도 볼 수 있습니다. [04 렌의 역전](docs/review/S129.md), [05 카이의 추입](docs/review/S138.md), [06 소라의 초반 돌파](docs/review/S147.md), [07 유즈의 오르막](docs/review/S156.md)까지 적용했습니다. 다음 선수는 08 아키입니다. [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [과거 개발 이력](docs/review/INDEX.md)
+## 실거리 8인전 출전표
+
+선수별 경기 장면은 각 판본을 검수할 때 기록했습니다. 최신 여덟 명이 함께 나오는 경기는 [08 검수 기록](docs/review/S165.md)에서 볼 수 있습니다. [제작 원본](assets-pipeline/characters/README.md) · [실거리 플레이](docs/review/S90.md) · [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [개발 이력](docs/review/INDEX.md)
+
+| 선수와 제작 검수 | 판본 | 경기에서 볼 부분 |
+| --- | --- | --- |
+| [01 한이솔](docs/review/S102.md) | 01.100.1 | [긴 머리와 후드, 지지 이탈까지 숙인 상체와 뒤팔](docs/review/S100.md) |
+| [02 아오이 스칼렛](docs/review/S111.md) | 02.111.1 | [구리색 단발과 등판 Y, 짧게 당기는 팔](docs/review/s111/pack.mp4) |
+| [03 카제노 미나](docs/review/S120.md) | 03.120.1 | [낮은 묶음과 한쪽 소매, 시계를 보는 손](docs/review/s120/balance.mp4) |
+| [04 시라유키 렌](docs/review/S129.md) | 04.129.1 | [세 고리와 긴 보폭, 결승 직전의 추월](docs/review/s129/pass.mp4) |
+| [05 쿠로사키 카이](docs/review/S138.md) | 05.138.1 | [높게 말린 곱슬머리, 간격을 줄이며 커지는 팔치기](docs/review/s138/pursuit.mp4) |
+| [06 하야세 소라](docs/review/S147.md) | 06.147.1 | [짧은 매듭과 민트색 끝가닥, 초반에 치고 나가는 발](docs/review/s147/lead.mp4) |
+| [07 타카네 유즈](docs/review/S156.md) | 07.156.1 | [짧은 양갈래와 주황 반바지, 오르막과 결승 재가속](docs/review/s156/summit.mp4) |
+| [08 히노모토 아키](docs/review/S165.md) | 08.165.1 | [짧은 단발과 양말 두 색, 코너를 나온 뒤 볼 옆 주먹](docs/review/s165/apex.mp4) |
 
 두 대회와 저장 기능을 소개하는 [해안 신사 33초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4), [노을항 30초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4), [추월 중계와 저장 검수](docs/review/S35.md)는 이전 버전 자료입니다.
 

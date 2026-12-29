@@ -36,3 +36,7 @@ blender -b -noaudio --factory-startup --python-exit-code 1 -P stare.py -- <출�
 ## S164 리그와 동작
 
 `runner08.py`를 빈 출력 폴더에 순서대로 실행한다. 예를 들어 같은 상위 경로에서 `02`에 `bind`, `03`에 `faces 02`, `12`에 `runner 03`을 출력한다. 표정과 질주 도판은 `look 03`, `flash 03`, `stride 03`, 저장된 동작은 `rounds 12`, `settle 12`다. `runner.blend` 안의 `Aki08`과 각 Action의 초 단위 길이를 보존한다. [SHA-256](s164.sha256) · [판정](../../../docs/review/S164.md)
+
+## S165 실거리 8인전
+
+`blender -b -noaudio --factory-startup --python-exit-code 1 -P delivery.py -- <새 경로>/08.glb`가 [S164 원본](s164.sha256)의 해시와 Action을 확인한 뒤 [08.165.1](../../../public/assets/characters/08.glb)을 출력한다. [출력 해시](s165.sha256) · [아키의 동작](../../../src/view/aki/stride.ts) · [실제 경기](../../../docs/review/S165.md). 고무 12개 표식은 양쪽 템포 하이브리드 메시와 함께 들어 있다.
