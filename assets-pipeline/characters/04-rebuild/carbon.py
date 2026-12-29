@@ -6,11 +6,21 @@ import bpy
 from draft import start,PAIR
 from printroom import save,pull,plate
 import sole
+import upper
 
 
 def cut(stage):
   sole.sole('L',1)
   if stage=='rubber':
+    return
+  sole.bridge("L",1)
+  if stage=='arch':
+    return
+  sole.foam("L",1)
+  if stage=='foam':
+    return
+  upper.draw("L",1)
+  if stage=='upper':
     return
   raise KeyError(stage)
 
