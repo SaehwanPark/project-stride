@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AthleteFrame } from '../athlete-cue';
 import { airLoad } from './air-load';
+import { hemContact, hoodContact } from './cloth-contact';
 import type { Performance } from './performance';
 import type { Transfer } from './transfer';
 
@@ -160,6 +161,8 @@ export function wind(root: THREE.Group, clips: readonly THREE.AnimationClip[]) {
     }
   });
   const sample = response(root);
+  const clearHood = hoodContact(root);
+  const clearHem = hemContact(root);
   const angle = new THREE.Euler(),
     q = new THREE.Quaternion();
   function rotate(p: WindPoint, x: number, y: number, z: number) {
@@ -193,6 +196,10 @@ export function wind(root: THREE.Group, clips: readonly THREE.AnimationClip[]) {
       const gust = p.bone.name.startsWith('Wing') ? loop : cloth;
       const wave = 0.046 * Math.sin(8.3 * t + p.phase) * pulse;
       rotate(p, 0.081 * gust.lift + wave, -0.076 * gust.drift, wave * p.side);
+    }
+    if (frame.track.metric.kind === 'metre' && !frame.showcase) {
+      clearHood();
+      clearHem();
     }
     return {
       springWindStrength: Math.hypot(end.lift, end.drift),

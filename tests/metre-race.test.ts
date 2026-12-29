@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { asMps } from '@shared/branded';
 import {
   NEUTRAL_INPUT,
   type InputFrame,
@@ -16,6 +17,8 @@ import {
   trackToWorldPos,
 } from '@sim/index';
 import { METRE_RACE_ID } from '@sim/course-scale';
+import { isolStride } from '@sim/isol-stride';
+import { strideLoad } from '@sim/physics/stride-load';
 import { metreAdvance } from '@sim/physics/metre-lane';
 import { courseSpace } from '@view/course-space';
 import { createCampaign } from '@app/campaign';
@@ -51,6 +54,7 @@ it('preserves the tour clock, tread and shoulder through the recorded S69 pass',
   expect(runner.lastContact).toMatchObject({ foot: 'right', tick: 477 });
   expect(runner.lastContact!.landing!.s).toBeCloseTo(137.27080007713187, 9);
   expect(runner.strideLoad!.contest).toBeCloseTo(0.991341388486122, 9);
+  expect(runner.strideLoad!.brakePosture).toBeUndefined();
 });
 
 it('spends the same metre budget in all eight lanes, including a banked lane change', () => {
@@ -83,6 +87,28 @@ it('spends the same metre budget in all eight lanes, including a banked lane cha
   expect(move.travelled).toBeCloseTo(9 * SIM_DT, 6);
   expect(move.d - runner.d).toBeCloseTo(0.04, 6);
   expect(move.s).toBeGreaterThan(curve.s);
+});
+
+it('lets the chest follow a brake without changing the measured tread', () => {
+  const track = compileTrack(event);
+  const state = createInitialSimState({
+    track,
+    seed: 1,
+    playerLoadout: DEFAULT_LOADOUT,
+    rivalCount: 7,
+  });
+  const player = state.runners[0]!;
+  const input = { ...player, speed: asMps(8.7) };
+  const brake = (runner: typeof player) =>
+    strideLoad(runner, 8.61, runner.aero, runner.locomotion, state.runners, track.metric);
+  const first = brake(input);
+  const second = brake({ ...input, strideLoad: first });
+  expect(first.brake).toBeGreaterThan(0);
+  expect(first.brakePosture).toBe(0);
+  expect(second.brakePosture).toBeGreaterThan(0);
+  expect(second.brakePosture).toBeLessThan(second.brake);
+  const step = (load: typeof first) => isolStride(8.61, input.stats.style.tag, load, track.metric);
+  expect(step(second)).toEqual(step({ ...second, brakePosture: first.brake }));
 });
 
 it('keeps old and measured ghosts, unlocks and tuning separate even after re-entry', () => {

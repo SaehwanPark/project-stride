@@ -40,7 +40,7 @@ export function airLoad(root: THREE.Group) {
       (frame.reduced ? 0.37 : 1);
     const pulse = active * wind * Math.min(speed / 10.5, 1);
     // Keep the tied arch. As the slipstream or run-out unloads the long
-    // plait, let the first free bend settle before the last links.
+    // ponytail, let the first free bend settle before the last links.
     const drop = 0.28 * pose.fade * active * (1 - smoothstep(speed * wind, 3, 7.3));
 
     // Local +X is the runner's left. Measure only the tilt away from
