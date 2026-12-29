@@ -8,7 +8,7 @@ BOUNDS=Rail(
   (16.8,.31,-3.7,-4.,-4.3),(20.,18.7,16.,-4.3,-25.4),
   (30.,34.8,37.8,-5.9,-44.3),(43.,45.5,51.4,-7.8,-54.82),
   (61.,52.3,59.26,-8.2,-61.3),(74.,52.6,60.43,-8.4,-61.7),
-  (86.,51.3,58.7,-6.2,-60.1),(95.,49.7,58.36,-3.7,-56.4),
+  (86.,51.3,57.48,-6.2,-60.1),(95.,49.7,56.56,-3.7,-56.4),
   (105.,46.54,59.73,1.1,-52.),(112.,43.74,60.19,6.8,-46.),
   (119.,40.21,60.42,13.7,-36.),(125.,35.66,60.67,19.3,-24.),
   (132.,29.03,59.31,26.84,-9.61),(137.,22.64,57.6,33.45,4.17),
@@ -24,10 +24,13 @@ def plane(x,t,browDepth,side,width):
   exponent=2.+.33*gate(t,44.,85.)-.266*gate(t,105.,136.)
   cheek=side+(browDepth-side)*max(.0,1.-u**exponent)**.546
   bridge=BRIDGE(t)[0]*spot(x,4.79+2.1*gate(t,112.,130.))
-  orbit=1.28*spot(abs(x)-23.,12.1)*spot(t-93.15,9.55)
+  orbit=2.38*spot(abs(x)-23.,16.3)*spot(t-93.15,9.36)
   lower=.98*spot(t-112.,12.2)*spot(abs(x)-26.,9.51)
   smile=.94*spot(t-127.05,6.74)*spot(x,12.3)
-  return cheek+bridge-orbit+lower+smile
+  # The line is almost horizontal in front. Turn the corners around the cheek
+  # so that the same stroke also reads from the side.
+  turn=2.9*(1.-spot(x,5.6))*spot(t-129.3,4.6)*spot(x,23.)
+  return cheek+bridge-orbit+lower+smile-turn
 
 
 def pull(x,t,d,opening):

@@ -8,3 +8,7 @@
 ```sh
 blender -b -noaudio --factory-startup --python-exit-code 1 -P stare.py -- <출력 폴더> jaw
 ```
+
+## S158 얼굴
+
+`stare.py`의 `face plain parts`로 A–J와 조합 `face.blend`를 만든다. `sheet`는 표정 12개와 입 주변 교차를 읽고 `profile`은 측면의 입선을 펼친다. 눈의 위아래 경계와 홍채는 같은 곡면에 맞춘다. [SHA-256](s158.sha256) · [판정](../../../docs/review/S158.md)
