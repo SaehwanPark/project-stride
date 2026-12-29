@@ -61,11 +61,16 @@ it('rejects stale 01 and restores the displayed feet, face and hair after a repl
   for (const [name, gait] of Object.entries({
     ...steps,
     Straight: { hz: straight.cyclesPerSec },
+    Race: steps.Straight,
   })) {
     const clip = asset.animations.find((take) => take.name === name)!;
     expect(clip.duration * gait.hz).toBeCloseTo(1, 3);
     for (const curve of clip.tracks) {
-      if (!/^(ThighL|ShinL|FootL|UpperL|RadiusL|HandL|Rib|Head)\.quaternion$/.test(curve.name))
+      if (
+        !/^(ThighL|ShinL|FootL|(?:Upper|Fore|Radius|Hand)[LR]|Rib|Head)\.quaternion$/.test(
+          curve.name,
+        )
+      )
         continue;
       const samples = curve.createInterpolant();
       const at = (phase: number) =>
