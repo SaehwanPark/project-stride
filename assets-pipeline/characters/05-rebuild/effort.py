@@ -59,7 +59,7 @@ def hand(p,k,j,grip):
       p.set(ray+str(n+1)+k,q)
 
 
-def arm(p,k,j,chest,upper,fore,wide,roll,grip):
+def arm(p,k,j,chest,upper,fore,wide,roll,grip,flank=0.):
   p.set('Blade'+k,chest@rz(-j*(upper+8)*.123)@ry(-j*1.85))
   def line(name,pitch,spread,yaw):
     p.line(name+k,rz(j*yaw)@rx(-pitch)@ry(-j*spread))
@@ -67,7 +67,7 @@ def arm(p,k,j,chest,upper,fore,wide,roll,grip):
   pass_hip=ease(upper,-73,-48)*ease(upper,18,-6)
   line('Upper',upper,wide+5.37*pass_hip,-3.3)
   forward=ease(fore,48,121)
-  line('Fore',fore,2.14-6.1*forward+13.7*pass_hip,-5.7)
+  line('Fore',fore,2.14-6.1*forward+13.7*pass_hip+flank,-5.7)
   p.set('Hand'+k,p.rotation('Fore'+k)@rx(-roll)@rz(-j*(9+11*forward)))
   hand(p,k,j,grip)
 
@@ -97,7 +97,7 @@ def stream(p,chest,head,power,t,wind,tired=0):
     for i,name in enumerate(['Button','Coil','Spring','End']):
       q=q@rx((2.46+1.23*i)*wind+2.44*power*sin(t-.19-.62*i+j*.19))@ry(-j*wind*.91)
       p.set(name+k,q)
-    p.set('Strap'+k,chest@rx(-.39*wind+.36*power*sin(t-.61+j*.48)))
+    p.set('Strap'+k,chest@rx(-.39*wind+.36*power*sin(t-.61+j*.48)+tired*.59))
     p.set('Tail'+k,p.rotation('Pelvis')@rx(1.37*wind+1.31*power*sin(t-.78+j*.51))@ry(j*.82*wind))
 
 

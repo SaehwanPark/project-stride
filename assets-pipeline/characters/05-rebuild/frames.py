@@ -14,8 +14,21 @@ def contact_sheet(dest,rig,samples,cols=4,extent=1.88,height=2.049,pixels=347,ce
     o.hide_render=True
   rows=(len(samples)+cols-1)//cols
   for i,(pose,angle,face) in enumerate(samples):
-    root.frame_set(face)
-    pose.write()
+    if isinstance(pose,tuple):
+      from kicks import perform
+      perform(rig,*pose)
+      # Pose the expression independently of the action frame in this
+      # temporary render only. The saved shape-key actions stay intact.
+      for ob in obs:
+        keys=ob.data.shape_keys
+        if keys:
+          if keys.animation_data:
+            keys.animation_data_clear()
+          for key in list(keys.key_blocks)[1:]:
+            key.value=float(key.name==face)
+    else:
+      root.frame_set(face)
+      pose.write()
     bpy.context.view_layer.update()
     graph=bpy.context.evaluated_depsgraph_get()
     offset=Vector(((i%cols-(cols-1)*.5)*extent,0,((rows-1)*.5-i//cols)*height))
@@ -31,7 +44,8 @@ def contact_sheet(dest,rig,samples,cols=4,extent=1.88,height=2.049,pixels=347,ce
         v=np.empty(3*len(mesh.vertices),dtype='f')
         mesh.vertices.foreach_get('co',v)
         points.append(v[2::3].min())
-    print('SAMPLE',i,'REACH',round(1000*getattr(pose,'reach',0.),2),'FLOOR',round(min(points)*1000,2))
+    label=pose if isinstance(pose,tuple) else ('REACH',round(1000*getattr(pose,'reach',0.),2))
+    print('SAMPLE',i,*label,'FLOOR',round(min(points)*1000,2))
   print_image(dest,max(cols*extent,rows*height),(cols*pixels,round(rows*pixels*height/extent)))
 
 

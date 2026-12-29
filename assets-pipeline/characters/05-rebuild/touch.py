@@ -30,7 +30,11 @@ def hands(rig,samples):
       continue
     groups.setdefault(part,[]).append(o)
   for f,p in samples:
-    p.write()
+    if isinstance(p,tuple):
+      from kicks import perform
+      perform(rig,*p)
+    else:
+      p.write()
     bpy.context.view_layer.update()
     graph=bpy.context.evaluated_depsgraph_get()
     # Only include opaque boundaries. Each hand is checked against both legs.

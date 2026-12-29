@@ -26,7 +26,8 @@ def gather(rig,compression,watch,nod,draw,beat):
   head=rx(3.1+4.29*watch+nod)@rz(1.91*watch)
   p.set('Head',head)
   stream(p,chest,head,.71,beat,.09)
-  arm(p,'L',1,chest,-13.81-52.81*draw,42.19-39.66*draw,13.11,-8,.38+.43*watch)
+  arm(p,'L',1,chest,-13.81-52.81*draw,42.19-39.66*draw,13.11+4.92*watch,-8,
+      .38+.43*watch,flank=12.17*watch)
   arm(p,'R',-1,chest,5.31+28.67*draw,66.13+61.21*draw,11.7,-2,.34+.45*watch)
   support(p,'L',1,.278,6,-3)
   support(p,'R',-1,-.312,26+13*watch,-22-11*watch)
