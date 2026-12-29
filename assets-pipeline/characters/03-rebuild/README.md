@@ -17,3 +17,11 @@ blender -b --factory-startup --python-exit-code 1 \
 - 마지막 두 인자를 `oval clay`로 바꾸면 단색 판독용이다. `ear`, `whites`, `lagoon`, `lid`, `tips`, `arch`, `bridge`, `breath`, `ready` 순으로 단계 조합을 확인한다.
 - `ready prepare`는 아래를 보며 들이쉬기, `ready laugh`는 눈을 감고 웃는 입이다. 정적 원본에서 작화를 결정하고 리깅은 전신 조합 이후로 분리한다.
 - `03A`와 `03B`는 두상과 귀, `03C–G`는 눈꺼풀 안 흰자, 홍채와 반사, 눈선과 속눈썹, 눈썹, `03H`는 코선이다. `03I`는 입을 닫을 때와 벌릴 때의 두 테두리, `03J`는 치아·혀와 안쪽이다. 중립에서 얇게 접힌 내부는 숨을 들이쉴 때 벌어진다.
+
+## S114 · 낮은 왼쪽 묶음
+
+[머리](tied.blend) · [15개 파츠](tied/) · [출력 해시](s114.sha256) · [검수](../../../docs/review/S114.md)
+
+- `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/03-rebuild/gather.py -- .stride-03.local/prints/knot tied parts`를 실행한다. 검수 화면에만 S113의 얼굴을 덧붙인다. `tied turn`으로 양쪽 사선을 볼 수 있다.
+- 03K–O는 안쪽 머리와 목덜미, 뒤통수와 귀를 지나가는 옆머리다. 03P–S는 왼쪽 쓸어 넘긴 머리, 오른쪽 긴 옆머리와 중앙의 가닥, 잔머리다. 03T–U는 핀과 두 겹의 끈이다. 03V–Y는 부채처럼 벌어지는 큰 세 갈래와 잔가닥이다.
+- 각 갈래에서 `spine`과 `flex_start`는 부드럽게 휘는 부분의 중앙선과 해당 시작 지점을 나타낸다. `mark`와 `ink`는 반사광과 외곽선이 따를 원본의 이름이다. 현재 관절은 없다.

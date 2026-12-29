@@ -6,18 +6,17 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import bpy
 from drafting import BASE,reset
 from studio import print_page,save
-from tresses import base
+from tresses import base,mantle
+from temple import tucked,gather,comb
+from fringe import left,cheek,centre,traces
+from barrette import clip,tie
+from estuary import sweep,hook,returning,ripples
 
-from tresses import mantle
-from temple import tucked
-from temple import gather
-from temple import comb
-from fringe import left
-from fringe import cheek
-from fringe import centre
-from fringe import traces
-from barrette import clip
-LAYERS={'crown':base, 'nape':mantle, 'tucked':tucked, 'neck':gather, 'comb':comb, 'left':left, 'side':cheek, 'centre':centre, 'thread':traces, 'pin':clip}
+LAYERS={
+  'crown':base, 'nape':mantle, 'tucked':tucked, 'neck':gather, 'comb':comb,
+  'left':left, 'side':cheek, 'centre':centre, 'thread':traces, 'pin':clip,
+  'tie':tie, 'outside':sweep, 'hook':hook, 'low':returning, 'tied':ripples,
+}
 
 
 def load_head():

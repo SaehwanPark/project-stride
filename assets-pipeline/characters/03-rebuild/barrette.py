@@ -33,3 +33,28 @@ def clip():
         row.append(rim(low+t*(hi-low),amount+(2*v-1)*w,1.61-i*.11))
       rows.append(row)
     surface(g,'Enamel%d'%i,rows,color)
+
+
+def tie():
+  from mathutils import Vector
+  from drafting import oval
+  g=part('03U Tie')
+  hub=Vector((17.72,113.5,-50.4))
+  axis=Vector((.7,.42,-.7)).normalized()
+  u=axis.cross(Vector((0,1,0))).normalized()
+  v=axis.cross(u).normalized()
+  oval(g,'Core',hub,(9,9.34,10.27),pigment('#142E46','#0F1D31'))
+  for index in range(2):
+    center=hub+(index*3.56-1.6)*axis
+    rows=[]
+    for k in range(17):
+      a=2*pi*k/16
+      row=[]
+      for j in range(36):
+        angle=2*pi*j/36
+        radial=u*cos(angle)+v*sin(angle)
+        p=center+radial*(9.66+2.49*cos(a))+axis*(2.11*sin(a)+.84*sin(angle))
+        row.append(p)
+      rows.append(row)
+    band=surface(g,'Coil%d'%index,rows,pigment('#16647F','#133356'),True)
+    outline(g,band,.38,'#10223B')
