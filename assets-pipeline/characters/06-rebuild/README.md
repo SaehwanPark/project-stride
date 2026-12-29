@@ -23,3 +23,7 @@ Blender 5.3.1을 저장소 루트에서 `blender -b -noaudio --factory-startup -
 ## S144 하이드로
 
 `hydro.py -- <빈 폴더> hydro parts`로 06AV–BH를 저장한다. `hydro sole`은 발바닥과 발등, `hydro pair`는 발목에 양쪽을 맞춘다. 접점은 AY의 `contact`와 `soleIndex`에 있다. [SHA-256](s144.sha256) · [판정](../../../docs/review/S144.md)
+
+## S145 전신
+
+`startline.py -- <빈 폴더> stance`로 S140–144를 대조하고 중립 전신을 묶는다. `head grin`과 `field`는 웃음 및 머리를 가린 옷 비교다. `stance.blend`는 촬영용 복제와 카메라를 뺀 정적 원본이다. [SHA-256](s145.sha256) · [판정](../../../docs/review/S145.md)
