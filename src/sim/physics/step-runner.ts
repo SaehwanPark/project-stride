@@ -3,7 +3,7 @@ import { FORK_FRACTION, treadPoint } from '../tread';
 import { BONK_TICKS, SLINGSHOT_TICKS, ZONE_TICKS, ZONE_PUSH_TICK } from '@shared/index';
 import type { PassingLine } from './passing-line';
 import { footPath } from './passing-path';
-import { placement, planTread } from './foot-placement';
+import { metreStrike, placement, planTread } from './foot-placement';
 import { strideLoad } from './stride-load';
 import { metreAdvance } from './metre-lane';
 import { fieldStride, footprint, isolStride, push, stepHeading, treadForward } from '../isol-stride';
@@ -518,18 +518,28 @@ export const stepRunner = (
     const side = foot === 'left' ? -1 : 1;
     const braces = locomotion.tag === 'corner_lean' && locomotion.side !== side;
     const width = (braceStart ? 0.11 : gait?.width ?? 0.11) + (braces ? Math.abs(leanAngle) * 0.12 : 0);
+    // At a junction the incoming and outgoing stations have different origins.
+    const strike = measured && load && !braceStart && phaseDelta > 0 && runner.branchId === nextBranchId
+      ? metreStrike(runner, metric, {
+          s: placed, d: occupied, speed, lateralVel: clampedLatVel, phase: stridePhase,
+          load, lean: leanAngle, brace: braces, side,
+        })
+      : undefined;
     const mark = turn
       ? footprint(reach, side * width, turn, braceStart ? 0 : phase * strideMeta.strideLen)
       : { advance: reach, across: side * width };
+    const station = strike?.s ?? placed + mark.advance;
+    const across = strike?.d ?? occupied + mark.across;
+    const impact = strike?.turn ?? turn;
     // The leading foot can cross before the timing point at the runner's hips.
-    const beyond = placed + mark.advance - track.totalLength;
+    const beyond = station - track.totalLength;
     const onRunOut = nextBranchId === MAIN_BRANCH_ID && track.laps === 1 &&
       track.serviceRoad.length > 0 && beyond > 0;
     const { lane, landing, branch } = onRunOut
       ? { branch: null, lane: track.serviceRoad, landing: interpolateSampleAtS(track.serviceRoad, beyond) }
-      : placement(track, nextBranchId, placed + mark.advance, treadGoal);
+      : placement(track, nextBranchId, station, treadGoal);
     const rail = landing.width / 2 - 0.045;
-    const lateral = turn ? clamp(occupied + mark.across, -rail, rail) : occupied + mark.across;
+    const lateral = turn ? clamp(across, -rail, rail) : across;
     const toe = landing.surface === 'stairs'
       ? treadPoint(lane, landing, lateral)
       : trackToWorldPos(landing, lateral);
@@ -551,7 +561,7 @@ export const stepRunner = (
       cycle: Math.floor(footstepHalfCycle / 2),
       foot,
       up: landing.up,
-      forward: turn ? treadForward(landing, turn) : landing.forward,
+      forward: impact ? treadForward(landing, impact) : landing.forward,
       contact: ground ? { ...toe, y: ground.height } : toe,
       landing: { branch, s: landing.s, d: lateral },
       runnerId: runner.id,

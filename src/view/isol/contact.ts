@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { trackToWorldPos } from '@sim/track-sampling';
 import { DECK_LIFT, treadPoint } from '@sim/tread';
 import { footprint, push, stepHeading, treadForward, type IsolStride } from '@sim/isol-stride';
 import type { AthleteFrame } from '../athlete-cue';
@@ -47,13 +48,19 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
     // an ankle half a metre beyond its last reachable point.
     const measured = track.metric.kind === 'metre';
     const sweep = measured && t < 0 && !still && !start;
-    const blend = sweep ? 0.076 : Math.min(t < 0 ? 0.048 : 0.033, 0.16 / gait.bodyStride);
+    const stairs =
+      r.treadGoal !== undefined || event?.surface === 'stairs' || r.surface === 'stairs';
+    // Let a sprint start unwinding before the 33 ms Race key. Keep the
+    // stair target and the shorter recovery of an easy step intact.
+    const sprint = sweep && !stairs ? gait.fullSprint : 0;
+    const blend = sweep
+      ? 0.076 + 0.034 * sprint
+      : Math.min(t < 0 ? 0.048 : 0.033, 0.16 / gait.bodyStride);
     // Straight already brings the tread to rest. Pulling it to the eventual
     // footprint before impact would cancel the authored horizontal deceleration.
     const freeSweep = frame.flyingStraight && t < 0;
-    const approach = still || start || freeSweep ? 0 : 1 - smoothstep(gap, 0, blend);
-    const stairs =
-      r.treadGoal !== undefined || event?.surface === 'stairs' || r.surface === 'stairs';
+    const approach =
+      still || start || freeSweep ? 0 : 1 - smoothstep(gap, 0.047 * sprint, blend + 0.017 * sprint);
 
     chain.foot.bone.getWorldPosition(actual);
     chain.foot.bone.getWorldQuaternion(rotation);
@@ -64,9 +71,32 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
     if (approach > 0) {
       // Project the animated ankle onto the slope without replacing
       // the key's toe pitch or the slight outward turn of the foot.
-      normal.copy(event?.up ?? r.up).normalize();
       const direction = stepHeading(r.speed, r.lateralVel, r.stridePhase, track.metric);
-      const heading = event?.forward ?? treadForward(r, direction);
+      const brace = r.locomotion.tag === 'corner_lean' && r.locomotion.side === sign;
+      const width = gait.width + (brace ? 0.12 * Math.abs(r.leanAngle) : 0);
+      const q = Math.min(1, -t / blend);
+      // Integrated closing speed. At full effort the foot starts to
+      // retract over ~48 ms, matching body speed relative to the hips
+      // at contact. Project that reach onto the bank along its curve.
+      const residual = sweep
+        ? gait.bodyStride *
+          blend *
+          THREE.MathUtils.lerp(
+            q - 2 * q ** 3 + 2 * q ** 4 - 0.6 * q ** 5,
+            (1 - (1 - q) ** 4) / 4,
+            sprint,
+          )
+        : (-t * gait.bodyStride) / (measured ? 1 : direction.cos);
+      const mark =
+        sweep && !stairs && !r.runOut
+          ? footprint(gait.lead + residual, -sign * width, direction)
+          : undefined;
+      const road =
+        mark && r.s + mark.advance <= track.totalLength
+          ? stairPath(frame, gait.strideLen, 0, mark.advance).landing
+          : undefined;
+      normal.copy(event?.up ?? road?.up ?? r.up).normalize();
+      const heading = event?.forward ?? treadForward(road ?? r, direction);
       lateral.crossVectors(normal, heading).normalize();
       forward.crossVectors(lateral, normal).normalize();
       root.getWorldQuaternion(rootRotation);
@@ -75,20 +105,15 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
         .multiply(rootRotation.invert());
       rotation.premultiply(turn.identity().slerp(correction, approach));
 
-      const brace = r.locomotion.tag === 'corner_lean' && r.locomotion.side === sign;
-      const width = gait.width + (brace ? 0.12 * Math.abs(r.leanAngle) : 0);
       if (event) centre.copy(event.contact);
-      else if (stairs) {
+      else if (mark && road) {
+        const rail = road.width / 2 - 0.045;
+        centre.copy(trackToWorldPos(road, clamp(r.d + mark.across, -rail, rail)));
+      } else if (stairs) {
         const mark = footprint(gait.lead, -sign * width, direction, t * gait.strideLen);
         const { lane, landing } = stairPath(frame, gait.strideLen, 0, mark.advance);
         centre.copy(treadPoint(lane, landing, r.d + mark.across));
       } else {
-        // Match the Race bake through the last backsweep. Its velocity at
-        // contact cancels the actual diagonal travel, including on a bend.
-        const q = -t / blend;
-        const residual = sweep
-          ? gait.bodyStride * blend * (q - 2 * q ** 3 + 2 * q ** 4 - 0.6 * q ** 5)
-          : (-t * gait.bodyStride) / (measured ? 1 : direction.cos);
         centre
           .copy(r.worldPos)
           .addScaledVector(forward, gait.lead + residual)
@@ -128,7 +153,13 @@ function sole(root: THREE.Group, shoes: Shoes, side: 'L' | 'R') {
       const takeoff = measured && event ? approach : 0;
       const landing = sweep && !stairs ? 1 - smoothstep(-t, 0, 0.018) : 0;
       const weight = loaded ? 1 : Math.max(takeoff, landing);
-      goal.y += lift > 0 ? lift : weight * lift;
+      // Follow the downhill arc of the actual tread for the last tenth
+      // of the cycle. Ease the last millimetres instead of cancelling the
+      // remaining bank clearance during a single interpolated frame.
+      const q = clamp(-t / 0.1, 0, 1);
+      const press = sprint * (1 - smoothstep(q, 0.53, 1));
+      const arc = (0.16 * q * q) / (q + 0.052);
+      goal.y += Math.max(lift, weight * lift + press * ((1 - weight) * lift + arc));
     } else if (planted) {
       goal.y = centre.y + DECK_LIFT + 0.0012 - shoe.pivot(rotation, flex).y;
     }
