@@ -12,8 +12,8 @@ CUT=Stroke(
  (20.,.16,-7.,-7.1,-7.3),(22.,14.,11.7,-7.1,-25.),
  (31.,30.,29.3,-7.5,-45.5),(43.,41.8,41.7,-7.61,-55.2),
  (56.,47.4,49.1,-8.,-63.6),(68.,48.4,53.4,-8.4,-67.2),
- (78.,47.62,53.23,-8.7,-67.7),(87.,46.78,51.43,-9.,-66.8),
- (96.,45.1,50.,-8.7,-65.2),(103.,43.2,50.47,-8.1,-61.),
+ (78.,47.62,53.23,-8.7,-67.7),(87.,48.39,51.43,-9.,-66.8),
+ (96.,46.42,50.,-8.7,-65.2),(103.,43.2,50.47,-8.1,-61.),
  (109.,41.1,51.4,-7.4,-55.8),(115.,38.7,52.2,-5.96,-50.),
  (120.,36.1,53.12,-2.51,-43.14),(124.,33.4,53.84,1.2,-36.1),
  (128.,30.6,51.8,5.6,-27.7),(132.,27.2,49.6,10.4,-17.6),
@@ -33,10 +33,12 @@ def front(u,v,cut=None):
   r,peak,side,_=cut or CUT(v)
   flat=ease(v,42.,89.)*ease(v,152.,128.)
   x=abs(u)/r
-  arch=(max(.0,1.-x*x))**(.5-.092*flat)
+  orbital=shade(v-86.,32.)
+  power=2.+.24*flat+.37*orbital
+  arch=max(0.,1.-x**power)**(1./power)
   cheek=1.24*shade(abs(u)-26.,14.)*shade(v-106.6,15.8)
-  inset=1.01*shade(abs(u)-22.,12.)*shade(v-91.6,9.4)
-  nose=TIP(v)[0]*shade(u,5.71+1.34*shade(v-112.,3.6))
+  inset=5.82*ease(abs(u),1.25,13.4)*shade(abs(u)-18.,18.)*shade(v-91.6,15.3)
+  nose=TIP(v)[0]*shade(u,7.64+1.48*shade(v-112.,3.6))
   return lerp(side,peak,arch)+arch*(cheek-inset+nose)
 
 
@@ -73,4 +75,4 @@ def shape(jaw):
   face=net(collection,'Dimples',bands,paint(DAY,DUSK,'cheek'),ring=True)
   hues(face,pigment)
   layer(face,'FaceLight',lift)
-  trace(collection,face,lambda p:.81+.28*ease(p.y,98.,144.),OUT)
+  trace(collection,face,lambda p:(.81+.28*ease(p.y,98.,144.))*(1.-.59*shade(p.x,12.)*shade(p.y-111.,10.)),OUT)

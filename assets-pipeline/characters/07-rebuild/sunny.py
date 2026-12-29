@@ -8,8 +8,26 @@ import peach
 
 
 def make(stage,mood):
+  import umber
+  look=umber.Mood()
   peach.shape(0.)
   if stage=='chin':return
+  import shells
+  shells.curves()
+  if stage=='ear':return
+  umber.whites(look)
+  if stage=='white':return
+  umber.eyes(look)
+  if stage=='eyes':return
+  umber.upper(look)
+  if stage=='upper':return
+  umber.lower(look)
+  if stage=='lids':return
+  umber.bows(look)
+  if stage=='brow':return
+  import flint
+  flint.fleck()
+  if stage=='nose':return
   raise KeyError(stage)
 
 
