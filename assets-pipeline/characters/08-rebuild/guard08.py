@@ -35,7 +35,7 @@ def direct(pose,k,j,upper,lower,away,fold,press,wrist=-3.,roll=-9.,rise=.0):
   fingers(pose,k,j,press)
 
 
-def exchange(pose,k,j,t,u,snap,rival,drag):
+def exchange(pose,k,j,t,u,snap,rival,drag,air=.0):
   a,b=[mix(s,f,u) for s,f in zip(EASY(t),SWING(t))]
   attack=spot(t-.356,.10)
   back=spot(t-.86,.152)
@@ -48,5 +48,5 @@ def exchange(pose,k,j,t,u,snap,rival,drag):
   away=11.7+5.92*back+2.8*front+4.56*crowd+8.17*low
   fold=1.7+10.67*front+1.48*attack-3.26*crowd-12.65*low
   press=.68+.158*u+.108*effort-.172*drag+.028*back
-  direct(pose,k,j,a,b,away,fold,press,
+  direct(pose,k,j,a,b,away+22.*air,fold-8.8*air,press-.328*air,
     -2.1-2.54*attack,-8.-7.3*back,1.16*front+.4*effort-2.1*drag-1.38*crowd*attack)

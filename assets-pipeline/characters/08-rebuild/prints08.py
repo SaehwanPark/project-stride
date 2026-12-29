@@ -117,3 +117,42 @@ def flash(file,rig):
   page=[((j,t),a,(.0,176.,125.)) for j,t,a in (
       (0,36,.0),(1,36,22.),(1,86,-11.),(-1,85,-34.45))]
   print_rows(file,page,set_pose,(422.,381.),4,337,inspect=glove_clearance)
+
+
+def rounds(file,rig):
+  from takes08 import take
+  def pose(cue):
+    name,t=cue
+    take(rig,name)
+    bpy.context.scene.frame_set(t)
+    for ob in bpy.context.scene.objects:
+      if ob.get('bundle08')!='face' or not ob.data.shape_keys:continue
+      keys=ob.data.shape_keys
+      keys.animation_data_clear()
+      blend={'Breath':.78} if name in ('Coast','Heavy','Gather') else {'Line':.46,'Exhale':.724}
+      if name.startswith('Guard'):blend['Check'+name[-1]]=.71
+      for shape in list(keys.key_blocks)[1:]:
+        shape.value=blend.get(shape.name,.0)
+  page=[((label,t),a,(.0,500.,d)) for label,t,a,d in (
+    ('Breathe',18,18.,6.),('LineUp',24,38.,31.),('LineUp',62,90.,89.),('LineUp',100,86.,112.),
+    ('Leave',12,-35.,79.),('Leave',28,90.,122.),('Leave',50,90.,58.),('Drive',66,159.,48.),
+    ('GuardL',36,16.,61.),('Reach',14,-48.,36.),('Heavy',24,77.,47.),('Coast',76,84.,.0))]
+  print_rows(file,page,pose,(893.,1065.),4,301,inspect=check)
+
+
+def settle(file,rig):
+  from takes08 import take
+  def pose(label):
+    take(rig,label)
+    bpy.context.scene.frame_set(22)
+    for child,parent in [('WingL','Head'),('Nape','Head'),('VentL','Core')]:
+      pb=rig.pose.bones
+      def relative(n):
+        return (pb[n].matrix@pb[n].bone.matrix_local.inverted()).to_quaternion()
+      angle=relative(parent).rotation_difference(relative(child)).angle
+      print('SETTLE',label,child,round(57.29578*angle,2))
+  page=[(label,118.,(.0,234.,65.)) for label in ('Apex','Gather','Coast','Breathe')]
+  def upper(o):
+    if o['bundle08'] in ('face','hair'):return True
+    return o['piece'].startswith(('J','P','V','X','Y','G'))
+  print_rows(file,page,pose,(537.,576.),4,326,filter=upper)

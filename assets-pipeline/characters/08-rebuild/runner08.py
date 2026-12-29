@@ -39,6 +39,20 @@ def build(out,stage,*options):
     mood08.record(bank)
     store(out,stage)
     return
+  if stage=='settle':
+    rig=work(out,options[0]+'/runner.blend')
+    import prints08
+    return prints08.settle(out/'settle.png',rig)
+  if stage=='rounds':
+    rig=work(out,options[0]+'/runner.blend')
+    import prints08
+    return prints08.rounds(out/'rounds.png',rig)
+  if stage=='runner':
+    rig=work(out,options[0]+'/faces.blend')
+    import takes08
+    takes08.paint(rig)
+    store(out,stage)
+    return
   if stage=='flash':
     rig=work(out,options[0]+'/faces.blend')
     import prints08

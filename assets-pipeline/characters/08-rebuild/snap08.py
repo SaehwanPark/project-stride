@@ -23,6 +23,7 @@ class Pace:
   rival:float=.0
   drag:float=.0
   airborne:float=.0
+  brake:float=.0
 
 
 FULL=10.5*.9628/2.28
@@ -58,13 +59,15 @@ def trunk(pose,p,pace):
   yaw=(6.6+4.12*u+1.06*snap)*beat
   side=-1.68*drift+look*2.8
   lean=mix(7.93,pitch,u)+2.35*snap+3.21*drag
+  lean-=5.39*pace.brake
   pose.set('Pelvis',rz(-beat*(4.16+2.95*u))@rx(3.9+2.3*u)@ry(-1.55*drift))
   pose.set('Core',rz(-beat*1.82)@rx(.78*lean)@ry(.26*side))
   pose.set('Rib',rz(yaw+look*2.9)@ry(side)@rx(lean))
   pose.set('Neck',rz(yaw*.48+look*7.42)@ry(.52*side)@rx(.56*lean))
   chin=1.43+.152*lean+1.02*sin(tau*(2.*p-.087))+drag*8.-.53*snap
+  chin+=pace.brake*(1.89+1.16*drift)
   pose.set('Head',rz(yaw*.112+13.6*look)@ry(.5*side)@rx(chin))
-  stream(pose,p,.315+.637*u+.13*snap-.27*drag,turn=look*2.8)
+  stream(pose,p,.315+.637*u+.13*snap-.27*drag-.153*pace.brake,turn=look*2.8)
 
 
 def stride(rig,soles,pace):
@@ -89,6 +92,6 @@ def stride(rig,soles,pace):
         tip=tip@rx(13.)
       missed=plant(pose,k,j,ankle,foot,tip,.036-.091*spot(t-.441,.117)+.078*pace.airborne)
       if missed>.0002:print('REACH',k,round(t,4),round(missed*1000.,2))
-      exchange(pose,k,j,t,u,pace.snap,pace.rival,pace.drag)
+      exchange(pose,k,j,t,u,pace.snap,pace.rival,pace.drag+.49*pace.brake,pace.airborne)
     return pose
   return build
