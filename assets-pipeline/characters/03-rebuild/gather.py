@@ -8,7 +8,16 @@ from drafting import BASE,reset
 from studio import print_page,save
 from tresses import base
 
-LAYERS={'crown':base}
+from tresses import mantle
+from temple import tucked
+from temple import gather
+from temple import comb
+from fringe import left
+from fringe import cheek
+from fringe import centre
+from fringe import traces
+from barrette import clip
+LAYERS={'crown':base, 'nape':mantle, 'tucked':tucked, 'neck':gather, 'comb':comb, 'left':left, 'side':cheek, 'centre':centre, 'thread':traces, 'pin':clip}
 
 
 def load_head():
