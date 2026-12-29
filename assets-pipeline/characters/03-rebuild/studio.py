@@ -1,6 +1,5 @@
 """Plain orthographic proofs from the actual surfaces. Sources are saved before reviewing."""
 from math import pi,radians
-from pathlib import Path
 import bpy
 from mathutils import Matrix
 from drafting import UNIT,linear,pigment,world

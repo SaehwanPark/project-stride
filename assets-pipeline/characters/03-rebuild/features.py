@@ -1,6 +1,6 @@
 """Small surfaces on the head. The tragus remains visible below the tucked fringe."""
 from math import pi,sin,cos
-from drafting import SIDE,Curve,along,ease,mix,outline,oval,part,pigment,surface,stroke
+from drafting import SIDE,along,outline,part,pigment,surface,stroke
 from contour import skin
 
 

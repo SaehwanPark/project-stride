@@ -1,5 +1,5 @@
 """03A. Cross sections read jointly from the forward and ear-side drawings."""
-from math import cos,exp,pi,radians,sin,sqrt
+from math import cos,exp,radians,sin
 from drafting import Curve,drawing,ease,outline,part,pigment,surface
 
 # y, half breadth, depth at the widest point, brow-to-jaw line, occipital line,
@@ -39,7 +39,10 @@ LIP=Curve([(110,0),(114,1.25),(116,1.8),(117.8,.35),(119.85,1.1),
 def form(x,y):
   ridge,w=BRIDGE(y)
   bridge=ridge*exp(-((x/w)**2))
-  mouth=LIP(y)[0]*exp(-((x/8.8)**2))
+  # Let the lip corners turn around the jaw instead of ending exactly
+  # on the front tangency. The centre of the profile stays in place.
+  bend=exp(-(x/5.6)**2)-exp(-(x/14.8)**2)
+  mouth=LIP(y)[0]*exp(-((x/8.8)**2))+3.84*bend*exp(-((y-117)/7.8)**2)
   socket=-2.44*exp(-((y-86.4)/6.9)**2-((abs(x)-19.8)/11.2)**2)
   cheek=1.62*exp(-((y-98.6)/8.5)**2-((abs(x)-24)/10)**2)
   return bridge+mouth+socket+cheek
