@@ -25,3 +25,11 @@ blender -b --factory-startup --python-exit-code 1 \
 - `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/03-rebuild/gather.py -- .stride-03.local/prints/knot tied parts`를 실행한다. 검수 화면에만 S113의 얼굴을 덧붙인다. `tied turn`으로 양쪽 사선을 볼 수 있다.
 - 03K–O는 안쪽 머리와 목덜미, 뒤통수와 귀를 지나가는 옆머리다. 03P–S는 왼쪽 쓸어 넘긴 머리, 오른쪽 긴 옆머리와 중앙의 가닥, 잔머리다. 03T–U는 핀과 두 겹의 끈이다. 03V–Y는 부채처럼 벌어지는 큰 세 갈래와 잔가닥이다.
 - 각 갈래에서 `spine`과 `flex_start`는 부드럽게 휘는 부분의 중앙선과 해당 시작 지점을 나타낸다. `mark`와 `ink`는 반사광과 외곽선이 따를 원본의 이름이다. 현재 관절은 없다.
+
+## S115 · 몸통과 손, 다리
+
+[운동복 위의 체형](athlete.blend) · [개별 파츠](athlete/) · [13개 해시와 소스](s115.sha256) · [검수](../../../docs/review/S115.md)
+
+- `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/03-rebuild/build.py -- .stride-03.local/prints/body athlete fit parts`에서 S113–114를 검수할 때만 붙인다. `digits hand`로 왼손을 분리해 본다.
+- 03Z01 목, 02 파란 상의 재단면, 03–04 팔, 05–06 손바닥, 07–08 엄지, 09–10 네 손가락, 11 쇼츠, 12–13 다리다. 손가락의 `joints`에 손가락마다 굽히는 중심 세 곳과 끝점을 원화 좌표로 남겼다.
+- `body.knit`과 `shorts.panel`은 미나 전용 의상 원단의 좌표다. `legs.contour`는 양말을 신길 때 사용할 발목까지의 윤곽이다. 다리 메시는 흰 양말 안쪽에서 끝난다.
