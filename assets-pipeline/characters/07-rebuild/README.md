@@ -33,3 +33,7 @@ Blender 5.3.1에서 `blender -b -noaudio --factory-startup --python-exit-code 1 
 ## S155 동작
 
 `switchback.py`에 새 출력 폴더와 `bind`를 준 뒤, 옆 폴더에서 `runner <bind 폴더명>`으로 `runner.blend`를 만든다. `launch`·`stride`·`finish`·`spark <runner 폴더명>`은 저장본을 다시 연다. `trailroll.py`는 실제 고무 정점과 발볼 표식을 쓰며 `acting07.py`는 유즈의 얼굴에서 채널을 만든다. [SHA-256](s155.sha256) · [판정](../../../docs/review/S155.md)
+
+## S156 실거리 8인전
+
+`blender -b -noaudio --factory-startup --python-exit-code 1 -P delivery.py -- <새 경로>/07.glb`로 [저장본](s155.sha256)을 확인하고 [07.156.1](../../../public/assets/characters/07.glb)을 만든다. 기존 파일은 덮어쓰지 않는다. 간격과 오르막에 반응하는 [경기 동작](../../../src/view/yuzu/stride.ts) · [해시](s156.sha256) · [경기 판정](../../../docs/review/S156.md)
