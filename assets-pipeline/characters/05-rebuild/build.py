@@ -46,6 +46,20 @@ def add(stop):
   grip.crease('L',1,'AL')
   if stop=='mirror':
     return
+  import fit_block
+  fit_block.vest()
+  if stop=='vest':
+    return
+  fit_block.shorts()
+  if stop=='shorts':
+    return
+  import push
+  push.build('R',-1,'AO')
+  if stop=='lower':
+    return
+  push.build('L',1,'AP')
+  if stop=='athlete':
+    return
   raise KeyError(stop)
 
 
@@ -69,7 +83,7 @@ def run(folder,name,*args):
     retrieve('curls')
     plate(folder/(name+'.png'),(0,467,-1),446,989,[132,0,90,180,-33],352)
   elif 'leg' in args:
-    plate(folder/(name+'.png'),(0,684,-6),347,535,[142,0,90,180],313)
+    plate(folder/(name+'.png'),(0,732,-6),317,460,[142,0,90,180],255)
   else:
     plate(folder/(name+'.png'),(0,370,0),431,412,[142,0,90,-38],353)
 
