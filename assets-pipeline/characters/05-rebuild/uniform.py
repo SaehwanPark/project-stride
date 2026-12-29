@@ -11,6 +11,41 @@ def add(stop):
   cut.base()
   if stop=='tank':
     return
+  cut.neck_edge()
+  if stop=='neck':
+    return
+  cut.armhole()
+  if stop=='binding':
+    return
+  import straps
+  straps.shoulder()
+  if stop=='shoulder':
+    return
+  straps.flank(0,'AU')
+  if stop=='flank':
+    return
+  straps.flank(1,'AV')
+  if stop=='blue':
+    return
+  straps.flank(2,'AW')
+  if stop=='pearl':
+    return
+  straps.cross(1,'AX')
+  if stop=='under':
+    return
+  straps.cross(-1,'AY')
+  if stop=='over':
+    return
+  import digits
+  digits.number(True,'AZ')
+  if stop=='chest':
+    return
+  digits.number(False,'BA')
+  if stop=='back':
+    return
+  straps.tails()
+  if stop=='hem':
+    return
   raise KeyError(stop)
 
 

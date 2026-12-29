@@ -47,14 +47,15 @@ def folds(x,y,q):
   a=abs(x)
   crease=0
   for v,lean,spread,depth,origin in [
-    (351,.112,3.12,2.34,39),(365,-.212,2.77,2.87,54),
+    (351,.112,3.12,1.56,39),(365,-.212,3.54,1.51,54),
+    (358,-.162,3.73,1.32,-36),(382,-.29,3.31,1.22,-44),
     (373,.323,3.6,1.74,35),(403,-.271,3.48,1.43,16),
     (422,.217,3.88,1.69,-33),(438,-.306,2.86,1.08,28)]:
     h=v+(x-origin)*lean-.0027*(x-origin)**2
     gap=y-h-7.86*(1-q)*.5
     crease+=depth*exp(-((x-origin)/39)**2)*(.61*exp(-((gap-5)/spread)**2)-exp(-(gap/spread)**2))
   side=sin((y-360)*.286+.89)*exp(-((y-361)/11.76)**2)
-  return crease+1.23*side*ease(a,37,57)
+  return crease+1.03*side*ease(a,37,57)
 
 
 def shirt(a,y,extra=0):
@@ -88,3 +89,35 @@ def base():
     for j,label in [(1,'L'),(-1,'R')]:
       pts=[[section(y,k,j,t) for t in even(54)] for y in sorted(rows)]
       o=cloth(c,'Tank'+f+label,pts,paint(GOLD,AMBER),inward=j*k>0,jersey=1)
+
+
+def bridge(j,t,u):
+  back=section(START,-1,j,t)
+  front=section(START,1,j,t)
+  x=front[0]
+  return x,START-.93*sin(u*pi)*(1-t),blend(u,back[2],front[2])
+
+
+def neck_edge():
+  from marks import cord
+  c=piece('AR Trim')
+  for j,side in [(1,'L'),(-1,'R')]:
+    rows=[[bridge(j,t,u) for t in even(11)] for u in even(18)]
+    cloth(c,'Yoke'+side,rows,paint(GOLD,AMBER),inward=j>0,jersey=1)
+    back=[section(blend(1-cos(t*pi*.5),201.69,START),-1,j,0,.23) for t in even(34)]
+    over=[bridge(j,0,t) for t in even(18)[1:-1]]
+    front=[section(blend(sin(t*pi*.5),START,230.38),1,j,0,.23) for t in even(66)]
+    neck=cord(c,'Pipe'+side,back+over+front,2.11,paint(BLACK,BLACK_LOW),n=13,jersey=1)
+    keyline(c,neck,.377,EDGE)
+
+
+def armhole():
+  from marks import cord
+  c=piece('AS Binding')
+  for j,side in [(1,'L'),(-1,'R')]:
+    knots=[]
+    for k in (1,-1):
+      pts=[section(blend(t,197.88,CLOSE),k,j,1,.35) for t in even(95)]
+      knots.extend(pts[::-1] if k==1 else pts[1:])
+    binding=cord(c,'Binding'+side,knots,2.07,paint(BLACK,BLACK_LOW),n=12,jersey=1)
+    keyline(c,binding,.347,EDGE)
