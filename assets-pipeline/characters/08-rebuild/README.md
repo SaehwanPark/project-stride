@@ -20,3 +20,7 @@ blender -b -noaudio --factory-startup --python-exit-code 1 -P stare.py -- <출�
 ## S160 체형
 
 `stance08.py`의 `body parts`가 머리를 붙이기에 앞서 체형 조립본과 31개 파츠를 따로 저장한다. `nail`은 손, `calf`는 다리다. W·H0·H5의 연습복과 손 전체는 경기복과 합칠 때 빼고, `tips08.py`의 손가락 각 마디가 장갑과 리그의 기준이 된다. [SHA-256](s160.sha256) · [판정](../../../docs/review/S160.md)
+
+## S161 경기복
+
+`uniform08.py`의 `kit parts`가 의상만 저장한 다음 S158–160과 조합한다. `wear08.fit(EXCLUDE)`는 임시 옷, 손과 덧신을 빼고 몸의 가려지는 부분만 조립 사본에서 줄인다. `back`, `padding`, `mint`는 상의와 손, 종아리의 근접도다. [SHA-256](s161.sha256) · [판정](../../../docs/review/S161.md)

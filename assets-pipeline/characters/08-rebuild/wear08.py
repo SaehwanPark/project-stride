@@ -19,6 +19,9 @@ def fit(skip,sleeves=True):
     lower,upper=.0,999.
     if part=='V' and 'W' in skip:upper=165.
     elif part in ('XL','XR') and sleeves:lower=244.
+    elif part in ('YL','YR') and 'ZL' in skip:upper=468.
+    elif part in ('H1L','H1R') and 'H0' in skip:lower=509.
+    elif part in ('H4L','H4R') and 'H5'+part[-1] in skip:upper=749.
     else:continue
     mesh=bmesh.new()
     mesh.from_mesh(ob.data)
