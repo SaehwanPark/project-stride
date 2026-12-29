@@ -44,7 +44,8 @@ def expose(path,w,h,extent):
   cam.rotation_euler=(pi/2,0,0)
   scene.camera=cam
   bg=bpy.data.worlds.new('Porcelain')
-  bg.color=(.848,.849,.885)
+  bg.use_nodes=True
+  bg.node_tree.nodes.get('Background').inputs['Color'].default_value=(.825,.849,.894,1)
   scene.world=bg
   scene.render.engine='CYCLES'
   scene.cycles.samples=4
