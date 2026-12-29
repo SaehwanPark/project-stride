@@ -5,7 +5,7 @@ description: Implement or tune src/view rendering, 3rd-person chase/swing camera
 
 # Stride Replay & Camera
 
-[01 신규 리빌드](../../../docs/review/isol-from-scratch.md)의 S67 정적 인수 전에는 01 리깅/모션/카메라로 미감 문제를 숨기거나 기존 S56을 이어 하지 않는다. S68–S69에서 기본 추격 카메라를 유지하고 새 01 보조 본·표정이 재시작/중계 점프에서 초기화되는지 확인한다. 02–08 동작 동결.
+[01 신규 리빌드](../../../docs/review/isol-from-scratch.md)의 S67 정적 인수 전에는 01 리깅/모션/카메라로 미감 문제를 숨기거나 기존 S56을 이어 하지 않는다. S68–S69에서 기본 추격 카메라를 유지하고 새 01 보조 본·표정이 재시작/중계 점프에서 초기화되는지 확인한다. [S102 이후](../../../docs/review/S102.md) 현재 제작 대상인 한 명만 개별 원본·정적 전신 검수 후 리깅과 동작을 제작한다.
 
 [현행 Pass Gate](../../../docs/06-review-guide.md#pass-gate)와 [01 신규 제작 순서](../../../docs/review/isol-from-scratch.md)를 따른다. 독립안 비교는 해당 단계에 실질적인 대안 가설이 있을 때만 [절차](../../../docs/06-review-guide.md#독립-두-안과-시각-판정)를 적용한다. 도메인·음향 계약을 관련 없는 시각 비교로 판정하지 않는다.
 

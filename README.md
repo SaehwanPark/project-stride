@@ -11,7 +11,7 @@
 
 ![한이솔이 신호를 기다리며 숨을 들이마시는 해안 신사 출발 소개](docs/review/s69/grid.jpg)
 
-**v0.63.0**부터 01 한이솔은 [S58–69에서 새로 만든 모습](docs/review/isol-from-scratch.md)으로 달립니다. 라이벌 02–08은 기존 모델과 주법을 유지합니다. [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [과거 개발 이력](docs/review/INDEX.md)
+**v0.63.0**부터 01 한이솔은 [S58–69에서 새로 만든 모습](docs/review/isol-from-scratch.md)으로 달립니다. [실거리 한이솔 제작 검수](docs/review/S102.md)를 마쳤습니다. 02부터 차례대로 새로 만들며, 교체 전까지 게임에서는 기존 선수로 달립니다. [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [과거 개발 이력](docs/review/INDEX.md)
 
 두 대회와 저장 기능을 소개하는 [해안 신사 33초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/coast-tour.mp4), [노을항 30초](https://github.com/SaehwanPark/project-stride/blob/230451b3c17ea7b93ea40a26d617c6bb923912e5/docs/review/s35/harbor-tour.mp4), [추월 중계와 저장 검수](docs/review/S35.md)는 이전 버전 자료입니다.
 
