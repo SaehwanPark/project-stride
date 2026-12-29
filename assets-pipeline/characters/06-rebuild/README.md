@@ -19,3 +19,7 @@ Blender 5.3.1을 저장소 루트에서 `blender -b -noaudio --factory-startup -
 ## S143 경기복
 
 `kit.py -- <빈 폴더> track all parts`로 연습복을 제외하고 06AH–AU를 저장한다. `track shorts`는 허리·옆선·밑단만 남긴다. `track.blend`에는 새 경기복만 있다. [SHA-256](s143.sha256) · [판정](../../../docs/review/S143.md)
+
+## S144 하이드로
+
+`hydro.py -- <빈 폴더> hydro parts`로 06AV–BH를 저장한다. `hydro sole`은 발바닥과 발등, `hydro pair`는 발목에 양쪽을 맞춘다. 접점은 AY의 `contact`와 `soleIndex`에 있다. [SHA-256](s144.sha256) · [판정](../../../docs/review/S144.md)
