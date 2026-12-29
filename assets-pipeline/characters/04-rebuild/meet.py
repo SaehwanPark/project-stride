@@ -3,11 +3,25 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import bpy
-from draft import start,chart,ROOT
+from draft import start,point,chart,fade
 from printroom import save,pull,plate
 from dyes import silk
 
 REPLACED=('04T02','04T04L','04T04R','04T07')
+
+
+def neckline(ob):
+  """Pull only the buried edge of the neckline under the facing.
+
+  Includes the collarbone strokes and contour. Keep the center hollow and
+  vertical length of the neck. The hand-fitted source remains editable.
+  """
+  for v in ob.data.vertices:
+    x,h,z=chart(v.co)
+    fall=fade(183,199,h)*fade(226,207,h)
+    tucked=fall*fade(4.31,15.37,abs(x))*fade(1,17,z)
+    v.co=point((x,h,z-5.72*tucked))
+  ob.data.update()
 
 
 def make(expression=''):
@@ -27,6 +41,8 @@ def make(expression=''):
   tags=set()
   for ob in objects:
     assert ob.type=='MESH' and ob.get('part')==ob.users_collection[0].name,ob.name
+    if ob['part'].startswith('04T01 '):
+      neckline(ob)
     if ob.get('ink'):
       assert ob.get('ink') in bpy.context.scene.objects,ob.name
     if ob.get('contact'):
@@ -59,9 +75,12 @@ def run(folder,style):
   elif style=='shape':
     hide(make())
     plate(folder/'shape.png',(0,575,0),311,887,(138,180,228),276)
+  elif style=='seam':
+    make()
+    plate(folder/'seam.png',(0,206,28),202,116,(0,39,-66,75),381)
   elif style in ('still','effort','smile','joy','winded'):
     make(style)
-    plate(folder/(style+'.png'),(0,117,1),163,230,(0,34.45,90,-44,146),283)
+    plate(folder/(style+'.png'),(0,117,-8),223,230,(0,34.45,90,-44,146),333)
   else:
     raise KeyError(style)
 
