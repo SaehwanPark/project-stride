@@ -29,3 +29,7 @@ Blender 5.3.1에서 `blender -b -noaudio --factory-startup --python-exit-code 1 
 ## S154 전신
 
 `meetup.py`의 `stance`는 `stance.blend` 저장 후 다섯 방향을 보여 준다. `smile`은 미소와 어깨, `back`은 머리를 가린 후방이다. S149–153 해시를 확인하고 U·V·X를 제외한다. 조합에만 머리끝 위치, 어깨 띠 경계, 바지 양쪽 면의 두 겹 접힘이 반영된다. [SHA-256](s154.sha256) · [판정](../../../docs/review/S154.md)
+
+## S155 동작
+
+`switchback.py`에 새 출력 폴더와 `bind`를 준 뒤, 옆 폴더에서 `runner <bind 폴더명>`으로 `runner.blend`를 만든다. `launch`·`stride`·`finish`·`spark <runner 폴더명>`은 저장본을 다시 연다. `trailroll.py`는 실제 고무 정점과 발볼 표식을 쓰며 `acting07.py`는 유즈의 얼굴에서 채널을 만든다. [SHA-256](s155.sha256) · [판정](../../../docs/review/S155.md)
