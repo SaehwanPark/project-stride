@@ -486,6 +486,8 @@ const bootstrap = async (): Promise<void> => {
   // The next animation frame starts both paths with the same fixed input step.
   const launch = (): void => {
     if (mode !== 'countdown') return;
+    // Inspection of a rival's preparation ends with the starting signal.
+    inspection = null;
     mode = 'running';
     sceneHandle.setCameraAngle('rear');
     syncOverlays();
@@ -831,7 +833,7 @@ const bootstrap = async (): Promise<void> => {
       comparison: activeCut?.comparison,
       shotAge: result ? held : activeCut?.lensStartTick === undefined ? undefined
         : Math.max(0, snapshot.elapsedSec - activeCut.lensStartTick * SIM_DT),
-      focusRunnerId: mode === 'running' ? inspection : activeCut?.focusRunnerId ?? null,
+      focusRunnerId: mode === 'running' || mode === 'countdown' ? inspection : activeCut?.focusRunnerId ?? null,
       previousRun: record,
       ghostPos: record?.player.worldPos ?? null,
       ghostYaw: ghostPose?.yaw ?? 0,
@@ -977,7 +979,7 @@ const bootstrap = async (): Promise<void> => {
       ) {
         // Review the same race through a different lens without rebinding the
         // player, HUD, replay director or input to a rival.
-        inspection = mode === 'running' ? focusId ?? null : null;
+        inspection = mode === 'running' || mode === 'countdown' ? focusId ?? null : null;
         sceneHandle.setCameraAngle(angle);
       }
       renderOnce(SIM_DT, true);

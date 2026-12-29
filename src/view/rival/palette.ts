@@ -12,6 +12,9 @@ const vertexShader = /*glsl*/ `
 attribute vec4 _shade;
 varying vec3 lit, shadowInk, world, outward;
 varying float lightFloor;
+#ifdef SHEER
+  varying float coverage;
+#endif
 void main() {
   #include <skinbase_vertex>
   #include <beginnormal_vertex>
@@ -20,6 +23,9 @@ void main() {
   #include <morphtarget_vertex>
   #include <skinning_vertex>
   lit=color.rgb;
+  #ifdef SHEER
+    coverage=color.a;
+  #endif
   shadowInk=_shade.rgb;
   lightFloor=uv.x;
   outward=mat3(modelMatrix)*objectNormal;
@@ -33,6 +39,9 @@ const fragmentShader = /*glsl*/ `
 #include <common>
 varying vec3 lit, shadowInk, world, outward;
 varying float lightFloor;
+#ifdef SHEER
+  varying float coverage;
+#endif
 uniform float tag;
 uniform vec3 sun;
 uniform vec3 rim;
@@ -86,23 +95,41 @@ void main(){
   #endif
   float gray=dot(ink,vec3(.2126,.7152,.0722));
   gl_FragColor=vec4(mix(ink,vec3(gray),.09)+.0035*(1.-smoothstep(.02,.17,gray)),tag);
+  #ifdef SHEER
+    gl_FragColor.a=coverage;
+  #endif
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
 `;
 
-export type PaintKind = 'face' | 'detail' | 'hair' | 'cloth' | 'skin' | 'shoe';
-const tags = { face: 1, detail: 0, hair: 2, cloth: 3, skin: 1, shoe: 0 };
+export type PaintKind = 'face' | 'detail' | 'hair' | 'cloth' | 'skin' | 'shoe' | 'sheer';
+const tags = { face: 1, detail: 0, hair: 2, cloth: 3, skin: 1, shoe: 0, sheer: 0 };
 export function palette(name: string, kind: PaintKind, light?: FigureLight) {
   const { sunDir, rimDir } = getSharedMToonLighting();
+  const sheer = kind === 'sheer';
   return new THREE.ShaderMaterial({
     name,
     vertexColors: true,
     side: THREE.FrontSide,
-    stencilWrite: true,
+    // The destination alpha identifies the opaque surface below the cloth
+    // for the outline pass. Fabric coverage only blends the painted RGB.
+    transparent: sheer,
+    depthWrite: !sheer,
+    ...(sheer
+      ? {
+          blending: THREE.CustomBlending,
+          blendSrc: THREE.SrcAlphaFactor,
+          blendDst: THREE.OneMinusSrcAlphaFactor,
+          blendSrcAlpha: THREE.ZeroFactor,
+          blendDstAlpha: THREE.OneFactor,
+        }
+      : {}),
+    stencilWrite: !sheer,
     stencilRef: 1,
     stencilZPass: THREE.ReplaceStencilOp,
     defines: {
+      ...(sheer ? { SHEER: 1 } : {}),
       ...(kind === 'face' ? { FACE: 1 } : {}),
       ...(kind === 'detail' ? { LINEWORK: 1 } : {}),
       ...(kind === 'hair' ? { HAIR: 1 } : {}),
