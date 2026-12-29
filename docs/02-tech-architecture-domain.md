@@ -28,7 +28,11 @@ paradigm: Functional Core (ADT / Type-Safe) + Imperative Shell
 
 ### 1.3 Blender 제작과 게임 전달 계약
 
-v0.63.0의 01은 [신규 Blender 원본](../assets-pipeline/characters/01-rebuild/README.md#게임용-01-내보내기)에서 내보낸다. [슬롯 검사](../src/view/isol/slot.ts)가 `01.69.1`과 원본 해시, 관절, 표정, 신발 네 켤레의 실제 고무 표식과 16개 Action을 확인한다. [01 표시](../src/view/isol/runner.ts)는 해당 선수의 보폭과 지지를 읽어 본을 배치하고, 감속과 커브, 표정과 추가 바람을 반영한다. [S69 검수](review/S69.md)와 [제작 이력](review/isol-from-scratch.md)을 따른다. 원화와 참조 도판은 비공개로 보존한다. 아래 초기 공용 리그 설명은 03–08에 계속 적용한다.
+**v0.79.0의 [선수 8명](../assets-pipeline/characters/README.md)**은 각자 한 파일에 몸과 동작, 표정과 경기화를 담는다. [출전표](../src/view/athlete-cue.ts)의 ID로 [선수 파일](../src/view/athlete.ts)을 정하고, 판본과 원본 해시를 확인한 뒤 그 선수의 동작에 연결한다. 01은 신발 네 켤레와 개인 기록용 별도 골격을 쓰고, 02–08은 각자의 신발을 쓴다. [진행 막대](../src/ui/loading.ts)는 디코딩과 판본 검사를 통과한 파일을 한 번씩 센다. 개인 기록용 복제와 구형 신발 묶음은 개수에 포함되지 않는다. 기존 저장과 주행 규칙에 영향이 없다. [실제 경기와 한계](review/S165.md).
+
+아래는 판본별 제작 이력이다.
+
+v0.63.0의 01은 [신규 Blender 원본](../assets-pipeline/characters/01-rebuild/README.md#게임용-01-내보내기)에서 내보낸다. [슬롯 검사](../src/view/isol/slot.ts)가 `01.69.1`과 원본 해시, 관절, 표정, 신발 네 켤레의 실제 고무 표식과 16개 Action을 확인한다. [01 표시](../src/view/isol/runner.ts)는 해당 선수의 보폭과 지지를 읽어 본을 배치하고, 감속과 커브, 표정과 추가 바람을 반영한다. [S69 검수](review/S69.md)와 [제작 이력](review/isol-from-scratch.md)을 따른다. 원화와 참조 도판은 비공개로 보존한다. 당시에는 03–08이 초기 공용 리그를 썼다.
 
 v0.73.0의 [02](review/S111.md)는 [자체 리그](../assets-pipeline/characters/02-rebuild/README.md)와 [피치 주법](../src/view/aoi/pose.ts), 전용 에어로 카본을 쓴다. [슬롯](../src/view/aoi/slot.ts)이 판본과 원본 해시, 메시와 관절, 동작을 확인한다. [전달 도구](../assets-pipeline/characters/track_tools)와 [표시 도구](../src/view/rival)는 파일 형식, 관절 변환, 재질과 지지를 처리한다. 고유 형상과 키는 선수별 원본과 게임 파일에 둔다. 검사 시 상대를 따라가도 입력과 순위·기록은 플레이어 기준이다.
 

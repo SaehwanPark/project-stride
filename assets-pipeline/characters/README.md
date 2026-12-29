@@ -1,19 +1,27 @@
 # 선수 제작 원본
 
-## 01 한이솔 · v0.63.0
+## 현재 경기용 파일 · v0.79.0
 
-[편집 원본과 내보내기](01-rebuild/README.md#게임용-01-내보내기) · [실제 경기](../../docs/review/S69.md) · [제작 단계와 시트](../../docs/review/isol-from-scratch.md)
+[실거리 출전표와 영상](../../README.md#실거리-8인전-출전표) · [게임의 슬롯 검사](../../src/view/athlete.ts). 선수마다 자기 관절과 신발이 들어 있는 파일을 쓴다. 01은 신발 네 켤레를 갖고 있다. 02–08에는 각자 선택한 한 켤레가 있다. 이전 공용 신발과 이전 선수의 제작물은 보존한다.
 
-현재 01은 `01-rebuild/field.blend`와 [동작표](01-rebuild/motion.json)를 사용한다. 프로젝트 루트에서 아래 명령을 실행하면 [배포 GLB](../../public/assets/characters/01.glb)만 교체한다. Blender 5.3.1과 Node.js, 잠금 파일의 개발 의존성이 필요하다. 02–08은 기존 원본과 런타임을 유지한다.
+| 편집 원본과 전달 절차 | 판본 | 경기 파일 | 검사 | 경기 검수 |
+| --- | --- | --- | --- | --- |
+| [한이솔](01-rebuild/README.md) | 01.100.1 | [01.glb](../../public/assets/characters/01.glb) | [isol](../../src/view/isol/slot.ts) | [S102](../../docs/review/S102.md) |
+| [아오이 스칼렛](02-rebuild/README.md) | 02.111.1 | [02.glb](../../public/assets/characters/02.glb) | [aoi](../../src/view/aoi/slot.ts) | [S111](../../docs/review/S111.md) |
+| [카제노 미나](03-rebuild/README.md) | 03.120.1 | [03.glb](../../public/assets/characters/03.glb) | [mina](../../src/view/mina/slot.ts) | [S120](../../docs/review/S120.md) |
+| [시라유키 렌](04-rebuild/README.md) | 04.129.1 | [04.glb](../../public/assets/characters/04.glb) | [ren](../../src/view/ren/slot.ts) | [S129](../../docs/review/S129.md) |
+| [쿠로사키 카이](05-rebuild/README.md) | 05.138.1 | [05.glb](../../public/assets/characters/05.glb) | [kai](../../src/view/kai/slot.ts) | [S138](../../docs/review/S138.md) |
+| [하야세 소라](06-rebuild/README.md) | 06.147.1 | [06.glb](../../public/assets/characters/06.glb) | [sora](../../src/view/sora/slot.ts) | [S147](../../docs/review/S147.md) |
+| [타카네 유즈](07-rebuild/README.md) | 07.156.1 | [07.glb](../../public/assets/characters/07.glb) | [yuzu](../../src/view/yuzu/slot.ts) | [S156](../../docs/review/S156.md) |
+| [히노모토 아키](08-rebuild/README.md) | 08.165.1 | [08.glb](../../public/assets/characters/08.glb) | [aki](../../src/view/aki/slot.ts) | [S165](../../docs/review/S165.md) |
 
-```sh
-pnpm install --frozen-lockfile
-blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build.py
-```
+번호별 `-rebuild` 폴더에서 새 출력 경로와 전달 명령을 확인한다. Blender는 `-b -noaudio`로 실행한다. 루트의 [build.py](build.py)는 01만 배포하며 [S100에서 갱신한 원본](01-rebuild/README.md#s100--011001-실거리-전경과-뒤팔)을 쓴다.
+
+> **이전 제작 기록** · 아래의 01–08 설명과 일괄 빌드 명령은 과거 판본에 해당한다. 현재 작업 폴더에서 구형 `build_cast.py`를 실행하면 이전 모델로 경기 파일을 덮어쓴다. 원화를 다시 확인할 때는 원화 파일과 선수별 제작 기록을 함께 본다.
 
 ## 이전 01의 제작 이력
 
-아래는 S25–55 당시 자료다. 이전 생성 명령과 GLB는 [교체 직전 버전](https://github.com/SaehwanPark/project-stride/tree/0a5fafd8dc98feea809471a8a6c03ed15e6a75ca/assets-pipeline/characters)에서만 재현한다. 그 원형, 표정과 주법은 새 01에 이식하지 않는다. 일부 공용 제작 모듈은 계속 02–08에서 사용한다.
+아래는 S25–55 당시 자료다. 이전 생성 명령과 GLB는 [교체 직전 버전](https://github.com/SaehwanPark/project-stride/tree/0a5fafd8dc98feea809471a8a6c03ed15e6a75ca/assets-pipeline/characters)에서만 재현한다. 그 원형, 표정과 주법은 새 01에 이식하지 않는다. 당시 02–08도 일부 공용 제작 모듈을 사용했다.
 
 이전 01 한이솔의 [원화](01/turnaround.png)는 STRIDE를 위해 OpenAI 이미지 생성 도구로 제작했다. [입력과 선택 과정](../../docs/review/s25/prompts.md)을 보관한다. [실루엣 시안](01/silhouette.blend)은 이 프로젝트를 위해 Codex가 Blender 5.3.1에서 작성한 메시, 인쇄, 리그, 포즈다. 비교 영상의 모델이나 텍스처를 가져오지 않았다.
 
@@ -43,26 +51,26 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 - S55의 기본 화면에서 01에 이 리그를 사용했다. 개발 서버의 `?testMode=1`은 수동 자세 검사, `?cast=vrm`은 기존 경로 비교에 쓴다. 로드 시 선수와 신발 중 실패한 파일을 한 번 다시 읽고 여전히 실패하면 기존 선수와 신발을 함께 쓴다. 사용자 VRM을 올리면 전용 선수를 내린다.
 - [S50](../../docs/review/S50.md)부터 [출전표](../../src/view/athlete-cue.ts)의 경기 ID, GLB 번호, 리그 이름을 한 줄로 유지한다. [로드 시](../../src/view/athlete.ts) Pelvis의 부모, 머리·재킷 관절, 얼굴 키와 재질, 눈·저지 인쇄, 네 Action을 대조한다. 어긋난 파일만 캐시를 새로 읽는다. [팔의 반동](../../src/view/athlete-rebound.ts)은 발 주기를 기준으로 삼는다. phase와 lag는 라디안, 흉곽·팔의 회전은 도 단위다. [선수별 색](../../src/view/athlete-colors.ts)의 nape는 뒷머리 아랫빛, piping은 옷단의 솔기와 안감에 적용한다.
 - 기존 02–08용 [expression.py](01/expression.py)의 Blink·Inhale·Set·Ease·Drain·Win은 원래 얼굴에서 독립 변형한다. [tissue.py](01/tissue.py)에 Breath와 좌우의 Knee·Curl·Sleeve·Crease 보정 키가 있다. 게임의 [표정](../../src/view/athlete-expression.ts)과 [관절](../../src/view/athlete-muscle.ts)에서 실제 굴곡과 호흡으로 가중치를 준다.
-- S52 이전 원형과 현행 02–08에 해당하는 [S43](../../docs/review/S43.md)에서 시작한 [입술](01/lips.py)을 [S46](../../docs/review/S46.md)에서 8인에 맞췄다. 01의 `sculpt`와 02–08의 `paint`에서 단면·입꼬리·힘주기·반사색을 `Mouth`로 지정한다. 마지막 두상 변형 뒤 위아래 입술과 입 안 두 줄을 같은 접촉선으로 모은다. `InkPalate`는 `Pigment` 정점색을 읽는다. Blender에서 `Inhale`을 0.92에 두고 `OpenLips`만 올리면 가슴의 힘을 유지한 채 입술이 떨어진다. 깊게 열었을 때만 `MouthDepth`로 접어 둔 아래 면을 드러낸다. 게임은 벌림 0.54부터 안쪽 빛을 서서히 올린다. [개인별 날숨](../../src/view/athlete-breath.ts)은 소개 동작과 연속 호흡을 따르고, 병주와 결승은 [상황별 표정](../../src/view/athlete-expression.ts)에서 우선한다.
+- S52 이전 원형과 당시 02–08에 해당하는 [S43](../../docs/review/S43.md)에서 시작한 [입술](01/lips.py)을 [S46](../../docs/review/S46.md)에서 8인에 맞췄다. 01의 `sculpt`와 02–08의 `paint`에서 단면·입꼬리·힘주기·반사색을 `Mouth`로 지정한다. 마지막 두상 변형 뒤 위아래 입술과 입 안 두 줄을 같은 접촉선으로 모은다. `InkPalate`는 `Pigment` 정점색을 읽는다. Blender에서 `Inhale`을 0.92에 두고 `OpenLips`만 올리면 가슴의 힘을 유지한 채 입술이 떨어진다. 깊게 열었을 때만 `MouthDepth`로 접어 둔 아래 면을 드러낸다. 게임은 벌림 0.54부터 안쪽 빛을 서서히 올린다. [개인별 날숨](../../src/view/athlete-breath.ts)은 소개 동작과 연속 호흡을 따르고, 병주와 결승은 [상황별 표정](../../src/view/athlete-expression.ts)에서 우선한다.
 - 준비 Action `Start`는 60fps다. [inhale.py](01/inhale.py)에 준비 1~313과 첫 발 밀기, [launch.py](01/launch.py)에 오른발 지지와 연결 키를 둔다. [press.py](press.py)가 손으로 잡은 흉곽·팔·고무 위치에서 뼈 키를 굽는다. 맨 앞 5.2초 뒤 게임의 첫 주기 위상 p에 대해 1.30초 안에서 √(2p)를 쓴다. 프레임 313에 왼발, 373에 오른발 하중이 시작된다. 1.168~1.294초에 달리기로 넘긴다. 전진은 게임이 담당한다.
 - [S48](../../docs/review/S48.md)의 각 `carry` 행은 시점, 골반의 가로 이동(cm, 왼발 쪽 양수), 흉곽의 추가 회전·쇄골·팔꿈치·손목의 상대각(도)이다. 준비는 5.2초 뒤 첫 발 시간까지 이어서 읽는다. 달리기는 36칸마다 좌우를 뒤집는다. [press.py](press.py)는 옮겨 간 골반에서 발목까지의 굽힘면을 기울이고, 발목에서 그 기울기를 되돌린다. [결승 연기](../../src/view/athlete-recovery.ts)는 각자 통과한 뒤의 시간으로 팔과 손을 푼다.
 - [S51](../../docs/review/S51.md)의 달리기 `hand` 행은 위상, 위팔과 아래팔 피치, 팔 벌림, 손목 굽힘, 선택적인 아래팔 안쪽 회전(도)이다. 한 주기 안의 열 수를 맞춘다. 마지막 열을 생략한 시트에서는 0으로 둔다. 01–08의 Sprint와 05의 Drive에 적용한다. [회수](../../src/view/athlete-return.ts)는 01·02의 72칸 주기, 03–08의 실제 어깨·팔꿈치·손목 간격을 읽는다.
 - [Piston](01/pressing.py) 가속, [Drive](01/coast.py) 순항, [Sprint](01/power.py) 전력질주가 게임용 세 주기다. 각 시트는 72칸, 반대 발은 36칸 뒤에 닿는다. [drive.py](drive.py)가 반 칸마다 하중·흉곽·팔과 발을 관절 공간으로 옮긴다. Blender Action Editor에서 주기 이름을 고르고 1~145를 스크럽한다. 1과 145는 같은 자세다. 공통 장면 60fps는 저속 검사용이다. [게임의 시간축](../../src/view/athlete-stride.ts)이 시뮬레이션의 속도와 주법에 맞게 양발 지지와 체공 시간을 각각 바꾼 뒤 혼합한다. 실루엣의 Rake는 시안에만 남는다.
 - [모발](../../src/view/athlete-hair.ts)은 Head 아래 Tail0~3과 BowL·BowR를 마지막에 덮어쓴다. 프레임 탐색이나 긴 정지 뒤에는 과거 속도를 버린다.
 
-## 02 아오이 스칼렛
+## 이전 02 아오이 스칼렛
 
-[원화](02/turnaround.png)와 [지시문](../../docs/review/s32/prompts.md)은 OpenAI 이미지 생성으로 작업했다. Blender 5.3.1에서 Codex가 직접 만든 [모델과 키](02/runner.blend)·[경기용 GLB](../../public/assets/characters/02.glb)를 다음 명령으로 함께 다시 만든다. 다른 선수의 모듈과 섞이지 않도록 번호마다 Blender를 새로 시작한다.
+[원화](02/turnaround.png)와 [지시문](../../docs/review/s32/prompts.md)은 OpenAI 이미지 생성으로 작업했다. Blender 5.3.1에서 Codex가 직접 만든 [모델과 키](02/runner.blend)·[당시 경기용 GLB](https://github.com/SaehwanPark/project-stride/blob/6fb1bbe/public/assets/characters/02.glb)를 다음 명령으로 함께 다시 만든다. 다른 선수의 모듈과 섞이지 않도록 번호마다 Blender를 새로 시작한다.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/build_cast.py -- 02
+blender -b -noaudio --factory-startup --python-exit-code 1 -P assets-pipeline/characters/build_cast.py -- 02
 ```
 
 - [골격과 근육](02/plan.py)에 무릎 45.65, 골반 86.55, 어깨 124.65, 목 위 135.8cm를 둔다. [체형 변환](fit.py)은 뼈와 연속 표면에 같이 적용한다. 몸통의 원래 좌표에서 [절개선](02/kit.py)을 먼저 자르고 경계 양쪽에 같은 보간 가중치와 변형 키를 쓴다.
 - [얼굴](02/portrait.py), [양옆으로 뻗은 단발](02/crown.py)과 [머리 끝](02/garnet.py), [앞뒤 경기복](02/jersey.svg), [홍채](02/iris.svg)는 이 선수 전용이다. 두 SVG는 같은 이름의 PNG로 렌더한 뒤 내보낸다. 단발도 Tail0~3와 BowL·R로 풍압을 받는다.
 - [준비와 첫 두 걸음](02/ready.py) 및 [세 동작](02/strides.py)은 네 Action 이름과 프레임·접촉 위상을 공유한다. 몸통·팔·발목·뒤꿈치 곡선은 02가 따로 갖는다. [동작표](blocks.py)는 관절 회전으로 변환하기 전의 cm·도 단위 키다.
 
-## 03~08
+## 이전 03~08
 
 [선수별 원화 제작 지시문](../../docs/review/s34/prompts.md)과 [가림 비교 및 최종 검수](../../docs/review/S34.md)를 남겼다. 각 선수의 두 시안은 OpenAI 이미지 생성으로 제작했다. 그중 선택한 `turnaround.png`를 보고 Codex가 이 프로젝트용으로 체형과 얼굴, 경기복·홍채 인쇄, 모발 조형, 준비와 세 보폭의 키를 작성했다. 외부 게임의 모델이나 동작 데이터를 쓰지 않는다.
 
@@ -80,7 +88,7 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 다음은 03의 재생성 명령이다. Blender 5.3.1에서 번호마다 새 프로세스로 실행한다. 마지막 인수를 04~08로 바꾸면 해당 번호의 원본과 배포 파일만 갱신한다. 원본을 직접 수정했다면 먼저 별도 보존한다.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_cast.py -- 03
+blender -b -noaudio --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_cast.py -- 03
 ```
 
 ## 여덟 얼굴과 눈
@@ -102,13 +110,13 @@ Blender에서 `Figure`, `Yoke`, `Flaps`의 `Breath`를 함께 올리면 흉곽�
 [shoes.blend](footwear/shoes.blend)는 별도 선수 없이 열어 신발만 편집하는 파일이다. Blender의 Outliner에서 보이는 템포를 끄고 다른 쌍의 눈 아이콘을 켠다. 공통 길이·볼·발바닥의 판과 고무는 [sole.py](footwear/sole.py), 갑피·발등끈은 [footwear.py](footwear/footwear.py), 좌우 반사와 스키닝은 [last.py](footwear/last.py)에 있다. sign0~3은 카본·트레일·하이드로·템포의 갑피 인쇄다. 네 SVG를 같은 이름·고유 크기의 PNG로 그린 뒤 다음 명령으로 원본과 게임용 신발을 함께 재생성한다.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_trainers.py
+blender -b -noaudio --factory-startup --python-exit-code 1 --python assets-pipeline/characters/build_trainers.py
 ```
 
 러닝화 원본이 달라지면 [개러지 카드](shoe_cards.py)도 만든다. 위 명령으로 저장한 파일을 Blender에서 읽어 오른발에 조명을 비춘다. 좌우를 나누는 작업은 렌더링하는 동안에만 유효하며 원본에는 저장하지 않는다. [네 투명 PNG](../../public/assets/characters/shoes)는 게임용 메시와 같은 식별자를 쓴다.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/shoe_cards.py
+blender -b -noaudio --factory-startup --python-exit-code 1 --python assets-pipeline/characters/shoe_cards.py
 ```
 
 - 좌우의 Shin, Foot, Toe 여섯 뼈의 순서를 보존한다. 로드 후 선수의 실제 무릎 높이에 맞춰 바인드 역행렬을 다시 만들며 각 스킨과 신발을 독립적으로 해제한다. 뒤꿈치 지지대는 양말을 따라 휘고 앞코는 발끝을 따라 움직인다.
@@ -120,5 +128,5 @@ blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/chara
 [여섯 관중](supporters.blend)은 [인체·의복](supporters.py)과 [손동작·소품](salute.py)을 Blender에서 함께 작성한다. 원점은 발바닥이다. 좌우 고개 두 키를 독립적으로 적용하고 나머지 네 동작 키는 이웃한 두 자세 사이에서 보간한다. [경기용 관중](../../public/assets/characters/supporters.glb)은 프리뷰 배열에서 메시만 꺼내 [관중석](../props/grandstand.pipe)의 네 줄과 계단에 맞춰 [배치](../../src/view/arena/cheering.ts)한다. 선수 리그와 기록·접촉·발소리는 공유하지 않는다.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/supporters.py
+blender -b -noaudio --factory-startup --python-exit-code 1 -P assets-pipeline/characters/supporters.py
 ```
