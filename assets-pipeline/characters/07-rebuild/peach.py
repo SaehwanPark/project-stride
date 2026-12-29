@@ -34,12 +34,13 @@ def front(u,v,cut=None):
   flat=ease(v,42.,89.)*ease(v,152.,128.)
   x=abs(u)/r
   orbital=shade(v-86.,32.)
-  power=2.+.24*flat+.37*orbital
+  power=2.+.24*flat+.37*orbital-.641*shade(v-125.,14.1)
   arch=max(0.,1.-x**power)**(1./power)
   cheek=1.24*shade(abs(u)-26.,14.)*shade(v-106.6,15.8)
   inset=5.82*ease(abs(u),1.25,13.4)*shade(abs(u)-18.,18.)*shade(v-91.6,15.3)
   nose=TIP(v)[0]*shade(u,7.64+1.48*shade(v-112.,3.6))
-  return lerp(side,peak,arch)+arch*(cheek-inset+nose)
+  dimple=2.13*shade(abs(u)-17.4,8.51)*shade(v-124.,10.9)
+  return lerp(side,peak,arch)+arch*(cheek-inset+nose-dimple)
 
 
 def onface(u,v,above=.41,jaw=0.):
