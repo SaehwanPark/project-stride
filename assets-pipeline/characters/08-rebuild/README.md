@@ -40,3 +40,7 @@ blender -b -noaudio --factory-startup --python-exit-code 1 -P stare.py -- <출�
 ## S165 실거리 8인전
 
 `blender -b -noaudio --factory-startup --python-exit-code 1 -P delivery.py -- <새 경로>/08.glb`가 [S164 원본](s164.sha256)의 해시와 Action을 확인한 뒤 [08.165.1](../../../public/assets/characters/08.glb)을 출력한다. [출력 해시](s165.sha256) · [아키의 동작](../../../src/view/aki/stride.ts) · [실제 경기](../../../docs/review/S165.md). 고무 12개 표식은 양쪽 템포 하이브리드 메시와 함께 들어 있다.
+
+## S166 · 아키의 뒤팔과 장갑 회수
+
+같은 delivery.py 명령으로 보존된 리그를 열어 전달 시점에 동작과 색을 갱신한다. 이전 전달 스크립트는 S165 당시 커밋에 있다. [변경 원본과 출력](s166.sha256) · [경기 비교](../../../docs/review/S166.md)
