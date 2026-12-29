@@ -131,8 +131,8 @@ export const createFraming = () => {
           (1 - beat) *
           (1 - smoothstep(Math.abs(yaw), 0, 0.48))
         : 0;
-    // A slightly raised three-quarter view separates the recovering knee
-    // from the near calf. Yield the angle as a rival or the rail closes in.
+    // In the open straight the far knee sits directly over the near shin
+    // around 17 degrees. See past that line, then yield to the pack and turn.
     const sight = measured ? open * (1 - smoothstep(Math.abs(turn), 0.095, 0.24)) : 0;
     const pace = 4.22 - 0.81 * smoothstep(speed, 0.8, measured ? 8.6 : 16) - 0.16 * open;
     const pull = beat * 0.575 + cross * 0.188;
@@ -147,7 +147,7 @@ export const createFraming = () => {
     const tall = 1 - smoothstep(aspect, 0.5, 1.22);
     const wide = 1 - smoothstep(aspect, 0.56, 1.41);
     const regular = pace - pull + wide * live * (Math.abs(lane) * 0.84 + 0.73);
-    const regularYaw = yaw + theta + turn * (1 - cross + 0.23 * open) + 0.31 * sight;
+    const regularYaw = yaw + theta + turn * (1 - cross + 0.23 * open) + 0.558 * sight;
     const at = 1.076 + 0.15 * stack - 0.35 * cross - 0.14 * sight;
     const lead = (1.73 - 1.24 * stack) * Math.max(0, Math.cos(yaw));
     const f = reduced
@@ -155,7 +155,8 @@ export const createFraming = () => {
       : lerp(fov, 65.79 + 5.48 * cross * (1 - beat) - 2.33 * beat, live) - 4.8 * open;
     const lock = (1 - smoothstep(-gap, 1.13, 2.1)) * live;
     const pad = clamp(0.35 * lane, -1.76, 1.76) * lock * (1 - free);
-    const offset = pad + cut * free * 0.76 - 1.53 * Math.sin(theta) - 0.22 * queue - 0.39 * sight;
+    // Leave look-ahead on the open side of the runner for the next group.
+    const offset = pad + cut * free * 0.76 - 1.53 * Math.sin(theta) - 0.22 * queue - 0.14 * sight;
     const fit = sideBySide * live * (1 - smoothstep(-gap, 1.19, 1.79));
 
     // A portrait display can carry only one lane until the runners are level.

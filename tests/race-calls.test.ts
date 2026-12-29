@@ -100,6 +100,9 @@ it('finishes the metre race call once when a kick begins during its last word', 
   expect(read(3972, positions, [zone(3972)], 90)).toBe('final');
   expect(read(4012, positions, [], 83)).toBeNull();
   expect(read(4070, positions, [], 74)).toBeNull();
+  const early = race(true);
+  expect(early(3917, positions, [zone(3917)], 97.2)).toBeNull();
+  expect(early(3919, positions, [], 96.85)).toBe('final');
   const old = race();
   expect(old(3919, positions, [], 96.85)).toBe('final');
   expect(old(3972, positions, [zone(3972)], 88)).toBeNull();

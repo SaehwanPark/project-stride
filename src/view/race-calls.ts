@@ -63,7 +63,10 @@ export const createCommentary = () => {
         current = null;
       }
     }
-    if (tick < available) return current;
+    // A push just before the marker should not move the 100 m call
+    // down the straight. Other editions retain their original cooldown.
+    const atMarker = remaining <= 100 && remaining > 60 && !spoken.has('final');
+    if (tick < available && !(atMarker && race.stageId === METRE_RACE_ID)) return current;
 
     const say = (cue: RaceCall) => {
       spoken.add(cue);
@@ -74,7 +77,7 @@ export const createCommentary = () => {
     };
     if (tick >= START_CALL_TICK && tick <= 35 && !spoken.has('start')) return say('start');
     if (remaining <= 100) {
-      if (remaining > 60 && !spoken.has('final')) return say('final');
+      if (atMarker) return say('final');
       const second = runners.find((r) => r.rank === 2);
       if (
         remaining > 23 &&
