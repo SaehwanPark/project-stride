@@ -1,0 +1,38 @@
+"""04U–W. Print the new pieces over the adopted limbs and head."""
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+
+from draft import start
+from printroom import save,pull,plate
+from reach import printbuild
+import stripe
+
+
+def sew(stage):
+  omit=['04T02']
+  stripe.jersey()
+  if stage=='base':
+    return omit
+  raise KeyError(stage)
+
+
+def run(folder,stage,style,*options):
+  start()
+  omit=sew(stage)
+  save(folder/(stage+'.blend'),'parts' in options)
+  pull('figure',omit)
+  target=folder/(stage+'.png')
+  if style=='collar':
+    pull('head')
+    pull('tied')
+    plate(target,(0,219,15),223,207,(0,46,90,136,180),348)
+  elif style=='cuffs':
+    plate(target,(0,915,-10),310,143,(0,77,180),425)
+  else:
+    printbuild(target,style)
+
+
+if __name__=='__main__':
+  out,*args=sys.argv[sys.argv.index('--')+1:]
+  run(Path(out),*args)
