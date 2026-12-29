@@ -49,3 +49,11 @@ blender -b --factory-startup --python-exit-code 1 \
 - `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/03-rebuild/tempo.py -- .stride-03.local/prints/foot tempo legs parts`. `tempo left`로 왼쪽을 확대하고 `tempo bottom`으로 바닥을 보며 `CONTACT` 줄로 실제 고무의 12개 지점을 읽는다.
 - 03F01–02는 양말, 03–12는 고무와 아치, 흰 중창과 앞뒤 보호부, 13–18은 갑피와 발목 안쪽, 청록색 테이프, 19–26은 혀와 교차 끈, 매듭과 앞덮개다.
 - `rubber`가 있는 메시에 한해 접촉에 쓴다. `contact`는 이름, `soleIndex`는 실제 고무 꼭짓점 번호다. Blender에서 읽은 (x, y, z)를 (x, z, −y)로 기록한다.
+
+## S118 · 전신
+
+[미나의 정적 조합](mina.blend) · [입력 목록 및 해시](s118.sha256) · [판정](../../../docs/review/S118.md)
+
+- `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/03-rebuild/assemble.py -- .stride-03.local/prints/full mina`. S113–117의 각 파일을 먼저 대조한다. 얼굴 10, 머리 15, 체형 12, 의상 12, 양말과 신발 26이다.
+- `draft`는 S114 반사면 그대로, `effort head run`과 `laugh head laugh`는 조합한 두 표정, `shape`는 머리와 등번호를 빼고 단색으로 인쇄한다. 인쇄 때만 검수용 사본과 카메라가 생긴다.
+- S114의 39개 `.spark` 면은 S118 `light.py`에서 대체한다. 원래 가닥의 단면에서 보간한 곡면을 쓰며 각도와 길이에 따라 청색의 세기가 변한다. `mark`와 `chain`은 계속 같은 가닥을 가리킨다.
