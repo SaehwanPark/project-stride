@@ -112,11 +112,34 @@ def legs(bones,ob,x,y,z):
   turn=ease(y,start,end)
   if x<18.:turn*=ease(y,479.,521.)
   base=bones.arc('Thigh'+k,turn)
-  if ob.get('fly') and turn>=.68:
+  if (ob.get('fly') or ob.get('liner')) and turn>=.68:
     out=ease(x,60.,101.)
     hems=mix('Hem'+k,'Vent'+k,out)
-    return blend(base,hems,.79*ease(turn,.68,.99)*ease(x,18.,58.))
+    catch=1. if ob.get('fly') else ease(y,548.,509.)
+    return blend(base,hems,.79*ease(turn,.68,.99)*ease(x,18.,58.)*catch)
   return base
+
+
+def underlay(ob,owner):
+  # Join both layers just inside the bound edge. The visible lining
+  # below it follows the thigh. No buried copy up at the waist.
+  from shorts import edge,drape,tight
+  from mountain import SCALE
+  if not owner.name.startswith('AF Liner '):return
+  j=1 if owner.get('liner')=='L' else -1
+  for v in ob.data.vertices:
+    row,col=divmod(v.index,65)
+    s=col/64.
+    t=row/52.
+    bottom=tight(j,1.,s)
+    seam=edge(s)[0]-1.15
+    hem=xyz(drape(j,s,seam,-1.48))
+    rise=lerp(seam,bottom[1],t)
+    follow=xyz(tight(j,(rise-382.)/(bottom[1]-382.),s))
+    p=hem.lerp(follow,ease(t,.0,.35)) if t<.35 else follow
+    if ob.get('edgeOf'):p-=v.normal*(.74*SCALE)
+    v.co=p
+  ob.data.update()
 
 
 def assign(scene,bones,rig):
@@ -124,6 +147,7 @@ def assign(scene,bones,rig):
     if ob.type!='MESH':continue
     owner=scene.objects[ob.get('edgeOf',ob.name)]
     tag=owner['seam']
+    if tag=='AF':underlay(ob,owner)
     def weight(v):
       p=owner.data.vertices[v.index] if len(owner.data.vertices)==len(ob.data.vertices) else v
       x,y,z=drawing(p.co)
