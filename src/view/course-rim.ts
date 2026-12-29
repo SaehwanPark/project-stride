@@ -1,3 +1,5 @@
+import { exposedRim } from './exposed-rim';
+import type { RaceMetric } from '@sim/course-scale';
 import type { Deck } from '@sim/junctions';
 import type { SurfaceType } from '@shared/index';
 
@@ -21,10 +23,10 @@ interface Shoulder extends Point {
 
 // A step has two rim points at the same plan coordinates and different
 // levels. Keep the edge orientation consistent, with the road on the right.
-const key = (p: Point) => Math.round(p.x * 10000) + ':' + Math.round(p.z * 10000);
-const outlines = (decks: readonly Deck[]) => {
+const outlines = (decks: readonly Deck[], metric: RaceMetric) => {
+  const clip = metric.kind === 'metre' ? exposedRim(decks) : undefined;
   const lines: Line[] = [];
-  for (const { seamSide, surface, vertices: v } of decks) {
+  for (const { branch, seamSide, surface, vertices: v } of decks) {
     // Each row is the two endpoints of a single cross-section.
     const point = (i: number): Point => ({ x: v[i]!, y: v[i + 1]!, z: v[i + 2]! });
     for (const side of [1, -1]) {
@@ -32,8 +34,10 @@ const outlines = (decks: readonly Deck[]) => {
       for (let k = 6; k < v.length; k += 6) {
         const a = point(side === 1 ? k - 3 : k);
         const b = point(side === 1 ? k + 3 : k - 6);
-        const length = Math.hypot(b.x - a.x, b.z - a.z);
-        if (length > 0.00001) lines.push({ a, b, surface, length });
+        for (const [from, to] of clip ? clip(a, b, branch) : [[a, b] as const]) {
+          const length = Math.hypot(to.x - from.x, to.z - from.z);
+          if (length > 0.00001) lines.push({ a: from, b: to, surface, length });
+        }
       }
     }
   }
@@ -57,8 +61,14 @@ const chain = (list: Line[], closed: boolean) => {
   if (!closed && last && end) points.push({ ...last, ...end.b, length: 0 });
   return points;
 };
-export const contours = (decks: readonly Deck[]) => {
-  const lines = outlines(decks);
+export const contours = (decks: readonly Deck[], metric: RaceMetric) => {
+  // A steering split can be a fraction of a millimetre off the adjacent
+  // strip in plan. Join their ends, keeping the authored corners intact.
+  const units = metric.kind === 'metre' ? 100 : 10000;
+  const key = (p: Point) => Math.round(p.x * units) + ':' + Math.round(p.z * units);
+  const lines = outlines(decks, metric).filter(
+    (line) => metric.kind !== 'metre' || key(line.a) !== key(line.b),
+  );
   const byStart = new Map<string, Line[]>();
   const ends = new Set<string>();
   for (const edge of lines) {
