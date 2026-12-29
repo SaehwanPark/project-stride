@@ -16,7 +16,7 @@ import {
 } from './passing-path';
 
 export type PassingLine =
-  | { readonly tag: 'yield'; readonly line: OccupiedLine }
+  | { readonly tag: 'yield'; readonly line: OccupiedLine; readonly correction: number }
   | { readonly tag: 'blocked'; readonly side: -1 | 1; readonly end: Meters };
 
 interface Clearance {
@@ -146,6 +146,7 @@ function occupied(p: Path): PassingLine | undefined {
   }
   return {
     tag: 'yield',
+    correction: x - request,
     line: {
       d: asMeters(x),
       velocity: asMps((x - p.d) / SIM_DT),
@@ -161,7 +162,9 @@ export function formation(field: readonly RunnerState[], track: CompiledTrack) {
   const active = field.filter((r) => r.finishTick === null);
   if (active.length < 2 && !active[0]?.avoidance) return result;
   const paths = active.map((r) => planPath(track, r));
-  staggerAtFork(paths, track);
+  // In the metre race a runner actually pays for a change of line. Do not
+  // add a second, cosmetic longitudinal displacement around a junction.
+  if (track.metric.kind === 'tour') staggerAtFork(paths, track);
   const pairs: Pair[] = [];
   for (const [i, a] of paths.entries()) {
     for (let j = i + 1; j < paths.length; j++) {

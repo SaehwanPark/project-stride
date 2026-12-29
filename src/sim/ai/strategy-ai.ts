@@ -64,6 +64,7 @@ export const generateAiInput = (
   tick: Tick,
 ): InputFrame => {
   const params = STRATEGY_PARAMS[runner.strategy];
+  const measured = track.metric.kind === 'metre';
   const sample = sampleTrackAt(track, runner.branchId, runner.s);
   const totalCourseLen = (track.totalLength as number) * track.laps;
   const currMainS =
@@ -73,20 +74,24 @@ export const generateAiInput = (
 
   // Desired lateral offset: aim apex on curves, try shortcut branch, slipstream ahead
   let targetD = params.laneBias * (sample.width as number) * 0.25;
-  if (Math.abs(sample.curvature) > 0.004) {
-    targetD = Math.sign(sample.curvature) * (sample.width as number) * 0.3;
+  if (Math.abs(sample.curvature) > (measured ? 0.009 : 0.004)) {
+    targetD = Math.sign(sample.curvature) * sample.width * (measured ? -0.18 : 0.3);
   }
 
+  let forkLine: number | undefined;
   // Opportunistic shortcut approach on main track
   if (runner.branchId === 'main') {
     for (const branch of track.branchList) {
       if (!branch.isShortcut) continue;
       const distToFork = (branch.forkS as number) - (runner.s as number);
-      if (distToFork > -5 && distToFork < 45) {
+      if (distToFork > -5 && distToFork < (measured ? 22 : 45)) {
         const hash = ((runner.id.charCodeAt(runner.id.length - 1) + 7) % 10) / 10;
         if (hash < params.shortcutChance) {
           targetD = branch.side * (sample.width as number) * 0.32;
+        } else if (measured) {
+          targetD = -branch.side * sample.width * 0.08;
         }
+        if (measured && distToFork >= 0) forkLine = targetD;
       }
     }
   }
@@ -101,7 +106,7 @@ export const generateAiInput = (
       if (other.id === runner.id || other.branchId !== runner.branchId) continue;
       const otherS = other.s as number;
       const ds = otherS - (runner.s as number);
-      if (ds > 3.0 && ds < 14.0 && Math.abs((other.d as number) - (runner.d as number)) < 3.6) {
+      if (ds > (measured ? 1.45 : 3) && ds < track.metric.draftReach && Math.abs((other.d as number) - (runner.d as number)) < 3.6) {
         if (progress01 < 0.78 || runner.strategy === 'late_surger' || runner.strategy === 'end_closer') {
           targetD = other.d as number;
           wantsDraft = true;
@@ -114,6 +119,12 @@ export const generateAiInput = (
   // Gentle oscillating line offset keeps pack visually alive and natural
   const wave = Math.sin((tick as number) * 0.015 + runner.id.length * 1.7) * 0.55;
   targetD += wave;
+  // Hold the chosen line over the last few strides. A draft target
+  // cannot make the entire pack follow the same shortcut.
+  if (forkLine !== undefined) {
+    targetD = forkLine;
+    wantsDraft = false;
+  }
 
   const maxSteer = wantsDraft ? 0.5 : 1;
   const steer = clamp((targetD - runner.d) * 0.48, -maxSteer, maxSteer);
@@ -132,7 +143,7 @@ export const generateAiInput = (
 
   const leanOrDraft =
     wantsDraft ||
-    (Math.abs(sample.curvature) > 0.0045 && (runner.speed as number) > 10);
+    (Math.abs(sample.curvature) > (measured ? 0.01 : 0.0045) && runner.speed > (measured ? 4.5 : 10));
 
   return {
     steer,

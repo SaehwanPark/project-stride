@@ -7,9 +7,10 @@ export const COURSE_SCALE = 0.5;
 // tapes without an edition always remain on the original competition clock.
 export const METRE_RACE_ID = 'coastal-shrine-m1-pack-v1';
 
-const tour = Object.freeze({
+export const tour = Object.freeze({
   kind: 'tour',
   scale: COURSE_SCALE,
+  equipmentSpeed: 1,
   turnSpeed: 7.8,
   draftReach: 14,
   effortSpeed: 24,
@@ -19,6 +20,7 @@ const tour = Object.freeze({
 const metre = Object.freeze({
   kind: 'metre',
   scale: 1,
+  equipmentSpeed: 0.435,
   turnSpeed: 3.6,
   draftReach: 6.4,
   effortSpeed: 10.5,

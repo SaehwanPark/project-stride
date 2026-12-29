@@ -275,7 +275,7 @@ export const compileTrack = (stage: StageDefinition): CompiledTrack => {
   const branchList: CompiledBranch[] = [];
 
   for (const spec of stage.branches) {
-    const compiled = compileBranch(spec, samples, totalLength);
+    const compiled = compileBranch(spec, samples, totalLength, raceMetric(stage.id));
     branches.set(compiled.id, compiled);
     branchList.push(compiled);
   }
@@ -469,6 +469,7 @@ const compileBranch = (
   spec: BranchSpec,
   mainSamples: readonly SplineSample[],
   mainLength: number,
+  metric: RaceMetric,
 ): CompiledBranch => {
   // Snap endpoints directly onto main track forkT/mergeT coordinates (0.00m seam gap!)
   const forkSample = interpolateSampleAtS(mainSamples, spec.forkT * mainLength);
@@ -562,6 +563,17 @@ const compileBranch = (
     return item;
   });
 
+  // Joining the two banks changes elevation. Survey the final centreline
+  // after that operation, while keeping the original tape stations intact.
+  let length = rebuilt.totalLength;
+  if (metric.kind === 'metre') {
+    length = 0;
+    for (let i = 1; i < finalSamples.length; i++) {
+      const item = finalSamples[i]!;
+      length += vecLen(vecSub(item.position, finalSamples[i - 1]!.position));
+      finalSamples[i] = { ...item, s: asMeters(length) };
+    }
+  }
   return {
     id: spec.id,
     labelKo: spec.labelKo,
@@ -571,7 +583,7 @@ const compileBranch = (
     forkS: asMeters(spec.forkT * mainLength),
     mergeS: asMeters(spec.mergeT * mainLength),
     side: spec.side,
-    length: asMeters(rebuilt.totalLength),
+    length: asMeters(length),
     samples: finalSamples,
   };
 };
