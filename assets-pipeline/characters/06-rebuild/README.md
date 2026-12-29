@@ -27,3 +27,7 @@ Blender 5.3.1을 저장소 루트에서 `blender -b -noaudio --factory-startup -
 ## S145 전신
 
 `startline.py -- <빈 폴더> stance`로 S140–144를 대조하고 중립 전신을 묶는다. `head grin`과 `field`는 웃음 및 머리를 가린 옷 비교다. `stance.blend`는 촬영용 복제와 카메라를 뺀 정적 원본이다. [SHA-256](s145.sha256) · [판정](../../../docs/review/S145.md)
+
+## S146 리그와 동작
+
+Blender 5.3.1에서 `trial.py -- <검수 폴더>/34 bind` → `36 channel 34` → `37 runner 36`. 각 번호마다 새 형제 폴더를 쓴다. 같은 방식으로 `38 attack 37`, `39 field 37`, `40 grid 37`을 렌더한다. `runner.blend`의 Hayase06 동작은 0–100이며 `seconds`가 한 동작 길이다. 얼굴 동작은 별도 키 데이터에 있다. [SHA-256](s146.sha256) · [판정](../../../docs/review/S146.md)
