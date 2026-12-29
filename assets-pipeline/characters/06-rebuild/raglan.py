@@ -37,3 +37,42 @@ def panels():
     rows.append(row)
   panel=weave(c,'Raglan',rows,material,circ=True,index=lambda i,j:int(j%72>=52))
   border(c,panel,.7,DARK)
+
+
+def collar():
+  c=unit('AI Collar')
+  # The folded rim reaches higher behind her neck. It tucks beneath the back hair.
+  def place(a,t):
+    q=cos(a)
+    y=mix(136.3+5.24*q,154.87+2.18*q,t)
+    w,tip,rear=COLUMNS(y)
+    d=2.37+1.02*bell(t-.078,.119)+1.37*bell(t-.79,.16)
+    d+=.87*bell(t-.72-.113*cos(5*a),.09)
+    return roundel(a,w+d,tip+d,rear-d,y)
+  rows=[]
+  for t,height,d in [(0,1.08,-2.34),(0,.18,-1.06)]+[(p,0,0) for p in span(24)]+[(1,.67,-1.4),(1,.71,-4.68)]:
+    row=[]
+    for p in span(80,True):
+      a=p*TAU
+      x,y,z=place(a,t)
+      row.append((x+d*sin(a),y+height,z+d*cos(a)))
+    rows.append(row)
+  neck=weave(c,'Funnel',rows,[dye(*MINT),dye('#73B595','#5E9F82')],circ=True,
+             index=lambda i,j:int(i==0 or i==27))
+  border(c,neck,.58,DARK)
+
+
+def darts():
+  c=unit('AJ Waist arcs')
+  for k,j in BOTH:
+    for front in [True,False]:
+      path=[]
+      for t in span(48):
+        a=mix(1.55,.784,t**.74)
+        y=mix(243.,313.,t)
+        half=(1.19+ramp(243,289,y)*.22)/RIB(y)[0]
+        if not front:
+          a=pi-a
+        path.append([cloth(j*(a+b*half),y,.434) for b in (-1.,0,1.)])
+      edge=weave(c,('Chest ' if front else 'Back ')+'piping '+k,path,dye(*LIME),flip=j<0)
+      border(c,edge,.28,'#536F29')

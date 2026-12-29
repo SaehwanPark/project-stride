@@ -11,6 +11,49 @@ def draw(stop):
   raglan.panels()
   if stop=='panels':
     return
+  raglan.collar()
+  if stop=='neck':
+    return
+  raglan.darts()
+  if stop=='darts':
+    return
+  import racer
+  racer.roll()
+  if stop=='sleeve':
+    return
+  racer.cuff()
+  if stop=='cuff':
+    return
+  racer.piping('AM',1)
+  if stop=='front':
+    return
+  racer.piping('AN',-1)
+  if stop=='pair':
+    return
+  import marks
+  marks.number(True)
+  if stop=='front06':
+    return
+  marks.number(False)
+  if stop=='number':
+    return
+  import belt
+  belt.make()
+  if stop=='waist':
+    return
+  import piping
+  piping.panel()
+  if stop=='shorts':
+    return
+  piping.seams()
+  if stop=='seams':
+    return
+  piping.binding()
+  if stop=='binding':
+    return
+  piping.track()
+  if stop=='track':
+    return
   raise KeyError(stop)
 
 
@@ -24,7 +67,11 @@ def run(path,stop,*args):
     wear('braids')
     props=(0,177,-4),(213,154),[0,37,90,171],356
   elif 'shorts' in args:
-    props=(0,404,0),(248,242),[0,56,90,164],395
+    import bpy
+    for o in bpy.context.scene.objects:
+      if o.get('section','').split()[0][2:] in ('AA','AB','AC','AD','AE','AF','AG','AK','AL','AM','AN'):
+        o.hide_render=True
+    props=(0,404,0),(272,242),[0,56,90,173],391
   elif 'all' in args:
     wear('face')
     wear('braids')
