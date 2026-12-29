@@ -41,10 +41,31 @@ def join():
 
 
 def render(folder,shot):
-  audit()
-  join()
-  keep(folder,shot)
-  plate(folder/(shot+'.png'),(0,501,-9),435,1042,[142,0,90,-39,180],366)
+  dest=folder/(shot+'.png')
+  if shot=='kai':
+    audit()
+    join()
+    keep(folder,shot)
+    plate(dest,(0,501,-9),435,1042,[142,0,90,-39,180],366)
+    return
+  from portrait import face
+  blank()
+  face('head','calm' if shot=='back' else shot)
+  for source in ['athlete','kit']:
+    retrieve(source,['AM','AN'])
+  if shot=='back':
+    retrieve('trail')
+    plate(dest,(0,521,0),427,1031,[141,180,0],314)
+  else:
+    retrieve('curls')
+    # Isolate the collar and the jaw without putting the opposite arm
+    # through the adjacent portrait on the plate.
+    for o in bpy.context.scene.objects:
+      if o['part'].split()[0][2:] in ('W','X'):
+        o.hide_render=True
+    focus=((0,114,-19),268,247,352) if shot=='grin' else ((0,119,-46),312,262,359)
+    target,width,height,pixels=focus
+    plate(dest,target,width,height,[0,34.45,90,-48,147],pixels)
 
 
 if __name__=='__main__':
