@@ -57,3 +57,18 @@ blender -b --factory-startup --python-exit-code 1 \
 - `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/03-rebuild/assemble.py -- .stride-03.local/prints/full mina`. S113–117의 각 파일을 먼저 대조한다. 얼굴 10, 머리 15, 체형 12, 의상 12, 양말과 신발 26이다.
 - `draft`는 S114 반사면 그대로, `effort head run`과 `laugh head laugh`는 조합한 두 표정, `shape`는 머리와 등번호를 빼고 단색으로 인쇄한다. 인쇄 때만 검수용 사본과 카메라가 생긴다.
 - S114의 39개 `.spark` 면은 S118 `light.py`에서 대체한다. 원래 가닥의 단면에서 보간한 곡면을 쓰며 각도와 길이에 따라 청색의 세기가 변한다. `mark`와 `chain`은 계속 같은 가닥을 가리킨다.
+
+## S119 · 균형 주법
+
+[관절과 동작](runner.blend) · [해시](s119.sha256) · [판정](../../../docs/review/S119.md)
+
+```sh
+script=assets-pipeline/characters/03-rebuild/training.py
+out=.stride-03.local/prints
+blender -b --factory-startup --python-exit-code 1 -P "$script" -- "$out/skin" skin
+blender -b --factory-startup --python-exit-code 1 -P "$script" -- "$out/motion" runner "$out/skin/skin.blend"
+blender -b --factory-startup --python-exit-code 1 -P "$script" -- "$out/check" stored "$out/motion/runner.blend"
+```
+
+- 관절과 표정이 붙은 skin에서 `read`, `start`, `beat`, `seam`, `after`, `contact`를 선택한다. `stored`만 저장된 runner의 액션과 얼굴 곡선을 읽는다. 시간 단위는 1칸에 0.01초다.
+- Balance의 처음은 왼발 지지다. Watch 끝과 First 시작, First에서 Jog로 넘기는 구간을 지킨다. 표정의 키와 이름은 `feeling.py`, 액션 목록과 루프는 `actions.py`를 따른다. 옆자락과 묶음은 각 액션에 들어 있다.
