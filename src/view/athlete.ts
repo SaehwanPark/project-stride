@@ -1,5 +1,8 @@
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { dressIsol } from './isol/runner';
+import { accepts, fieldAthlete } from './rival/field';
+import { ren } from './ren/slot';
+import { strideRen } from './ren/stride';
 import { dressMina } from './mina/runner';
 import { edition as minaEdition, matchesMina } from './mina/slot';
 import { dressAoi } from './aoi/runner';
@@ -114,6 +117,7 @@ const dress = (
   const root = glb.scene;
   try {
     if (model === 'Iseol') return dressIsol(glb, () => release(root), light);
+    if (model === 'Ren') return fieldAthlete(ren, glb, strideRen, () => release(root), light);
     if (model === 'Mina') return dressMina(glb, () => release(root), light);
     if (model === 'Aoi') return dressAoi(glb, () => release(root), light);
     const shoes = mountShoes(root, library);
@@ -189,6 +193,7 @@ const dress = (
       },
     };
   } catch (reason) {
+    if (model === 'Ren') console.warn('Could not bind the 04 field model', reason);
     if (model === 'Mina') console.warn('Could not bind the 03 field model', reason);
     if (model === 'Aoi') console.warn('Could not bind the 02 field model', reason);
     if (model === 'Iseol') console.warn('Could not bind the 01 field model', reason);
@@ -202,6 +207,7 @@ const dress = (
 const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
   if (scene.getObjectByName('Pelvis')?.parent?.name !== model) return false;
   if (model === 'Iseol') return isField({ scene, animations });
+  if (model === 'Ren') return accepts(ren, { scene, animations });
   if (model === 'Mina') return matchesMina({ scene, animations });
   if (model === 'Aoi') return matchesAoi({ scene, animations });
   const joints = ['Head', 'Tail3', 'BowL', 'BowR', 'HemL', 'HemR', 'EdgeL', 'EdgeR'];
@@ -249,6 +255,7 @@ export const loadCast = async (
     '01': '?isol=' + edition,
     '02': '?aoi=' + aoiEdition,
     '03': '?mina=' + minaEdition,
+    '04': '?ren=' + ren.edition,
   };
   const standard = new GLTFLoader();
   const field = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -298,6 +305,8 @@ export const loadCast = async (
   const light = createFigureLight();
   for (const [index, runner] of runners.entries()) {
     if (runner.status !== 'fulfilled') {
+      if (castModels[index]?.model === 'Ren')
+        console.warn('Could not load 04 field model', runner.reason);
       if (castModels[index]?.model === 'Mina')
         console.warn('Could not load 03 field model', runner.reason);
       if (castModels[index]?.model === 'Aoi')
