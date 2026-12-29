@@ -33,9 +33,9 @@ def across(t):
 
 def rims(t,g,j):
   a=sin(pi*saturate(t))**.794
-  line=126.59-6.77*t
-  arch=(3.857+2.4*g.startle+.449*g.worried-1.32*g.narrow)*(.86+.6*(1-t))
-  bowl=(4.715+2.36*g.startle-.95*g.cheer-.97*g.narrow)*(.79+.45*t)
+  line=126.03-5.13*t
+  arch=(4.12+2.4*g.startle+.449*g.worried-1.32*g.narrow)*(.86+.6*(1-t))
+  bowl=(4.362+2.36*g.startle-.95*g.cheer-.97*g.narrow)*(.79+.45*t)
   squeeze=lid(g,j)
   ending=line+(2.3-5.53*g.cheer-4.27*g.wink)*a
   return (blend(squeeze,line-arch*a,ending-.015),
@@ -82,7 +82,7 @@ def honey(g):
   group=piece('D Honey')
   for k,j in SIDES:
     x=16.51+3.19*g.glance*j
-    y=122.94-1.83*g.up-.613*g.startle
+    y=123.03-1.83*g.up-.613*g.startle
     r=1-.177*g.startle-.042*g.narrow
     def gem(label,dx,dy,w,h,depth,*inks):
       light(group,k,j,g,label,x+r*dx,y+r*dy,w*r,h*r,depth,inks)

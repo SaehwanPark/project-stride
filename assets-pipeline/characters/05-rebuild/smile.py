@@ -119,10 +119,10 @@ def enamel(m):
     f,h,k=heights(u,a,b)
     f*=ease(m.bite+m.lower,.859,.951)
     return blend(f,a,h-.081),blend(f,a,k+.082)
-  ribbon(c,'Seam',m,seam,'#AB8375',.202+.382*show)
+  ribbon(c,'Seam',m,seam,'#AB8375',.213+.345*show)
   for key,func,col in [('Above',top,'#FBF3EE'),('Below',floor,'#FFF7EF')]:
     visible=show*ease(m.bite if key=='Above' else m.lower,.011,.069)
-    o=ribbon(c,'Enamel'+key,m,func,col,.206+.479*visible,7)
+    o=ribbon(c,'Enamel'+key,m,func,col,.205+.415*visible,7)
     o.data.materials.append(paint('#E4D3CF'))
     for i,p in enumerate(o.data.polygons):
       if (i//68==0 and key=='Above') or abs(i%68-33.5)>24:

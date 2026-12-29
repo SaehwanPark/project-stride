@@ -69,4 +69,9 @@ def draw(pressure):
     bands.append(ring)
   o=cloth(c,'Terracotta',bands,paint('#B8663B','#7E3722','face'),inward=True,wrap=True,seal=True)
   tint(o,'FaceLight',field)
-  keyline(c,o,.683,'#3C180F')
+  rim=keyline(c,o,.683,'#3C180F')
+  # Preserve a dark contour outside the two enamel planes in a profile.
+  from marks import drawing,UNIT
+  for v in rim.data.vertices:
+    x,y,z=drawing(v.co)
+    v.co.y-=.64*UNIT*ease(z,32,43)*ease(y,143,148)*ease(y,168,161)
