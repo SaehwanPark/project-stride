@@ -41,3 +41,12 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/regalia.py -- .stride-04.local/prints/pads gloves hand
 blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/regalia.py -- .stride-04.local/prints/neckline gloves collar
 ```
+
+## S126 · 에어로 카본 04X01–11
+
+[정지 좌표와 근거](../../../docs/review/S126.md) · [해시](s126.sha256). `aero.blend`에 L·R 고무, 지지부, 중창, 갑피, 뒤축, 옆선, 앞코, 설포, 끈 구멍, 끈, 매듭을 저장했다. 접지 고무 오브젝트에는 `rubber` 속성, 표본이 있는 부분에는 `contact`와 `soleIndex`가 있다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/carbon.py -- .stride-04.local/prints/pair aero pair parts
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/carbon.py -- .stride-04.local/prints/underside aero tread
+```
