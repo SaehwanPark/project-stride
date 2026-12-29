@@ -3,7 +3,7 @@ from math import cos, pi, radians, sin
 
 from mathutils import Quaternion, Vector
 
-from chart import ARM, CORE, STRAIGHT_CORE, STRAIGHT_ARM, RACE_ARM
+from chart import ARM, CORE, STRAIGHT_CORE, STRAIGHT_ARM, RACE_ARM, RACE_CORE
 from space import IDENTITY, FORWARD, blend, link, origin, orient, plane, position, ray, spline, turn
 from support import handed
 
@@ -16,11 +16,12 @@ def mirrored(core):
 
 BOTH = mirrored(CORE)
 FLYING = mirrored(STRAIGHT_CORE)
+RACING = mirrored(RACE_CORE)
 
 
 def spine(t, gait, name, launch=0.):
   if name in ('Straight', 'Race'):
-    x, f, z, pp, pr, py, cp, cr, cy, hp, hr, hy = spline(FLYING, t, True)
+    x, f, z, pp, pr, py, cp, cr, cy, hp, hr, hy = spline(RACING if name == 'Race' else FLYING, t, True)
     return (position(x, f, z) * .001, turn(pp, pr, py), turn(gait.pitch + cp, cr, cy),
             turn(6 + hp, hr, hy))
   x, f, z, pp, pr, py, cp, cr, cy, hp, hr, hy = spline(BOTH, t, True)

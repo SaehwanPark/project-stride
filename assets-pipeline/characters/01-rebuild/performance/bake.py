@@ -20,7 +20,7 @@ from push import BACK, PUSH, FIRST, push
 from space import RIG, bind, blend, turn
 
 RATE = 60
-EDITION = '01.90.1'
+EDITION = '01.100.1'
 SCENE = bpy.context.scene
 SIGNAL = 5.2
 

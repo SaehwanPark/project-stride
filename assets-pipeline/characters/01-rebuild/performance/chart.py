@@ -90,7 +90,7 @@ ARM = [
 # Isolated flying straight. Its metres are world metres, never race stations.
 STRAIGHT = Gait('Straight', 10.5 / 2.28, 2.28, .085 * 2.28, .439, .062, 1., 22.)
 GROUPS['Straight'] = STRAIGHT
-GROUPS['Race'] = replace(STRAIGHT, name='Race', pitch=23.5)
+GROUPS['Race'] = replace(STRAIGHT, name='Race', pitch=25.)
 
 # Time here is measured from strike. The belt starts across the loaded
 # hip, then the trailing elbow draws the thorax past its turn in flight.
@@ -104,6 +104,14 @@ STRAIGHT_CORE = [
   (.338,  3, 32, 872, 8,  1, 13, -1.3, -2,  -17,   -.5,  .6, -2.0),
   (.402, -4, 57, 871, 8,  1, 12, -1.0, -1,  -17,   -.6,  .7, -2.0),
   (.459, -9, 73, 862, 8,  2, 10,  -.6, -1,  -15,   -.5,  .7, -1.8),
+]
+
+# Keep the sternum moving through toe-off, then let the chest open
+# after the opposite knee leads. Pelvis, roll and sightline stay on
+# the original Straight keys. Values are rib pitch offsets in degrees.
+RACE_CORE = [
+  (*row[:7], carry, *row[8:])
+  for row, carry in zip(STRAIGHT_CORE, (.6, .9, 1.8, 2.4, 2.5, 2.1, 1.2, .3, .2), strict=True)
 ]
 
 STRAIGHT_ROLL = [
@@ -148,14 +156,16 @@ STRAIGHT_ARM = [
 RACE_ARM = [
   *STRAIGHT_ARM[:3],
   (.168,  27, 108, 16,  -3,   1, 10,   2,   2, .50),
-  (.232,  49, 137, 17,  -2,   4, 12,  -2,  -3, .58),
-  (.287,  60, 152, 20,   2,   5, 10,  -5,  -6, .66),
-  (.337,  58, 158, 20,   1,   4,  6,  -5,  -9, .72),
-  (.404,  44, 151, 18,  -2,   1,  3,   0,  -7, .73),
+  (.232,  48, 134, 17,  -2,   4, 12,  -2,  -3, .58),
+  (.287,  56, 146, 20,   2,   4, 10,  -4,  -6, .66),
+  (.337,  54, 152, 20,   1,   3,  6,  -4,  -9, .72),
+  (.404,  41, 145, 18,  -2,   1,  3,   0,  -7, .73),
   (.480,  11, 121, 21,  -2,  -2,  0,   5,  -4, .67),
   *STRAIGHT_ARM[9:11],
-  (.687, -80,  -1, 14,   5,   4,-12,   2,  10, .41),
-  (.768, -92, -31, 15,   7,   5,-12,  -3,  13, .34),
-  (.830, -88, -39, 16,   8,   4, -9,  -6,  14, .32),
-  (.921, -75, -28, 18,   8,   2, -5,  -4,  12, .39),
+  # Draw the collar back first. The arm lengthens from the elbow
+  # without raising the upper arm farther behind the shoulder.
+  (.687, -79,  -8, 14,   5,   4,-15,   2,  10, .41),
+  (.768, -90, -43, 15,   7,   5,-14,  -2,  13, .34),
+  (.830, -87, -53, 16,   8,   4,-10,  -5,  14, .32),
+  (.921, -74, -37, 18,   8,   2, -5,  -5,  12, .39),
 ]
