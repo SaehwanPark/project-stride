@@ -27,3 +27,7 @@
 ## S136 전신
 
 `assemble.py -- EMPTY_FOLDER kai`로 [kai.blend](kai.blend)를 만든다. 어깨와 손의 회색 가봉용 의상 AM·AN은 제외한다. grin / drive는 상의 목선과 얼굴 도판이고 back은 머리카락을 숨긴 진단용이다. 조립본의 기준 표정은 calm이다. [SHA-256](s136.sha256) · [판정](../../../docs/review/S136.md)
+
+## S137 추입
+
+Blender 5.3.1에서 `practice.py -- ROOT/02 skin` → `ROOT/03 express 02` → `ROOT/12 take 03`을 각각 빈 하위 폴더에서 실행한다. [runner.blend](runner.blend)의 Action Editor에서 0–100을 쓰고, 각 길이는 Action의 `seconds`에 있다. `ROOT/13 draw 12`와 `ROOT/14 attack 12`, `ROOT/15 line 12`는 저장본 렌더다. `ROOT/16 cross 12`는 세 자세의 겹침을 조사한다. [SHA-256](s137.sha256) · [판정](../../../docs/review/S137.md)
