@@ -21,6 +21,7 @@ import type {
 } from '@shared/index';
 import { SIM_DT } from './constants';
 import { formation } from './physics/passing-line';
+import { passProximity } from './physics/shoulder';
 import { stepRunner } from './physics/step-runner';
 import { zoneStatus } from './physics/zone';
 import { createPrng, nextRange } from './prng';
@@ -329,6 +330,7 @@ export const stepWorld: StepWorld = (state, inputs, track) => {
           tag: 'overtake',
           passerId: r.id,
           passedId: passed.id,
+          ...(track.metric.kind === 'metre' ? { proximity: passProximity(r, passed) } : {}),
           newRank,
           tick: nextTick,
         });

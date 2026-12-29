@@ -92,16 +92,33 @@ function afterPass(events: readonly DomainEvent[], rival: RunnerId, from: Tick, 
 const candidate = (event: DomainEvent, events: readonly DomainEvent[]): Sequence | null => {
   const kind = event.tag;
   if (event.tag === 'overtake') {
+    // Shortcuts can change the order while the runners are on separate
+    // roads. Keep the result, but don't cut to a duel between distant lanes.
+    if (event.proximity === 'split') return null;
     const gaining = event.passerId === player;
     if (!gaining && (event.passedId !== player || event.newRank !== 1)) return null;
     const rival = gaining ? event.passedId : event.passerId;
     const t = event.tick;
     const start = t - 39;
-    const chase = t + 46;
+    // Keep one more foot strike in view if the same shoulder passes back
+    // within a second. The new evidence is optional on historical tapes.
+    const answer = gaining && event.proximity === 'near'
+      ? events.find(
+          (e) =>
+            e.tag === 'overtake' &&
+            e.proximity === 'near' &&
+            e.passerId === rival &&
+            e.passedId === player &&
+            e.tick > t &&
+            e.tick <= t + 60,
+        )
+      : undefined;
+    const counter = answer?.tag === 'overtake' ? answer.tick : t;
+    const chase = Math.max(t + 46, counter + 16);
     const reason = gaining ? afterPass(events, rival, t, chase) : '선두 내줌';
     return {
       kind,
-      weight: event.newRank === 1 ? 12 : 8 - event.newRank / 10,
+      weight: event.newRank === 1 ? 12 : (answer ? 12 : 8) - event.newRank / 10,
       shots: [
         shot(t - 102, start, 'chase', '거리 좁히기', 7, rival),
         {
