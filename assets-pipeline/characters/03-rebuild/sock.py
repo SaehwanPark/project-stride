@@ -11,7 +11,7 @@ def ankle(t,v,j):
   if v<.22:
     height=start+(25.6+2.5*oblique)*v/.22
   else:
-    height=mix(start+25.6+2.5*oblique,922,(v-.22)/.78)
+    height=mix(start+25.6+2.5*oblique,942,(v-.22)/.78)
   adjust=.98+.31*ease(815,869,height)+.31*ease(807,771,height)
   adjust+=.32*ease(865,890,height)*sin(.32*height+.17*sin(t))
   return contour(height,t,j,adjust)

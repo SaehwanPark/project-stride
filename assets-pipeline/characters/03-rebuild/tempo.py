@@ -8,6 +8,8 @@ from studio import print_page,save
 from build import attach
 import sock
 import rubber
+import upper
+import laces
 from mathutils import Matrix
 from drafting import world
 
@@ -32,6 +34,30 @@ SETTINGS['foam']=SIDE
 STEPS['bumper']=rubber.guards
 SETTINGS['bumper']=SIDE
 
+STEPS['upper']=upper.shoes
+SETTINGS['upper']=SIDE
+
+STEPS['padding']=upper.padding
+SETTINGS['padding']=SIDE
+
+STEPS['trim']=upper.trim
+SETTINGS['trim']=SIDE
+
+STEPS['tongue']=laces.tabs
+SETTINGS['tongue']=SIDE
+
+STEPS['lace']=laces.lace
+SETTINGS['lace']=SIDE
+
+STEPS['knot']=laces.bow
+SETTINGS['knot']=SIDE
+
+STEPS['vamp']=laces.vamp
+SETTINGS['vamp']=SIDE
+
+STEPS['tempo']=lambda:None
+SETTINGS['tempo']=((0,90,180,-45),(0,863,9),273,298,396)
+
 def inspect(stage,dest,options):
   reset()
   for key,fn in STEPS.items():
@@ -41,6 +67,15 @@ def inspect(stage,dest,options):
   else:
     raise KeyError(stage)
   dest.mkdir(exist_ok=True,parents=True)
+  pads=set()
+  for ob in bpy.context.scene.objects:
+    if ob.get('contact'):
+      x,y,d=ob.data.vertices[ob['soleIndex']].co
+      print('CONTACT',ob['contact'],[round(n,7) for n in (x,d,-y)])
+      pads.add(ob['contact'])
+  if stage=='tempo':
+    assert pads=={site+face+side for site in ['Heel','Ball','Tip']
+                  for face in ['Medial','Lateral'] for side in 'LR'}
   save(dest/(stage+'.blend'),'parts' in options)
   if 'legs' in options:
     attach('athlete')

@@ -41,3 +41,11 @@ blender -b --factory-startup --python-exit-code 1 \
 - `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/03-rebuild/kit.py -- .stride-03.local/prints/kit uniform head parts`. `watch wrist`는 시계를 찬 왼쪽 팔만 보여 준다.
 - 03W00이 S115의 03Z02 연습복 재단면을 대신한다. 함께 붙이지 않는다. 01–04는 테두리와 옆선, 사선과 03, 05–06은 오른팔 소매와 끝, 07–08은 왼손 시곗줄과 문자판이다. 09는 쇼츠 밑단과 솔기다.
 - 10과 11은 왼쪽과 오른쪽의 독립 옆자락이다. `ribs`는 위에서 아래로 다섯 점씩, 앞에서 뒤로 다섯 줄이다. 뒷면은 반대로 감긴 별도 원단이다. 불투명한 아래 테두리와 `opacity`가 있는 원단을 구분해 내보내야 한다.
+
+## S117 · 템포 하이브리드
+
+[양말과 신발](tempo.blend) · [개별 26개](tempo/) · [해시](s117.sha256) · [검수](../../../docs/review/S117.md)
+
+- `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/03-rebuild/tempo.py -- .stride-03.local/prints/foot tempo legs parts`. `tempo left`로 왼쪽을 확대하고 `tempo bottom`으로 바닥을 보며 `CONTACT` 줄로 실제 고무의 12개 지점을 읽는다.
+- 03F01–02는 양말, 03–12는 고무와 아치, 흰 중창과 앞뒤 보호부, 13–18은 갑피와 발목 안쪽, 청록색 테이프, 19–26은 혀와 교차 끈, 매듭과 앞덮개다.
+- `rubber`가 있는 메시에 한해 접촉에 쓴다. `contact`는 이름, `soleIndex`는 실제 고무 꼭짓점 번호다. Blender에서 읽은 (x, y, z)를 (x, z, −y)로 기록한다.
