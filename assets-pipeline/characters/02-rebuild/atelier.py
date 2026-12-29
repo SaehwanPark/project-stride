@@ -175,7 +175,9 @@ def proof(path, focus, width, height, angles, *, cell=384, clay=False):
   for obj in subjects:
     obj.hide_render = True
   for i, yaw in enumerate(angles):
-    turn = Matrix.Rotation(math.radians(-yaw), 4, 'Z')
+    yaw,pitch = yaw if isinstance(yaw,tuple) else (yaw,0)
+    turn = (Matrix.Rotation(math.radians(pitch),4,'X') @
+            Matrix.Rotation(math.radians(-yaw),4,'Z'))
     place = Matrix.Translation(((i - (len(angles)-1)/2)*width, 0, 0))
     mat = place @ turn @ Matrix.Translation(-Vector(focus))
     for ob in subjects:
