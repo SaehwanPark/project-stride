@@ -73,3 +73,16 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 ```
 
 마지막 명령에서 race를 measure 또는 long으로 바꾸면 준비와 측면 인쇄본을 얻는다. check는 두 번째 인자 없이 출발·제동·가속·질주의 표본을 검사한다.
+
+## S129 · 04 경기 전달
+
+[경기 판정과 영상](../../../docs/review/S129.md) · [원본과 게임 파일별 해시](s129.sha256) · [04 슬롯](../../../src/view/ren/slot.ts)
+
+빈 경로에 새 GLB를 만든다. S128의 runner.blend를 해시로 대조하고 관절 130개와 557개 메시, 얼굴 채널 16개, 두 신발의 접지 표지 12개가 모두 있어야 한다. Satin과 SatinDark는 밝은 부분과 그늘의 선형 RGB를 담는다. FaceLight는 별도로 유지한다. `04.glb?ren=04.129.1`로 불러오며 원본 식별자, 렌의 고리 관절·동작과 각 재질을 확인한다.
+
+```sh
+mkdir -p .stride-04.local/delivery
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/delivery.py -- .stride-04.local/delivery/04.glb
+```
+
+전방 거리는 같은 경로와 바퀴에 있는 선수를 진행 방향으로 투영한다. 상대와의 거리와 속도 차이, 슬링샷과 막판 스퍼트가 Break 비중을 바꾼다. 결승 이후에도 진행한 거리와 지지를 읽으며 Brace에서 Coast로 넘어간다.
