@@ -21,3 +21,11 @@ blender -b --factory-startup --python-exit-code 1 \
 - `portrait.py`의 마지막 단계를 `ready parts`로 두면 조립본, 인쇄용 PNG와 02A–J를 저장한다. `exhale`, `smile`, `laugh`, `wink`, `blink`, `alert`, `effort`는 정적인 변형을 확인하기 위한 입력이다. 등록된 본과 애니메이션은 없다.
 - 02A의 관자와 02B 귓바퀴는 귀 중심 (±62.8, 162, 5) 부근에서 만난다. 02C–G의 각막·홍채·눈꺼풀·속눈썹·눈썹은 같은 두상 표면에 맞춘다. 02H–J의 코끝, 입술, 입 안은 각각 y≈186, 212, 213에 해당한다. 얼굴 1단위는 약 1.06 mm다.
 - `Scarlet.mask`의 `FaceLight`는 얼굴 정점에 붙은 최소 밝기다. 앞으로 내보낼 때 보존해야 한다. `paint`와 `shade`는 표시용 sRGB다. `ink`는 안쪽으로 법선을 뒤집은 선에만 지정한다. 선에는 뒷면 제거가 필요하다.
+
+## S105 · 구리 단발과 번개 핀
+
+[조립본](bolt.blend) · [02K–W 독립 파츠](bolt/) · [저장 당시의 해시](s105.sha256) · [대조](../../../docs/review/S105.md). S103의 `hair-01`과 원화, S104의 얼굴이 기준이다. 스크립트가 정본이다.
+
+- 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/bob.py -- .stride-02.local/prints/bob bolt cast parts`. 조립본에는 헤어만 저장한다. `cast`는 출력에만 날숨 표정을 덧붙인다. `cast` 대신 `ready` 또는 `laugh`를 쓰면 그 표정과 함께 저장한다.
+- 이마의 가르마는 얼굴 좌표 (+33, 55, 98) 근처다. 뒤쪽 가르마까지 이어지는 다발은 `guide`에 지나는 점, `root`와 `tip`에 시작점과 끝점을 미터로 보존한다. `lock`이 같은 몸체와 색면·윤곽은 함께 움직여야 한다. 핀은 본인 왼쪽 관자 (+83, 100, 65)에서 머리를 모은다. 목덜미·단발 끝과 칼라·어깨의 간격은 전신에서 본다.
+- S104 조립본·조형은 그대로다. 작업 중 현재 열려 있는 파일을 라이브러리로 다시 읽으려던 파츠 분리 명령을 고쳤다. `atelier.py`의 현행 해시는 S105에 있다.

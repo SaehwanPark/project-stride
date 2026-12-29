@@ -71,6 +71,16 @@ def lock(group,name,points,dye,*,shine=(),width=1.2,res=32):
   for i,marks in enumerate(shine):
     gel = swatch('Bob.gleam.'+dye,glare,rim)
     assets.append(streak(group, name+'.gleam'+str(i+1),keys,marks,gel))
+  if name in ('Torch.upper','Torch.long','Flick.front','Lift.outer','Fan.centre'):
+    low = [(.19,-.63,-.62),(.41,-.87,-.51),(.63,-.88,-.59),
+           (.77,-.76,-.56),(.95,-.54,-.51)]
+    shaded = swatch('Bob.umber','#8a201d','#671625')
+    assets.append(streak(group,name+'.undertone',keys,low,shaded))
+  if name in ('Crest.high','Kick.upper','Flick.front','Part.side','Lift.crest','Torch.long'):
+    brush = [(.12,.61,.63),(.26,.32,.62),(.37,.31,.56),
+             (.41,.32,.51),(.55,.37,.39)]
+    light = swatch('Bob.lustre','#ffab5e','#ef6834')
+    assets.append(streak(group,name+'.lustre',keys,brush,light))
   for item in assets:
     item['lock'] = name
     item['root'] = list(portrait(*points[0][:3]))
