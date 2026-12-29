@@ -88,7 +88,9 @@ def lugs(k,j,code):
       if role:
         o['contact']=role+tag+k
         o['soleIndex']=60
-      keyline(c,o,.313,DARK)
+      ink=keyline(c,o,.313,DARK)
+      for vertex in ink.data.vertices:
+        vertex.co.z=max(0,vertex.co.z)
 
 
 def siping(k,j,code):
