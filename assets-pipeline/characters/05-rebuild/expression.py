@@ -1,7 +1,6 @@
 """Transfer the topology-matched S131 drawings into editable shape keys."""
 import bpy
 import numpy as np
-from bind_kai import tag
 from portrait import face,TAKES,G,M
 
 
