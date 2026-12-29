@@ -32,3 +32,7 @@ blender -b -noaudio --factory-startup --python-exit-code 1 -P stare.py -- <출�
 ## S163 정적 전신
 
 `cast08.py`의 `stance parts`가 `stance.blend`를 보존한다. `face`는 양 사선의 얼굴과 목, `back`은 머리를 숨긴 등과 다리다. `finish08.py`에서 조합에만 적용한 어깨와 옷깃, 허리 안쪽의 색을 추적할 수 있다. [SHA-256](s163.sha256) · [판정](../../../docs/review/S163.md)
+
+## S164 리그와 동작
+
+`runner08.py`를 빈 출력 폴더에 순서대로 실행한다. 예를 들어 같은 상위 경로에서 `02`에 `bind`, `03`에 `faces 02`, `12`에 `runner 03`을 출력한다. 표정과 질주 도판은 `look 03`, `flash 03`, `stride 03`, 저장된 동작은 `rounds 12`, `settle 12`다. `runner.blend` 안의 `Aki08`과 각 Action의 초 단위 길이를 보존한다. [SHA-256](s164.sha256) · [판정](../../../docs/review/S164.md)
