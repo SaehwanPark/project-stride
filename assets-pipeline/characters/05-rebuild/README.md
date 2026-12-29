@@ -1,0 +1,9 @@
+# 05 쿠로사키 카이
+
+[S34 Y 원화](../05/turnaround.png)와 [작업 도면](../../../docs/review/S130.md)에서 새로 만든 Blender 5.3.1 원본. 각 독립 파일은 같은 좌표에 들어간다. 원화 x=263이 정중면, y=1002가 접지선이다. 측면 x=565에서 앞쪽으로 갈수록 깊이 값이 커진다. 1눈금은 1.856 mm다. 카이 자신의 왼쪽이 +X, 앞은 −Y, 위는 +Z다.
+
+이 디렉터리에서 `blender -b --factory-startup --python-exit-code 1 -P SCRIPT.py -- EMPTY_FOLDER STAGE ...`로 빈 폴더에 만든다. 출력 폴더는 먼저 만든다. 단계별 sha256 파일은 보존본 기준이다. Blender의 파일 내부 ID는 새 저장에서 달라질 수 있다.
+
+## S131 얼굴
+
+`portrait.py -- EMPTY_FOLDER head calm parts`로 [head.blend](head.blend)와 [낱개 파일](head)을 만든다. 차례로 contour / ears / ivory / gold / wing / edge / arch / bridge / pen / teeth에서 멈출 수 있다. `head grin`은 이를 드러낸 웃음, `faces`는 열두 표정이다. 낱개 메시와 색 속성이 기준이며 이 단계에는 리그가 없다. [SHA-256](s131.sha256) · [판정](../../../docs/review/S131.md)
