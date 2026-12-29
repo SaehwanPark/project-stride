@@ -6,6 +6,8 @@ import bpy
 from draft import start,PAIR
 from printroom import save,pull,plate
 import sole
+import ties
+import flare
 import upper
 
 
@@ -22,10 +24,43 @@ def cut(stage):
   upper.draw("L",1)
   if stage=='upper':
     return
+  flare.shield("L",1)
+  if stage=='shield':
+    return
+  flare.wave("L",1)
+  if stage=='rose':
+    return
+  flare.guard("L",1)
+  if stage=='guard':
+    return
+  ties.tongue("L",1)
+  if stage=='tongue':
+    return
+  ties.eyelets("L",1)
+  if stage=='rail':
+    return
+  ties.interlace("L",1)
+  if stage=='lace':
+    return
+  ties.knot("L",1)
+  if stage=='bow':
+    return
+  for piece in (sole.sole,sole.bridge,sole.foam,upper.draw,flare.shield,
+                flare.wave,flare.guard,ties.tongue,ties.eyelets,ties.interlace,ties.knot):
+    piece("R",-1)
+  if stage=='aero':
+    return
   raise KeyError(stage)
 
 
 def reference(img,style):
+  if style=='tread':
+    from draft import U
+    for ob in bpy.context.scene.objects:
+      ob.location.x+=(-1 if ob.get('part','').split()[0].endswith('L') else 1)*69*U
+    bpy.context.view_layer.update()
+    plate(img,(0,989,17),178,170,(0,),613,tilt=-90)
+    return
   if style=='base':
     plate(img,(110,983,16),111,161,(0,),438,tilt=-90)
     return
