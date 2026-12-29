@@ -6,17 +6,46 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from draft import start
 from printroom import save,pull,plate
 import clavicle
+import grasp
+import drive
+import training
 
 
 def cut(stage):
   clavicle.draw()
   if stage=='neck':
     return
+  training.base()
+  if stage=='jersey':
+    return
+  drive.draw("L",1)
+  if stage=='left':
+    return
+  drive.draw("R",-1)
+  if stage=='arms':
+    return
+  grasp.palm("L",1)
+  if stage=='palm':
+    return
+  grasp.fingers("L",1,True)
+  if stage=='thumb':
+    return
+  grasp.fingers("L",1)
+  if stage=='hand':
+    return
+  grasp.palm("R",-1)
+  grasp.fingers("R",-1,True)
+  grasp.fingers("R",-1)
+  if stage=='hands':
+    return
   raise KeyError(stage)
 
 
 def printbuild(img,style):
   if style=='hand':
+    import bpy
+    for ob in bpy.context.scene.objects:
+      ob.hide_render=not ob.get('part','').split()[0].endswith('L')
     plate(img,(128,511,0),127,128,(0,76,-120,180),349)
     return
   pull('head')
