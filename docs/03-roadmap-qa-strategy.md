@@ -6,7 +6,7 @@
 
 **01 직접 선행** · [재감사와 단계별 인수](review/isol-motion-reassessment.md) → S83 전신 동작 원본 → S84 실주 보폭과 위상 → S85 전신 전환과 관성 → S86 경합 → [실주 감사](review/isol-s86-play-audit.md) → [S87 고정 노면과 주행 개정](review/S87.md). S76–82 번호는 보류 설계에 남긴다.
 
-[S88](review/S88.md) 일반 경기와 분리 직선 → [재인수](review/isol-reacceptance.md) #201 → #202·#216 [해안 신사 한 경기](review/coastal-real-distance.md) · [S90 선택 경기](review/S90.md) · [S91 지지 이탈과 추격](review/S91.md) → #203 [S92 출발과 회복](review/S92.md) · [S93 분기 시야](review/S93.md) → #204 [S94 카이와의 경합](review/S94.md) → #216 [S96 분기 노면](review/S96.md). #209 [S95 소개 표정](review/S95.md)은 사용자 확인을 남긴다.
+[S88](review/S88.md) 일반 경기와 분리 직선 → [재인수](review/isol-reacceptance.md) #201 → #202·#216 [해안 신사 한 경기](review/coastal-real-distance.md) · [S90 선택 경기](review/S90.md) · [S91 지지 이탈과 추격](review/S91.md) → #203 [S92 출발과 회복](review/S92.md) · [S93 분기 시야](review/S93.md) → #204 [S94 카이와의 경합](review/S94.md) → #216 [S96 분기 노면](review/S96.md) → #204 [S97 실제 경합 중계](review/S97.md). #209 [S95 소개 표정](review/S95.md)은 사용자 확인을 남긴다.
 
 ### 01 완료 뒤의 순서 · 2026-12-28 18:51 EST
 
