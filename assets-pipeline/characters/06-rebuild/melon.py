@@ -38,7 +38,10 @@ def roundness(x,y,c,base,tip):
     return base
   z=mix(base,tip,c*(1+.38*(1-c)))
   rise,w=PROFILE(y)
-  return z+c*(rise*hill(x,w)+.92*hill(abs(x)-22,12)*hill(y-98,7)
+  # Turn the muzzle gradually back into both cheeks. The line then has
+  # perspective in profile without translating it toward the camera.
+  corner=4.91*(1-hill(x,12.94))*hill(y-115.3,9.27)*hill(x,31)
+  return z+c*(rise*hill(x,w)-corner+.92*hill(abs(x)-22,12)*hill(y-98,7)
              +LIP(y)[0]*hill(x,10)-.84*hill(abs(x)-20,13.7)*hill(y-82.5,7.4))
 
 
