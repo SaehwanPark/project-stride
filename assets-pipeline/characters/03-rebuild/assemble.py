@@ -8,6 +8,7 @@ from drafting import BASE,reset
 from studio import print_page,save
 from build import attach
 import portrait
+from light import reflected
 
 SOURCES=('ready','tied','athlete','uniform','tempo')
 
@@ -46,6 +47,8 @@ def review(folder,stage,options):
   folder.mkdir(exist_ok=True,parents=True)
   check()
   join(next((t for t in options if t in portrait.ACTING),'rest'))
+  if stage!='draft':
+    reflected()
   save(folder/(stage+'.blend'),False)
   if stage=='shape':
     for ob in tuple(bpy.context.scene.objects):
