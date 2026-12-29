@@ -1,5 +1,5 @@
 import type { Vec3 } from '@shared/index';
-import { lerp, type SplineSample } from './track-sampling';
+import { interpolateSampleAtS, lerp, trackToWorldPos, type SplineSample } from './track-sampling';
 import { surfaceBands, TREAD_METERS } from './tread';
 
 export interface Join {
@@ -7,6 +7,7 @@ export interface Join {
   readonly end: number;
   readonly side: -1 | 1;
   readonly divider: readonly Vec3[];
+  readonly rim?: readonly Vec3[];
   readonly mainStart: number;
   readonly mainSpan: number;
   readonly nose: 'start' | 'end';
@@ -53,6 +54,35 @@ const sample = (points: readonly Vec3[], t: number) => {
   return along(points[i]!, points[Math.min(i + 1, points.length - 1)]!, f - i);
 };
 
+// A shortcut can narrow before it curves away. At each cross-section
+// trace the outside of the union, including the wider main-road shoulder.
+function branchRim(road: Join, path: readonly SplineSample[], cut: readonly SplineSample[]) {
+  const side = road.side;
+  const edge = road.divider.map((_, i) => {
+    const p = interpolateSampleAtS(path, lerp(road.start, road.end, i / (road.divider.length - 1)));
+    return trackToWorldPos(p, (side * p.width) / 2);
+  });
+  return (lane: Join) =>
+    lane.divider.map((_, i) => {
+      const t = i / (lane.divider.length - 1);
+      const p = interpolateSampleAtS(cut, lerp(lane.start, lane.end, t));
+      const from = p.position;
+      let outside = trackToWorldPos(p, (side * p.width) / 2);
+      for (let j = 1; j < edge.length; j++) {
+        const a = edge[j - 1]!,
+          b = edge[j]!;
+        const u = area(from, outside, a),
+          v = area(from, outside, b);
+        if (u * v > 0 || Math.abs(u - v) < 1e-9) continue;
+        const hit = along(a, b, u / (u - v));
+        const dx = hit.x - outside.x,
+          dz = hit.z - outside.z;
+        if (side * (dx * p.right.x + dz * p.right.z) > 0) outside = hit;
+      }
+      return outside;
+    });
+}
+
 // A material can change on just one road inside the fork. Insert that
 // cross-section on both sides so the water film, bed and dry lane share
 // the exact same edge. Each road still uses its own arc-length stations.
@@ -72,7 +102,8 @@ export function splitSurfaces(
   const roadBreaks = ends(main, path);
   const cutBreaks = ends(branch, cut);
   const times = [...roadBreaks, ...cutBreaks].map((p) => p.t);
-  if (!times.length) return [{ main, branch }];
+  const rim = branchRim(main, path, cut);
+  if (!times.length) return [{ main, branch: { ...branch, rim: rim(branch) } }];
   const stops = [...new Set([0, 1, ...times])].sort((x, y) => x - y);
   return stops.slice(1).map((to, i) => {
     const from = stops[i]!;
@@ -81,7 +112,8 @@ export function splitSurfaces(
       sample(main.divider, k === n ? to : lerp(from, to, k / n)),
     );
     const portion = (join: Join, boundaries: typeof roadBreaks) => {
-      const at = (t: number) => boundaries.find((p) => p.t === t)?.s ?? lerp(join.start, join.end, t);
+      const at = (t: number) =>
+        boundaries.find((p) => p.t === t)?.s ?? lerp(join.start, join.end, t);
       return {
         ...join,
         start: from === 0 ? join.start : at(from),
@@ -89,7 +121,8 @@ export function splitSurfaces(
         divider,
       };
     };
-    return { main: portion(main, roadBreaks), branch: portion(branch, cutBreaks) };
+    const lane = portion(branch, cutBreaks);
+    return { main: portion(main, roadBreaks), branch: { ...lane, rim: rim(lane) } };
   });
 }
 

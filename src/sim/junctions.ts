@@ -152,7 +152,7 @@ const halfDeck = (path: Lane, join: Join, branch: boolean): Deck => {
   const last = join.divider.length - 1;
   const rim = outerRim(
     join,
-    join.divider.map((_, i) => edge(interpolateSampleAtS(path, at(i / last)), -join.side)),
+    join.rim ?? join.divider.map((_, i) => edge(interpolateSampleAtS(path, at(i / last)), -join.side)),
   );
   const row = (t: number, shared: Vec3, outer: Vec3, v: number) => {
     const lane = interpolateSampleAtS(path, at(t));

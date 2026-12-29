@@ -70,6 +70,12 @@ it('keeps the rail on the four outside contours with no barriers through either 
   for (const road of [track.samples, ...track.branchList.map((cut) => cut.samples)]) {
     let nearest = Infinity;
     for (const s of road) {
+      // At full steer (0.65 m inset) the outside shoe can reach the
+      // 0.50 m line. A visible guardrail alone cannot support that tread.
+      for (const sign of [-1, 1]) {
+        const toe = trackToWorldPos(s, sign * (s.width / 2 - 0.5));
+        expect(floorContact(track.floor, toe)).not.toBeNull();
+      }
       for (const path of rims) {
         for (const p of path) {
           const gap = Math.hypot(p.x - s.position.x, p.z - s.position.z);
@@ -93,8 +99,10 @@ it('puts each fork surface on one side of the shared tread, including the shallo
     const n = strip.vertices.length;
     const mate = cuts.find(
       (s) =>
-        s.seamSide === -1 && s.vertices.length === n &&
-        s.vertices[0] === strip.vertices[3] && s.vertices[2] === strip.vertices[5],
+        s.seamSide === -1 &&
+        s.vertices.length === n &&
+        s.vertices[0] === strip.vertices[3] &&
+        s.vertices[2] === strip.vertices[5],
     )!;
     expect(mate).toBeDefined();
     seen.add(strip.surface + '/' + mate.surface);
@@ -106,7 +114,8 @@ it('puts each fork surface on one side of the shared tread, including the shallo
         const x = (a[0]! + strip.vertices[i + 9]!) * 0.5;
         const y = (a[1]! + strip.vertices[i + 10]!) * 0.5 - DECK_LIFT;
         const z = (a[2]! + strip.vertices[i + 11]!) * 0.5;
-        const dx = a[0]! - strip.vertices[i]!, dz = a[2]! - strip.vertices[i + 2]!;
+        const dx = a[0]! - strip.vertices[i]!,
+          dz = a[2]! - strip.vertices[i + 2]!;
         const scale = offset / Math.hypot(dx, dz);
         return { x: x + dx * scale, y, z: z + dz * scale };
       };
@@ -118,7 +127,9 @@ it('puts each fork surface on one side of the shared tread, including the shallo
     }
     expect(mate.vertices.slice(-6, -3)).toEqual(strip.vertices.slice(-3));
   }
-  expect(seen).toEqual(new Set(['dirt/turf', 'asphalt/turf', 'asphalt/dirt', 'dirt/dirt', 'shallow_water/dirt']));
+  expect(seen).toEqual(
+    new Set(['dirt/turf', 'asphalt/turf', 'asphalt/dirt', 'dirt/dirt', 'shallow_water/dirt']),
+  );
 });
 
 it('spends the same metre budget in all eight lanes, including a banked lane change', () => {
