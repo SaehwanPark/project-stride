@@ -14,3 +14,11 @@
 blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/head.py -- .stride-04.local/prints/base head still parts
 blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/head.py -- .stride-04.local/prints/study faces
 ```
+
+## S123 · 묶음 04K–S
+
+`tied.blend` · [얼굴 조합과 검수](../../../docs/review/S123.md) · [해시](s123.sha256). K 뒤통수, L 올린 가닥, M 앞머리, NL·NR 귀 앞, O 가운데 고리, P·Q 양쪽 고리, R 묶음, SL·SR 정면·후면 장식이다. 묶음 방향과 옆머리는 `flow`로 구별한다. 밝은 쪽은 `Satin`, 그늘은 `SatinDark`를 각 정점에 기록했다. 두 색을 GLB로 옮길 때도 정점별로 보존한다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/gather.py -- .stride-04.local/prints/hair tied wide album parts
+```
