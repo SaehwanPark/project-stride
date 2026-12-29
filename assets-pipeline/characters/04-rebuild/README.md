@@ -31,3 +31,13 @@ blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/
 blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/reach.py -- .stride-04.local/prints/fit figure total parts
 blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/reach.py -- .stride-04.local/prints/digits hands hand
 ```
+
+## S125 · 04U–W 경기복
+
+[검수 도판](../../../docs/review/S125.md) · [해시](s125.sha256). `kit.blend`에 상의와 흰 가슴판, 앞뒤 번호·양옆 가장자리와 소매, 윗깃과 금테, 양쪽 손목·장갑·패드, 쇼츠와 양말이 들어 있다. `figure`를 부를 때에는 `04T02`, `04T04L`, `04T04R`, `04T07` 바탕을 제외한다. U07·08의 목 쪽과 가슴 꼭짓점은 고정하고 바깥 가장자리만 반동하도록 분리했다.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/regalia.py -- .stride-04.local/prints/uniform kit total parts
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/regalia.py -- .stride-04.local/prints/pads gloves hand
+blender -b --factory-startup --python-exit-code 1 -P assets-pipeline/characters/04-rebuild/regalia.py -- .stride-04.local/prints/neckline gloves collar
+```
