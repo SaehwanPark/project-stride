@@ -27,7 +27,7 @@ def widths(y):
   w1,d1,f1,b1,p1=BODY(y)
   j=ease(y,232,275)
   h=ease(y,400,443)
-  w=blend(j,w0+1.75,w1+1.07)+1.37*h
+  w=blend(j,w0+1.75,w1+1.07)+.51*h
   d=blend(j,d0,d1)
   f=blend(ease(y,216,267),f0+1.87,f1+1.48)+3.1*h
   b=blend(ease(y,219,250),b0-1.83,b1-2.08)-8.73*h
