@@ -12,9 +12,88 @@ import {
   TEST_OVAL_STAGE,
 } from '@sim/index';
 import { createReplayIndex } from '@app/replay-index';
+import { METRE_RACE_ID } from '@sim/course-scale';
+import { passProximity } from '@sim/physics/shoulder';
 import { buildHighlightCuts, findActiveCut } from '@view/highlight-director';
 
 describe('Tier 1 — Broadcast Highlight Director', () => {
+  it('keeps the next stride after a nearby reply instead of staging a split-road duel', () => {
+    const state = createInitialSimState({
+      track: compileTrack(TEST_OVAL_STAGE),
+      seed: 1,
+      playerLoadout: DEFAULT_LOADOUT,
+      rivalCount: 1,
+    });
+    const lead = state.runners[0]!,
+      peer = state.runners[1]!;
+    const player = lead.id,
+      rival = peer.id;
+    const lane = { ...peer, worldPos: { ...lead.worldPos, x: lead.worldPos.x + 1.15 } };
+    const near = passProximity(lead, lane);
+    const split = passProximity(lead, { ...lane, branchId: asBranchId('shrine_back_alley') });
+    expect([near, split]).toEqual(['near', 'split']);
+    const tape = buildReplayTape(
+      asStageId(METRE_RACE_ID),
+      1,
+      DEFAULT_LOADOUT,
+      7,
+      [],
+      [
+        {
+          tag: 'overtake',
+          passerId: player,
+          passedId: rival,
+          tick: asTick(429),
+          newRank: 7,
+          proximity: near,
+        },
+        {
+          tag: 'overtake',
+          passerId: rival,
+          passedId: player,
+          tick: asTick(470),
+          newRank: 7,
+          proximity: near,
+        },
+        {
+          tag: 'overtake',
+          passerId: player,
+          passedId: asRunnerId('rival_3'),
+          tick: asTick(1981),
+          newRank: 3,
+          proximity: near,
+        },
+        {
+          tag: 'overtake',
+          passerId: player,
+          passedId: asRunnerId('rival_6'),
+          tick: asTick(3224),
+          newRank: 1,
+          proximity: split,
+        },
+      ],
+      { tick: 4835, playerRank: 8, playerFinishTick: 4835, playerPos: lead.worldPos },
+    );
+    const cuts = buildHighlightCuts(tape);
+    expect(findActiveCut(cuts, 429)).toMatchObject({
+      angle: 'side_track',
+      rivalId: rival,
+      startTick: 390,
+      endTick: 486,
+    });
+    expect(findActiveCut(cuts, 478)).toBe(findActiveCut(cuts, 429));
+    expect(findActiveCut(cuts, 486)?.reason).toBe('재추격');
+    expect(findActiveCut(cuts, 3224)).toBeNull();
+    expect(findActiveCut(buildHighlightCuts(tape, true), 3224)?.reason).toBe('레이스');
+    const unrelated = buildHighlightCuts({
+      ...tape,
+      eventTimeline: tape.eventTimeline.map((e, i) =>
+        e.tag === 'overtake' && i === 1 ? { ...e, passerId: asRunnerId('rival_2') } : e,
+      ),
+    });
+    expect(findActiveCut(unrelated, 1981)?.rivalId).toBe('rival_3');
+  });
+
   it('uses the same finish window and keeps both runners in view even for a late challenge', () => {
     const track = compileTrack(TEST_OVAL_STAGE);
     const initial = createInitialSimState({

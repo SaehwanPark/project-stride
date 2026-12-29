@@ -102,17 +102,18 @@ const candidate = (event: DomainEvent, events: readonly DomainEvent[]): Sequence
     const start = t - 39;
     // Keep one more foot strike in view if the same shoulder passes back
     // within a second. The new evidence is optional on historical tapes.
-    const answer = gaining && event.proximity === 'near'
-      ? events.find(
-          (e) =>
-            e.tag === 'overtake' &&
-            e.proximity === 'near' &&
-            e.passerId === rival &&
-            e.passedId === player &&
-            e.tick > t &&
-            e.tick <= t + 60,
-        )
-      : undefined;
+    const answer =
+      gaining && event.proximity === 'near'
+        ? events.find(
+            (e) =>
+              e.tag === 'overtake' &&
+              e.proximity === 'near' &&
+              e.passerId === rival &&
+              e.passedId === player &&
+              e.tick > t &&
+              e.tick <= t + 60,
+          )
+        : undefined;
     const counter = answer?.tag === 'overtake' ? answer.tick : t;
     const chase = Math.max(t + 46, counter + 16);
     const reason = gaining ? afterPass(events, rival, t, chase) : '선두 내줌';
