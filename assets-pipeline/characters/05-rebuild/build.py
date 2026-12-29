@@ -11,6 +11,41 @@ def add(stop):
   power.neck()
   if stop=='neck':
     return
+  import throw
+  throw.build('R',-1,'W')
+  if stop=='right':
+    return
+  throw.build('L',1,'X')
+  if stop=='left':
+    return
+  import grip
+  grip.palm('R',-1,'Y')
+  if stop=='palm':
+    return
+  grip.finger('R',-1,'Thumb','Z')
+  if stop=='thumb':
+    return
+  grip.finger('R',-1,'Index','AA')
+  if stop=='index':
+    return
+  grip.finger('R',-1,'Middle','AB')
+  if stop=='middle':
+    return
+  grip.finger('R',-1,'Ring','AC')
+  if stop=='ring':
+    return
+  grip.finger('R',-1,'Little','AD')
+  if stop=='little':
+    return
+  grip.crease('R',-1,'AE')
+  if stop=='crease':
+    return
+  grip.palm('L',1,'AF')
+  for code,ray in zip(['AG','AH','AI','AJ','AK'],grip.FINGERS):
+    grip.finger('L',1,ray,code)
+  grip.crease('L',1,'AL')
+  if stop=='mirror':
+    return
   raise KeyError(stop)
 
 
@@ -22,7 +57,13 @@ def run(folder,name,*args):
     retrieve('head')
     plate(folder/(name+'.png'),(0,192,2),209,216,[141,0,90,-38],342)
   elif 'hand' in args:
-    plate(folder/(name+'.png'),(-172,518,9),121,139,[138,10,92,-81,179,-22],329,3)
+    import bpy
+    left=name=='mirror'
+    for o in bpy.context.scene.objects:
+      o.hide_render=(o['part'].split()[0][2:] in ('V','W','X') or
+                     o['part'].endswith(' R' if left else ' L'))
+    angles=[138,10,92,-81,179,-22] if 'study' in args else [22,96,-36]
+    plate(folder/(name+'.png'),(172 if left else -172,525,9),97,133,[-k for k in angles] if left else angles,262 if 'study' in args else 180,3)
   elif 'full' in args:
     retrieve('head')
     retrieve('curls')
