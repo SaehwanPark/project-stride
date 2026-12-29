@@ -7,6 +7,8 @@ from draft import start
 from printroom import save,pull,plate
 from reach import printbuild
 import stripe
+import palm
+import mantle
 import bib
 
 
@@ -29,6 +31,25 @@ def sew(stage):
   stripe.sleeve("R",-1)
   if stage=='sleeves':
     return omit
+  mantle.outer()
+  if stage=='collar':
+    return omit
+  mantle.rim()
+  if stage=='trimmed':
+    return omit
+  palm.wrist("L",1)
+  if stage=='cuff':
+    return omit
+  omit.extend(["04T04L","04T04R"])
+  palm.glove("L",1)
+  if stage=='grip':
+    return omit
+  palm.shield("L",1)
+  palm.wrist("R",-1)
+  palm.glove("R",-1)
+  palm.shield("R",-1)
+  if stage=='gloves':
+    return omit
   raise KeyError(stage)
 
 
@@ -42,6 +63,12 @@ def run(folder,stage,style,*options):
     pull('head')
     pull('tied')
     plate(target,(0,219,15),223,207,(0,46,90,136,180),348)
+  elif style=='hand':
+    import bpy
+    for ob in bpy.context.scene.objects:
+      part=ob.get('part','').split()[0]
+      ob.hide_render=not (part.endswith('L') and part.startswith(('04V','04T0')) and part!='04T08L')
+    plate(target,(127,503,0),133,139,(0,72,-114,180),341)
   elif style=='cuffs':
     plate(target,(0,915,-10),310,143,(0,77,180),425)
   else:
