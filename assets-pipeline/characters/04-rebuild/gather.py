@@ -6,6 +6,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from draft import start
 from printroom import save,plate,pull
 import crown
+import loops
 import fringe
 
 
@@ -25,6 +26,18 @@ def shape(stage):
   fringe.trail("R",-1)
   if stage=='frame':
     return
+  loops.middle()
+  if stage=='central':
+    return
+  loops.bend("L",1)
+  if stage=='wing':
+    return
+  loops.bend("R",-1)
+  if stage=='trio':
+    return
+  loops.clasp()
+  if stage=='tied':
+    return
   raise KeyError(stage)
 
 
@@ -33,8 +46,16 @@ def run(out,stage,opts):
   shape(stage)
   save(out/(stage+'.blend'),'parts' in opts)
   pull('head')
+  if 'album' in opts:
+    import bpy
+    src=set(bpy.context.scene.objects)
+    plate(out/'aerial.png',(0,77,-9),199,238,(0,98,180,-47),372,tilt=34)
+    for ob in set(bpy.context.scene.objects)-src:
+      bpy.data.objects.remove(ob,do_unlink=True)
+    for ob in src:
+      ob.hide_render=False
   if 'high' in opts:
-    plate(out/(stage+'.png'),(0,99,0),193,220,(0,98,180,-47),361,tilt=38)
+    plate(out/(stage+'.png'),(0,79,-9),199,244,(0,98,180,-47),372,tilt=34)
   elif 'wide' in opts:
     plate(out/(stage+'.png'),(0,98,-9),173,201,(0,43,90,137,180),350)
   else:
