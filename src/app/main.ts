@@ -255,8 +255,16 @@ const bootstrap = async (): Promise<void> => {
   replayBar.querySelector('[data-act="exit-replay"]')?.addEventListener('click', () => showResults());
   replayBar.querySelector('[data-act="replay-retry"]')?.addEventListener('click', () => startRace());
 
-  window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
-  window.addEventListener('keydown', () => audio.unlock(), { once: true });
+  // A reload or the silent straight leaves this document. Starting the
+  // garage mix here would immediately cancel all of its in-flight audio.
+  const unlockForPlay = (event: Event) => {
+    if (loading.active) return;
+    if (event.target instanceof Element && event.target.closest('a[href], [data-act="reload"]')) return;
+    window.removeEventListener(event.type, unlockForPlay);
+    audio.unlock();
+  };
+  window.addEventListener('pointerdown', unlockForPlay);
+  window.addEventListener('keydown', unlockForPlay);
   window.addEventListener('resize', () => {
     sceneHandle.resize(window.innerWidth, window.innerHeight);
     if (isTestMode()) renderOnce(0, true);
