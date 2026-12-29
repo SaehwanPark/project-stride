@@ -27,6 +27,23 @@ def add(stop):
   tendril.band()
   if stop=='gold':
     return
+  import crown
+  crown.heart()
+  if stop=='heart':
+    return
+  crown.fore()
+  if stop=='fore':
+    return
+  crown.crest()
+  if stop=='crest':
+    return
+  crown.hooks()
+  if stop=='hooks':
+    return
+  import cinnamon
+  cinnamon.gleam()
+  if stop=='curls':
+    return
   raise KeyError(stop)
 
 
@@ -34,9 +51,13 @@ def run(folder,name,*args):
   blank()
   add(name)
   keep(folder,name,'parts' in args)
-  retrieve('head')
+  if 'grin' in args:
+    from portrait import face
+    face('head','grin')
+  else:
+    retrieve('head')
   if 'large' in args:
-    plate(folder/(name+'.png'),(0,99,-38),239,196,[144,0,90,-46,180,-92],464,3)
+    plate(folder/(name+'.png'),(0,95,-49),248,207,[144,0,90,-46,180,-92],464,3)
   else:
     plate(folder/(name+'.png'),(0,122,0),146,148,[140,0,90,-42],347)
 

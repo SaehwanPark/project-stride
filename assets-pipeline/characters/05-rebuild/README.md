@@ -7,3 +7,7 @@
 ## S131 얼굴
 
 `portrait.py -- EMPTY_FOLDER head calm parts`로 [head.blend](head.blend)와 [낱개 파일](head)을 만든다. 차례로 contour / ears / ivory / gold / wing / edge / arch / bridge / pen / teeth에서 멈출 수 있다. `head grin`은 이를 드러낸 웃음, `faces`는 열두 표정이다. 낱개 메시와 색 속성이 기준이며 이 단계에는 리그가 없다. [SHA-256](s131.sha256) · [판정](../../../docs/review/S131.md)
+
+## S132 곱슬머리
+
+`curl_study.py -- EMPTY_FOLDER curls large grin parts`로 [curls.blend](curls.blend)와 [낱개 파일](curls)을 만든다. cap / fray / combed / right / left / gold / heart / fore / crest / hooks / curls에서 멈출 수 있다. 장면에는 머리카락과 밴드를 저장하고, 도판에만 얼굴을 추가한다. `curl`은 양쪽 관자, `plume`은 높은 묶음의 영역이다. [SHA-256](s132.sha256) · [판정](../../../docs/review/S132.md)

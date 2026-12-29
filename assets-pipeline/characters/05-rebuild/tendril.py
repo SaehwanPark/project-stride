@@ -6,11 +6,38 @@ from lacquer import paint,tone,stroke
 from hairline import HUB,INK
 
 
+def tube(c,label,pts,sizes,n,**tags):
+  # Measure each cross section against an arc longer than its radius.
+  # A tangent from adjacent samples alone folds the inside of a tight bend.
+  rows=[]
+  path=[Vector(p) for p in pts]
+  for i,p in enumerate(path):
+    k=1+round(.87*sizes[i])
+    axis=(path[min(i+k,len(pts)-1)]-path[max(0,i-k)]).normalized()
+    if not i:
+      right=axis.orthogonal().normalized()
+    else:
+      right=(old.rotation_difference(axis)@right).normalized()
+    up=axis.cross(right)
+    row=[]
+    for j in range(n):
+      a=2*pi*j/n
+      ridge=1+.047*cos(3*a+.31*sin(i*.21))+.018*cos(6*a-.5)
+      row.append(p+sizes[i]*ridge*(right*cos(a)+up*sin(a)))
+    rows.append(row)
+    old=axis
+  # Smooth vanishing cusps while retaining the longitudinal silhouette.
+  for _ in range(4):
+    rows=[rows[0]]+[[a*.23+b*.54+d*.23 for a,b,d in zip(prev,current,nxt)]
+           for prev,current,nxt in zip(rows,rows[1:],rows[2:])]+[rows[-1]]
+  return cloth(c,label,rows,paint('#43282A','#291C20','brush'),wrap=True,seal=True,inward=True,**tags)
+
+
 def streaks(c,label,pts,sizes,n,peaks,mult=1,**tags):
   """Give the curled strand one continuous chestnut streak per bend.
   Profiles are measured in the strand frame. No UV breaks at the pole.
   """
-  o=cord(c,label,pts,sizes,paint('#43282A','#291C20','brush'),n=n,**tags)
+  o=tube(c,label,pts,sizes,n,**tags)
   rings=[[drawing(o.data.vertices[i*n+k].co) for k in range(n)] for i in range(len(pts))]
   def pigment(i,j,p):
     t=i/(len(pts)-1)
@@ -23,6 +50,8 @@ def streaks(c,label,pts,sizes,n,peaks,mult=1,**tags):
       rim=max(rim,ease(abs(shift)/width,1,.18)*ease(across,.54,.98))
     if 'curl' in tags:
       rim=max(rim,ease(f,.51,.97)*ease(sin(13*pi*t+.317),-.47,.83))
+    else:
+      rim*=.36
     # Darker underside and a short stroke pointing back into the mass.
     dim=1-.61*ease(p[1],65,144)
     base=tone('#332023').lerp(tone('#533232'),dim*(.52+.46*f))
