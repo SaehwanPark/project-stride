@@ -15,3 +15,7 @@ Blender 5.3.1을 저장소 루트에서 `blender -b -noaudio --factory-startup -
 ## S142 체형
 
 `form.py -- <빈 폴더> form all parts`로 06V–AG를 나눠 저장한다. `form hands`로 왼손을 따로 본다. 조합에서 연습복 W·X·Z는 빼고 목·다리·양손만 남긴다. [SHA-256](s142.sha256) · [판정](../../../docs/review/S142.md)
+
+## S143 경기복
+
+`kit.py -- <빈 폴더> track all parts`로 연습복을 제외하고 06AH–AU를 저장한다. `track shorts`는 허리·옆선·밑단만 남긴다. `track.blend`에는 새 경기복만 있다. [SHA-256](s143.sha256) · [판정](../../../docs/review/S143.md)
