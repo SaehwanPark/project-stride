@@ -270,10 +270,13 @@ export const createAudioEngine = (): AudioEngine => {
         if (ev.tag === 'footstep') {
           if (ev.runnerId === player.id) {
             playFootstep?.(ev, mix.effects, when, (ev.pushOff ? 1.56 : 1) * proximity, mic?.pan);
-            if (ev.pushOff === 'zone') voice?.shout(mix.voice, when, proximity);
+            if (ev.pushOff === 'zone') {
+              if (track?.metric.kind === 'metre') stadium?.onShout(when);
+              voice?.shout(mix.voice, when, proximity);
+            }
           } else field?.strike(ev, snapshot, player, mix.effects, when, camera);
         } else if (ev.tag === 'zone_activated' && ev.runnerId === player.id) {
-          stadium?.focus(when);
+          stadium?.focus(when, track?.metric.kind === 'metre');
           sendOff?.reset(when);
           mix.focus(when);
           voice?.focus(when);

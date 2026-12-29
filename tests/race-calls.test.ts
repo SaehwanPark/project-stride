@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { asRunnerId, asTick, clampRatio01 } from '@shared/branded';
+import { asRunnerId, asStageId, asTick, clampRatio01 } from '@shared/branded';
 import type { DomainEvent } from '@shared/index';
 import {
   buildWorldSnapshot,
@@ -8,9 +8,10 @@ import {
   DEFAULT_LOADOUT,
   TEST_OVAL_STAGE,
 } from '@sim/index';
+import { METRE_RACE_ID } from '@sim/course-scale';
 import { createCommentary } from '@view/race-calls';
 
-const race = () => {
+const race = (measured = false) => {
   const track = compileTrack(TEST_OVAL_STAGE);
   const state = createInitialSimState({
     track,
@@ -29,6 +30,7 @@ const race = () => {
   ) =>
     say({
       ...grid,
+      stageId: measured ? asStageId(METRE_RACE_ID) : grid.stageId,
       tick: asTick(at),
       events,
       runners: grid.runners.map((r, i) => {
@@ -89,4 +91,19 @@ it('saves the lead call for a sustained player pass after the shout and clears i
   expect(read(1680, [2, 1, 3, 4])).toBeNull();
   read(1900, [1, 2, 3, 4], [pass(1900, 1)]);
   expect(read(1924, [1, 2, 3, 4])).toBeNull();
+});
+
+it('finishes the metre race call once when a kick begins during its last word', () => {
+  const positions: [number, number, number, number] = [4, 1, 2, 3];
+  const read = race(true);
+  expect(read(3919, positions, [], 96.85)).toBe('final');
+  expect(read(3972, positions, [zone(3972)], 90)).toBe('final');
+  expect(read(4012, positions, [], 83)).toBeNull();
+  expect(read(4070, positions, [], 74)).toBeNull();
+  const early = race(true);
+  expect(early(3917, positions, [zone(3917)], 97.2)).toBeNull();
+  expect(early(3919, positions, [], 96.85)).toBe('final');
+  const old = race();
+  expect(old(3919, positions, [], 96.85)).toBe('final');
+  expect(old(3972, positions, [zone(3972)], 88)).toBeNull();
 });

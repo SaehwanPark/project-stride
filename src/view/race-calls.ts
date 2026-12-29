@@ -1,4 +1,5 @@
 import type { WorldSnapshot } from '@shared/index';
+import { METRE_RACE_ID } from '@sim/course-scale';
 
 // The first live subtitle takes the green lamps’ place at the same tick.
 export const START_CALL_TICK = 19;
@@ -53,10 +54,19 @@ export const createCommentary = () => {
     }
     if (tick >= until) current = null;
     if (events.some((e) => e.tag === 'zone_activated' && e.runnerId === player.id)) {
-      available = tick + 63;
-      current = null;
+      // The final-distance call is still accurate during a kick. Keep its
+      // original expiry, including the subtitle, without replaying it.
+      if (race.stageId === METRE_RACE_ID && current === 'final') {
+        available = Math.max(available, tick + 63);
+      } else {
+        available = tick + 63;
+        current = null;
+      }
     }
-    if (tick < available) return current;
+    // A push just before the marker should not move the 100 m call
+    // down the straight. Other editions retain their original cooldown.
+    const atMarker = remaining <= 100 && remaining > 60 && !spoken.has('final');
+    if (tick < available && !(atMarker && race.stageId === METRE_RACE_ID)) return current;
 
     const say = (cue: RaceCall) => {
       spoken.add(cue);
@@ -67,7 +77,7 @@ export const createCommentary = () => {
     };
     if (tick >= START_CALL_TICK && tick <= 35 && !spoken.has('start')) return say('start');
     if (remaining <= 100) {
-      if (remaining > 60 && !spoken.has('final')) return say('final');
+      if (atMarker) return say('final');
       const second = runners.find((r) => r.rank === 2);
       if (
         remaining > 23 &&
