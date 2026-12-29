@@ -8,8 +8,17 @@ import cotton
 
 
 def make(stage):
-  cotton.shell()
+  cotton.shell(stage not in ['tee','band','sleeve','raglan'])
   if stage=='tee':return
+  cotton.piping()
+  if stage=='band':return
+  cotton.sleeves()
+  if stage=='sleeve':return
+  cotton.panels()
+  if stage in ('raglan','peaks'):return
+  import printwork
+  printwork.bib()
+  if stage=='bib':return
   raise KeyError(stage)
 
 
