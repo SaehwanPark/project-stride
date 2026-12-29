@@ -6,11 +6,24 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from draft import start
 from printroom import save,plate,pull
 import crown
+import fringe
 
 
 def shape(stage):
   crown.build()
   if stage=='swept':
+    return
+  crown.fans()
+  if stage=='nape':
+    return
+  fringe.build()
+  if stage=='brow':
+    return
+  fringe.trail("L",1)
+  if stage=='left':
+    return
+  fringe.trail("R",-1)
+  if stage=='frame':
     return
   raise KeyError(stage)
 
