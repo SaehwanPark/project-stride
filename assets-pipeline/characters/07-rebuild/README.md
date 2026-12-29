@@ -25,3 +25,7 @@ Blender 5.3.1에서 `blender -b -noaudio --factory-startup --python-exit-code 1 
 ## S153 신발
 
 `rocks.py`에 `shoes parts`를 넘긴다. `shoes/` AP–AR은 고무창·돌기·중창, AS–AV는 갑피·발목·앞뒤 덧댐과 옆 보강선, AW–AZ는 설포·구멍·교차 끈·매듭이다. `shoes.blend`를 먼저 저장하고 조립 검수용으로만 S152의 양말을 불러온다. [SHA-256](s153.sha256) · [판정](../../../docs/review/S153.md)
+
+## S154 전신
+
+`meetup.py`의 `stance`는 `stance.blend` 저장 후 다섯 방향을 보여 준다. `smile`은 미소와 어깨, `back`은 머리를 가린 후방이다. S149–153 해시를 확인하고 U·V·X를 제외한다. 조합에만 머리끝 위치, 어깨 띠 경계, 바지 양쪽 면의 두 겹 접힘이 반영된다. [SHA-256](s154.sha256) · [판정](../../../docs/review/S154.md)
