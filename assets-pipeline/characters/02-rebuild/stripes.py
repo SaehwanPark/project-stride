@@ -1,7 +1,7 @@
 """Scarlet's wine side inserts and the forked ivory mark on her back."""
 from math import acos, cos, pi, sin
 
-from atelier import UNIT, grid, paper, rail, spans, swatch
+from atelier import UNIT, grid, rail, spans, swatch
 from jersey import front_zone, size
 
 FRONT = [(171,31,31.8),(175,31,36.6),(182,31.5,37.4),

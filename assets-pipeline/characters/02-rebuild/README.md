@@ -37,3 +37,10 @@ blender -b --factory-startup --python-exit-code 1 \
 - 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/athlete.py -- .stride-02.local/prints/body stance cast parts`. 손은 `hand fingers`, 발은 `foot ankle`로 본다.
 - 02A1은 흉곽 양쪽 48점 경계에 삼각근을 직접 잇고 손목까지 하나로 연결했다. 02A2는 옆구리 단면이다. 02B1–6은 손바닥과 손가락, 02C1–3은 허리에서 갈라지는 훈련용 하의, 다리와 발이다. `Practice`는 임시 훈련복 윗판이다. 손톱과 근육의 색은 각 부위와 같은 파츠에 두었다.
 - 뼈의 출발점은 원화 눈금으로 어깨 (±78, 218, 5), 팔꿈치 (±111, 332, 7), 손목 (±151, 453, 24), 엉덩 관절 (±48, 445, 24), 무릎 (±66, 654, 28), 발목 (±102, 886, 4) 부근이다. 실제 회전축·장비 접지·동작은 전신 조합 뒤에 정한다.
+
+## S107 · 레이서백, 등번호와 쇼츠, 리스토밴드
+
+[경기복](racekit.blend) · [독립 파츠](racekit/) · [해시](s107.sha256) · [정적 착장](../../../docs/review/S107.md). S32와 S103의 `kit-01`을 기준으로 S106의 단면에 맞췄다. 숫자와 색면은 같은 곡면을 따르는 자체 도안이다. 생성 스크립트가 정본이다.
+
+- 저장소 루트에서 `blender -b --factory-startup --python-exit-code 1 --python assets-pipeline/characters/02-rebuild/kit.py -- .stride-02.local/prints/kit racekit cast parts`. 몸은 출력에만 붙는다. `vest fit`, `wedge hip`, `wrist bands`로 다른 조합을 본다.
+- 02D1–8은 두 판과 파이핑, 옆판, 흰 곡선, Y, 쐐기, 앞뒤 번호다. 어깨 y=170과 옆구리 y=270에서 만난다. 02E1–5는 팬츠와 밑단, 두 색의 띠와 봉제선이다. 02F1은 양쪽 y=425–464의 밴드다. 쇼츠 뒤쪽 띠는 원화의 팔에 가린 구간을 보완했다. 달릴 때 상단과 밑단의 무게는 각각 인접한 몸통·골반을 따라야 한다.

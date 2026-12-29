@@ -19,7 +19,9 @@ STATIONS = [170,171,172,173,174,175,176,177.5,179,181,184,187,190,194,198,
 def size(y):
   w,f,b = contours(y)
   extra = 3.6 + 1.9*exp(-((y-251)/26)**2) + 2.6*exp(-((y-391)/20)**2)
-  return w+extra,f+extra,b-extra
+  overlap = max(0,min(1,(y-374)/37))
+  ease = overlap*overlap*(3-2*overlap)
+  return w+extra+1.85*ease,f+extra+1.3*ease,b-extra-8.4*ease
 
 
 def drape(y,u):

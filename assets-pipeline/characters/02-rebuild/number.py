@@ -1,7 +1,7 @@
 """Sloped 02 cut as two outlined paths, on the chest and the back."""
 from math import cos, pi, sin
 
-from atelier import grid, rail, spans, swatch
+from atelier import grid, spans, swatch
 from jersey import front_zone
 
 
