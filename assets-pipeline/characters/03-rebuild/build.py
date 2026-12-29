@@ -19,6 +19,14 @@ STEPS={'neck':body.neck}
 SETTINGS={'neck':((0,90,180,-37,-90),(0,131,0),241,251,311)}
 
 
+STEPS['tops']=body.shirt
+SETTINGS['tops']=((0,41,90,180,-112),(0,265,0),251,335,317)
+
+
+STEPS['arms']=body.arms
+SETTINGS['arms']=((0,90,180,-51),(0,272,0),356,436,362)
+
+
 def review(name,options,folder):
   reset()
   for key,fn in STEPS.items():
