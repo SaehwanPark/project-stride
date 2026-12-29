@@ -4,7 +4,7 @@ import re
 import sys
 import bpy
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from mountain import begin
+from mountain import begin,SCALE,drawing,ease
 from porch import board,archive,confirm,include,task
 
 
@@ -37,6 +37,57 @@ def dress():
   print('ASSEMBLY',len(seams),'parts',len(objects),'objects',len(marks),'marks')
 
 
+def lay_flat(ob):
+  # The upper part of the double layer must still drape across both hips.
+  # Only open out into two separate legs just above the inseam.
+  from math import pi,cos
+  from grades import HIPS
+  from shorts import depth
+  base=bpy.data.objects[ob.get('edgeOf',ob.name)]
+  for point in ob.data.vertices:
+    _,y,_=drawing(base.data.vertices[point.index].co)
+    if not 410.<y<482.:continue
+    outer=ob['seam']=='AH'
+    count=88 if outer else 64
+    s=(point.index%(count+1))/count
+    a=pi*s
+    b=pi*(s-.5)
+    _,_,front,side,back=HIPS(y)
+    thick=depth(s,y)[0] if outer else 0.
+    reach=(front-side+thick if s<.5 else side-back+thick)
+    old=cos(a+b*ease(y,410.,482.))
+    new=cos(a+b*ease(y,451.,482.))
+    point.co.y-=SCALE*reach*(new-old)
+  ob.data.update()
+
+
+def fit():
+  import bmesh
+  for ob in bpy.context.scene.objects:
+    if ob['seam'] in ('QL','QR','SL','SR','R'):
+      for point in ob.data.vertices:
+        u,y,_=drawing(point.co)
+        amount=ease(y,98.,181.)*SCALE
+        point.co.x+=(7.2 if u>0 else -7.2)*amount
+        point.co.z+=5.4*amount
+        point.co.y-=4.25*amount
+      ob.data.update()
+    elif ob['seam'] in ('AH','AF'):lay_flat(ob)
+    elif ob['seam']=='AC' and not ob.get('edgeOf'):
+      # Cut the cap at the two boundaries of the woven tape.
+      surface=bmesh.new()
+      surface.from_mesh(ob.data)
+      for f in (-17.6,4.12):
+        bmesh.ops.bisect_plane(surface,geom=[*surface.verts,*surface.edges,*surface.faces],
+           plane_co=(0.,-f*SCALE,0.),plane_no=(0.,1.,0.),dist=.000001)
+      for face in surface.faces:
+        u,y,f=drawing(face.calc_center_median())
+        outside=y<205. or abs(u)>82.+(y-205.)*.176
+        face.material_index=int(outside and -17.6<f<4.12)
+      surface.to_mesh(ob.data)
+      surface.free()
+
+
 def clearance():
   from mathutils.bvhtree import BVHTree
   def tree(ob):
@@ -56,6 +107,7 @@ def clearance():
 def build(path,stage):
   begin()
   dress()
+  fit()
   clearance()
   file=path/(stage+'.png')
   if stage=='stance':
