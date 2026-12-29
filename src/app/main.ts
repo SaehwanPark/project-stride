@@ -139,6 +139,7 @@ const bootstrap = async (): Promise<void> => {
   let lastFrameMs = 0;
   let avgFrameMs = 16.6;
   let poseOverride: DebugPoseOverride | null = null;
+  let inspection: string | null = null;
   let forcedInput: {
     steer?: number;
     throttle?: number;
@@ -540,6 +541,7 @@ const bootstrap = async (): Promise<void> => {
     finishTime = 0;
     gridTime = 0;
     mode = skipIntro ? 'running' : 'countdown';
+    inspection = null;
     sceneHandle.setCameraAngle(skipIntro ? 'rear' : 'grid');
     syncOverlays();
     if (!skipIntro) {
@@ -829,7 +831,7 @@ const bootstrap = async (): Promise<void> => {
       comparison: activeCut?.comparison,
       shotAge: result ? held : activeCut?.lensStartTick === undefined ? undefined
         : Math.max(0, snapshot.elapsedSec - activeCut.lensStartTick * SIM_DT),
-      focusRunnerId: activeCut?.focusRunnerId ?? null,
+      focusRunnerId: mode === 'running' ? inspection : activeCut?.focusRunnerId ?? null,
       previousRun: record,
       ghostPos: record?.player.worldPos ?? null,
       ghostYaw: ghostPose?.yaw ?? 0,
@@ -947,7 +949,13 @@ const bootstrap = async (): Promise<void> => {
       return getTelemetry();
     },
     getTelemetry,
-    setCameraAngle(angle: string) {
+    inspectRival(id) {
+      const racer = simState.runners.find(r => !r.isPlayer && r.id === id);
+      if (!racer || loading.active || mode === 'garage') return null;
+      const { speed, s, d, rank } = racer;
+      return { speed, s, d, rank, ...sceneHandle.getVisualTelemetry(id) };
+    },
+    setCameraAngle(angle: string, focusId?: string) {
       if (
         angle === 'auto' ||
         angle === 'rear' ||
@@ -967,6 +975,9 @@ const bootstrap = async (): Promise<void> => {
         angle === 'helicopter' ||
         angle === 'finish_photo'
       ) {
+        // Review the same race through a different lens without rebinding the
+        // player, HUD, replay director or input to a rival.
+        inspection = mode === 'running' ? focusId ?? null : null;
         sceneHandle.setCameraAngle(angle);
       }
       renderOnce(SIM_DT, true);
