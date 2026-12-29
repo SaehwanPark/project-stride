@@ -49,9 +49,13 @@ def hem(k,w,y):
 def leg(layout,k,w,y,z):
   if y<487:
     # Allow the side of the shorts to rotate with the greater trochanter.
-    prop=ramp(352.,449.,y+8.*ramp(28.,82.,w))
+    hip=ramp(2.,44.,z)
+    prop=ramp(362.+33.*hip,450.,y+6.*ramp(28.,82.,w))
+    # Above the crease the light band stays on the pelvis during knee lift.
+    prop*=1.-.29*hip*ramp(442.,402.,y)
     prop*=ramp(1.,19.,w)+(1.-ramp(1.,19.,w))*ramp(398.,445.,y)
-    return layout.arc('Thigh'+k,prop)
+    roll=layout.arc('Thigh'+k,prop)
+    return blend(hem(k,w,y),roll,ramp(352.,379.,y))
   if y<709:
     return layout.arc('Shin'+k,ramp(533.,626.,y+.146*z))
   return layout.arc('Foot'+k,ramp(767.,811.,y))
