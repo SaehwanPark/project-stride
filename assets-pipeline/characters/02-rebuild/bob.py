@@ -5,12 +5,44 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from atelier import FACE, archive, clean, portrait, proof, save
 from cap import roots
+from windward import opposite
+from temple import flags
+from temple import tuck
+from crown import crest
+from crown import uplift
+from crown import fall
+from nape import curl
+from nape import nape
 from portrait import build as head, MOODS
 
 
 def hair(stage):
   roots()
   if stage == 'cap':
+    return
+  nape()
+  if stage == 'nape':
+    return
+  curl()
+  if stage == 'returns':
+    return
+  fall()
+  if stage == 'fall':
+    return
+  uplift()
+  if stage == 'lift':
+    return
+  crest()
+  if stage == 'crest':
+    return
+  tuck()
+  if stage == 'tuck':
+    return
+  flags()
+  if stage == 'flags':
+    return
+  opposite()
+  if stage == 'far':
     return
   raise ValueError(stage)
 
