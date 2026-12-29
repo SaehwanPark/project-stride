@@ -27,9 +27,10 @@ def close(pose,k,j,grip):
   for i,(_,name,_) in enumerate(FINGERS):
     last=pose.rotation('Hand'+k)
     if not i:
-      last=last@rz(-j*22.*grip)
+      # Oppose the pad toward the curled index instead of making a ring.
+      last=last@rx(12.*grip)@rz(-j*14.*grip)
     small=i/4.
-    curl=(18.,23.,21.) if not i else (47.+14.*small,64.+12.*small,29.+9.*small)
+    curl=(14.,19.,17.) if not i else (53.+12.*small,66.+10.*small,25.+9.*small)
     for h,angle in enumerate(curl):
       last=last@Quaternion(hinge,radians(-j*grip*angle))
       pose.set(name+str(h)+k,last)
