@@ -34,10 +34,13 @@ function segment(root: THREE.Group, name: string, side: string, sections: number
   };
 }
 
-export function fittedLeg(root: THREE.Group, side: 'L' | 'R') {
-  const thigh = segment(root, 'Thigh', side, 4),
-    shin = segment(root, 'Shin', side, 6);
-  const foot = segment(root, 'Foot', side, 3),
+export type LegRig = 'split' | 'direct';
+
+export function fittedLeg(root: THREE.Group, side: 'L' | 'R', rig: LegRig = 'split') {
+  const direct = rig === 'direct';
+  const thigh = segment(root, 'Thigh', side, direct ? 1 : 4),
+    shin = segment(root, 'Shin', side, direct ? 1 : 6);
+  const foot = segment(root, 'Foot', side, direct ? 1 : 3),
     toe = segment(root, 'Toe', side, 1);
   const a = thigh.at.distanceTo(shin.at),
     b = shin.at.distanceTo(foot.at);
@@ -53,7 +56,8 @@ export function fittedLeg(root: THREE.Group, side: 'L' | 'R') {
     upper = turn.clone(),
     lower = turn.clone();
   const pelvis = bone(root, 'Pelvis');
-  const reach = a + b - 0.003;
+  const reach = direct ? Math.sqrt(a * a + b * b + 2 * a * b * Math.cos(0.28)) : a + b - 0.003;
+  const front = axis.clone();
   return {
     foot,
     toe,
@@ -66,14 +70,26 @@ export function fittedLeg(root: THREE.Group, side: 'L' | 'R') {
       axis.subVectors(target, hip);
       const d = Math.max(0.001, axis.length());
       axis.divideScalar(d);
-      const length = Math.max(Math.abs(a - b) + 0.003, Math.min(reach, d));
+      // M02 carries its own knee twist on one link. Ease the final
+      // centimetre of extension into the hip, preserving a bent knee.
+      const excess = direct ? Math.max(0, d - reach + 0.01) : 0;
+      const length = Math.max(
+        Math.abs(a - b) + 0.003,
+        direct ? d - (excess * excess) / (0.01 + excess) : Math.min(reach, d),
+      );
       // Inherit the pole and axial twist of the sampled stride, keeping the
       // toe under the runner on a low tread without straightening the knee.
       const x = (a * a - b * b + length * length) / (2 * length);
       pole.subVectors(knee, hip);
       move.subVectors(ankle, hip).normalize();
       pole.addScaledVector(move, -pole.dot(move));
-      pole.addScaledVector(axis, -pole.dot(axis)).normalize();
+      pole.addScaledVector(axis, -pole.dot(axis));
+      if (direct) {
+        front.set(0, 0, 1).applyQuaternion(root.getWorldQuaternion(turn));
+        front.addScaledVector(axis, -front.dot(axis)).normalize();
+        pole.addScaledVector(front, Math.max(0, 0.027 - pole.dot(front)));
+      }
+      pole.normalize();
       goal
         .copy(axis)
         .multiplyScalar(x)

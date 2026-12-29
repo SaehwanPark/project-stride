@@ -1,6 +1,6 @@
 # Project STRIDE
 
-**[02–08 전면 기각 · Dot 승인 장부](docs/review/roster-reset.md)** · G0와 G1 02 아오이 개별 원화를 Dot가 승인했다. 03–08 개별 원화와 8인 로스터는 심사 대기 중이며 G2 이후는 잠겨 있다. 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
+**[02–08 전면 기각 · Dot 승인 장부](docs/review/roster-reset.md)** · 02 아오이의 [G5 M02 오프라인 동작](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)을 Dot가 승인했다. 이 브랜치의 0.79.3은 02 G6 경기 검수용이다. 독립 승인 전까지 main 교체와 03–08 후속 제작을 잠근다. 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
 
 **main 시연 · 0.79.2** · 개러지 상단에서 **실거리 8인전**을 고르고 **레이스 출발**을 누르면 여덟 선수가 해안 신사 612 m를 달립니다. 결과에서 **하이라이트**를 누르면 방금 달린 경기를 다시 볼 수 있습니다. [아키의 코너 탈출과 결승 영상](docs/review/s165/apex.mp4) · [코스와 기록 규칙](docs/review/coastal-real-distance.md)
 
@@ -17,12 +17,12 @@
 
 ## 실거리 8인전 출전표
 
-선수별 경기 장면은 각 판본을 검수할 때 기록했습니다. 최신 여덟 명이 함께 나오는 경기는 [최근 검수 기록](docs/review/S167.md)에서 볼 수 있습니다. [제작 원본](assets-pipeline/characters/README.md) · [실거리 플레이](docs/review/S90.md) · [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [개발 이력](docs/review/INDEX.md)
+선수별 경기 장면은 각 판본을 검수할 때 기록했습니다. [0.79.2 검수 기록](docs/review/S167.md)은 02 교체 전 경기입니다. [제작 원본](assets-pipeline/characters/README.md) · [실거리 플레이](docs/review/S90.md) · [시트 제작 절차](docs/review/isol-reference-sheets.md) · [검수 기준](docs/06-review-guide.md#pass-gate) · [개발 이력](docs/review/INDEX.md)
 
 | 선수와 제작 검수 | 판본 | 경기에서 볼 부분 |
 | --- | --- | --- |
 | [01 한이솔](docs/review/S102.md) | 01.100.1 | [긴 머리와 후드, 지지 이탈까지 숙인 상체와 뒤팔](docs/review/S100.md) |
-| [02 아오이 스칼렛](docs/review/S111.md) | 02.111.1 | [구리색 단발과 등판 Y, 짧게 당기는 팔](docs/review/s111/pack.mp4) |
+| [02 아오이 스칼렛](docs/review/roster-reset.md#02-g6-경기-후보) | 02.G6.2 | 붉은 단발과 번개핀, 갈라진 자락, 첫발과 앞꿈치 이탈 · 독립 심사 대기 |
 | [03 카제노 미나](docs/review/S120.md) | 03.120.1 | [낮은 묶음과 한쪽 소매, 시계를 보는 손](docs/review/s120/balance.mp4) |
 | [04 시라유키 렌](docs/review/S129.md) | 04.129.1 | [세 고리와 긴 보폭, 결승 직전의 추월](docs/review/s129/pass.mp4) |
 | [05 쿠로사키 카이](docs/review/S138.md) | 05.138.1 | [높게 말린 곱슬머리, 간격을 줄이며 커지는 팔치기](docs/review/s138/pursuit.mp4) |
