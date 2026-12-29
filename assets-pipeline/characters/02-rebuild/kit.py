@@ -5,17 +5,44 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from atelier import UNIT, archive, clean, paper, proof, save
 from jersey import panels
+from number import bib
+from stripes import dart
+from stripes import fork_mark
+from stripes import curve
+from stripes import insets
+from jersey import binding
 
 
 def uniform(stage):
   panels()
   if stage == 'vest':
     return
+  binding()
+  if stage == 'bound':
+    return
+  insets()
+  if stage == 'insets':
+    return
+  curve()
+  if stage == 'curve':
+    return
+  fork_mark()
+  if stage == 'fork':
+    return
+  dart()
+  if stage == 'gold':
+    return
+  bib()
+  if stage == 'chest':
+    return
+  bib(True)
+  if stage == 'back':
+    return
   raise ValueError(stage)
 
 
 def show(folder,stage,opts):
-  focus,width,height = paper(0,289,15),295,280
+  focus,width,height = paper(0,289,15),357,288
   if 'fit' in opts:
     from upper import torso
     from arms import sleeve

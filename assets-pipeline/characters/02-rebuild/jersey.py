@@ -30,7 +30,12 @@ def front_zone(x,y,back,pad=0):
   w,f,b = size(y)
   c = sqrt(max(0,1-(x/w)**2))
   sign = -1 if back else 1
-  return paper(x,y,(f+b)*.5 + sign*((f-b)*c*.5+pad))
+  # Slight bias-cut folds under the ribs. All attached panels follow this section.
+  u = abs(x)/w
+  crease = y + 9.7*u - x*.14
+  folds = (1.6*exp(-((crease-351)/4.6)**2) + 1.4*exp(-((crease-371)/5.8)**2)
+           - .81*exp(-((crease-361)/4.5)**2) + 1.14*exp(-((y-387-5*u)/4.2)**2))
+  return paper(x,y,(f+b)*.5 + sign*((f-b)*c*.5+pad+folds*c))
 
 
 def point(y,u,back=False,extra=0):
@@ -56,3 +61,21 @@ def panels():
     ob = grid('02D1 Body panels','Yoke.back' if back else 'Yoke.front',
               mesh,red(),reverse=back)
     shell(ob,UNIT*.74,'#511322')
+
+
+def binding():
+  from tape import cord
+  bias = swatch('Red.binding','#bb1725','#741427')
+  group = '02D2 Binding'
+  for y,tag,r in ((170,'Scoop',2.05),(405,'Tail',1.26)):
+    ring = [point(y,2*t-1) for t in spans(96)]
+    ring += [point(y,1-2*t,True) for t in spans(96)]
+    cord(group,tag,ring,r,bias,loop=True,line=.58)
+  for s in (-1,1):
+    path = [point(y,s) for y in STATIONS if y <= 270]
+    path += [point(y,s,True) for y in reversed(STATIONS) if y <= 270]
+    cord(group,'Racerback.'+('L' if s==1 else 'R'),path,2.04,bias,loop=True,line=.66)
+  thread = swatch('Stitch.red','#a71127','#721225')
+  hem = [point(398,2*t-1,False,.46) for t in spans(96)]
+  hem += [point(398,1-2*t,True,.46) for t in spans(96)]
+  cord(group,'Topstitch',hem,.43,thread,loop=True,sides=6)
