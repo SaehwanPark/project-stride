@@ -1,6 +1,8 @@
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { dressIsol } from './isol/runner';
 import { accepts, fieldAthlete } from './rival/field';
+import { yuzu } from './yuzu/slot';
+import { strideYuzu } from './yuzu/stride';
 import { sora } from './sora/slot';
 import { strideSora } from './sora/stride';
 import { kai } from './kai/slot';
@@ -121,6 +123,7 @@ const dress = (
   const root = glb.scene;
   try {
     if (model === 'Iseol') return dressIsol(glb, () => release(root), light);
+    if (model === 'Yuzu') return fieldAthlete(yuzu, glb, strideYuzu, () => release(root), light);
     if (model === 'Sora') return fieldAthlete(sora, glb, strideSora, () => release(root), light);
     if (model === 'Kai') return fieldAthlete(kai, glb, strideKai, () => release(root), light);
     if (model === 'Ren') return fieldAthlete(ren, glb, strideRen, () => release(root), light);
@@ -199,6 +202,7 @@ const dress = (
       },
     };
   } catch (reason) {
+    if (model === 'Yuzu') console.warn('Could not bind the 07 field model', reason);
     if (model === 'Sora') console.warn('Could not bind the 06 field model', reason);
     if (model === 'Kai') console.warn('Could not bind the 05 field model', reason);
     if (model === 'Ren') console.warn('Could not bind the 04 field model', reason);
@@ -215,6 +219,7 @@ const dress = (
 const matchesSlot = ({ scene, animations }: GLTF, { model }: CastSlot) => {
   if (scene.getObjectByName('Pelvis')?.parent?.name !== model) return false;
   if (model === 'Iseol') return isField({ scene, animations });
+  if (model === 'Yuzu') return accepts(yuzu, { scene, animations });
   if (model === 'Sora') return accepts(sora, { scene, animations });
   if (model === 'Kai') return accepts(kai, { scene, animations });
   if (model === 'Ren') return accepts(ren, { scene, animations });
@@ -268,6 +273,7 @@ export const loadCast = async (
     '04': '?ren=' + ren.edition,
     '05': '?kai=' + kai.edition,
     '06': '?sora=' + sora.edition,
+    '07': '?yuzu=' + yuzu.edition,
   };
   const standard = new GLTFLoader();
   const field = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -317,6 +323,8 @@ export const loadCast = async (
   const light = createFigureLight();
   for (const [index, runner] of runners.entries()) {
     if (runner.status !== 'fulfilled') {
+      if (castModels[index]?.model === 'Yuzu')
+        console.warn('Could not load 07 field model', runner.reason);
       if (castModels[index]?.model === 'Sora')
         console.warn('Could not load 06 field model', runner.reason);
       if (castModels[index]?.model === 'Kai')
