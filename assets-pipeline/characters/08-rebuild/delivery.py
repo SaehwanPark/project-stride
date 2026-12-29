@@ -7,7 +7,25 @@ sys.path[:0]=[str(ROOT),str(ROOT.parent)]
 from track_tools.field_glb import pack,load
 from links08 import RIG
 from mood08 import KEYS
-from takes08 import NAMES
+from takes08 import NAMES,paint
+import bpy
+
+
+def exchange_pass(rig):
+  # Re-key in memory against the archived S164 bind and expressions.
+  rig.animation_data_clear()
+  for name in NAMES:
+    bpy.data.actions.remove(bpy.data.actions[name])
+  paint(rig)
+  for ob in bpy.context.scene.objects:
+    if ob.type!='MESH' or surface(ob)!='Gloves':continue
+    for i,ink in enumerate(ob.data.materials):
+      if ink['paint'] not in ('#F82C78','#FB2A75'):continue
+      panel=ink.copy()
+      panel['paint']='#FF568D'
+      panel['shade']='#89103F'
+      ob.data.materials[i]=panel
+
 
 
 def surface(ob):
@@ -29,5 +47,6 @@ def surface(ob):
 if __name__=='__main__':
   source,rig=load(ROOT/'s164.sha256',RIG)
   assert tuple(rig['takes08'].split(','))==NAMES
-  pack(Path(sys.argv[sys.argv.index('--')+1]),'Aki','08.165.1',source,
+  exchange_pass(rig)
+  pack(Path(sys.argv[sys.argv.index('--')+1]),'Aki','08.166.1',source,
        rig,surface,'tempo_hybrid',NAMES,len(KEYS))

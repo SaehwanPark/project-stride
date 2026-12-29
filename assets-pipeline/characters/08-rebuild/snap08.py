@@ -56,7 +56,7 @@ def trunk(pose,p,pace):
   _,_,pitch=RHYTHM(fall)
   beat=cos(tau*(p+.092))
   drift=sin(tau*(p-.046))
-  yaw=(6.6+4.12*u+1.06*snap)*beat
+  yaw=(6.6+4.12*u+1.06*snap)*beat+2.7*u*cos(tau*(p+.162))
   side=-1.68*drift+look*2.8
   lean=mix(7.93,pitch,u)+2.35*snap+3.21*drag
   lean-=5.39*pace.brake
