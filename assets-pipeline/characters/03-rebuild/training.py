@@ -8,6 +8,9 @@ sys.path[:0]=[str(HERE),str(HERE.parent)]
 from drafting import reset
 from studio import save
 from structure import anatomy
+from skin import assign
+import feeling
+import proofs
 
 
 def base():
@@ -21,7 +24,17 @@ def base():
 
 def compose(out,stage,opts):
   out.mkdir(exist_ok=True,parents=True)
+  if opts:
+    bpy.ops.wm.open_mainfile(filepath=str(Path(opts[0]).resolve()))
+    rig=bpy.data.objects['Mina']
+    getattr(proofs,stage)(out/(stage+'.png'),rig)
+    return
+  faces=feeling.samples() if stage=='skin' else None
   source,rig=base()
+  if stage!='joints':
+    assign(source,rig)
+  if faces:
+    feeling.attach(faces)
   save(out/(stage+'.blend'),False)
 
 
