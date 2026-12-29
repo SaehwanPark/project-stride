@@ -10,6 +10,22 @@ import grove
 def make(stage):
   grove.base()
   if stage=='base':return
+  import fringe
+  fringe.crest()
+  if stage=='front':return
+  fringe.roots()
+  if stage=='crown':return
+  fringe.nape()
+  if stage=='rear':return
+  fringe.tresses()
+  if stage=='hooks':return
+  fringe.loops()
+  if stage=='wisps':return
+  import braid
+  braid.plait()
+  if stage=='twine':return
+  braid.band()
+  if stage=='tie':return
   raise KeyError(stage)
 
 
@@ -19,8 +35,8 @@ def build(path,stage,what=''):
   make(stage)
   if what=='parts':archive(path,stage,True)
   include('face')
-  if stage=='hair':
-    board(path/'hair.png',[0.,34.45,-63.,90.,140.,180.],(0.,117.,-10.),(214.,238.),px=410,cols=3)
+  if stage in ('twine','tie','ends','hair'):
+    board(path/(stage+'.png'),[0.,34.45,-63.,90.,140.,180.],(0.,117.,-10.),(214.,238.),px=410,cols=3)
   else:
     board(path/(stage+'.png'),[0.,46.,90.,180.],(0.,84.,-6.),(176.,168.),px=355)
 
