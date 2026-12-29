@@ -61,4 +61,10 @@ class Track:
 
   def rise(self,pose,k,j,z,h,pitch,tip,width=.106,yaw=1.94):
     forward=rz(j*yaw)
-    return self.keep(pose,k,j,point(j*width,z,h),forward@rx(pitch),forward@rx(tip))
+    foot,flex=forward@rx(pitch),forward@rx(tip)
+    # Clear the outside stud as well as the marked ball at either end of flight.
+    low=self.feet[k].sole(foot,flex)[:,2].min()
+    height=max(h,.0012-low)
+    if height-h>.0001:
+      print('UNDER',k,round(h,4),round(height-h,5))
+    return self.keep(pose,k,j,point(j*width,z,height),foot,flex)

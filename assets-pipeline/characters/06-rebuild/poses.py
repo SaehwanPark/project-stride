@@ -77,6 +77,25 @@ def contact_issue():
       ids=tree(o).overlap(waist)
       if not ids:
         continue
+      if o.get('leg') or o.get('pants'):
+        lift=[p for p in ids if cast(o.data.polygons[p[0]].center).y>368]
+        if lift:
+          for obj,index in [(o,0),(belt,1)]:
+            vv=[cast(obj.data.polygons[p[index]].center) for p in lift]
+            print('TOP',obj.name,len(lift),[(round(min(a),2),round(max(a),2)) for a in zip(*vv)])
       for obj,index in [(o,0),(belt,1)]:
         vv=[cast(obj.data.polygons[p[index]].center) for p in ids]
         print('BREACH',obj.name,len(ids),[(round(min(a),2),round(max(a),2)) for a in zip(*vv)])
+
+
+def overlap(name,t):
+  from tracing import cast
+  graph=bpy.context.evaluated_depsgraph_get()
+  objs=bpy.context.scene.objects
+  for k in 'LR':
+    a=objs['Leg '+k]
+    b=objs['Racing briefs '+k]
+    pairs=BVHTree.FromObject(a,graph).overlap(BVHTree.FromObject(b,graph))
+    if pairs:
+      found=[cast(a.data.polygons[i].center) for i,_ in pairs]
+      print('INSIDE',name,t,k,len(pairs),[(round(min(s),1),round(max(s),1)) for s in zip(*found)])
