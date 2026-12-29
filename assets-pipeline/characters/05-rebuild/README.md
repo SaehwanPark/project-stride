@@ -19,3 +19,7 @@
 ## S134 경기복
 
 `uniform.py -- EMPTY_FOLDER kit full parts`가 [kit.blend](kit.blend)와 [낱개 파일](kit)을 쓴다. tank / neck / binding / shoulder / flank / blue / pearl / under / over / chest / back / hem까지는 block을 붙여 가봉 반바지와 함께 본다. belt / rshort / lshort / seam은 short, rwrap / lwrap은 wrist, rsock / lsock은 ankle을 붙인다. 05AX는 안쪽, 05AY는 겉의 사선 끈이다. [SHA-256](s134.sha256) · [판정](../../../docs/review/S134.md)
+
+## S135 트레일화
+
+`shoe.py -- EMPTY_FOLDER trail pair parts`로 [trail.blend](trail.blend)와 [낱개 파일](trail)을 만든다. base / split / claws / siping / mesh / lip / heel / cap / quarter / tongue / lace / bow 순서로 오른발을 본 뒤 왼발을 조립한다. 바닥을 보려면 `siping under`를 쓴다. `rubber` 표시가 있는 돌기의 `soleIndex`가 각 `contact`의 실제 정점이다. [SHA-256](s135.sha256) · [판정](../../../docs/review/S135.md)
