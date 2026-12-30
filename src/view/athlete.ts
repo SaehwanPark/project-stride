@@ -9,8 +9,8 @@ import { sora } from './sora/slot';
 import { strideSora } from './sora/stride';
 import { kai } from './kai/slot';
 import { strideKai } from './kai/stride';
-import { ren } from './ren/slot';
-import { strideRen } from './ren/stride';
+import { dressRen } from './ren/runner';
+import { edition as renEdition, matchesRen } from './ren/slot';
 import { dressMina } from './mina/runner';
 import { edition as minaEdition, matchesMina } from './mina/slot';
 import { dressAoi } from './aoi/runner';
@@ -56,7 +56,6 @@ const release = (root: THREE.Group): void => {
 };
 
 const fieldFiles = {
-  Ren: { file: ren, animate: strideRen },
   Kai: { file: kai, animate: strideKai },
   Sora: { file: sora, animate: strideSora },
   Yuzu: { file: yuzu, animate: strideYuzu },
@@ -69,6 +68,7 @@ const dress = (glb: GLTF, slot: CastSlot, light?: FigureLight): Athlete | null =
   try {
     if (model === 'Iseol') return dressIsol(glb, dispose, light);
     if (model === 'Aoi') return dressAoi(glb, dispose, light);
+    if (model === 'Ren') return dressRen(glb, dispose, light);
     if (model === 'Mina') return dressMina(glb, dispose, light);
     const { file, animate } = fieldFiles[model];
     return fieldAthlete(file, glb, animate, dispose, light);
@@ -81,6 +81,7 @@ const dress = (glb: GLTF, slot: CastSlot, light?: FigureLight): Athlete | null =
 
 // Reject an outdated cached skeleton before binding the rig or cloning the PB.
 const matchesSlot = (glb: GLTF, { model }: CastSlot) => {
+  if (model === 'Ren') return matchesRen(glb);
   if (glb.scene.getObjectByName('Pelvis')?.parent?.name !== model) return false;
   if (model === 'Iseol') return isField(glb);
   if (model === 'Mina') return matchesMina(glb);
@@ -108,7 +109,7 @@ export const loadCast = async (
     '01': '?isol=' + edition,
     '02': '?aoi=' + aoiEdition,
     '03': '?mina=' + minaEdition,
-    '04': '?ren=' + ren.edition,
+    '04': '?ren=' + renEdition,
     '05': '?kai=' + kai.edition,
     '06': '?sora=' + sora.edition,
     '07': '?yuzu=' + yuzu.edition,

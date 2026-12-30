@@ -2,7 +2,7 @@
 
 **[02–08 전면 기각 · Dot 승인 장부](../../docs/review/roster-reset.md)** · 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
 
-## 경기 전달본 · v0.79.4
+## 경기 전달본 · v0.79.5 검수 후보
 
 [실거리 출전표와 영상](../../README.md#실거리-8인전-출전표) · [게임의 슬롯 검사](../../src/view/athlete.ts). 선수마다 자기 관절과 신발이 들어 있는 파일을 쓴다. 01은 신발 네 켤레를 갖고 있다. 02–08에는 각자 선택한 한 켤레가 있다. 이전 공용 신발과 이전 선수의 제작물은 보존한다.
 
@@ -11,13 +11,13 @@
 | [한이솔](01-rebuild/README.md) | 01.100.1 | [01.glb](../../public/assets/characters/01.glb) | [isol](../../src/view/isol/slot.ts) | [S102](../../docs/review/S102.md) |
 | [아오이 스칼렛](#02-경기-전달본) | 02.G6.2 | [02.glb](../../public/assets/characters/02.glb) | [aoi](../../src/view/aoi/slot.ts) | [G6 대표 경기 승인](../../docs/review/roster-reset.md#02-g6-대표-경기-통합) |
 | [카제노 미나](#03-경기-전달본) | 03.G6.1 | [03.glb](../../public/assets/characters/03.glb) | [mina](../../src/view/mina/slot.ts) | [G6 대표 경기 승인](../../docs/review/roster-reset.md#03-g6-대표-경기-r02) |
-| [시라유키 렌](04-rebuild/README.md) | 04.129.1 | [04.glb](../../public/assets/characters/04.glb) | [ren](../../src/view/ren/slot.ts) | [S129](../../docs/review/S129.md) |
+| [시라유키 렌](#04-경기-전달본) | 04.G6.1 | [04.glb](../../public/assets/characters/04.glb) | [ren](../../src/view/ren/slot.ts) | [검수 후보](../../docs/review/roster-reset.md#04-g6-경기-후보-r01) |
 | [쿠로사키 카이](05-rebuild/README.md) | 05.138.1 | [05.glb](../../public/assets/characters/05.glb) | [kai](../../src/view/kai/slot.ts) | [S138](../../docs/review/S138.md) |
 | [하야세 소라](06-rebuild/README.md) | 06.167.1 | [06.glb](../../public/assets/characters/06.glb) | [sora](../../src/view/sora/slot.ts) | [S167](../../docs/review/S167.md) |
 | [타카네 유즈](07-rebuild/README.md) | 07.156.1 | [07.glb](../../public/assets/characters/07.glb) | [yuzu](../../src/view/yuzu/slot.ts) | [S156](../../docs/review/S156.md) |
 | [히노모토 아키](08-rebuild/README.md) | 08.166.1 | [08.glb](../../public/assets/characters/08.glb) | [aki](../../src/view/aki/slot.ts) | [S166](../../docs/review/S166.md) |
 
-번호별 `-rebuild` 폴더에서 새 출력 경로와 전달 명령을 확인한다. Blender는 `-b -noaudio`로 실행한다. 루트의 [build.py](build.py)는 01만 배포하며 [S100에서 갱신한 원본](01-rebuild/README.md#s100--011001-실거리-전경과-뒤팔)을 쓴다.
+01과 05–08은 번호별 `-rebuild` 폴더에서 새 출력 경로와 전달 명령을 확인한다. Blender는 `-b -noaudio`로 실행한다. 루트의 [build.py](build.py)는 01만 배포하며 [S100에서 갱신한 원본](01-rebuild/README.md#s100--011001-실거리-전경과-뒤팔)을 쓴다.
 
 > **이전 제작 기록** · 아래의 01–08 설명과 일괄 빌드 명령은 과거 판본에 해당한다. 현재 작업 폴더에서 구형 `build_cast.py`를 실행하면 이전 모델로 경기 파일을 덮어쓴다. 원화를 다시 확인할 때는 원화 파일과 선수별 제작 기록을 함께 본다.
 
@@ -59,6 +59,15 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 - [S51](../../docs/review/S51.md)의 달리기 `hand` 행은 위상, 위팔과 아래팔 피치, 팔 벌림, 손목 굽힘, 선택적인 아래팔 안쪽 회전(도)이다. 한 주기 안의 열 수를 맞춘다. 마지막 열을 생략한 시트에서는 0으로 둔다. 01–08의 Sprint와 05의 Drive에 적용한다. [회수](../../src/view/athlete-return.ts)는 01·02의 72칸 주기, 03–08의 실제 어깨·팔꿈치·손목 간격을 읽는다.
 - [Piston](01/pressing.py) 가속, [Drive](01/coast.py) 순항, [Sprint](01/power.py) 전력질주가 게임용 세 주기다. 각 시트는 72칸, 반대 발은 36칸 뒤에 닿는다. [drive.py](drive.py)가 반 칸마다 하중·흉곽·팔과 발을 관절 공간으로 옮긴다. Blender Action Editor에서 주기 이름을 고르고 1~145를 스크럽한다. 1과 145는 같은 자세다. 공통 장면 60fps는 저속 검사용이다. [게임의 시간축](../../src/view/athlete-stride.ts)이 시뮬레이션의 속도와 주법에 맞게 양발 지지와 체공 시간을 각각 바꾼 뒤 혼합한다. 실루엣의 Rake는 시안에만 남는다.
 - [모발](../../src/view/athlete-hair.ts)은 Head 아래 Tail0~3과 BowL·BowR를 마지막에 덮어쓴다. 프레임 탐색이나 긴 정지 뒤에는 과거 속도를 버린다.
+
+## 04 경기 전달본
+
+[비공개 M02의 승인 범위](../../docs/review/roster-reset.md#04-g5-질주-m02)를 따른다. R02·H02·B01·C02·F01을 조립한 A01과 같은 계보로, Blender M02에서 읽은 718개 메시를 17개 스킨 패널에 묶었다. 04-rebuild의 S129 출력은 기각된 구판이다. 현재 파일을 구판으로 덮어쓰지 않는다.
+
+- 모델 `04.G6.1`, 원본 SHA-256 `8c1c26043e265e83340d3d612f4cbb1c05211f049ea22cccc2640ef13519c437`, 게임 파일 `ded9bd0b697f6e18141e2393753bff17bc0768151d2876920e14e17fe06c5391`.
+- [슬롯 검사](../../src/view/ren/slot.ts)는 출처와 87본, 일곱 클립, 얼굴 세 패널과 양발의 고무 표식 12개를 확인한다. Travel은 게임에서 이동을 담당하며 나머지 86본의 회전과 골반 이동, 표정 가중치를 보존한다. 직접 변환한 Race는 27/60초에 접지 경계 포함 57시점이다.
+- [경기 동작](../../src/view/ren/stride.ts)은 Passage의 준비와 발진, 정지 자세와 Race를 사용한다. Drive·CornerL·Brake·Jog는 Passage의 양발 지지를 맞춰 순환하도록 이었고 CornerR은 반 주기 떨어진 좌우 관절 운동을 교환했다. 빗과 의상은 좌우를 바꾸지 않는다.
+- 선형 스키닝과 삼각형 단순화, 고정된 홍조와 경기 조명은 원본과 다르다. 반투명 소재와 접촉은 실제 카메라에서 별도로 검수한다.
 
 ## 03 경기 전달본
 
