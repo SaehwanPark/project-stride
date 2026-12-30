@@ -362,11 +362,11 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 05 쿠로사키 카이 | G3 헤어 H02 검증 목록 | 비공개 `SHA256SUMS` · `5363676ba4d1e2ceb690ddfda6eaa1ca2dd5a700c4ce539aca284fbcfa55c5e3` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/339) | 21개 검산 |
 | 05 쿠로사키 카이 | G3 헤어 H02 묶음 | 비공개 `review/01-bundle.png` · `b06b9a55f7e18b04b12e2f3b07eff78676c7dbdb21cd3d883704b9b86e938e18` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/339) | 측면·후면 |
 | 05 쿠로사키 카이 | G3 헤어 H02 앞머리 | 비공개 `review/02-framing.png` · `09af40227b8d6831e3cc37a04393348487a66b8e5e7a7f0ceb5f6a17f8c8a250` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/339) | 정면·사선 |
-| 05 쿠로사키 카이 | G3 체형 B01 | 비공개 `kai-body-b01.blend` · `e99c76b0443bd1516fe7840c5d1aa6cd25bd0f6cf0c7e988ba0eed7398bfdbed` | [Dot 판정 전달](#05-g3-체형-b01) | 체형 단독 정지 비례 승인 |
-| 05 쿠로사키 카이 | G3 체형 B01 | 비공개 `manifest.json` · `2c80093c1e3f3e4b751130acc9ce5af4f811540d469814fbed8c983ede14a7ac` | [Dot 판정 전달](#05-g3-체형-b01) | 승인본 식별 |
-| 05 쿠로사키 카이 | G3 체형 B01 | 비공개 `SHA256SUMS` · `f88642595a6d7f80e396835af5c119666cb2fc813953711136f330fe8ef359f5` | [Dot 판정 전달](#05-g3-체형-b01) | 13개 검산 |
-| 05 쿠로사키 카이 | G3 체형 B01 | 비공개 `review/01-proportions.png` · `02c5042f4c0def2fab18b39789894786b17a48d3e6d3544f76fe7ac5a6f46923` | [Dot 판정 전달](#05-g3-체형-b01) | 정면·측면·후면 |
-| 05 쿠로사키 카이 | G3 체형 B01 | 비공개 `review/02-joints.png` · `3bb4ace2062b39f53a985cac117799c7c05736036b93cf1672c31a35e4d4231f` | [Dot 판정 전달](#05-g3-체형-b01) | 원화·사선·관절 |
+| 05 쿠로사키 카이 | G3 체형 B01 | 비공개 `kai-body-b01.blend` · `e99c76b0443bd1516fe7840c5d1aa6cd25bd0f6cf0c7e988ba0eed7398bfdbed` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/340) | 체형 단독 정지 비례 승인 |
+| 05 쿠로사키 카이 | G3 체형 B01 | 비공개 `manifest.json` · `2c80093c1e3f3e4b751130acc9ce5af4f811540d469814fbed8c983ede14a7ac` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/340) | 승인본 식별 |
+| 05 쿠로사키 카이 | G3 체형 B01 | 비공개 `SHA256SUMS` · `f88642595a6d7f80e396835af5c119666cb2fc813953711136f330fe8ef359f5` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/340) | 13개 검산 |
+| 05 쿠로사키 카이 | G3 체형 B01 | 비공개 `review/01-proportions.png` · `02c5042f4c0def2fab18b39789894786b17a48d3e6d3544f76fe7ac5a6f46923` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/340) | 정면·측면·후면 |
+| 05 쿠로사키 카이 | G3 체형 B01 | 비공개 `review/02-joints.png` · `3bb4ace2062b39f53a985cac117799c7c05736036b93cf1672c31a35e4d4231f` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/340) | 원화·사선·관절 |
 | 05 쿠로사키 카이 | G3 의상 | 없음 | [별도 재개 범위](#05-g3-체형-b01) | 의상 단독 후보만 허용 |
 | 05 쿠로사키 카이 | G3 나머지 파츠·G4–6 | 없음 | 없음 | 잠금 |
 | 06–08 | G2–6 | 없음 | 없음 | 잠금 |
