@@ -2,7 +2,7 @@
 
 **[02–08 전면 기각 · Dot 승인 장부](../../docs/review/roster-reset.md)** · 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
 
-## 경기 전달본 · v0.79.3
+## 경기 전달본 · v0.79.4
 
 [실거리 출전표와 영상](../../README.md#실거리-8인전-출전표) · [게임의 슬롯 검사](../../src/view/athlete.ts). 선수마다 자기 관절과 신발이 들어 있는 파일을 쓴다. 01은 신발 네 켤레를 갖고 있다. 02–08에는 각자 선택한 한 켤레가 있다. 이전 공용 신발과 이전 선수의 제작물은 보존한다.
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | [한이솔](01-rebuild/README.md) | 01.100.1 | [01.glb](../../public/assets/characters/01.glb) | [isol](../../src/view/isol/slot.ts) | [S102](../../docs/review/S102.md) |
 | [아오이 스칼렛](#02-경기-전달본) | 02.G6.2 | [02.glb](../../public/assets/characters/02.glb) | [aoi](../../src/view/aoi/slot.ts) | [G6 대표 경기 승인](../../docs/review/roster-reset.md#02-g6-대표-경기-통합) |
-| [카제노 미나](03-rebuild/README.md) | 03.120.1 | [03.glb](../../public/assets/characters/03.glb) | [mina](../../src/view/mina/slot.ts) | [S120](../../docs/review/S120.md) |
+| [카제노 미나](#03-경기-전달본) | 03.G6.1 | [03.glb](../../public/assets/characters/03.glb) | [mina](../../src/view/mina/slot.ts) | [G6 대표 경기 승인](../../docs/review/roster-reset.md#03-g6-대표-경기-r02) |
 | [시라유키 렌](04-rebuild/README.md) | 04.129.1 | [04.glb](../../public/assets/characters/04.glb) | [ren](../../src/view/ren/slot.ts) | [S129](../../docs/review/S129.md) |
 | [쿠로사키 카이](05-rebuild/README.md) | 05.138.1 | [05.glb](../../public/assets/characters/05.glb) | [kai](../../src/view/kai/slot.ts) | [S138](../../docs/review/S138.md) |
 | [하야세 소라](06-rebuild/README.md) | 06.167.1 | [06.glb](../../public/assets/characters/06.glb) | [sora](../../src/view/sora/slot.ts) | [S167](../../docs/review/S167.md) |
@@ -60,6 +60,14 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 - [Piston](01/pressing.py) 가속, [Drive](01/coast.py) 순항, [Sprint](01/power.py) 전력질주가 게임용 세 주기다. 각 시트는 72칸, 반대 발은 36칸 뒤에 닿는다. [drive.py](drive.py)가 반 칸마다 하중·흉곽·팔과 발을 관절 공간으로 옮긴다. Blender Action Editor에서 주기 이름을 고르고 1~145를 스크럽한다. 1과 145는 같은 자세다. 공통 장면 60fps는 저속 검사용이다. [게임의 시간축](../../src/view/athlete-stride.ts)이 시뮬레이션의 속도와 주법에 맞게 양발 지지와 체공 시간을 각각 바꾼 뒤 혼합한다. 실루엣의 Rake는 시안에만 남는다.
 - [모발](../../src/view/athlete-hair.ts)은 Head 아래 Tail0~3과 BowL·BowR를 마지막에 덮어쓴다. 프레임 탐색이나 긴 정지 뒤에는 과거 속도를 버린다.
 
+## 03 경기 전달본
+
+전용 모델과 재질, 리그와 동작을 비공개 M1 Max 작업본 `g5/03/motion-m02`에서 가져왔다. [미나의 G5 판정](../../docs/review/roster-reset.md#03-g5-질주-m02)은 정속 Race에 한정된다. 원본과 비교판은 비공개다. [기존 S120 제작 절차](03-rebuild/README.md)는 이 판본에 적용하지 않는다.
+
+`g6/03/play-r02`의 `source/extract.py`와 `source/pack.cjs`가 만든 GLB의 SHA-256은 `6c2391c78291feb59ef6f672b171b4d1e7d3abad927d46aa414e97020156417b`다. 장면에 원본과 manifest 해시를 기록했다. 거리 단위는 m, +Y는 위, +Z는 전방, +X는 선수 왼쪽이다. 전진은 경기에서 결정한다. Travel을 뺀 70개 관절, 얼굴 표정 세 개, 양쪽 소매 압착 키를 사용한다. 정점당 최대 네 관절과 선형 스키닝, 단순화한 표면과 정점색을 쓰므로 Blender의 부피 보존, 눈 반사, 돛 투과와 소매 경계에 차이가 날 수 있다.
+
+양발의 `tempo_hybrid`에는 F01의 고무 16개가 들어 있다. UV (0.5, 1)의 정점에서 뒤축은 Foot, 발볼과 발끝은 Toe로 읽고 굽힘 구간은 두 관절을 혼합한다. 03은 직접 연결된 다리와 관절별 이탈 키를 사용한다.
+
 ## 02 경기 전달본
 
 [Dot의 02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 02.G6.2를 병합했다. 원속도에서의 사용자 미감과 전체 동적 관통은 별도로 확인한다.
@@ -69,7 +77,7 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 M1 Max의 비공개 `g6/02/play-r02`에서 `source/extract.py`가 M02의 메시와 Action 키를 읽고 `source/pack.cjs`가 메시를 줄여 게임 파일로 묶는다. [전달본](../../public/assets/characters/02.glb) SHA-256은 `68f5186a2bf0244834ae9df3dc66a73a1f92427ad9dd7b7df17a34953d43f389`이다. 미터, Y 위, +Z 전방, +X 선수 왼쪽이다. Travel의 전진을 제거하고 Pelvis의 국소 움직임을 남겼다. 실제 77개 관절과 Resolve·Challenge·Call 키를 쓴다. 머리·자락의 후행은 동작에 포함된다. 최대 네 관절의 선형 스키닝과 정점 색을 사용하므로 원본의 부피 보존 변형이나 픽셀 단위 눈 반사와 차이가 날 수 있다.
 
 - 출발은 Passage의 처음 1.5초를 담았다. 신호 0.70초, 첫 오른발 착지 1.12초를 경기 위상에 맞춘다. 좌·우 착지는 반복 주기의 0과 0.5다. Race는 25/60초, Drive·Brake·CornerL·CornerR은 27/60초다. 각 지지 길이 85·102·106·103.5·103.5 ms를 실제 지지 시간에 맞춰 읽는다.
-- `aero_carbon`의 F01 고무에만 UV (0.5, 1)을 붙인다. 최종 정점 좌표에서 양쪽 Heel·Ball·Tip의 Medial·Lateral을 선택한다. 뒤축은 Foot, 발볼과 앞코는 Toe에 연결하고 가운데는 두 관절을 혼합한다. [슬롯](../../src/view/aoi/slot.ts)이 좌우 관절, 표식, 가중치와 표정 채널을 확인한다. 다른 선수는 종전 분할 관절을 유지한다.
+- `aero_carbon`의 F01 고무에만 UV (0.5, 1)을 붙인다. 최종 정점 좌표에서 양쪽 Heel·Ball·Tip의 Medial·Lateral을 선택한다. 뒤축은 Foot, 발볼과 앞코는 Toe에 연결하고 가운데는 두 관절을 혼합한다. [슬롯](../../src/view/aoi/slot.ts)이 좌우 관절, 표식, 가중치와 표정 채널을 확인한다. 04–08은 종전 분할 관절을 유지한다.
 
 ## 이전 02 아오이 스칼렛
 

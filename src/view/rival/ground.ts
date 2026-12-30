@@ -12,7 +12,11 @@ import { bone, fittedLeg, type LegRig } from './bind';
 const { smoothstep } = THREE.MathUtils;
 type Rack = ReadonlyMap<string, THREE.SkinnedMesh>;
 
-function solveFoot(root: THREE.Group, shoes: Rack, id: 'L' | 'R', rig: LegRig) {
+// Optional free-foot path from the last stamp. It has no authority over
+// the planted contact, stair placements, or the first launch push.
+type ReleaseArc = (gap: number) => { forward: number; lift: number };
+
+function solveFoot(root: THREE.Group, shoes: Rack, id: 'L' | 'R', rig: LegRig, arc?: ReleaseArc) {
   const leg = fittedLeg(root, id, rig);
   const toe = rig === 'direct' ? bone(root, 'Toe' + id) : undefined;
   const pivot = new THREE.Vector3();
@@ -91,6 +95,9 @@ function solveFoot(root: THREE.Group, shoes: Rack, id: 'L' | 'R', rig: LegRig) {
       rot.slerp(surface, pressure);
       if (firstPush && !planted) {
         mark.addScaledVector(up, gap * (0.2 + 0.86 * gap));
+      } else if (arc && event && !stairs && !r.treadGoal && !planted) {
+        const exit = arc(gap);
+        mark.addScaledVector(front, exit.forward).addScaledVector(up, exit.lift);
       } else if (!planted) {
         // Sweep into the known pad and release it. Let the remainder of the
         // flight follow its own authored ankle path unchanged.
@@ -126,10 +133,10 @@ function solveFoot(root: THREE.Group, shoes: Rack, id: 'L' | 'R', rig: LegRig) {
   };
 }
 
-export function ground(root: THREE.Group, shoes: Rack, rig: LegRig = 'split') {
+export function ground(root: THREE.Group, shoes: Rack, rig: LegRig = 'split', arc?: ReleaseArc) {
   const pelvis = bone(root, 'Pelvis');
-  const left = solveFoot(root, shoes, 'L', rig),
-    right = solveFoot(root, shoes, 'R', rig);
+  const left = solveFoot(root, shoes, 'L', rig, arc),
+    right = solveFoot(root, shoes, 'R', rig, arc);
   return (frame: AthleteFrame) => {
     root.position.y = DECK_LIFT;
     if (frame.cue === 'grid' || frame.cue === 'idle' || frame.mode === 'airborne') return;
