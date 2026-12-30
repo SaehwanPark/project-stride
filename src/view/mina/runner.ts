@@ -1,4 +1,4 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AthleteFrame } from '../athlete-cue';
 import { createProbe } from '../athlete-probe';
@@ -7,7 +7,6 @@ import { panel } from '../rival/bind';
 import { ground } from '../rival/ground';
 import { palette } from '../rival/palette';
 import { WATER_LAYER } from '../water-reflection';
-import { breath } from './breath';
 import { rhythm } from './rhythm';
 import { edition, paint, shoe } from './slot';
 import { stride } from './stride';
@@ -23,40 +22,42 @@ export function dressMina(glb: GLTF, release: () => void, light?: FigureLight) {
     if (light && kind !== 'detail' && kind !== 'sheer') part.layers.enable(FIGURE_LAYER);
     part.castShadow = kind !== 'sheer';
     part.frustumCulled = false;
-    part.material = palette(name, kind, light);
+    const surface = palette(name, kind, light);
+    if (kind === 'sheer') {
+      surface.side = THREE.DoubleSide;
+      surface.forceSinglePass = true;
+    }
+    part.material = surface;
   }
   materials.forEach((m) => m.dispose());
   const shoes = new Map([[shoe, panel(root, shoe)]]);
-  const contact = ground(root, shoes);
-  const probe = createProbe(root, shoes, 0.191);
+  const contact = ground(root, shoes, 'direct');
+  const probe = createProbe(root, shoes, 0.273);
   const motion = stride(glb);
-  const express = breath(root);
+  const face = panel(root, 'Face').morphTargetInfluences!;
   let state: Readonly<Record<string, number>> | undefined;
   return {
     root,
     probe: {
       ...probe,
-      read: () => ({ ...probe.read(), rivalModel: { edition, shoe, ...state } }),
+      read: () => ({
+        ...probe.read(),
+        rivalModel: { edition, shoe, source: root.userData.source, ...state },
+      }),
     },
     pose(frame: AthleteFrame) {
       const beat = rhythm(frame);
-      motion.sample(frame, beat);
-      const face = express(frame, beat);
+      const weights = motion.sample(frame, beat);
       contact(frame);
-      const { checking, running, air, easeOff, gather, rest, spent, bank } = beat;
       state = {
-        checking,
-        running,
-        air,
-        easeOff,
-        gather,
-        rest,
-        spent,
-        bank,
-        brace: beat.look.close,
-        ...face,
+        ...weights,
+        smile: face[0]!,
+        resolve: face[1]!,
+        joy: face[2]!,
+        speed: frame.speed * frame.track.metric.scale,
+        after: frame.runner.afterLineSec ?? 0,
       };
-      probe.update(frame, running);
+      probe.update(frame, weights.running);
     },
     dispose() {
       motion.release();
