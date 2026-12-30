@@ -1,6 +1,6 @@
 # 02–08 전면 기각 반성회와 Dot 승인 장부
 
-**03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)와 [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)·[헤어 H01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208641796)의 단독 정지 조형이 승인됐다. [체형 B01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)은 정지 비례와 체형만 승인됐다. [의상 C01](#03-g3-의상-c01)은 보류됐고 [C02](#03-c02-승인)는 정지 의상만 승인됐다. [장비 F01](#03-f01-승인)은 단독 정지 조형만 승인됐다. [G4 정지 조립 A01](#03-a01-보류)은 보류됐고 [A02](#03-g4-정지-조립-a02)는 Dot 독립 심사를 기다린다.** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. 01.100.1과 02.G6.2는 고정한다. 03 G5–6과 04–08 후속 제작은 잠근다.
+**03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)와 [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)·[헤어 H01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208641796)의 단독 정지 조형이 승인됐다. [체형 B01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)은 정지 비례와 체형만 승인됐다. [의상 C01](#03-g3-의상-c01)은 보류됐고 [C02](#03-c02-승인)는 정지 의상만 승인됐다. [장비 F01](#03-f01-승인)은 단독 정지 조형만 승인됐다. [G4 정지 조립 A01](#03-a01-보류)은 보류됐고 [A02](#03-a02-승인)는 정지 조립에 한해 승인됐다. [G5 리그와 질주 M01](#03-g5-질주-m01)은 Dot 독립 심사를 기다린다.** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. 01.100.1과 02.G6.2는 고정한다. 03 G6와 04–08 후속 제작은 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -260,16 +260,39 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 03 카제노 미나 | G4 정지 조립 A01 | 종아리와 신발 앞뒤 사선 `render/06-shoes.png` · `b681c2c3639b86e114d8dc5c1f92623dd3f7f28e0acc3cf590b0cc65873c3414` | [Dot 판정 전달 기록 U](#03-a01-보류) | 정지 조립 보류 |
 | 03 카제노 미나 | G4 정지 조립 A01 | 왼쪽 시계와 손목 `render/07-band.png` · `a76ccd9852b77219b0a8d12f27d2be204a6746d5664c7ad0f726a888c3a470e7` | [Dot 판정 전달 기록 U](#03-a01-보류) | 정지 조립 보류 |
 | 03 카제노 미나 | G4 정지 조립 A01 | 경기 카메라 구도의 후방 정지 컷 `render/08-rear.png` · `934bcc500a5e7be28d23e920785b6c22a9e9c71fbbca6a369d8510fac78994ca` | [Dot 판정 전달 기록 U](#03-a01-보류) | 정지 조립 보류 |
-| 03 카제노 미나 | G4 정지 조립 A02 | 조립 사본 `mina-assembly-a02.blend` · `f5545560bf0fdba1b21c826bda635cd7b18bcf718474e7ee373852451cdb646d` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G4 정지 조립 A02 | 파일별 해시와 입력 `manifest.json` · `b67b5641c6ac15f5acd68edb7e3203b4fd618291cfd93619fb4ddf035cc53ea4` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G4 정지 조립 A02 | 전달 검증 `SHA256SUMS` · `19b301db48997bdbdbc66b289adbdf99a20e0bcaf8cb39c98d19f3fdb03b23dc` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G4 정지 조립 A02 | 안단과 시계 접합 `fit.json` · `43587be9623add3e8c6b04b807cb3ece6a75a4d87316dfb5dc0347a6ecdfd42e` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G4 정지 조립 A02 | 어깨 노출 확인 `sight.json` · `7a591dd30cbba5e5f95b7d326988dd930df1dbc72800aaa8979695b3d91c8745` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G4 정지 조립 A02 | A01과 어깨·시계 비교 `review/01-joins.png` · `6959fb86448db1b7367b1571cea6b3cc43f316a64f92c43a6778b0c6bb241a9a` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G4 정지 조립 A02 | 전신 정면·측면·후면 `render/01-turn.png` · `3f9b967be5aaa70cbb18385b1672f93d4341439126526fa21770b5cdba73f390` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G4 정지 조립 A02 | 양쪽 어깨 사선 `render/04-pose.png` · `4d5e4ebde039c94bce8d1b4f9d35e0b4b922b8574f5e396d0e8003ad3ce46767` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G4 정지 조립 A02 | 왼쪽 손목 `render/07-band.png` · `663979b96b6a2a1777607b880cc8cc76fa2db942fcd1ea4824610e7e3fdd1a3f` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G5–6 | 없음 | 없음 | 잠금 |
+| 03 카제노 미나 | G4 정지 조립 A02 | 조립 사본 `mina-assembly-a02.blend` · `f5545560bf0fdba1b21c826bda635cd7b18bcf718474e7ee373852451cdb646d` | [Dot 판정 전달 기록 V](#03-a02-승인) | 정지 조립만 승인 |
+| 03 카제노 미나 | G4 정지 조립 A02 | 파일별 해시와 입력 `manifest.json` · `b67b5641c6ac15f5acd68edb7e3203b4fd618291cfd93619fb4ddf035cc53ea4` | [Dot 판정 전달 기록 V](#03-a02-승인) | 정지 조립만 승인 |
+| 03 카제노 미나 | G4 정지 조립 A02 | 전달 검증 `SHA256SUMS` · `19b301db48997bdbdbc66b289adbdf99a20e0bcaf8cb39c98d19f3fdb03b23dc` | [Dot 판정 전달 기록 V](#03-a02-승인) | 정지 조립만 승인 |
+| 03 카제노 미나 | G4 정지 조립 A02 | 안단과 시계 접합 `fit.json` · `43587be9623add3e8c6b04b807cb3ece6a75a4d87316dfb5dc0347a6ecdfd42e` | [Dot 판정 전달 기록 V](#03-a02-승인) | 정지 조립만 승인 |
+| 03 카제노 미나 | G4 정지 조립 A02 | 어깨 노출 확인 `sight.json` · `7a591dd30cbba5e5f95b7d326988dd930df1dbc72800aaa8979695b3d91c8745` | [Dot 판정 전달 기록 V](#03-a02-승인) | 정지 조립만 승인 |
+| 03 카제노 미나 | G4 정지 조립 A02 | A01과 어깨·시계 비교 `review/01-joins.png` · `6959fb86448db1b7367b1571cea6b3cc43f316a64f92c43a6778b0c6bb241a9a` | [Dot 판정 전달 기록 V](#03-a02-승인) | 정지 조립만 승인 |
+| 03 카제노 미나 | G4 정지 조립 A02 | 전신 정면·측면·후면 `render/01-turn.png` · `3f9b967be5aaa70cbb18385b1672f93d4341439126526fa21770b5cdba73f390` | [Dot 판정 전달 기록 V](#03-a02-승인) | 정지 조립만 승인 |
+| 03 카제노 미나 | G4 정지 조립 A02 | 양쪽 어깨 사선 `render/04-pose.png` · `4d5e4ebde039c94bce8d1b4f9d35e0b4b922b8574f5e396d0e8003ad3ce46767` | [Dot 판정 전달 기록 V](#03-a02-승인) | 정지 조립만 승인 |
+| 03 카제노 미나 | G4 정지 조립 A02 | 왼쪽 손목 `render/07-band.png` · `663979b96b6a2a1777607b880cc8cc76fa2db942fcd1ea4824610e7e3fdd1a3f` | [Dot 판정 전달 기록 V](#03-a02-승인) | 정지 조립만 승인 |
+| 03 카제노 미나 | G5 질주 M01 | 리그와 액션 6개 `mina-motion-m01.blend` · `715d63c5f5a9e567f7e5410b7de4c102497821f10b9259197e55f56522c08e96` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 원형·후보 해시와 범위 `manifest.json` · `b705fc8c0c6421607f3c795b0e956b9338014a9c96c78de4f929d43528484691` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 전달 검증 `SHA256SUMS` · `af286774c37b23ba5ea9d84c1cb86ff9eb6005027fae6915d59f6bf2490a905b` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 원속도 플레이어 `index.html` · `fc7e1bfa821985f516973168425bf0da6786a8d07224c7f03d2ed4ce56b90183` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 검토 방법과 한계 `review.md` · `139ee46399f9d54c5eb4c10f168f74b70257b797b7f2addf66141383a1d66e55` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 승인 원형 대조 `data/identity.json` · `7bc07383d762e631a20f28c36545b4ba820c10cab765f167733df86cbdf8df89` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 세 선수의 공통 조건과 입력 `data/comparison.json` · `08f40eb76e78e364f0b8cddc61e9d11dc4000a5bbc140f2b86d974982edefa1c` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 변형 후 패드와 관절 `data/race.json` · `21e5c59137f6b8543e1b2597e66121e6d6481b444cbfcec7181b79af1e408b35` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 동적 착용 표본 `data/fit.json` · `fb2803d1707106340ec9118bb65e3e9c5d173e67cb7f9ea9a2c2898af0088a46` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 손·돛과 헤어·칼라 `data/clearance.json` · `9cb966dc9a1894869796445082ab5e43ac5b6751a878bdd907fbd8f8fcb9ec9f` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 기울기 보정과 측면 재사용 `data/bend-review.json` · `3da808090398998931d704ef706af58331861d531f358af6feb798b2385ae92f` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 프레임 이력 `data/frames.json` · `06351cc79b6190a8b24c0a22bc3cd86457c489131951d9d86464e0bb5402ce86` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 디코드와 재생 확인 `data/video.json` · `e829808b7bc36a2a5eb6636b9df06179dd7f8b0d46329c03d57d7495797c4dab` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 이솔과 미나의 측면 `video/pair-side.mp4` · `059c6a0a7308362188cabbabdfcf8a01d9e1616594158ae81c997db26ab4dc7a` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 이솔과 미나의 후방 `video/pair-rear.mp4` · `7d310f3686a6644a7fa18ac17dea5fdd5f66852735f4eba0f3dca66116da192d` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 미나 측면 `video/03-side.mp4` · `7e8c911052d8195c249f37f005013ef9a87d606da546bf1042b08ad31eedddcc` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 미나 뒤 사선 `video/03-quarter.mp4` · `554fd06d5abfb08b83b16bd87c1e912a6584330c09b3a2458580af89d7fde392` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 미나 후방 `video/03-rear.mp4` · `1fa3b68cd77b9b98ead8d89e3f28e765eb165e590cac065bd9e73985118084ac` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 리그와 후행 본 `review/01-rig.png` · `f64486243ebe15c2ed7285f3d20ae9a61a48c3cbe6d93817eae98af5da7fdb6a` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 지지와 발끝 이탈 `review/02-tread.png` · `8bfbdbfdb3c8abd7363da07f187b88b3da9a7e64f16ca7411541ffba4c67c7e4` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 세 선수의 같은 시점 `review/03-pace.png` · `1fb189c07c2761cf731a0f7c172d1940274b47a464ef3947f81763f4e7255a2a` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 원화와 착용 `review/04-fit.png` · `c8e74207b4e5fd27007260d0ebc7befe4813b7e380b8b237384f431a542fa973` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G5 질주 M01 | 출발·감속·기울기 표본 `review/05-phases.png` · `93b6070811a8dd52b1b5137f51e38f8756297880b401e8e66e1ec15bf9aa6218` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G6 | 없음 | 없음 | 잠금 |
 | 04–08 | G2–6 | 없음 | 없음 | 잠금 |
 
 R18은 회전 시 입의 먼쪽 경계가 잘리고 하관이 길고 날카로우며 눈꼬리가 두꺼워 기각됐다. R19는 입 재질의 시선 방향 마스크를 제거하고 입구와 치열·혀를 잇는 면, 턱과 볼의 곡면, 속눈썹을 수정했다. Dot의 승인은 R19 얼굴 단독 정지 조형에 한정된다. 90°에서 좁게 보이는 치열과 62° 미소의 짧은 직선 경계는 G4에서 헤어·목을 결합한 뒤에도 남았다. R19의 승인 바이트를 보존하며 변경 시 재승인이 필요하다.
@@ -414,11 +437,29 @@ G1과 G2 정면을 따라 선수 오른쪽 앞허리의 고리 하나에 반투�
 
 ## 03 G4 정지 조립 A02
 
-**A02는 미승인으로 Dot 독립 심사를 기다린다.** 비공개 식별자는 `g4/03/assembly-a02`다. A01과 승인 파츠 다섯 개의 해시를 유지했다. 얼굴과 헤어의 뒤·위 각 3.9 mm 배치는 그대로다. 조립본에만 얇은 안단 두 장을 덧대 재킷 앞뒤와 퍼프 소매를 이었다. A01에서 어깨가 드러난 양쪽 사선의 601–604행을 포함한 같은 범위에서 피부 노출이 사라졌다. 확대하면 남색 솔기가 보인다.
+**[A02는 정지 조립만 승인됐다.](#03-a02-승인)** 비공개 식별자는 `g4/03/assembly-a02`다. A01과 승인 파츠 다섯 개의 해시를 유지했다. 얼굴과 헤어의 뒤·위 각 3.9 mm 배치는 그대로다. 조립본에만 얇은 안단 두 장을 덧대 재킷 앞뒤와 퍼프 소매를 이었다. A01에서 어깨가 드러난 양쪽 사선의 601–604행을 포함한 같은 범위에서 피부 노출이 사라졌다. 확대하면 남색 솔기가 보인다.
 
 왼쪽 시계 본체 지름은 A01의 83.5%, 밴드 폭은 88.5%로 조정했다. 손목을 따라 밴드 곡률과 두께를 맞추고 연결부 네 곳이 케이스와 밴드에 맞물리는지 확인했다. 정지 상태에서 안단과 시계가 체형 본면과 교차하지 않았다. 손목 바깥쪽에 약간의 여유가 남는다.
 
-1280×720 무음 전신·어깨·손목 렌더와 동일 배율 전후 비교판을 비공개로 보관했다. 마지막 시계 연결부 조정 후 전신과 손목을 갱신하고 시계가 화면 밖인 어깨 컷은 재사용했다. 손목 굴곡과 팔 회수, 천·헤어의 움직임과 경기 적용은 미검증이다. 03 G5–6과 04–08은 잠금 상태다.
+1280×720 무음 전신·어깨·손목 렌더와 동일 배율 전후 비교판을 비공개로 보관했다. 마지막 시계 연결부 조정 후 전신과 손목을 갱신하고 시계가 화면 밖인 어깨 컷은 재사용했다. A02 심사 범위에서 손목 굴곡과 팔 회수, 천·헤어의 움직임과 경기 적용은 확인하지 않았다.
+
+### 03 A02 승인
+
+2026-12-30 UTC · Dot 판정 전달 기록 V · 기준 main `bb3a96e2960d8320ecdf6682f1a96784fedbbd11`. Dot이 비공개 A02 체크섬 16개와 어깨·시계 전후 비교, 전신 렌더를 직접 확인해 **정지 조립만 승인**했다. 양쪽 칼라 밑 틈이 솔기로 닫혔고 시계 크기가 원화에 가까워졌다. 얼굴과 전신, 후면의 일관성을 인정했다.
+
+승인 대상은 `mina-assembly-a02.blend` `f5545560bf0fdba1b21c826bda635cd7b18bcf718474e7ee373852451cdb646d`, `manifest.json` `b67b5641c6ac15f5acd68edb7e3203b4fd618291cfd93619fb4ddf035cc53ea4`, `SHA256SUMS` `19b301db48997bdbdbc66b289adbdf99a20e0bcaf8cb39c98d19f3fdb03b23dc`다. 밴드 여유와 측면의 돛·손 가림, 헤어 끝, 높은 신발 혀는 움직일 때 다시 본다. 별도 재개 지시는 03 G5 리그와 고속 질주 후보 한 건에 한정된다.
+
+## 03 G5 질주 M01
+
+**M01은 미승인으로 Dot 독립 심사를 기다린다.** 비공개 식별자는 `g5/03/motion-m01`이다. 승인 파츠 다섯 개와 A02를 보존했다. 저장된 후보를 다시 열어 기본 메시 911개의 정점 좌표와 정점·면 수, 렌더 숨김 상태를 대조했다. 전용 본 71개와 가중치, 기존 표정 제어, 어깨·팔꿈치의 가역적인 소매 압착 보정과 재질 좌표 고정은 G5 사본에만 적용했다. Kimodo를 사용하지 않았다.
+
+이솔의 01.100.1과 아오이의 승인 M02를 기준으로 지지 시 발의 구름과 회수, 골반·어깨 역회전, 머리 안정과 팔 교대를 비교했다. 미나는 이솔에 가까운 흉곽 전경을 유지하고 손목의 복귀와 손가락을 조금 이완했다. 10.5 m/s에서 초당 걸음은 01이 4.560, 02가 4.800, 03이 4.615다. 1280×720 DPR 1 High 무음 한 조건에서 같은 시각과 카메라로 비교했다. 이솔과 미나의 측면·후방은 60 Hz 78프레임씩, 미나 뒤 사선은 52프레임이다. 아오이는 M02 측면에서 네 시점을 대조했다. 코너 보정 전의 미나 측면 F0–39는 직선 동작 502채널과 메시·가중치·카메라, 관절·접지 기록의 일치를 확인해 재사용했다.
+
+한 주기에서 양발 고무 패드 16개의 변형 후 위치를 읽었다. 왼발 안쪽 볼은 F4.869에 4.98 mm 떠 있고 안쪽 발끝은 지면에 남아 있다가 F5에서 4.12 mm 올라간다. 지지 중 연속 두 정수 프레임에서 모두 지면 1.8 mm 이내였던 동일 정점의 수평 이동은 최대 0.239 mm였다. 하중과 마찰은 측정하지 않았다. 착지 F0→1의 무릎 굽힘 변화 18.44°, 회수 F9→10의 18.82°, 이탈 F17→18의 발·정강이 상대 기울기 변화 14.69°는 원속도에서 다시 살핀다.
+
+왼쪽 기울기에서 손·돛, 땋은 머리·칼라의 교차를 발견해 바깥팔과 돛, 땋은 뿌리의 경로를 조절했다. 정속 F0–25와 기울기 P338–346의 지정 표면에서 해당 교차가 다시 검출되지 않았다. 어깨와 소매, 안단과 재킷, 압박소매와 팔, 반바지 안쪽과 허벅지의 겹침은 남는다. 앞 사선 F8에서 왼손이 가리는 코와 입, 후방 F21의 왼 소매 입구, 짧아 보이는 머리 끝, 뒤 사선의 넓게 접힌 돛, 시계·신발 혀의 여유를 살핀다.
+
+원속도 영상은 대표 정속 경로에 한정했다. 출발·감속·기울기·재가속은 별도 액션과 선택한 정지 표본이다. 실제 코스의 회전, 전 구간 관통, 사용자 체감과 시장 선호는 미검증이다. 03 G6와 04–08은 잠금이며 v0.79.3의 01·02와 기존 03 경기 파일을 유지한다.
 
 ### 판정 기록 절차
 
