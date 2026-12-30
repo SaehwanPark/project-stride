@@ -356,12 +356,12 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 05 쿠로사키 카이 | G3 얼굴 R02 검증 목록 | 비공개 `SHA256SUMS` · `db24dfdadddfca5c39e6d53a1b1c9379880939e823cc738241e7982b474afa10` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8225085893) | 26개 검산 |
 | 05 쿠로사키 카이 | G3 얼굴 R02 각도 대조 | 비공개 `review/01-angles.png` · `4562ced6fd16a55864cc77e62dcef469ed5db1c69391cb2e3fda179390e567eb` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8225085893) | 정면·사선·측면 |
 | 05 쿠로사키 카이 | G3 얼굴 R02 표정 대조 | 비공개 `review/02-acting.png` · `87d9d92c7dc466cd986b4a2dc5ebb7742db9a68939da44a07a187890d4776aef` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8225085893) | 질주·큰 웃음·진지 |
-| 05 쿠로사키 카이 | G3 헤어 H01 | 비공개 `kai-hair-h01.blend` · `afb4bd128e810ff5540cf2d8cdd996fd53eb3ffeef0729b2d50cda825ef82c76` | [Dot 판정 전달](#05-g3-헤어-h02) | 보류 · 비교용 보존 |
-| 05 쿠로사키 카이 | G3 헤어 H02 | 비공개 `kai-hair-h02.blend` · `e67bc5c8a6ff353ee4609a476d581ebdd48a4bff93e522b449e51c11f41346dc` | [Dot 판정 전달](#05-g3-헤어-h02) | 헤어 단독 정지 조형 승인 |
-| 05 쿠로사키 카이 | G3 헤어 H02 목록 | 비공개 `manifest.json` · `f287f76b4d07023dba0bddb25c48b1fb1c1b805d17c3fd582205bd143b6f832e` | [Dot 판정 전달](#05-g3-헤어-h02) | 승인본 식별 |
-| 05 쿠로사키 카이 | G3 헤어 H02 검증 목록 | 비공개 `SHA256SUMS` · `5363676ba4d1e2ceb690ddfda6eaa1ca2dd5a700c4ce539aca284fbcfa55c5e3` | [Dot 판정 전달](#05-g3-헤어-h02) | 21개 검산 |
-| 05 쿠로사키 카이 | G3 헤어 H02 묶음 | 비공개 `review/01-bundle.png` · `b06b9a55f7e18b04b12e2f3b07eff78676c7dbdb21cd3d883704b9b86e938e18` | [Dot 판정 전달](#05-g3-헤어-h02) | 측면·후면 |
-| 05 쿠로사키 카이 | G3 헤어 H02 앞머리 | 비공개 `review/02-framing.png` · `09af40227b8d6831e3cc37a04393348487a66b8e5e7a7f0ceb5f6a17f8c8a250` | [Dot 판정 전달](#05-g3-헤어-h02) | 정면·사선 |
+| 05 쿠로사키 카이 | G3 헤어 H01 | 비공개 `kai-hair-h01.blend` · `afb4bd128e810ff5540cf2d8cdd996fd53eb3ffeef0729b2d50cda825ef82c76` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/339) | 보류 · 비교용 보존 |
+| 05 쿠로사키 카이 | G3 헤어 H02 | 비공개 `kai-hair-h02.blend` · `e67bc5c8a6ff353ee4609a476d581ebdd48a4bff93e522b449e51c11f41346dc` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/339) | 헤어 단독 정지 조형 승인 |
+| 05 쿠로사키 카이 | G3 헤어 H02 목록 | 비공개 `manifest.json` · `f287f76b4d07023dba0bddb25c48b1fb1c1b805d17c3fd582205bd143b6f832e` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/339) | 승인본 식별 |
+| 05 쿠로사키 카이 | G3 헤어 H02 검증 목록 | 비공개 `SHA256SUMS` · `5363676ba4d1e2ceb690ddfda6eaa1ca2dd5a700c4ce539aca284fbcfa55c5e3` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/339) | 21개 검산 |
+| 05 쿠로사키 카이 | G3 헤어 H02 묶음 | 비공개 `review/01-bundle.png` · `b06b9a55f7e18b04b12e2f3b07eff78676c7dbdb21cd3d883704b9b86e938e18` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/339) | 측면·후면 |
+| 05 쿠로사키 카이 | G3 헤어 H02 앞머리 | 비공개 `review/02-framing.png` · `09af40227b8d6831e3cc37a04393348487a66b8e5e7a7f0ceb5f6a17f8c8a250` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/pull/339) | 정면·사선 |
 | 05 쿠로사키 카이 | G3 체형 | 없음 | [별도 재개 범위](#05-g3-헤어-h02) | 체형 단독 후보만 허용 |
 | 05 쿠로사키 카이 | G3 나머지 파츠·G4–6 | 없음 | 없음 | 잠금 |
 | 06–08 | G2–6 | 없음 | 없음 | 잠금 |
