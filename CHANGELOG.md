@@ -2,6 +2,10 @@
 
 모든 의미 있는 코드베이스 및 런타임 변경 이력을 기록한다.
 
+## 문서 변경 · v0.79.5 유지
+
+[05 카이 G2 정지 시트 8장](docs/review/roster-reset.md#05-g2-정지-참조-시트)의 승인 해시와 좌우 해석, G1 우선 기준과 얼굴 단독 재개 범위를 기록했다. [G5 정지 자세 참고](docs/03-roadmap-qa-strategy.md#g5-정지-자세-참고-karada-pose)에 Karada Pose의 활용 범위와 접지 추정의 한계를 남겼다. 게임과 01–04 승인본은 그대로다.
+
 ## [0.79.5] - 2026-12-30
 
 - [04 시라유키 렌](docs/review/roster-reset.md#04-g6-대표-경기-r01)의 M02를 8인전 04 슬롯에 연결했다. 올림머리와 겹꽃잎, 손목의 전후 교대와 양발 접지를 반영했다. 01–03 및 경기 규칙은 유지한다. [Dot의 대표 경기 통합 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8221826982)을 받아 #335에서 병합했다.
