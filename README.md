@@ -1,8 +1,8 @@
 # Project STRIDE
 
-**[02–08 재제작 · Dot 승인 장부](docs/review/roster-reset.md)** · [Dot의 02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 02.G6.2를 실거리 8인전에 반영했습니다. 01.100.1과 02.G6.2를 고정했습니다. 03 미나의 [얼굴 R02·헤어 H01·체형 B01](docs/review/roster-reset.md#03-g3-체형-b01)은 각 파츠의 정지 조형만 승인됐습니다. 의상 C01은 보류됐고 [돛을 수정한 C02](docs/review/roster-reset.md#03-c02-승인)는 정지 의상으로 승인됐습니다. [장비 F01](docs/review/roster-reset.md#03-f01-승인)은 단독 정지 조형으로 승인됐습니다. G4 정지 조립 A01은 보류됐고 [어깨와 시계를 조정한 A02](docs/review/roster-reset.md#03-a02-승인)는 정지 조립에 한해 승인됐습니다. [03 M02의 정속 Race](docs/review/roster-reset.md#03-g5-질주-m02)가 게임 검수 진입을 승인받았습니다. 이 브랜치의 v0.79.4는 [미나 G6 후보](docs/review/roster-reset.md#03-g6-경기-후보-r02)입니다. Dot 독립 판정 전까지 main은 v0.79.3을 유지합니다. #193–199의 기존 제작물은 사용자 기각, #209·#212는 별도 보류입니다.
+**[02–08 재제작 · Dot 승인 장부](docs/review/roster-reset.md)** · [Dot의 02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 02.G6.2를 실거리 8인전에 반영했습니다. 01.100.1과 02.G6.2를 고정했습니다. 03 미나의 [얼굴 R02·헤어 H01·체형 B01](docs/review/roster-reset.md#03-g3-체형-b01)은 각 파츠의 정지 조형만 승인됐습니다. 의상 C01은 보류됐고 [돛을 수정한 C02](docs/review/roster-reset.md#03-c02-승인)는 정지 의상으로 승인됐습니다. [장비 F01](docs/review/roster-reset.md#03-f01-승인)은 단독 정지 조형으로 승인됐습니다. G4 정지 조립 A01은 보류됐고 [어깨와 시계를 조정한 A02](docs/review/roster-reset.md#03-a02-승인)는 정지 조립에 한해 승인됐습니다. [03 M02의 정속 Race](docs/review/roster-reset.md#03-g5-질주-m02)가 게임 검수 진입을 승인받았습니다. [Dot의 미나 G6 R02 판정](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8212292845)에 따라 03.G6.1을 실거리 8인전에 반영했습니다. 04–08은 별도 재개 전까지 보류합니다. #193–199의 기존 제작물은 사용자 기각, #209·#212는 별도 보류입니다.
 
-**main 시연 · 0.79.3** · 개러지 상단에서 **실거리 8인전**을 고르고 **레이스 출발**을 누르면 여덟 선수가 해안 신사 612 m를 달립니다. 결과에서 **하이라이트**를 누르면 방금 달린 경기를 다시 볼 수 있습니다. [아키의 코너 탈출과 결승 영상](docs/review/s165/apex.mp4) · [코스와 기록 규칙](docs/review/coastal-real-distance.md)
+**main 시연 · 0.79.4** · 개러지 상단에서 **실거리 8인전**을 고르고 **레이스 출발**을 누르면 여덟 선수가 해안 신사 612 m를 달립니다. 결과에서 **하이라이트**를 누르면 방금 달린 경기를 다시 볼 수 있습니다. [아키의 코너 탈출과 결승 영상](docs/review/s165/apex.mp4) · [코스와 기록 규칙](docs/review/coastal-real-distance.md)
 
 주법·신발과 고스트는 이 경기 전용입니다. 기존 대회 기록과 노을항 해금은 유지됩니다. 구판은 **01 해안 신사**, 이전 등속 시안은 **직선 주행 시안**에서 시작합니다.
 
@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | [01 한이솔](docs/review/S102.md) | 01.100.1 | [긴 머리와 후드, 지지 이탈까지 숙인 상체와 뒤팔](docs/review/S100.md) |
 | [02 아오이 스칼렛](docs/review/roster-reset.md#02-g6-대표-경기-통합) | 02.G6.2 | 붉은 단발과 번개핀, 갈라진 자락, 첫발과 앞꿈치 이탈 · 대표 경기 통합 승인 |
-| [03 카제노 미나](docs/review/roster-reset.md#03-g6-경기-후보-r02) | 03.G6.1 | 오른쪽 땋은 머리와 돛, 왼쪽 시계, 단계별 질주 전환 · 로컬 검수 대기 |
+| [03 카제노 미나](docs/review/roster-reset.md#03-g6-대표-경기-r02) | 03.G6.1 | 오른쪽 땋은 머리와 돛, 왼쪽 시계, 단계별 질주 전환 · 대표 경기 통합 승인 |
 | [04 시라유키 렌](docs/review/S129.md) | 04.129.1 | [세 고리와 긴 보폭, 결승 직전의 추월](docs/review/s129/pass.mp4) |
 | [05 쿠로사키 카이](docs/review/S138.md) | 05.138.1 | [높게 말린 곱슬머리, 간격을 줄이며 커지는 팔치기](docs/review/s138/pursuit.mp4) |
 | [06 하야세 소라](docs/review/S167.md) | 06.167.1 | [소라의 턱 아래와 옷깃, 두 팔의 교대](docs/review/s167/pair.mp4) |

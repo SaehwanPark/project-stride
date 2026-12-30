@@ -34,7 +34,7 @@ paradigm: Functional Core (ADT / Type-Safe) + Imperative Shell
 
 v0.63.0의 01은 [신규 Blender 원본](../assets-pipeline/characters/01-rebuild/README.md#게임용-01-내보내기)에서 내보낸다. [슬롯 검사](../src/view/isol/slot.ts)가 `01.69.1`과 원본 해시, 관절, 표정, 신발 네 켤레의 실제 고무 표식과 16개 Action을 확인한다. [01 표시](../src/view/isol/runner.ts)는 해당 선수의 보폭과 지지를 읽어 본을 배치하고, 감속과 커브, 표정과 추가 바람을 반영한다. [S69 검수](review/S69.md)와 [제작 이력](review/isol-from-scratch.md)을 따른다. 원화와 참조 도판은 비공개로 보존한다. 당시에는 03–08이 초기 공용 리그를 썼다.
 
-v0.79.4 [03 경기 후보](../assets-pipeline/characters/README.md#03-경기-후보)는 03 전용 [슬롯 검사](../src/view/mina/slot.ts)에서 M02 출처와 관절·키·밑창을 대조한다. [주법](../src/view/mina/stride.ts)이 각 동작의 이탈 시점을 경기의 발 지지 구간에 맞추고 공통 접지 코드가 마지막 자세를 조정한다. 시뮬레이션의 위치와 속도, 기존 01·02는 유지한다.
+v0.79.4 [03 경기 전달본](../assets-pipeline/characters/README.md#03-경기-전달본)는 03 전용 [슬롯 검사](../src/view/mina/slot.ts)에서 M02 출처와 관절·키·밑창을 대조한다. [주법](../src/view/mina/stride.ts)이 각 동작의 이탈 시점을 경기의 발 지지 구간에 맞추고 공통 접지 코드가 마지막 자세를 조정한다. 시뮬레이션의 위치와 속도, 기존 01·02는 유지한다.
 
 v0.79.3의 [02 경기 전달본](../assets-pipeline/characters/README.md#02-경기-전달본)은 승인 M02에서 읽은 관절과 표정 키를 사용한다. [02 전용 주법](../src/view/aoi/pose.ts)이 경기 시계에 맞춰 동작을 혼합하고 [접지](../src/view/rival/ground.ts)는 직접 연결한 다리와 실제 F01 고무를 사용한다. 01과 다른 슬롯의 관절 구성, 경기 물리, 입력 및 순위 계산을 유지한다.
 
