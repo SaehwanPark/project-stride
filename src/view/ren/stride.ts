@@ -1,117 +1,101 @@
-import { MathUtils, type Group } from 'three';
+import { MathUtils } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { sampleTrackAt } from '@sim/track-math';
+import { lead } from '@sim/physics/foot-placement';
 import { launchSeconds, type AthleteFrame } from '../athlete-cue';
 import { bone } from '../rival/bind';
-import { channels, morph, pivot } from '../rival/channels';
-import { pressure, type Pressure } from './pressure';
-import { ren } from './slot';
+import { channels } from '../rival/channels';
+import { racePace } from '../rival/pace';
+import { takes } from './slot';
 
-const { smoothstep: s, clamp } = MathUtils;
-
-function draw(root: Group) {
-  const write = morph(root, ['Amethyst', 'Porcelain', 'Voice']);
-  return ({ runner: r, time }: AthleteFrame, p: Pressure) => {
-    const glance = p.measure * 0.76;
-    const blink =
-      p.grid * (1 - s(Math.abs(time - 2.12), 0.027, 0.113)) +
-      p.running * (1 - s(Math.abs(((time + 0.46) % 4.13) - 2.13), 0.017, 0.094));
-    const breathe = 1 - s(Math.abs((r.breathCount % 1) - 0.46), 0.15, 0.45);
-    const available = (1 - blink) * (1 - glance);
-    const winded = available * 0.73 * Math.max(p.worn, p.brake);
-    const effort = (available - winded) * 0.69 * p.push;
-    const open = available - winded - effort;
-    const focus = Math.max(p.gathering, p.start, p.running * (0.42 + 0.27 * p.air));
-    write({
-      left: glance * (1 - blink),
-      blink,
-      winded,
-      effort,
-      aim: open * focus * 0.78,
-      inhale: open * breathe * (1 - 0.78 * focus) * p.running,
-      smile: p.idle * 0.23,
-    });
-    return { glance, blink, winded, effort };
-  };
-}
-
-function settle(root: Group) {
-  const hips = bone(root, 'Pelvis');
-  const ribs = pivot(root, 'Rib');
-  const neck = pivot(root, 'Neck');
-  const bladeL = pivot(root, 'BladeL');
-  const bladeR = pivot(root, 'BladeR');
-  const fan = pivot(root, 'SkylightTip');
-  const fringeL = pivot(root, 'Temple3L');
-  const fringeR = pivot(root, 'Temple3R');
-  const back = pivot(root, 'GiltTrail');
-  return ({ runner, lean, phase }: AthleteFrame, p: Pressure) => {
-    const turn = p.running * lean * (1 - 0.59 * p.bend);
-    const near = p.shoulder;
-    const shift = clamp(runner.lateralVel * 0.0083, -0.037, 0.037);
-    hips.position.x -= 0.081 * turn + 0.019 * near + shift * p.running;
-    hips.position.y -= 0.031 * Math.abs(turn);
-    ribs(0.042 * p.covered * p.running, -0.14 * turn, 0.51 * turn + 0.071 * near);
-    neck(
-      -0.033 * p.covered * p.running - 0.027 * p.push,
-      -0.12 * turn,
-      -0.27 * turn - 0.051 * near,
-    );
-    bladeL(0.054 * Math.max(0, near), -0.087 * Math.max(0, near), 0);
-    bladeR(-0.054 * Math.min(0, near), -0.087 * Math.min(0, near), 0);
-    const wave = Math.sin(4 * Math.PI * phase - 1.48);
-    const wake = p.brake * Math.exp(-2.05 * p.age) * Math.sin(9.32 * p.age);
-    const gust = p.air * (0.029 + 0.018 * wave);
-    fan(-gust + 0.106 * wake, -0.07 * near, -0.11 * turn);
-    fringeL(gust + 0.092 * wake, 0.024 * turn, 0.071 * turn);
-    fringeR(gust + 0.092 * wake, -0.024 * turn, 0.071 * turn);
-    back(1.42 * gust + 0.154 * wake, 0, -0.073 * turn);
-  };
-}
+const { smoothstep, clamp } = MathUtils;
 
 export function strideRen(glb: GLTF) {
-  const { set, apply, release } = channels(glb, ren.takes);
-  const face = draw(glb.scene);
-  const cloth = settle(glb.scene);
+  const motion = channels(glb, takes);
+  const pelvis = bone(glb.scene, 'Pelvis');
   return {
-    release,
+    release: motion.release,
     sample(frame: AthleteFrame) {
-      const p = pressure(frame);
-      const { gait, running, cycle } = p;
-      const at = cycle(0.16);
-      set('Idle', p.idle, (frame.time / 3.85) % 1);
-      set('Measure', p.grid, frame.time / launchSeconds);
-      set('Pitch', p.start, p.departure / 0.84);
-      set('Vault', p.flight * running, frame.phase);
-      const road = running * (1 - p.flight);
-      set('Brace', road * (p.brake - p.coast), at);
-      set('Coast', road * p.coast, at);
-      const before = road * (1 - p.brake);
-      set('Heavy', before * p.worn, at);
-      const available = before * (1 - p.worn);
-      const bank = 0.77 * p.bend * (1 - 0.38 * p.push);
-      set(frame.lean > 0 ? 'CarveR' : 'CarveL', available * bank, at);
-      const breakWeight = available * (1 - bank) * p.push;
-      set('Break', breakWeight, at);
-      const pace = available * (1 - bank) * (1 - p.push);
-      set('Trot', pace * gait.jog, at);
-      set('Roll', pace * gait.runDrive, at);
-      set('Long', pace * gait.fullSprint, at);
-      apply();
-      cloth(frame, p);
+      const { runner, phase, time, track } = frame;
+      const { velocity, gait, cycle, start, grid, idle, running } = racePace(frame);
+
+      // Passage has both a held set and a final two-foot plant. The race
+      // coasts at 3.2 m/s after the line, so never freeze at the finish.
+      const settled = idle + running * (1 - smoothstep(velocity, 2.36, 3.13));
+      const run = running + idle - settled;
+      const passage = grid + start + settled;
+      const launch =
+        phase < 0.5 ? 38 + 22 * Math.sqrt(phase * 2) : 60 + 37 * (cycle(11 / 37) - 0.5);
+      // Brake input can stop a runner off the service road. Transfer from
+      // the last valid stamp to Passage's R plant (552), L plant (580)
+      // and weight acceptance, instead of holding a jogging frame.
+      // At 5.2 m/s² braking, 1.59 m/s leaves 244 mm to travel, matching
+      // the source's last right strike. Slow down the last weight shift.
+      const plant =
+        velocity >= 1.59
+          ? 552 - (velocity - 1.59) * 14.1
+          : 552 + (1.59 - velocity) * 15 + 5 * (1 - smoothstep(velocity, 0, 0.52));
+      const frameNumber = grid
+        ? 38 * clamp(time / launchSeconds, 0, 1)
+        : start
+          ? launch
+          : settled
+            ? plant
+            : 0;
+      motion.set('Passage', passage, frameNumber / 615);
+
+      const after = runner.afterLineSec ?? 0;
+      const easing = smoothstep(after, 0.08, 0.58);
+      const tired = smoothstep(runner.recovery, 0.5, 0.95);
+      const jog = run * (1 - smoothstep(velocity, 3.4, 5.8));
+      const brake = (run - jog) * Math.max(easing, tired * 0.42);
+      // The original passage turns to anatomical left. Positive road
+      // curvature calls for its opposing, half-stride-shifted partner.
+      const curve =
+        track.metric.kind === 'metre' && runner.finishTick === null
+          ? sampleTrackAt(track, runner.branchId, runner.s).curvature
+          : 0;
+      const turn =
+        frame.lean +
+        0.68 *
+          Math.atan((curve * velocity ** 2) / 9.81) *
+          (1 - smoothstep(Math.abs(frame.lean), 0.055, 0.3));
+      const bend = (run - jog - brake) * smoothstep(Math.abs(turn), 0.018, 0.305);
+      const cornerL = turn < 0 ? bend : 0;
+      const cornerR = bend - cornerL;
+      const straight = run - jog - brake - bend;
+      const race = straight * gait.fullSprint;
+      const drive = straight - race;
+      const racePhase = cycle(4.87 / 27);
+      const arc = cycle(5.42 / 28.5);
+      motion.set('Jog', jog, cycle(10.65 / 42));
+      motion.set('Drive', drive, cycle(6.3 / 30));
+      motion.set('Race', race, racePhase);
+      motion.set('CornerL', cornerL, arc);
+      motion.set('CornerR', cornerR, arc);
+      motion.set('Brake', brake, cycle(6.7 / 35));
+      motion.apply();
+
+      // M02 plants the forefoot 437 mm ahead on the straight. Carry the
+      // body over the game's longer mark without altering world travel.
+      const carry =
+        track.metric.kind === 'metre'
+          ? run * smoothstep(velocity, 4.6, 7.4) * clamp(lead(gait.strideLen) - 0.437, 0, 0.055)
+          : 0;
+      pelvis.position.z += carry;
       return {
-        running,
-        bank,
-        breakWeight,
-        long: pace * gait.fullSprint,
-        measure: p.measure,
-        pitch: p.start,
-        challenge: p.challenge,
-        shoulder: p.shoulder,
-        air: p.air,
-        brake: p.brake,
-        coast: p.coast,
-        worn: p.worn,
-        ...face(frame, p),
+        passage,
+        frameNumber,
+        drive,
+        race,
+        raceSeconds: (racePhase * 27) / 60,
+        cornerL,
+        cornerR,
+        brake,
+        jog,
+        settled,
+        running: run,
+        carry,
       };
     },
   };
