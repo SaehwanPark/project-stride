@@ -1,6 +1,6 @@
 # 02–08 전면 기각 반성회와 Dot 승인 장부
 
-**03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)와 [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)·[헤어 H01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208641796)의 단독 정지 조형이 승인됐다. [체형 B01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)은 정지 비례와 체형만 승인됐다. [의상 C01](#03-g3-의상-c01)은 보류됐고 [C02](#03-c02-승인)는 정지 의상만 승인됐다. [장비 F01](#03-f01-승인)은 단독 정지 조형만 승인됐다. [G4 정지 조립 A01](#03-a01-보류)은 보류됐고 [A02](#03-a02-승인)는 정지 조립에 한해 승인됐다. G5 M01은 보류됐다. [M02의 정속 Race](#03-g5-질주-m02)만 게임 검수 진입을 승인받았다. [03 G6 R02](#03-g6-대표-경기-r02)은 [대표 경기 통합 승인을 받았다](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8212292845).** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. v0.79.4에서 01.100.1·02.G6.2·03.G6.1을 고정한다. [04 렌 G2 정지 시트 8장](#04-g2-정지-참조-시트)은 승인됐다. [04 G3 얼굴 R02](#04-g3-얼굴-r02)는 단독 정지 조형만 승인됐다. 헤어 H01은 보류됐고 [H02](#04-g3-헤어-h02)는 단독 정지 조형만 승인됐다. [04 체형 B01](#04-g3-체형-b01)은 정지 비례와 체형만 승인됐다. 04 [의상 C01](#04-g3-의상-c01)은 보류됐고 [C02](#04-g3-의상-c02)는 의상 단독 정지 조형만 승인됐다. [장비 F01](#04-g3-장비-f01)은 장비 단독 정지 조형만 승인됐다. 04 G4 정적 전신 조립 A01만 허용한다. G5–6과 05–08은 잠근다.
+**03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)와 [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)·[헤어 H01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208641796)의 단독 정지 조형이 승인됐다. [체형 B01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)은 정지 비례와 체형만 승인됐다. [의상 C01](#03-g3-의상-c01)은 보류됐고 [C02](#03-c02-승인)는 정지 의상만 승인됐다. [장비 F01](#03-f01-승인)은 단독 정지 조형만 승인됐다. [G4 정지 조립 A01](#03-a01-보류)은 보류됐고 [A02](#03-a02-승인)는 정지 조립에 한해 승인됐다. G5 M01은 보류됐다. [M02의 정속 Race](#03-g5-질주-m02)만 게임 검수 진입을 승인받았다. [03 G6 R02](#03-g6-대표-경기-r02)은 [대표 경기 통합 승인을 받았다](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8212292845).** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. v0.79.4에서 01.100.1·02.G6.2·03.G6.1을 고정한다. [04 렌 G2 정지 시트 8장](#04-g2-정지-참조-시트)은 승인됐다. [04 G3 얼굴 R02](#04-g3-얼굴-r02)는 단독 정지 조형만 승인됐다. 헤어 H01은 보류됐고 [H02](#04-g3-헤어-h02)는 단독 정지 조형만 승인됐다. [04 체형 B01](#04-g3-체형-b01)은 정지 비례와 체형만 승인됐다. 04 [의상 C01](#04-g3-의상-c01)은 보류됐고 [C02](#04-g3-의상-c02)는 의상 단독 정지 조형만 승인됐다. [장비 F01](#04-g3-장비-f01)은 장비 단독 정지 조형만 승인됐다. [04 G4 정적 전신 A01](#04-g4-정적-전신-a01)은 정지 조립만 승인됐다. 04 G5 질주 리그와 M01 후보만 허용한다. G6과 05–08은 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -327,8 +327,11 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 04 시라유키 렌 | G3 장비 F01 | 비공개 `ren-gear-f01.blend` · `c9a190bf4c87469faf7669b044643d9b17597ccbb7d5b654bdc627352e32ca03` | [Dot 독립 판정](#04-g3-장비-f01) | 장비 단독 정지 조형 승인 |
 | 04 시라유키 렌 | G3 장비 F01 | 비공개 `manifest.json` · `2bf99318c5b711464fca0e959ab84ef6c93dd507053b0f9fbd61d8d739d71fcb` | [Dot 독립 판정](#04-g3-장비-f01) | 장비 단독 정지 조형 승인 |
 | 04 시라유키 렌 | G3 장비 F01 | 비공개 `SHA256SUMS` · `0078e0f9be4fe23e5273df4fe8d9b24805360536d58f454c935159867c7eb3c5` | [Dot 독립 판정](#04-g3-장비-f01) | 장비 단독 정지 조형 승인 |
-| 04 시라유키 렌 | G4 정적 전신 A01 | [#300](https://github.com/SaehwanPark/project-stride/issues/300) | [별도 재개](#04-g3-장비-f01) | 승인 파츠 다섯 개의 정적 조립 후보만 허용 |
-| 04 시라유키 렌 | G5–6 | 없음 | 없음 | 잠금 |
+| 04 시라유키 렌 | G4 정적 전신 A01 | 비공개 `ren-assembly-a01.blend` · `36dc6a090ecb642cacaadd1eb5463a6be435668e1257a37b27744458ecde1c5a` | [Dot 독립 판정](#04-g4-정적-전신-a01) | 정지 조립만 승인 |
+| 04 시라유키 렌 | G4 정적 전신 A01 | 비공개 `manifest.json` · `948e9b688639a071604c0026b6efc27b5c5913d51694a00d0cc666c092903a2c` | [Dot 독립 판정](#04-g4-정적-전신-a01) | 정지 조립만 승인 |
+| 04 시라유키 렌 | G4 정적 전신 A01 | 비공개 `SHA256SUMS` · `e3b43a6d6576d5b9a90e6e91becb3b30f482555c793c0c9eb16223e642440df1` | [Dot 독립 판정](#04-g4-정적-전신-a01) | 정지 조립만 승인 |
+| 04 시라유키 렌 | G5 고속 질주 M01 | [#301](https://github.com/SaehwanPark/project-stride/issues/301) | [별도 재개](#04-g4-정적-전신-a01) | 리그와 동작 후보만 허용 |
+| 04 시라유키 렌 | G6 | 없음 | 없음 | 잠금 |
 | 05–08 | G2–6 | 없음 | 없음 | 잠금 |
 
 R18은 회전 시 입의 먼쪽 경계가 잘리고 하관이 길고 날카로우며 눈꼬리가 두꺼워 기각됐다. R19는 입 재질의 시선 방향 마스크를 제거하고 입구와 치열·혀를 잇는 면, 턱과 볼의 곡면, 속눈썹을 수정했다. Dot의 승인은 R19 얼굴 단독 정지 조형에 한정된다. 90°에서 좁게 보이는 치열과 62° 미소의 짧은 직선 경계는 G4에서 헤어·목을 결합한 뒤에도 남았다. R19의 승인 바이트를 보존하며 변경 시 재승인이 필요하다.
@@ -563,6 +566,14 @@ G4에서 옆으로 볼 때 목깃이 원화보다 앞으로 뭉치는 점, 소�
 원화보다 높은 뒤축과 혀, 투박한 앞코와 큰 발등, 넓은 손등 덮개가 남는다. G4에서 오른쪽 손목과 O07, 왼쪽 손목과 O02, 양말과 신발이 만나는 발목을 살핀다. G5에서 발가락 굽힘과 착지, 팔을 흔들 때 장갑과 꽃잎의 간섭을 확인한다.
 
 별도 재개 지시로 R02·H02·B01·C02·F01을 보존하고 **04 G4 정적 전신 조립 A01만** 진행한다. 전신 조립의 독립 승인과 다음 지시 전까지 G5–6과 05–08을 잠근다. 원본과 렌더는 비공개로 보존하며 01–03과 게임 시연본을 유지한다.
+
+## 04 G4 정적 전신 A01
+
+[PR #333](https://github.com/SaehwanPark/project-stride/pull/333) 병합 후 v0.79.4 main `b7d64b56aefdcc40739d9819fcb23392baaf6b61`에서 조립한 비공개 `g4/04/assembly-a01`이 대상이다. 2026-12-30 10:20 UTC에 전달된 Dot의 독립 판정은 **A01 정지 조립에 한정**한다. Dot은 체크섬 38개, 전신·후면·사선, 원화 얼굴과 이솔 대조, 목·잔머리·꽃잎 접합을 직접 확인했다. 이솔과 작화가 어울리고 긴 눈매와 절제된 표정, 올림머리와 보라색 겹꽃잎의 후방 실루엣에서 렌의 개성이 드러난다. 실제 시장 선호와 동작 품질은 미확인이다.
+
+원화보다 두꺼운 목깃, 귀 아래 피부 경계, 높은 앞코, 어두운 후면과 옅은 머리색을 기록한다. 머리를 앞과 위로 각각 7.74 mm 옮긴 상태에서도 잔머리와 어깨가 가깝다. 손목과 꽃잎의 정지 거리 표본은 오른쪽 O07 약 0.79 mm, 왼쪽 O02 약 2.72 mm다. G5에서 목깃·어깨, 손목·허벅지·꽃잎, 뿌리 장식 세 곳의 교차와 밑창 접지·발끝 굽힘을 동작별로 확인한다. 이후 별도 승인된 G6에서 경기 카메라와 조명을 재검수한다.
+
+별도 재개 지시로 **04 G5 고속 질주 리그와 M01 후보만** 허용한다. 승인된 R02·H02·B01·C02·F01·A01을 보존한다. 이솔의 10.5 m/s 질주와 같은 조건의 원속도 비교, 출발·가속·정속·코너·제동·정지 연결을 살핀다. 독립 판정과 다음 지시 전까지 G6과 05–08은 잠근다. 게임 시연본과 01–03은 유지하고 제작 파일은 비공개로 보관한다.
 
 ### 판정 기록 절차
 

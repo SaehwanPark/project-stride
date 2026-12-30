@@ -4,7 +4,7 @@
 
 ## 문서 변경 · v0.79.4 유지
 
-[04 렌 G2 정지 참조 시트](docs/review/roster-reset.md#04-g2-정지-참조-시트) 8장의 승인 해시와 보완 디자인을 기록했다. [G3 얼굴 R02](docs/review/roster-reset.md#04-g3-얼굴-r02), [헤어 H02](docs/review/roster-reset.md#04-g3-헤어-h02), [체형 B01](docs/review/roster-reset.md#04-g3-체형-b01)의 개별 정지 승인을 기록했다. 의상 C01 보류와 [의상 C02](docs/review/roster-reset.md#04-g3-의상-c02) 및 [장비 F01](docs/review/roster-reset.md#04-g3-장비-f01)의 단독 정지 승인을 기록했다. G4 정적 전신 조립 A01만 허용한 범위와 손목·꽃잎·발목·착지의 후속 검수 항목을 추가했다. 게임 파일과 01–03의 승인본은 그대로다.
+[04 렌 G2 정지 참조 시트](docs/review/roster-reset.md#04-g2-정지-참조-시트) 8장의 승인 해시와 보완 디자인을 기록했다. [G3 얼굴 R02](docs/review/roster-reset.md#04-g3-얼굴-r02), [헤어 H02](docs/review/roster-reset.md#04-g3-헤어-h02), [체형 B01](docs/review/roster-reset.md#04-g3-체형-b01)의 개별 정지 승인을 기록했다. 의상 C01 보류와 [의상 C02](docs/review/roster-reset.md#04-g3-의상-c02) 및 [장비 F01](docs/review/roster-reset.md#04-g3-장비-f01)의 단독 정지 승인을 기록했다. [04 G4 정적 전신 A01](docs/review/roster-reset.md#04-g4-정적-전신-a01)의 정지 조립 승인과 목·손목·꽃잎·발목의 후속 검수 항목을 추가했다. 04 G5 질주 리그와 M01 후보만 허용한다. G6과 05–08은 잠근다. 게임 파일과 01–03의 승인본은 그대로다.
 
 ## [0.79.4] - 2026-12-30
 
