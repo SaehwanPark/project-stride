@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | [한이솔](01-rebuild/README.md) | 01.100.1 | [01.glb](../../public/assets/characters/01.glb) | [isol](../../src/view/isol/slot.ts) | [S102](../../docs/review/S102.md) |
 | [아오이 스칼렛](#02-경기-전달본) | 02.G6.2 | [02.glb](../../public/assets/characters/02.glb) | [aoi](../../src/view/aoi/slot.ts) | [G6 대표 경기 승인](../../docs/review/roster-reset.md#02-g6-대표-경기-통합) |
-| [카제노 미나](#03-경기-후보) | 03.G6.1 | [03.glb](../../public/assets/characters/03.glb) | [mina](../../src/view/mina/slot.ts) | [G6 검수 대기](../../docs/review/roster-reset.md#03-g6-경기-후보-r01) |
+| [카제노 미나](#03-경기-후보) | 03.G6.1 | [03.glb](../../public/assets/characters/03.glb) | [mina](../../src/view/mina/slot.ts) | [G6 검수 대기](../../docs/review/roster-reset.md#03-g6-경기-후보-r02) |
 | [시라유키 렌](04-rebuild/README.md) | 04.129.1 | [04.glb](../../public/assets/characters/04.glb) | [ren](../../src/view/ren/slot.ts) | [S129](../../docs/review/S129.md) |
 | [쿠로사키 카이](05-rebuild/README.md) | 05.138.1 | [05.glb](../../public/assets/characters/05.glb) | [kai](../../src/view/kai/slot.ts) | [S138](../../docs/review/S138.md) |
 | [하야세 소라](06-rebuild/README.md) | 06.167.1 | [06.glb](../../public/assets/characters/06.glb) | [sora](../../src/view/sora/slot.ts) | [S167](../../docs/review/S167.md) |
@@ -64,7 +64,7 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 
 전용 모델과 재질, 리그와 동작을 비공개 M1 Max 작업본 `g5/03/motion-m02`에서 가져왔다. [미나의 G5 판정](../../docs/review/roster-reset.md#03-g5-질주-m02)은 정속 Race에 한정된다. 원본과 비교판은 비공개다. [기존 S120 제작 절차](03-rebuild/README.md)는 이 판본에 적용하지 않는다.
 
-`g6/03/play-r01`의 `source/extract.py`와 `source/pack.cjs`가 만든 GLB의 SHA-256은 `6c2391c78291feb59ef6f672b171b4d1e7d3abad927d46aa414e97020156417b`다. 장면에 원본과 manifest 해시를 기록했다. 거리 단위는 m, +Y는 위, +Z는 전방, +X는 선수 왼쪽이다. 전진은 경기에서 결정한다. Travel을 뺀 70개 관절, 얼굴 표정 세 개, 양쪽 소매 압착 키를 사용한다. 정점당 최대 네 관절과 선형 스키닝, 단순화한 표면과 정점색을 쓰므로 Blender의 부피 보존, 눈 반사, 돛 투과와 소매 경계에 차이가 날 수 있다.
+`g6/03/play-r02`의 `source/extract.py`와 `source/pack.cjs`가 만든 GLB의 SHA-256은 `6c2391c78291feb59ef6f672b171b4d1e7d3abad927d46aa414e97020156417b`다. 장면에 원본과 manifest 해시를 기록했다. 거리 단위는 m, +Y는 위, +Z는 전방, +X는 선수 왼쪽이다. 전진은 경기에서 결정한다. Travel을 뺀 70개 관절, 얼굴 표정 세 개, 양쪽 소매 압착 키를 사용한다. 정점당 최대 네 관절과 선형 스키닝, 단순화한 표면과 정점색을 쓰므로 Blender의 부피 보존, 눈 반사, 돛 투과와 소매 경계에 차이가 날 수 있다.
 
 양발의 `tempo_hybrid`에는 F01의 고무 16개가 들어 있다. UV (0.5, 1)의 정점에서 뒤축은 Foot, 발볼과 발끝은 Toe로 읽고 굽힘 구간은 두 관절을 혼합한다. 03은 직접 연결된 다리와 관절별 이탈 키를 사용한다.
 

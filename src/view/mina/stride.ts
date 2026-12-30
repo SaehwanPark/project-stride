@@ -1,6 +1,8 @@
 import { MathUtils } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { launchSeconds, type AthleteFrame } from '../athlete-cue';
+import { lead } from '@sim/physics/foot-placement';
+import { bone } from '../rival/bind';
 import { channels, pivot } from '../rival/channels';
 import { racePace } from '../rival/pace';
 import type { Rhythm } from './rhythm';
@@ -8,6 +10,7 @@ import { takes } from './slot';
 
 export function stride(glb: GLTF) {
   const motion = channels(glb, takes);
+  const pelvis = bone(glb.scene, 'Pelvis');
   const neck = pivot(glb.scene, 'Neck');
   return {
     release: motion.release,
@@ -38,6 +41,15 @@ export function stride(glb: GLTF) {
       motion.set('CornerR', right, arc);
       motion.set('Brake', brake, cycle((0.106 * 60) / 28));
       motion.apply();
+      // The simulation's strike is farther ahead than the authored support
+      // (.342 m Drive, .414 m Race). Bring the moving body over the planted
+      // shoe without changing the race position or moving a contact mark.
+      const reach = lead(gait.strideLen) - (0.342 + 0.072 * gait.fullSprint);
+      const carry =
+        frame.track.metric.kind === 'metre'
+          ? MathUtils.clamp(reach, 0, 0.05) * MathUtils.smoothstep(frame.speed, 4.8, 7) * run
+          : 0;
+      pelvis.position.z += carry;
       neck(0, 0.095 * beat.look.side * beat.look.weight, 0);
       return {
         passage: grid + start,
@@ -48,6 +60,7 @@ export function stride(glb: GLTF) {
         brake,
         raceSeconds: (racePhase * 26) / 60,
         running: run,
+        carry,
       };
     },
   };

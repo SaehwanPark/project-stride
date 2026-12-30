@@ -31,7 +31,12 @@ export function dressMina(glb: GLTF, release: () => void, light?: FigureLight) {
   }
   materials.forEach((m) => m.dispose());
   const shoes = new Map([[shoe, panel(root, shoe)]]);
-  const contact = ground(root, shoes, 'direct');
+  // M02 already sweeps the foot back. Unload over the last stamp and
+  // introduce upward speed progressively as the keyed FK arc takes over.
+  const contact = ground(root, shoes, 'direct', (gap) => ({
+    forward: 0,
+    lift: gap * (0.58 + 19 * gap),
+  }));
   const probe = createProbe(root, shoes, 0.273);
   const motion = stride(glb);
   const face = panel(root, 'Face').morphTargetInfluences!;

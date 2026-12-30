@@ -1,6 +1,6 @@
 # 02–08 전면 기각 반성회와 Dot 승인 장부
 
-**03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)와 [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)·[헤어 H01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208641796)의 단독 정지 조형이 승인됐다. [체형 B01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)은 정지 비례와 체형만 승인됐다. [의상 C01](#03-g3-의상-c01)은 보류됐고 [C02](#03-c02-승인)는 정지 의상만 승인됐다. [장비 F01](#03-f01-승인)은 단독 정지 조형만 승인됐다. [G4 정지 조립 A01](#03-a01-보류)은 보류됐고 [A02](#03-a02-승인)는 정지 조립에 한해 승인됐다. G5 M01은 보류됐다. [M02의 정속 Race](#03-g5-질주-m02)만 게임 검수 진입을 승인받았다. [03 G6 R01](#03-g6-경기-후보-r01)은 로컬 후보로 독립 심사 대기 중이다.** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. 01.100.1과 02.G6.2는 고정한다. 03 병합·배포와 04–08 후속 제작은 잠근다.
+**03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)와 [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)·[헤어 H01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208641796)의 단독 정지 조형이 승인됐다. [체형 B01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)은 정지 비례와 체형만 승인됐다. [의상 C01](#03-g3-의상-c01)은 보류됐고 [C02](#03-c02-승인)는 정지 의상만 승인됐다. [장비 F01](#03-f01-승인)은 단독 정지 조형만 승인됐다. [G4 정지 조립 A01](#03-a01-보류)은 보류됐고 [A02](#03-a02-승인)는 정지 조립에 한해 승인됐다. G5 M01은 보류됐다. [M02의 정속 Race](#03-g5-질주-m02)만 게임 검수 진입을 승인받았다. [03 G6 R02](#03-g6-경기-후보-r02)은 로컬 후보로 독립 심사 대기 중이다.** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. 01.100.1과 02.G6.2는 고정한다. 03 병합·배포와 04–08 후속 제작은 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -295,7 +295,8 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 03 카제노 미나 | G5 질주 M02 | 비공개 `mina-motion-m02.blend` · `c12e277b1becb4bf9e1cf40745bcb3bf39d3f6a3c66395f07a5acc31dd6d7355` | [Dot 직접 판정](#03-g5-질주-m02) | 정속 Race 한정 G6 진입 승인 |
 | 03 카제노 미나 | G5 질주 M02 | 비공개 `manifest.json` · `505835dad74ecdc2b1a3f738de57776afb541d8c4acb0ba53403104f65f39519` | [Dot 직접 판정](#03-g5-질주-m02) | 정속 Race 한정 G6 진입 승인 |
 | 03 카제노 미나 | G5 질주 M02 | 비공개 `SHA256SUMS` · `0bff13cfd30636602ca508b44d467e781cca51a022b10da7b451b4c871f8a344` | [Dot 직접 판정](#03-g5-질주-m02) | 정속 Race 한정 G6 진입 승인 |
-| 03 카제노 미나 | G6 R01 | `03.G6.1` · `03.glb` · `6c2391c78291feb59ef6f672b171b4d1e7d3abad927d46aa414e97020156417b` | 없음 | 미승인 · 로컬 독립 심사 대기 |
+| 03 카제노 미나 | G6 R01 | 개발 동속 비교 `d74a5d866eb437e62898e34cc67ddcde3c295b31` | 제출 전 자체 보류 | 발끝 이탈 보정 재검토 |
+| 03 카제노 미나 | G6 R02 | `03.G6.1` · `03.glb` · `6c2391c78291feb59ef6f672b171b4d1e7d3abad927d46aa414e97020156417b` | 없음 | 미승인 · 로컬 독립 심사 대기 |
 | 04–08 | G2–6 | 없음 | 없음 | 잠금 |
 
 R18은 회전 시 입의 먼쪽 경계가 잘리고 하관이 길고 날카로우며 눈꼬리가 두꺼워 기각됐다. R19는 입 재질의 시선 방향 마스크를 제거하고 입구와 치열·혀를 잇는 면, 턱과 볼의 곡면, 속눈썹을 수정했다. Dot의 승인은 R19 얼굴 단독 정지 조형에 한정된다. 90°에서 좁게 보이는 치열과 62° 미소의 짧은 직선 경계는 G4에서 헤어·목을 결합한 뒤에도 남았다. R19의 승인 바이트를 보존하며 변경 시 재승인이 필요하다.
@@ -468,9 +469,11 @@ G1과 G2 정면을 따라 선수 오른쪽 앞허리의 고리 하나에 반투�
 
 2026-12-30 Dot 직접 전달 판정으로 비공개 `g5/03/motion-m02`의 **정속 Race만** 실제 경기 검수 진입을 승인받았다. 기반 main은 `e0b389d85d55b92487ee606d546536f770e50626`다. Dot이 63개 체크섬과 비교판 세 장을 검수했다. 양쪽 소매의 돌출과 고리, F08 얼굴 가림, 팔꿈치와 착지·이탈의 급격한 변화가 완화됐다. 회수 F9→10 무릎 19.21°, 발목 3차 차분 증가, 소매의 짙은 경계와 돛의 후행은 남았다. M01에서 이어진 다른 동작과 그때의 소매 변형은 별도 검수 대상이다.
 
-## 03 G6 경기 후보 R01
+## 03 G6 경기 후보 R02
 
-`codex/g6-03-mina-r01`의 [03.G6.1](../../assets-pipeline/characters/README.md#03-경기-후보)을 로컬에서만 검수한다. 정속 26/60초의 55개 시점과 지지 이탈 81.15 ms, Passage 첫 1.5초, 28/60초의 Drive·CornerL·CornerR·Brake를 경기 위상에 연결했다. 원본의 키를 경기 시계에 맞춰 섞고 밑창 위치를 조정한다. 실제 동작은 정속 원본과 차이가 생길 수 있다. 비공개 `g6/03/play-r01`에 실제 8인전과 같은 속도 비교를 구분해 기록한다. 전 구간의 관통 해소와 사용자 체감은 미확인이다. Dot 독립 판정 전에는 이 후보를 병합하거나 배포하지 않는다.
+개발 비교 R01의 첫 왼발 이탈 F4→5에서 앞코 중심이 트랙 뒤쪽으로 약 90 mm 이동한 뒤 다시 전진했다. R02는 같은 GLB와 동작을 사용한다. 미나에 한해 지지점과 원래 보폭의 차이를 골반 전진에 최대 50 mm 반영하고 이탈 때 발을 추가로 뒤로 당기는 동작을 없앴다. 지면을 떠날 때 원래 키로 돌아가며 위로 가속한다. 공통 접지의 선택 인자는 미나만 쓴다. 선수의 시뮬레이션 좌표와 착지점은 그대로다.
+
+`codex/g6-03-mina-r02`의 [03.G6.1](../../assets-pipeline/characters/README.md#03-경기-후보)을 로컬에서만 검수한다. 정속 26/60초의 55개 시점과 지지 이탈 81.15 ms, Passage 첫 1.5초, 28/60초의 Drive·CornerL·CornerR·Brake를 경기 위상에 연결했다. 원본의 키를 경기 시계에 맞춰 섞고 밑창 위치를 조정한다. 실제 동작은 정속 원본과 차이가 생길 수 있다. 비공개 `g6/03/play-r02`에 실제 8인전과 같은 속도 비교를 구분해 기록한다. 전 구간의 관통 해소와 사용자 체감은 미확인이다. Dot 독립 판정 전에는 이 후보를 병합하거나 배포하지 않는다.
 
 ### 판정 기록 절차
 
