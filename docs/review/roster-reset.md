@@ -1,6 +1,6 @@
 # 02–08 전면 기각 반성회와 Dot 승인 장부
 
-**03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)와 [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)·[헤어 H01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208641796)의 단독 정지 조형이 승인됐다. [체형 B01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)은 정지 비례와 체형만 승인됐다. [의상 C01](#03-g3-의상-c01)은 미승인으로 Dot 독립 심사를 기다린다.** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. 01.100.1과 02.G6.2는 고정한다. 03의 소품·신발과 G4–6, 04–08 후속 제작은 잠근다.
+**03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)와 [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)·[헤어 H01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208641796)의 단독 정지 조형이 승인됐다. [체형 B01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)은 정지 비례와 체형만 승인됐다. [의상 C01](#03-g3-의상-c01)은 보류됐고 [C02](#03-g3-의상-c02)는 미승인으로 Dot 독립 심사를 기다린다.** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. 01.100.1과 02.G6.2는 고정한다. 03의 소품·신발과 G4–6, 04–08 후속 제작은 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -206,16 +206,27 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 03 카제노 미나 | G3 체형 B01 | 비례 확인용 네 방향 `render/01-scale.png` · `7ed2cfb515071ea416ad6ee4d6084416f4d9d0e12b0a6d2ddedbefaf62162fd3` | [Dot 판정 전달 기록 Q](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499) | 체형 단독 정지 조형 승인 |
 | 03 카제노 미나 | G3 체형 B01 | 무채색 체형 네 방향 `render/02-form.png` · `69442de515f385f3123ff1e333ed4dbab039c3dd2d70f67d581c4113a5bf104d` | [Dot 판정 전달 기록 Q](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499) | 체형 단독 정지 조형 승인 |
 | 03 카제노 미나 | G3 체형 B01 | 손·팔꿈치·무릎·발목·어깨 `render/03-joints.png` · `40e4d8b6e13621698c54d64ee83eb3fa91aa4a2a68f33c850e8adaecd19fe4f8` | [Dot 판정 전달 기록 Q](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499) | 체형 단독 정지 조형 승인 |
-| 03 카제노 미나 | G3 의상 C01 | 의상 단독 정지 조형 `mina-costume-c01.blend` · `629bfd0f5dd5a4a0da4ee583cc04e63541f5ac7c7bf31107aa48021cd8b57f46` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 의상 C01 | 근거와 파일별 해시 `manifest.json` · `351306ddd135d29f197823d5a97fe1197651cb444664bf51ad1b5f8bce16bdef` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 의상 C01 | 전달 파일 검증 `SHA256SUMS` · `3180ca6eff91d95a68b991fb37247d6d16cd4926545080f82d1381a50f0b2693` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 의상 C01 | 로컬 검수 화면 `index.html` · `6db10ba968530ac2aeaa1c81e2b09d78f38856b7beab13e9d4eeab9a2e498187` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 의상 C01 | G2 의상 앞뒤 대조 `review/01-design.png` · `2a5444d873d0e48806b5ed99c8b7261d06161c0980be2f01b7f02a6ab181c6d3` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 의상 C01 | G1·G2와 B01 착용 대조 `review/02-worn.png` · `a7288ddd6880db7ad370187d5511b11c80c6f7f6b05ead2ebba714619473a260` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 의상 C01 | 의상 단독 정면·측면·후면 `render/01-costume.png` · `47e2220eaba9081c8ad559cb4ca1e7594c389187616e7c3f134abb2447084c36` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 의상 C01 | B01 착용 정면·측면·후면 `render/02-fit.png` · `016c4cd5158f7abb7d828f93f864ce5003c0e99035cb537582ffa64998c21fab` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 의상 C01 | 착용과 단독 사선 세 방향 `render/03-angles.png` · `4bc00f0046b0bef90fcf98715d0e41fca262b5a6bb07f8d3a0f757367365ca6f` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 의상 C01 | 분리한 레이어와 무채색 조형 `render/04-layers.png` · `3cdefbfcb083507af03e2afbae54c26127fdb30059d7c7d0d560a45eedcee12c` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C01 | 의상 단독 정지 조형 `mina-costume-c01.blend` · `629bfd0f5dd5a4a0da4ee583cc04e63541f5ac7c7bf31107aa48021cd8b57f46` | [Dot 판정 전달 기록 R](#03-c01-보류) | HOLD · 돛 수정 |
+| 03 카제노 미나 | G3 의상 C01 | 근거와 파일별 해시 `manifest.json` · `351306ddd135d29f197823d5a97fe1197651cb444664bf51ad1b5f8bce16bdef` | [Dot 판정 전달 기록 R](#03-c01-보류) | HOLD · 돛 수정 |
+| 03 카제노 미나 | G3 의상 C01 | 전달 파일 검증 `SHA256SUMS` · `3180ca6eff91d95a68b991fb37247d6d16cd4926545080f82d1381a50f0b2693` | [Dot 판정 전달 기록 R](#03-c01-보류) | HOLD · 돛 수정 |
+| 03 카제노 미나 | G3 의상 C01 | 로컬 검수 화면 `index.html` · `6db10ba968530ac2aeaa1c81e2b09d78f38856b7beab13e9d4eeab9a2e498187` | [Dot 판정 전달 기록 R](#03-c01-보류) | HOLD · 돛 수정 |
+| 03 카제노 미나 | G3 의상 C01 | G2 의상 앞뒤 대조 `review/01-design.png` · `2a5444d873d0e48806b5ed99c8b7261d06161c0980be2f01b7f02a6ab181c6d3` | [Dot 판정 전달 기록 R](#03-c01-보류) | HOLD · 돛 수정 |
+| 03 카제노 미나 | G3 의상 C01 | G1·G2와 B01 착용 대조 `review/02-worn.png` · `a7288ddd6880db7ad370187d5511b11c80c6f7f6b05ead2ebba714619473a260` | [Dot 판정 전달 기록 R](#03-c01-보류) | HOLD · 돛 수정 |
+| 03 카제노 미나 | G3 의상 C01 | 의상 단독 정면·측면·후면 `render/01-costume.png` · `47e2220eaba9081c8ad559cb4ca1e7594c389187616e7c3f134abb2447084c36` | [Dot 판정 전달 기록 R](#03-c01-보류) | HOLD · 돛 수정 |
+| 03 카제노 미나 | G3 의상 C01 | B01 착용 정면·측면·후면 `render/02-fit.png` · `016c4cd5158f7abb7d828f93f864ce5003c0e99035cb537582ffa64998c21fab` | [Dot 판정 전달 기록 R](#03-c01-보류) | HOLD · 돛 수정 |
+| 03 카제노 미나 | G3 의상 C01 | 착용과 단독 사선 세 방향 `render/03-angles.png` · `4bc00f0046b0bef90fcf98715d0e41fca262b5a6bb07f8d3a0f757367365ca6f` | [Dot 판정 전달 기록 R](#03-c01-보류) | HOLD · 돛 수정 |
+| 03 카제노 미나 | G3 의상 C01 | 분리한 레이어와 무채색 조형 `render/04-layers.png` · `3cdefbfcb083507af03e2afbae54c26127fdb30059d7c7d0d560a45eedcee12c` | [Dot 판정 전달 기록 R](#03-c01-보류) | HOLD · 돛 수정 |
+| 03 카제노 미나 | G3 의상 C02 | 의상 단독 정지 조형 `mina-costume-c02.blend` · `1563824b9701f5debe40db05065417073af08461c165ce0cc47c5d294198d40c` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C02 | 근거와 파일별 해시 `manifest.json` · `c59701729e47cf0df1a0d7b82da6aee8e775d82409a93b045c679b708fae5cc2` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C02 | 전달 파일 검증 `SHA256SUMS` · `7dda91b445bdb53c64c539d04d16eb85ceaaf93bd04958c858c6b833f275f372` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C02 | 로컬 검수 화면 `index.html` · `4e24b31621f779d6036672a48c5d31c65c1a6c7ee4fb9c716700f64bc58c8960` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C02 | G2 의상 앞뒤 대조 `review/01-design.png` · `500dc0fc3522b057013bfa2ca1fea72f01e167bd0a0697b6d5d9fb843f34a54b` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C02 | G1·G2와 B01 착용 대조 `review/02-worn.png` · `eabd7e9a8198604d6aa3fc5846605c0c32ba86e3ec0a1b501667df3b658dd352` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C02 | C01·C02 정후면과 뒤 사선 대조 `review/03-change.png` · `43c633a41e7d16a684eec2f8657fa13a37443fc40ccd8b9fc601a58c077c0b65` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C02 | 의상 단독 정면·측면·후면 `render/01-costume.png` · `38b65a9ace5e517d9c307a9f144c82dc451ae0e5217d71d4813e5dc6157a7bfd` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C02 | B01 착용 정면·측면·후면 `render/02-fit.png` · `672926da53c6cb20e27364b1129547e1602e7341c1d0d55171fabda0f48e25e5` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C02 | 착용과 단독 사선 세 방향 `render/03-angles.png` · `2e7362d5152dfa6487cb7b632cdde3aa3a751c7403e336990d137b7b96387ebe` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 의상 C02 | 분리한 레이어와 무채색 조형 `render/04-layers.png` · `1a635dcb2064cc13e39ba0f13f02fdc2bf6eef384d0f862592a16bb9cc56230b` | 없음 | 미승인 · Dot 독립 심사 대기 |
 | 03 카제노 미나 | G3 소품·신발과 G4–6 | 없음 | 없음 | 잠금 |
 | 04–08 | G2–6 | 없음 | 없음 | 잠금 |
 
@@ -303,13 +314,23 @@ G1에서 남은 띠의 고정측과 소매는 선수 본인 기준으로 정했�
 
 ## 03 G3 의상 C01
 
-[B01 판정과 별도 재개 지시](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)에 따라 main `276c8f0536858725198e7af9bc091f46a3441aab`에서 03 의상만 제작했다. 비공개 식별자는 `g3/03/costume-c01`이다. **C01은 미승인으로 Dot 독립 심사를 기다린다.** 흰색·남색 상의와 반바지 위에 짧은 세일러 재킷, 좌우 색이 다른 퍼프 소매와 오른팔 압박소매를 구성했다. 앞뒤 03, 칼라의 두 줄, 여밈과 허리 고리, 파도 무늬를 실제 메시로 만들었다.
+[B01 판정과 별도 재개 지시](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)에 따라 main `276c8f0536858725198e7af9bc091f46a3441aab`에서 03 의상만 제작했다. 비공개 식별자는 `g3/03/costume-c01`이다. **Dot은 C01 전체를 보류했다.** 흰색·남색 상의와 반바지 위에 짧은 세일러 재킷, 좌우 색이 다른 퍼프 소매와 오른팔 압박소매를 구성했다. 앞뒤 03, 칼라의 두 줄, 여밈과 허리 고리, 파도 무늬를 실제 메시로 만들었다.
 
 G1과 G2 정면을 따라 선수 오른쪽 앞허리의 고리 하나에 반투명 돛 한 장을 고정했다. 정후면에서는 고리가 몸에 가린다. G2 후면도에 비해 돛이 뒤로 더 넓게 감기고 가장 낮은 끝이 선수 오른쪽에 남는다. 측면에서 끝이 다소 뻣뻣하게 말리고 뒤쪽 사선에서는 손과 돛이 겹쳐 보인다. 재킷 앞섶이 상의의 산호색 무늬를 일부 가린다.
 
 저장한 의상 파일을 다시 열어 1280×720 단독·착용·사선·분리 조형 렌더 네 장과 G1·G2 대조판 두 장을 확인했다. 체형 B01은 정지 착용 확인 때만 읽기 전용으로 연결했다. 메모리에 복사한 목과 팔다리에서 검토용 회색 대신 기존 피부 재질을 표시했다. 체형의 면을 숨기거나 정점을 옮기지 않았다. R02·H01·B01의 승인 해시는 유지됐다.
 
 정지 자세에서 B01과 의상 사이의 교차 면은 검출되지 않았다. 돛의 리벳과 뒷받침은 천에 맞물린다. 모든 의상 조각 사이의 여유, 땋은 머리와 칼라의 관계, 달릴 때의 손·팔·허벅지 간섭은 미검증이다. 소품·신발, 리깅, G4–6 및 04–08은 계속 잠근다.
+
+### 03 C01 보류
+
+2026-12-30 UTC · Dot 판정 전달 기록 R · 기준 main `517e7badcb277d502d074d8bf355ccaf58b2d775`. Dot은 C01 체크섬 24개와 두 대조판, 분리 조형 및 사선 렌더를 확인했다. 재킷의 층과 배색, 칼라·번호·지퍼·반바지·가슴 장식은 충실하다고 평가했다. 뒤에서 돛이 반바지 대부분을 덮고 뒤 사선에서 긴 끝이 손과 겹치며 뻣뻣하게 보여 **C01 전체를 HOLD**로 판정했다. C01을 보존하고 돛만 수정하도록 지시했다.
+
+## 03 G3 의상 C02
+
+비공개 식별자는 `g3/03/costume-c02`다. **C02는 미승인으로 Dot 독립 심사를 기다린다.** C01 저장본에서 선수 오른쪽 앞허리의 고리와 탭은 고정하고 반투명 돛 한 장과 그 위의 테두리·물결만 다시 재단했다. 뒤로 감기는 폭을 줄이고 손바닥 안쪽으로 천을 접었다. 다른 225개 메시의 정점·면과 재질 배정은 저장 전후가 일치한다. R02·H01·B01 원본도 그대로다.
+
+1280×720 정지 렌더 네 장과 대조판 세 장을 확인했다. `review/03-change.png`는 C01과 C02의 정후면 및 145° 착용 자세를 각 쌍마다 같은 배율로 보여 준다. 반바지 중앙이 드러나고 145°에서 손끝과 돛 사이에 좁은 틈이 보인다. 측면에서는 손과 돛이 화면에서 겹치고 정면의 돛도 시트보다 좁아졌다. 접힌 끝에 약간의 각이 남는다. 정지 착용판은 C01과 같은 방식으로 B01을 임시 연결했다. 동적 간섭과 천의 후행은 G4·G5에서 재확인한다. 소품·신발, 리깅, G4–6 및 04–08은 잠금 상태다.
 
 ### 판정 기록 절차
 
