@@ -2,7 +2,7 @@
 
 **03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)와 [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)·[헤어 H01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208641796)의 단독 정지 조형이 승인됐다. [체형 B01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)은 정지 비례와 체형만 승인됐다. [의상 C01](#03-g3-의상-c01)은 보류됐고 [C02](#03-c02-승인)는 정지 의상만 승인됐다. [장비 F01](#03-f01-승인)은 단독 정지 조형만 승인됐다. [G4 정지 조립 A01](#03-a01-보류)은 보류됐고 [A02](#03-a02-승인)는 정지 조립에 한해 승인됐다. G5 M01은 보류됐다. [M02의 정속 Race](#03-g5-질주-m02)만 게임 검수 진입을 승인받았다. [03 G6 R02](#03-g6-대표-경기-r02)은 [대표 경기 통합 승인을 받았다](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8212292845).** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. v0.79.5에서 01.100.1·02.G6.2·03.G6.1·04.G6.1을 고정한다. [04 렌 G2 정지 시트 8장](#04-g2-정지-참조-시트)은 승인됐다. [04 G3 얼굴 R02](#04-g3-얼굴-r02)는 단독 정지 조형만 승인됐다. 헤어 H01은 보류됐고 [H02](#04-g3-헤어-h02)는 단독 정지 조형만 승인됐다. [04 체형 B01](#04-g3-체형-b01)은 정지 비례와 체형만 승인됐다. 04 [의상 C01](#04-g3-의상-c01)은 보류됐고 [C02](#04-g3-의상-c02)는 의상 단독 정지 조형만 승인됐다. [장비 F01](#04-g3-장비-f01)은 장비 단독 정지 조형만 승인됐다. [04 G4 정적 전신 A01](#04-g4-정적-전신-a01)은 정지 조립만 승인됐다. [04 G5 M02](#04-g5-질주-m02)는 G6 진입에 한해 승인됐다. [04 G6 R01](#04-g6-대표-경기-r01)은 [대표 경기 통합만 승인됐다](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8221826982).
 
-[05 카이 G2 정지 시트 8장](#05-g2-정지-참조-시트)의 일관성만 승인했다. 문서 병합과 동기화 확인 후 **05 G3 얼굴 한 파츠만** 재개한다. 헤어·체형·의상·장비, G4–6 및 06–08은 잠근다.
+[05 카이 G2 정지 시트 8장](#05-g2-정지-참조-시트)의 일관성과 [G3 얼굴 R02](#05-g3-얼굴-r02)의 단독 정지 조형을 승인했다. 얼굴을 고정하고 **05 G3 헤어 한 파츠만** 재개한다. 체형·의상·장비, G4–6 및 06–08은 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -350,7 +350,13 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 05 쿠로사키 카이 | G2 목록 | 비공개 `manifest.json` · `bd0e998f04a37c85aa07864e970b221911e54077a0ee6e20547d2554b4ecd948` | [Dot 독립 판정](#05-g2-정지-참조-시트) | 승인본 식별 |
 | 05 쿠로사키 카이 | G2 제작 이력 | 비공개 `provenance.json` · `16fc7d178ac8b6071b74e390f56a28467800aee8ef2b7ae4527ccce72a874346` | [Dot 독립 판정](#05-g2-정지-참조-시트) | 승인본 식별 |
 | 05 쿠로사키 카이 | G2 검증 목록 | 비공개 `SHA256SUMS` · `af085bddb3477c06a5ddc61ba276c1201e5c261a1c5c047695388da281e1f993` | [Dot 독립 판정](#05-g2-정지-참조-시트) | 89개 검산 |
-| 05 쿠로사키 카이 | G3 얼굴 | 없음 | [별도 재개 범위](#05-g2-정지-참조-시트) | 얼굴 단독 후보만 허용 |
+| 05 쿠로사키 카이 | G3 얼굴 R01 | 비공개 `kai-face-r01.blend` · `b08524c8f0b186878740f86c9be3457418e4bdee1922c57ee3c90f024b8ee0e2` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8225085893) | 보류 · 비교용 보존 |
+| 05 쿠로사키 카이 | G3 얼굴 R02 | 비공개 `kai-face-r02.blend` · `22a2a851059f9f53d0c9bfaba3f786d34997aa607d8c67f7642b12fe13225933` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8225085893) | 얼굴 단독 정지 조형 승인 |
+| 05 쿠로사키 카이 | G3 얼굴 R02 목록 | 비공개 `manifest.json` · `d870f2445c3a3c52a5222cbeea8a910991bf7933f2fb09fb384437aab5a6e037` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8225085893) | 승인본 식별 |
+| 05 쿠로사키 카이 | G3 얼굴 R02 검증 목록 | 비공개 `SHA256SUMS` · `db24dfdadddfca5c39e6d53a1b1c9379880939e823cc738241e7982b474afa10` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8225085893) | 26개 검산 |
+| 05 쿠로사키 카이 | G3 얼굴 R02 각도 대조 | 비공개 `review/01-angles.png` · `4562ced6fd16a55864cc77e62dcef469ed5db1c69391cb2e3fda179390e567eb` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8225085893) | 정면·사선·측면 |
+| 05 쿠로사키 카이 | G3 얼굴 R02 표정 대조 | 비공개 `review/02-acting.png` · `87d9d92c7dc466cd986b4a2dc5ebb7742db9a68939da44a07a187890d4776aef` | [Dot 판정 전달](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8225085893) | 질주·큰 웃음·진지 |
+| 05 쿠로사키 카이 | G3 헤어 | 없음 | [별도 재개 범위](#05-g3-얼굴-r02) | 헤어 단독 후보만 허용 |
 | 05 쿠로사키 카이 | G3 나머지 파츠·G4–6 | 없음 | 없음 | 잠금 |
 | 06–08 | G2–6 | 없음 | 없음 | 잠금 |
 
@@ -629,7 +635,15 @@ Dot은 M02의 체크섬 84개, 비교판 4장과 원속도 후면 비교 영상 
 
 상세 시트의 금색이 선명하고 눈썹과 속눈썹이 진하며 옆모습의 코와 치아·턱선은 원화보다 날카롭다. **색과 얼굴 비례는 G1을 우선**한다. 원화의 작은 코, 부드럽게 좁아지는 볼과 생기 있는 웃음을 살린다. 짙은 입술선과 과도한 코·입의 입체 음영, 일괄적인 피부 미백을 피한다.
 
-별도 재개 범위는 문서 병합과 동기화 확인 뒤 **05 G3 얼굴 한 파츠**다. 빈 Blender 장면에서 시작해 `face-02.png`와 `expressions-03.png`를 G1과 대조한다. 정면·양쪽 45°·측면과 표정별 실제 렌더에서 인상과 가림, 조명에 따른 변화를 확인한다. 기각된 원형과 구판 카이를 재사용하지 않는다. 얼굴 독립 승인과 별도 지시 전까지 헤어·체형·의상·장비, G4–6 및 06–08을 잠근다. 원본과 검수 자료는 비공개로 보존한다.
+당시 별도 재개 범위는 얼굴 한 파츠였다. 기각된 원형과 구판 카이를 쓰지 않고 빈 Blender 장면에서 시작해 `face-02.png`와 `expressions-03.png`를 G1과 대조했다. 원본과 검수 자료는 비공개로 보존한다.
+
+## 05 G3 얼굴 R02
+
+[Dot 독립 판정 전달 기록 · 2026-12-30 15:04 UTC](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8225085893)에 따라 **05 쿠로사키 카이의 얼굴 R02 단독 정지 조형만 승인**했다. 기준 main은 `6ff055dad94edb428938225fd6489579a0a977c1`이다. Dot은 M1 Max의 비공개 `g3/05/face-r02` 26개 항목을 검산하고 [장부](#승인-장부)의 두 비교판에서 같은 카메라로 촬영한 R01·R02 렌더를 G1 원화 및 G2 시트와 대조했다. 보류한 `g3/05/face-r01`은 비교용으로 보존한다.
+
+R02는 사선에서 볼부터 턱 끝까지 더 짧고 부드럽게 이어지고 측면에서 입 아래 꺾임이 줄었다. 금빛 홍채와 따뜻한 갈색 피부가 G1에 가까워졌고 힘 있는 눈매와 활짝 웃는 인상이 남았다. 측면에서 좁게 보이는 치아와 사선에서 외곽선에 가까운 먼 쪽 속눈썹은 조립 때 다시 확인한다. 전신·동작·상품성은 판정하지 않았다.
+
+별도 재개 범위는 **05 G3 헤어 단독**이다. R02의 기하·색·표정을 고정하고 맞춤 참조로만 쓴다. G1과 G2 `hair-03.png`를 기준으로 높은 한 묶음의 곱슬머리, 이마와 귀 앞의 나선, 앞 중앙에 해가 있는 머리띠와 짙은 묶음끈을 확인한다. 본인 오른쪽의 매듭과 술 두 개는 허리끈에 속한다. 정면·사선·측면·후면에서 두피와의 맞춤과 가림을 확인하고 헤어 독립 판정에서 멈춘다. 체형·의상·장비, G4–6 및 06–08은 잠근다.
 
 ### 판정 기록 절차
 
