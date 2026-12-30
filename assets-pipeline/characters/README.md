@@ -2,7 +2,7 @@
 
 **[02–08 전면 기각 · Dot 승인 장부](../../docs/review/roster-reset.md)** · 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
 
-## 경기 전달본 · v0.79.5 검수 후보
+## 경기 전달본 · v0.79.5
 
 [실거리 출전표와 영상](../../README.md#실거리-8인전-출전표) · [게임의 슬롯 검사](../../src/view/athlete.ts). 선수마다 자기 관절과 신발이 들어 있는 파일을 쓴다. 01은 신발 네 켤레를 갖고 있다. 02–08에는 각자 선택한 한 켤레가 있다. 이전 공용 신발과 이전 선수의 제작물은 보존한다.
 
@@ -11,7 +11,7 @@
 | [한이솔](01-rebuild/README.md) | 01.100.1 | [01.glb](../../public/assets/characters/01.glb) | [isol](../../src/view/isol/slot.ts) | [S102](../../docs/review/S102.md) |
 | [아오이 스칼렛](#02-경기-전달본) | 02.G6.2 | [02.glb](../../public/assets/characters/02.glb) | [aoi](../../src/view/aoi/slot.ts) | [G6 대표 경기 승인](../../docs/review/roster-reset.md#02-g6-대표-경기-통합) |
 | [카제노 미나](#03-경기-전달본) | 03.G6.1 | [03.glb](../../public/assets/characters/03.glb) | [mina](../../src/view/mina/slot.ts) | [G6 대표 경기 승인](../../docs/review/roster-reset.md#03-g6-대표-경기-r02) |
-| [시라유키 렌](#04-경기-전달본) | 04.G6.1 | [04.glb](../../public/assets/characters/04.glb) | [ren](../../src/view/ren/slot.ts) | [검수 후보](../../docs/review/roster-reset.md#04-g6-경기-후보-r01) |
+| [시라유키 렌](#04-경기-전달본) | 04.G6.1 | [04.glb](../../public/assets/characters/04.glb) | [ren](../../src/view/ren/slot.ts) | [대표 경기 승인](../../docs/review/roster-reset.md#04-g6-대표-경기-r01) |
 | [쿠로사키 카이](05-rebuild/README.md) | 05.138.1 | [05.glb](../../public/assets/characters/05.glb) | [kai](../../src/view/kai/slot.ts) | [S138](../../docs/review/S138.md) |
 | [하야세 소라](06-rebuild/README.md) | 06.167.1 | [06.glb](../../public/assets/characters/06.glb) | [sora](../../src/view/sora/slot.ts) | [S167](../../docs/review/S167.md) |
 | [타카네 유즈](07-rebuild/README.md) | 07.156.1 | [07.glb](../../public/assets/characters/07.glb) | [yuzu](../../src/view/yuzu/slot.ts) | [S156](../../docs/review/S156.md) |
