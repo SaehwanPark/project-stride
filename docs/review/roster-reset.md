@@ -2,7 +2,7 @@
 
 **03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)와 [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)·[헤어 H01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208641796)의 단독 정지 조형이 승인됐다. [체형 B01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8209030499)은 정지 비례와 체형만 승인됐다. [의상 C01](#03-g3-의상-c01)은 보류됐고 [C02](#03-c02-승인)는 정지 의상만 승인됐다. [장비 F01](#03-f01-승인)은 단독 정지 조형만 승인됐다. [G4 정지 조립 A01](#03-a01-보류)은 보류됐고 [A02](#03-a02-승인)는 정지 조립에 한해 승인됐다. G5 M01은 보류됐다. [M02의 정속 Race](#03-g5-질주-m02)만 게임 검수 진입을 승인받았다. [03 G6 R02](#03-g6-대표-경기-r02)은 [대표 경기 통합 승인을 받았다](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8212292845).** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. v0.79.5에서 01.100.1·02.G6.2·03.G6.1·04.G6.1을 고정한다. [04 렌 G2 정지 시트 8장](#04-g2-정지-참조-시트)은 승인됐다. [04 G3 얼굴 R02](#04-g3-얼굴-r02)는 단독 정지 조형만 승인됐다. 헤어 H01은 보류됐고 [H02](#04-g3-헤어-h02)는 단독 정지 조형만 승인됐다. [04 체형 B01](#04-g3-체형-b01)은 정지 비례와 체형만 승인됐다. 04 [의상 C01](#04-g3-의상-c01)은 보류됐고 [C02](#04-g3-의상-c02)는 의상 단독 정지 조형만 승인됐다. [장비 F01](#04-g3-장비-f01)은 장비 단독 정지 조형만 승인됐다. [04 G4 정적 전신 A01](#04-g4-정적-전신-a01)은 정지 조립만 승인됐다. [04 G5 M02](#04-g5-질주-m02)는 G6 진입에 한해 승인됐다. [04 G6 R01](#04-g6-대표-경기-r01)은 [대표 경기 통합만 승인됐다](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8221826982).
 
-[05 카이 G2 정지 시트 8장](#05-g2-정지-참조-시트)의 일관성과 [G3 얼굴 R02](#05-g3-얼굴-r02)의 단독 정지 조형을 승인했다. [G3 헤어 H02](#05-g3-헤어-h02)도 단독 정지 조형만 승인했다. [G3 체형 B01](#05-g3-체형-b01)의 정지 비례를 승인했다. [G3 의상 C02](#05-g3-의상-c02)는 의상 단독 정지 조형만 승인했다. **05 G3 장비(신발·양말·손목 밴드)만** 재개한다. G4–6 및 06–08은 잠근다.
+[05 카이 G2 정지 시트 8장](#05-g2-정지-참조-시트)의 일관성과 [G3 얼굴 R02](#05-g3-얼굴-r02)의 단독 정지 조형을 승인했다. [G3 헤어 H02](#05-g3-헤어-h02)도 단독 정지 조형만 승인했다. [G3 체형 B01](#05-g3-체형-b01)의 정지 비례를 승인했다. [G3 의상 C02](#05-g3-의상-c02)는 의상 단독 정지 조형만 승인했다. [G3 장비 F01](#05-g3-장비-f01)까지 개별 정지 파츠 승인을 마쳤다. **05 G4 정적 전신 조립만** 재개한다. G5–6 및 06–08은 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -372,6 +372,11 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 05 쿠로사키 카이 | G3 의상 C02 | 비공개 `SHA256SUMS` · `563ff20a5140dbdc054c6c0a2a36cb5b2fbae7cb4c3841e23c1f5b5a1927b89a` | [Dot 독립 판정](#05-g3-의상-c02) | 17개 검산 |
 | 05 쿠로사키 카이 | G3 의상 C02 | 비공개 `review/01-turn.png` · `4496f9ccf265044e81ef68938cde1857ce199f910149dd11003c8081fdfdd4f2` | [Dot 독립 판정](#05-g3-의상-c02) | 정면·측면·후면 |
 | 05 쿠로사키 카이 | G3 의상 C02 | 비공개 `review/02-shorts.png` · `a47392de508c98d45d97e0d12b611773d641e6f75790ff19bf31139becfce8e9` | [Dot 독립 판정](#05-g3-의상-c02) | 허리와 쇼츠 |
+| 05 쿠로사키 카이 | G3 장비 F01 | 비공개 `kai-gear-f01.blend` · `862073316c9f354ea3ac7029beda98d53e98d3317c2944dd783280d1103e80d4` | [Dot 독립 판정](#05-g3-장비-f01) | 장비 단독 정지 조형 승인 |
+| 05 쿠로사키 카이 | G3 장비 F01 | 비공개 `manifest.json` · `0d16f9486cddc46d2b503d047cce7e8420aa1bf900294418c7d82764e3a15534` | [Dot 독립 판정](#05-g3-장비-f01) | 승인본 식별 |
+| 05 쿠로사키 카이 | G3 장비 F01 | 비공개 `SHA256SUMS` · `c8e6b0e1be6bc5b0369be1362bfb1b8483894ca3080d0301c5668ff928ec0935` | [Dot 독립 판정](#05-g3-장비-f01) | 20개 검산 |
+| 05 쿠로사키 카이 | G3 장비 F01 | 비공개 `review/01-scale.png` · `8c22c4232ddf2cde5c359f18dd56a2be24b8a057f28cea8823550025b3723e8e` | [Dot 독립 판정](#05-g3-장비-f01) | 체형과 장비 비례 |
+| 05 쿠로사키 카이 | G3 장비 F01 | 비공개 `review/02-construction.png` · `8c61d90def12555d638824d5439517c9cc7e762ddd71e0ff68e891a303039921` | [Dot 독립 판정](#05-g3-장비-f01) | 갑피·끈·밑창 |
 | 05 쿠로사키 카이 | G3 의상 | 없음 | [별도 재개 범위](#05-g3-체형-b01) | 의상 단독 후보만 허용 |
 | 05 쿠로사키 카이 | G3 나머지 파츠·G4–6 | 없음 | 없음 | 잠금 |
 | 06–08 | G2–6 | 없음 | 없음 | 잠금 |
@@ -679,7 +684,15 @@ Dot은 기준 main `febb009df73c156d1069796eaa1bca1f7bddb5c6`의 M1 Max에서 �
 
 > 허리끈 분리, 중앙 봉제 및 양쪽 독립 밑단이 좋아지고 어깨 디자인/후면 태양/05 유지, 소매 곡선 개선. 원화 대비 뒷판 주름과 매듭의 일부 가림은 잔여이고 실제 다리 굴곡 때 겉쇼츠 분리와 충돌을 꼭 봐야 합니다. C02 의상 파츠 한정 승인, 완성 캐릭터나 게임 모션 합격 아님.
 
-R02·H02·B01·C02를 보존하고 별도 지시에 따라 05 G3 신발·양말·손목 밴드만 제작한다. 별도 판정 전까지 G4–6과 06–08은 잠근다.
+당시 별도 지시로 05 신발·양말·손목 밴드만 재개했다.
+
+## 05 G3 장비 F01
+
+[PR #341](https://github.com/SaehwanPark/project-stride/pull/341) 병합 후 기준 main `aa9f339ff32bd67b51aa49d9a699c9db10444e3e`에서 제작했다. Dot은 M1 Max의 비공개 `g3/05/gear-f01`에서 원형·manifest·검증 목록의 해시와 비교판 두 장을 확인했다. 아래는 전달받은 독립 판정 원문 발췌다(기록 시각 2026-12-30 16:14 UTC).
+
+> G2의 황금 갑피, 검정/흰 밑창 층, 양말·오른쪽 두줄/왼쪽 한줄 손목 밴드, 실제 끈과 고무 돌기가 명확합니다. 뒤축과 중창 곡률은 원화보다 단순하며 끈 고리가 높지만 전체 캐릭터 스케일의 파츠로 충분합니다. F01 장비만 승인; 실제 달리기 접지 검증 아님.
+
+이로써 05 G3 개별 정지 파츠 검수를 마쳤다. 별도 지시로 R02·H02·B01·C02·F01 원본을 보존하고 G4 정적 전신 조립 사본에서만 접합과 밑창 높이(맨발 기준면 아래 약 42 mm)를 확인한다. G4 독립 판정 전까지 G5–6과 06–08은 잠근다.
 
 ### 판정 기록 절차
 
