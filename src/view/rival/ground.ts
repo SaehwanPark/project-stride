@@ -7,13 +7,15 @@ import type { AthleteFrame } from '../athlete-cue';
 import { rubberRack } from '../athlete-sole';
 import { stairPath, toeSupport, transfer } from '../athlete-stairs';
 import { coastStep, type Support } from '../run-out';
-import { bone, fittedLeg } from './bind';
+import { bone, fittedLeg, type LegRig } from './bind';
 
 const { smoothstep } = THREE.MathUtils;
 type Rack = ReadonlyMap<string, THREE.SkinnedMesh>;
 
-function solveFoot(root: THREE.Group, shoes: Rack, id: 'L' | 'R') {
-  const leg = fittedLeg(root, id);
+function solveFoot(root: THREE.Group, shoes: Rack, id: 'L' | 'R', rig: LegRig) {
+  const leg = fittedLeg(root, id, rig);
+  const toe = rig === 'direct' ? bone(root, 'Toe' + id) : undefined;
+  const pivot = new THREE.Vector3();
   const get = rubberRack(shoes, leg, id);
   const left = id === 'L',
     sign = left ? 1 : -1;
@@ -32,13 +34,27 @@ function solveFoot(root: THREE.Group, shoes: Rack, id: 'L' | 'R') {
   const basis = new THREE.Matrix4();
   return (frame: AthleteFrame, length: number, step: Support | undefined) => {
     const { phase, runner: r, track } = frame;
-    const t = ((phase + (left ? 0.25 : 0.75)) % 1) - 0.25;
+    // Passage releases the first left foot at 1.048 s. Once the race
+    // contact ends, continue the initial lift until the keyed foot
+    // has cleared the road. Otherwise the waiting toes plant twice.
+    const liftOff = 0.5 * ((1.048 - 0.7) / 0.42) ** 2;
+    const firstPush = toe && left && frame.cue === 'launch' && phase < 0.5 && step?.foot === 'left';
+    const t = firstPush ? phase : ((phase + (left ? 0.25 : 0.75)) % 1) - 0.25;
     const event = step?.foot === (left ? 'left' : 'right') && t >= 0 ? step : undefined;
     const end = event?.stance ?? Math.min(0.16, 0.84 / length);
     const gap = Math.max(0, -t, t - end);
-    const pressure = 1 - smoothstep(gap, 0, t < 0 ? 0.086 : 0.073);
+    const pressure = firstPush
+      ? 1 - smoothstep(t, liftOff, 0.43)
+      : 1 - smoothstep(gap, 0, t < 0 ? 0.086 : 0.073);
     const planted = gap === 0 && !!event;
     const sole = get(r.shoeId);
+    // F01 has a flexible rubber front and a flat toe at contact.
+    // Carry the roll through the toe link, then release into recovery.
+    const roll =
+      toe && event && !r.treadGoal && event.surface !== 'stairs'
+        ? smoothstep(t / end, 0.65, 1) * pressure
+        : 0;
+    if (roll) toe?.rotateX(0.135 * roll);
     leg.foot.locate(ankle);
     leg.foot.read(rot);
     leg.toe.read(flex).premultiply(q.copy(rot).invert());
@@ -70,16 +86,36 @@ function solveFoot(root: THREE.Group, shoes: Rack, id: 'L' | 'R') {
       scratch.set(0, 0, 1).applyQuaternion(q);
       const pitch = Math.atan2(-scratch.y, scratch.z);
       surface.setFromRotationMatrix(basis.makeBasis(side, up, front));
-      surface.multiply(q.setFromAxisAngle(ax, tip ? Math.max(0.24, pitch) : pitch));
+      if (toe && !tip) surface.multiply(q);
+      else surface.multiply(q.setFromAxisAngle(ax, tip ? Math.max(0.24, pitch) : pitch));
       rot.slerp(surface, pressure);
-      if (!planted) {
+      if (firstPush && !planted) {
+        mark.addScaledVector(up, gap * (0.2 + 0.86 * gap));
+      } else if (!planted) {
         // Sweep into the known pad and release it. Let the remainder of the
         // flight follow its own authored ankle path unchanged.
         mark.addScaledVector(front, t < 0 ? Math.min(0.102, gap * length * 0.62) : -gap * 2.3);
         mark.addScaledVector(up, gap * (t < 0 ? 1.93 : 2.47));
       }
-      mark.sub(tip ? sole.end(rot, flex) : sole.pivot(rot, flex));
+      pivot.copy(tip ? sole.end(rot, flex) : sole.pivot(rot, flex));
+      if (roll && !tip) {
+        // Change the pressure point along this shoe's own tread. The
+        // new pivot already lies one span ahead of the original mark.
+        scratch
+          .copy(sole.end(rot, flex))
+          .addScaledVector(front, -sole.span.z)
+          .addScaledVector(side, -sole.span.x);
+        pivot.lerp(scratch, roll);
+      }
+      mark.sub(pivot);
       aim.lerp(mark, pressure);
+      if (firstPush && !planted) {
+        // Let the hip carry the free ankle forward on the M02 path
+        // instead of stretching the knee back to the obsolete stamp.
+        const height = aim.y;
+        aim.lerp(ankle, smoothstep(t, end, liftOff));
+        aim.y = height;
+      }
     }
     if (planted || ankle.y - r.worldPos.y < (stairs ? 0.51 : 0.31)) {
       const clearance = sole.clearance(track.floor, aim, rot, flex, r.worldPos.y, stairs);
@@ -90,10 +126,10 @@ function solveFoot(root: THREE.Group, shoes: Rack, id: 'L' | 'R') {
   };
 }
 
-export function ground(root: THREE.Group, shoes: Rack) {
+export function ground(root: THREE.Group, shoes: Rack, rig: LegRig = 'split') {
   const pelvis = bone(root, 'Pelvis');
-  const left = solveFoot(root, shoes, 'L'),
-    right = solveFoot(root, shoes, 'R');
+  const left = solveFoot(root, shoes, 'L', rig),
+    right = solveFoot(root, shoes, 'R', rig);
   return (frame: AthleteFrame) => {
     root.position.y = DECK_LIFT;
     if (frame.cue === 'grid' || frame.cue === 'idle' || frame.mode === 'airborne') return;

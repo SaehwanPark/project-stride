@@ -8,7 +8,6 @@ import { panel } from '../rival/bind';
 import { ground } from '../rival/ground';
 import { palette } from '../rival/palette';
 import { performance } from './pose';
-import { expression, secondary } from './expression';
 import { intent } from './intent';
 import { edition, paletteMap, shoe } from './slot';
 
@@ -31,12 +30,10 @@ export function dressAoi(
   const rack = new Map([[shoe, panel(root, shoe)]]);
   const probe = createProbe(root, rack, 0.218);
   const motion = performance(root, animations);
-  const anchor = ground(root, rack);
-  const features = expression(root);
-  const flow = secondary(root);
+  const anchor = ground(root, rack, 'direct');
+  const weights = panel(root, 'Face').morphTargetInfluences!;
   let sample:
-    | { eyes: number; breath: number; blink: number; air: number; brace: number; running: number }
-    | undefined;
+    { challenge: number; breath: number; air: number; brace: number; running: number } | undefined;
   return {
     root,
     probe: {
@@ -46,10 +43,14 @@ export function dressAoi(
     pose(frame: AthleteFrame) {
       const response = intent(frame);
       const running = motion.pose(frame, response);
-      const look = features(frame, response, running);
-      flow(response, frame);
       anchor(frame);
-      sample = { ...look, air: response.air, brace: response.pass.brace, running };
+      sample = {
+        challenge: weights[1]!,
+        breath: weights[2]!,
+        air: response.air,
+        brace: response.pass.brace,
+        running,
+      };
       probe.update(frame, running);
     },
     dispose() {

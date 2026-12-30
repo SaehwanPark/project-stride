@@ -2,14 +2,14 @@
 
 **[02–08 전면 기각 · Dot 승인 장부](../../docs/review/roster-reset.md)** · 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
 
-## 현재 경기용 파일 · v0.79.2
+## 경기 검수 후보 · v0.79.3
 
 [실거리 출전표와 영상](../../README.md#실거리-8인전-출전표) · [게임의 슬롯 검사](../../src/view/athlete.ts). 선수마다 자기 관절과 신발이 들어 있는 파일을 쓴다. 01은 신발 네 켤레를 갖고 있다. 02–08에는 각자 선택한 한 켤레가 있다. 이전 공용 신발과 이전 선수의 제작물은 보존한다.
 
 | 편집 원본과 전달 절차 | 판본 | 경기 파일 | 검사 | 경기 검수 |
 | --- | --- | --- | --- | --- |
 | [한이솔](01-rebuild/README.md) | 01.100.1 | [01.glb](../../public/assets/characters/01.glb) | [isol](../../src/view/isol/slot.ts) | [S102](../../docs/review/S102.md) |
-| [아오이 스칼렛](02-rebuild/README.md) | 02.111.1 | [02.glb](../../public/assets/characters/02.glb) | [aoi](../../src/view/aoi/slot.ts) | [S111](../../docs/review/S111.md) |
+| [아오이 스칼렛](#02-경기-후보) | 02.G6.2 | [02.glb](../../public/assets/characters/02.glb) | [aoi](../../src/view/aoi/slot.ts) | [G6 심사 대기](../../docs/review/roster-reset.md#02-g6-경기-후보) |
 | [카제노 미나](03-rebuild/README.md) | 03.120.1 | [03.glb](../../public/assets/characters/03.glb) | [mina](../../src/view/mina/slot.ts) | [S120](../../docs/review/S120.md) |
 | [시라유키 렌](04-rebuild/README.md) | 04.129.1 | [04.glb](../../public/assets/characters/04.glb) | [ren](../../src/view/ren/slot.ts) | [S129](../../docs/review/S129.md) |
 | [쿠로사키 카이](05-rebuild/README.md) | 05.138.1 | [05.glb](../../public/assets/characters/05.glb) | [kai](../../src/view/kai/slot.ts) | [S138](../../docs/review/S138.md) |
@@ -59,6 +59,15 @@ bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//study.glb"), export_forma
 - [S51](../../docs/review/S51.md)의 달리기 `hand` 행은 위상, 위팔과 아래팔 피치, 팔 벌림, 손목 굽힘, 선택적인 아래팔 안쪽 회전(도)이다. 한 주기 안의 열 수를 맞춘다. 마지막 열을 생략한 시트에서는 0으로 둔다. 01–08의 Sprint와 05의 Drive에 적용한다. [회수](../../src/view/athlete-return.ts)는 01·02의 72칸 주기, 03–08의 실제 어깨·팔꿈치·손목 간격을 읽는다.
 - [Piston](01/pressing.py) 가속, [Drive](01/coast.py) 순항, [Sprint](01/power.py) 전력질주가 게임용 세 주기다. 각 시트는 72칸, 반대 발은 36칸 뒤에 닿는다. [drive.py](drive.py)가 반 칸마다 하중·흉곽·팔과 발을 관절 공간으로 옮긴다. Blender Action Editor에서 주기 이름을 고르고 1~145를 스크럽한다. 1과 145는 같은 자세다. 공통 장면 60fps는 저속 검사용이다. [게임의 시간축](../../src/view/athlete-stride.ts)이 시뮬레이션의 속도와 주법에 맞게 양발 지지와 체공 시간을 각각 바꾼 뒤 혼합한다. 실루엣의 Rake는 시안에만 남는다.
 - [모발](../../src/view/athlete-hair.ts)은 Head 아래 Tail0~3과 BowL·BowR를 마지막에 덮어쓴다. 프레임 탐색이나 긴 정지 뒤에는 과거 속도를 버린다.
+
+## 02 경기 후보
+
+[Dot가 승인한 G5 M02](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)의 Blender 5.3.1 파일 `aoi-motion-m02.blend` SHA-256은 `44f6b31158ab75ed83ed31807d076685afaf5acee78eaac8f4dc82064768a39a`이다. 프로젝트에서 직접 제작한 02 전용 메시와 동작만 사용했다. 원화·시트·제작 원본·파생 검수판·도구는 비공개다. 해당 자료를 외부에 게시하거나 재배포할 권한을 부여하지 않는다. [이전 S111 제작 절차](02-rebuild/README.md)로 이 후보를 덮어쓰지 않는다.
+
+M1 Max의 비공개 `g6/02/play-r02`에서 `source/extract.py`가 M02의 메시와 Action 키를 읽고 `source/pack.cjs`가 메시를 줄여 게임 파일로 묶는다. [전달본](../../public/assets/characters/02.glb) SHA-256은 `68f5186a2bf0244834ae9df3dc66a73a1f92427ad9dd7b7df17a34953d43f389`이다. 미터, Y 위, +Z 전방, +X 선수 왼쪽이다. Travel의 전진을 제거하고 Pelvis의 국소 움직임을 남겼다. 실제 77개 관절과 Resolve·Challenge·Call 키를 쓴다. 머리·자락의 후행은 동작에 포함된다. 최대 네 관절의 선형 스키닝과 정점 색을 사용하므로 원본의 부피 보존 변형이나 픽셀 단위 눈 반사와 차이가 날 수 있다.
+
+- 출발은 Passage의 처음 1.5초를 담았다. 신호 0.70초, 첫 오른발 착지 1.12초를 경기 위상에 맞춘다. 좌·우 착지는 반복 주기의 0과 0.5다. Race는 25/60초, Drive·Brake·CornerL·CornerR은 27/60초다. 각 지지 길이 85·102·106·103.5·103.5 ms를 실제 지지 시간에 맞춰 읽는다.
+- `aero_carbon`의 F01 고무에만 UV (0.5, 1)을 붙인다. 최종 정점 좌표에서 양쪽 Heel·Ball·Tip의 Medial·Lateral을 선택한다. 뒤축은 Foot, 발볼과 앞코는 Toe에 연결하고 가운데는 두 관절을 혼합한다. [슬롯](../../src/view/aoi/slot.ts)이 좌우 관절, 표식, 가중치와 표정 채널을 확인한다. 다른 선수는 종전 분할 관절을 유지한다.
 
 ## 이전 02 아오이 스칼렛
 
