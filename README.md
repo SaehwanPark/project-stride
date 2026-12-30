@@ -1,6 +1,6 @@
 # Project STRIDE
 
-**[02–08 재제작 · Dot 승인 장부](docs/review/roster-reset.md)** · [Dot의 02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 02.G6.2를 실거리 8인전에 반영했습니다. 01.100.1과 02.G6.2를 고정했습니다. 03 미나의 [얼굴 R02·헤어 H01·체형 B01](docs/review/roster-reset.md#03-g3-체형-b01)은 각 파츠의 정지 조형만 승인됐습니다. 의상 C01은 보류됐고 [돛을 수정한 C02](docs/review/roster-reset.md#03-g3-의상-c02)는 Dot 독립 심사를 기다립니다. 03–08은 기존 경기 파일을 유지합니다. #193–199의 기존 제작물은 사용자 기각, #209·#212는 별도 보류입니다.
+**[02–08 재제작 · Dot 승인 장부](docs/review/roster-reset.md)** · [Dot의 02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 02.G6.2를 실거리 8인전에 반영했습니다. 01.100.1과 02.G6.2를 고정했습니다. 03 미나의 [얼굴 R02·헤어 H01·체형 B01](docs/review/roster-reset.md#03-g3-체형-b01)은 각 파츠의 정지 조형만 승인됐습니다. 의상 C01은 보류됐고 [돛을 수정한 C02](docs/review/roster-reset.md#03-c02-승인)는 정지 의상으로 승인됐습니다. [장비 F01](docs/review/roster-reset.md#03-g3-장비-f01)은 Dot 독립 심사를 기다립니다. 03–08은 기존 경기 파일을 유지합니다. #193–199의 기존 제작물은 사용자 기각, #209·#212는 별도 보류입니다.
 
 **main 시연 · 0.79.3** · 개러지 상단에서 **실거리 8인전**을 고르고 **레이스 출발**을 누르면 여덟 선수가 해안 신사 612 m를 달립니다. 결과에서 **하이라이트**를 누르면 방금 달린 경기를 다시 볼 수 있습니다. [아키의 코너 탈출과 결승 영상](docs/review/s165/apex.mp4) · [코스와 기록 규칙](docs/review/coastal-real-distance.md)
 
