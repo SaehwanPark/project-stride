@@ -2,7 +2,7 @@
 
 **main v0.79.5** · [03 미나 G6 R02 대표 경기 통합 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8212292845). 01·02·03·04를 고정한다. [04 렌 G2 정지 시트 8장](review/roster-reset.md#04-g2-정지-참조-시트)과 [G3 얼굴 R02 단독 정지 조형](review/roster-reset.md#04-g3-얼굴-r02)을 승인했다. [04 헤어 H02](review/roster-reset.md#04-g3-헤어-h02)는 단독 정지 조형만 승인했다. [체형 B01](review/roster-reset.md#04-g3-체형-b01)은 정지 비례와 체형만 승인했다. 04 의상 C01은 보류됐고 [의상 C02](review/roster-reset.md#04-g3-의상-c02)는 단독 정지 조형만 승인했다. [장비 F01](review/roster-reset.md#04-g3-장비-f01)은 장비 단독 정지 조형만 승인했다. [04 G4 정적 전신 A01](review/roster-reset.md#04-g4-정적-전신-a01)은 정지 조립만 승인됐다. [04 G5 M02](review/roster-reset.md#04-g5-질주-m02)는 G6 진입에 한해 승인됐다. [04 G6 R01](review/roster-reset.md#04-g6-대표-경기-r01)은 [대표 경기 통합만 승인됐다](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8221826982).
 
-[05 카이 G2 정지 시트 8장](review/roster-reset.md#05-g2-정지-참조-시트)의 일관성과 [G3 얼굴 R02](review/roster-reset.md#05-g3-얼굴-r02)의 단독 정지 조형을 승인했다. [G3 헤어 H02](review/roster-reset.md#05-g3-헤어-h02)도 단독 정지 조형만 승인했다. [G3 체형 B01](review/roster-reset.md#05-g3-체형-b01)의 정지 비례를 승인했다. **05 G3 의상 한 파츠만** 재개한다. 신발·별도 장비, G4–6 및 06–08은 잠근다.
+[05 카이 G2 정지 시트 8장](review/roster-reset.md#05-g2-정지-참조-시트)의 일관성과 [G3 얼굴 R02](review/roster-reset.md#05-g3-얼굴-r02)의 단독 정지 조형을 승인했다. [G3 헤어 H02](review/roster-reset.md#05-g3-헤어-h02)도 단독 정지 조형만 승인했다. [G3 체형 B01](review/roster-reset.md#05-g3-체형-b01)의 정지 비례를 승인했다. [G3 의상 C02](review/roster-reset.md#05-g3-의상-c02)는 의상 단독 정지 조형만 승인했다. **05 G3 장비(신발·양말·손목 밴드)만** 재개한다. G4–6 및 06–08은 잠근다.
 
 **[02–08 전면 기각 · Dot 승인 장부](review/roster-reset.md)** · 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
 
