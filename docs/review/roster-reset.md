@@ -1,6 +1,6 @@
 # 02–08 전면 기각 반성회와 Dot 승인 장부
 
-**03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)를 승인했다. [G3 얼굴 R01](#03-g3-얼굴-r01)은 Dot 독립 심사 대기 중이다.** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. 01.100.1과 02.G6.2는 고정한다. 03의 나머지 파츠와 G4–6, 04–08 후속 제작은 잠근다.
+**03 카제노 미나의 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)를 승인했다. [G3 얼굴 R02](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)는 단독 정지 조형만 승인됐다. [G3 헤어 H01](#03-g3-헤어-h01)은 Dot 독립 심사 대기 중이다.** [02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 [PR #316](https://github.com/SaehwanPark/project-stride/pull/316)에서 v0.79.3을 병합했다. 01.100.1과 02.G6.2는 고정한다. 03의 체형·의상·장비와 G4–6, 04–08 후속 제작은 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -168,20 +168,36 @@ G1 제작은 G0 고정본 `4a4a403f3c03738a59fa11f957fd8c812bc1227e` 기반이�
 | 03 카제노 미나 | G2 장비와 배색 | 비공개 `gear-01.png` · `a5899c58d96a8dc7886688c1e111e3b9bb04afa263ce22d8c1c53523d01aadaa` | [Dot 판정 전달 기록 N · 2026-12-30 02:34:15 UTC](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346) | 정지 참조 시트 승인 |
 | 03 카제노 미나 | G2 시트 기록 | 비공개 `manifest.json` · `86264472fcd8620ecda314755bc691471e9332d2fe1b54f912aee35c0799fd59` | [Dot 판정 전달 기록 N · 2026-12-30 02:34:15 UTC](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346) | G2 승인 근거 |
 | 03 카제노 미나 | G2 시트 기록 | 비공개 `SHA256SUMS` · `d37263f25f0d35121a1566b23b11244718662ebf7d2eeade0d1e6cb605cc0e52` | [Dot 판정 전달 기록 N · 2026-12-30 02:34:15 UTC](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346) | G2 승인 근거 |
-| 03 카제노 미나 | G3 얼굴 R01 | 얼굴 단독 정지 조형 `mina-face-r01.blend` · `d7d616285f049ce69f91ef0b738a65bf176ca413ffe9342ebc421cf7b53b7a95` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 근거와 파일별 해시 `manifest.json` · `1aa07cedae3c8c9f0f476b30836ee7bf3bb7f7c848812a0b2655422c889874ae` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 전달 파일 검증 `SHA256SUMS` · `1054dc35449f10ff2ec5d6f2e637cd3259d4982f141e8473fa8de2d677b0ae62` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 로컬 심사 화면 `index.html` · `6c7822cf0c45865e497dcd7b471fd4425fe45b88aca7f5194c105349478bcbf7` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | G1·G2와 미소·놀람 `review/01-reference.png` · `e94c57e952ab31640558767a7d530edda8e5f31ac57a86164234281d4e81efbe` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 시트의 정면·사선·측면 `review/02-matched.png` · `433993c43171eda800019f228dc2bddddd7aea8ea55a2d0f41659c26d87b96fe` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 여섯 표정 쌍 `review/03-expression-pairs.png` · `4be793af363956f86a79a3e4a4cd4fb2236ac96c11fe2b1ba2a9245cd9e4e610` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 미소 정면·양쪽 45° `render/01-turn.png` · `b0bcd4b3b7bfd02aeb636b4e92b0fc026387a2bf0c451c3f08960f35bcf0d04a` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 양쪽 90°와 숙인 놀람 `render/02-profile.png` · `c93a7c229a43a3b20307bd6d90de264410945fc1cf3c86e87e8eaafe7abd5a97` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 여섯 정면 표정 `render/03-moods.png` · `f7916d272937553c8dae609756ecbab96e2ec9559a8725d45f6b8ee1aedf3f36` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 기쁨과 중간 표정 `render/04-mouth.png` · `043d2702e515e3f3468c2be5cec5571a42ba20662e48bbb2caf76508b67c8fef` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 무채색 조형 `render/05-form.png` · `6d479f0a3269b7cbfa8ba7f69e2d8c7de1d1e344630b10bc34f5eb781fc2b7f8` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 얼굴 R01 | 저장본 정면 카메라 `render/06-portrait.png` · `0e750beace1ecfe8245145f53cfea32d35283424532e03ebffcb3aebd23c6eb2` | 없음 | 미승인 · Dot 독립 심사 대기 |
-| 03 카제노 미나 | G3 헤어·체형·의상·장비와 G4–6 | 없음 | 없음 | 잠금 |
+| 03 카제노 미나 | G3 얼굴 R01 | 얼굴 단독 정지 조형 `mina-face-r01.blend` · `d7d616285f049ce69f91ef0b738a65bf176ca413ffe9342ebc421cf7b53b7a95` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 근거와 파일별 해시 `manifest.json` · `1aa07cedae3c8c9f0f476b30836ee7bf3bb7f7c848812a0b2655422c889874ae` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 전달 파일 검증 `SHA256SUMS` · `1054dc35449f10ff2ec5d6f2e637cd3259d4982f141e8473fa8de2d677b0ae62` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 로컬 심사 화면 `index.html` · `6c7822cf0c45865e497dcd7b471fd4425fe45b88aca7f5194c105349478bcbf7` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | G1·G2와 미소·놀람 `review/01-reference.png` · `e94c57e952ab31640558767a7d530edda8e5f31ac57a86164234281d4e81efbe` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 시트의 정면·사선·측면 `review/02-matched.png` · `433993c43171eda800019f228dc2bddddd7aea8ea55a2d0f41659c26d87b96fe` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 여섯 표정 쌍 `review/03-expression-pairs.png` · `4be793af363956f86a79a3e4a4cd4fb2236ac96c11fe2b1ba2a9245cd9e4e610` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 미소 정면·양쪽 45° `render/01-turn.png` · `b0bcd4b3b7bfd02aeb636b4e92b0fc026387a2bf0c451c3f08960f35bcf0d04a` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 양쪽 90°와 숙인 놀람 `render/02-profile.png` · `c93a7c229a43a3b20307bd6d90de264410945fc1cf3c86e87e8eaafe7abd5a97` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 여섯 정면 표정 `render/03-moods.png` · `f7916d272937553c8dae609756ecbab96e2ec9559a8725d45f6b8ee1aedf3f36` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 기쁨과 중간 표정 `render/04-mouth.png` · `043d2702e515e3f3468c2be5cec5571a42ba20662e48bbb2caf76508b67c8fef` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 무채색 조형 `render/05-form.png` · `6d479f0a3269b7cbfa8ba7f69e2d8c7de1d1e344630b10bc34f5eb781fc2b7f8` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R01 | 저장본 정면 카메라 `render/06-portrait.png` · `0e750beace1ecfe8245145f53cfea32d35283424532e03ebffcb3aebd23c6eb2` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 보류 · 원본 보존 |
+| 03 카제노 미나 | G3 얼굴 R02 | 얼굴 단독 정지 조형 `mina-face-r02.blend` · `5a1141d960e1cd8e15ffd52f3a21ddee5673e46325f2dead53d613c2eb079a68` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | 얼굴 단독 정지 조형 승인 |
+| 03 카제노 미나 | G3 얼굴 R02 | 근거와 파일별 해시 `manifest.json` · `7dde2892ad9f9d1b6b4bb3fc4fe8c0122eafa100f9937cc97ea3fabd2310a247` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | R02 승인 근거 |
+| 03 카제노 미나 | G3 얼굴 R02 | 전달 파일 검증 `SHA256SUMS` · `dd606b779b002819180fa6c4bc478a92b237d44d893c30c456c5ffeca904f74e` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | R02 승인 근거 |
+| 03 카제노 미나 | G3 얼굴 R02 | 정면과 사선 `review/01-eyes.png` · `0222f24add47780a4f1ae0b197f2c417749a95134650f80ffb5cc57bb447d847` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | R02 승인 근거 |
+| 03 카제노 미나 | G3 얼굴 R02 | 측면과 중간 표정 `review/02-profile-and-mix.png` · `0fadac507696d5ab9fc5de17e847fd980a4444a9e8fb62a63adda8bd8191e96e` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | R02 승인 근거 |
+| 03 카제노 미나 | G3 얼굴 R02 | 여섯 표정 대조 `review/03-expression-pairs.png` · `cda008882cad570c193f5ca87ca4bc92b6dfc315973464f68319850875bbff6e` | [Dot 판정 전달 기록 O](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343) | R02 승인 근거 |
+| 03 카제노 미나 | G3 헤어 H01 | 헤어 단독 정지 조형 `mina-hair-h01.blend` · `e750a1272e720248abd0151cb48f072bf466b06c925994b4e57d8dd4fb9e9518` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 헤어 H01 | 근거와 파일별 해시 `manifest.json` · `ddbad87bf8334889c07af175a69c71456e6fd4dff5ebb7ec8925898864e4909e` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 헤어 H01 | 전달 파일 검증 `SHA256SUMS` · `23f61d5438428647c7101b48b8e4895b81201a1b025de985537a5466cd99aaf5` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 헤어 H01 | 로컬 검수 화면 `index.html` · `ff390bb14f33eff19216e3b6b4f1678f030f7bcacf2778d1c0f4fd035c35fa6a` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 헤어 H01 | 원화·시트와 앞머리 대조 `review/01-fringe.png` · `c73752ea850c2e15cc64f14b6002cdfaf32542fe4b09074aa67949c478551825` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 헤어 H01 | 측면·후면·조개핀·땋기 대조 `review/02-plait.png` · `42b7fca80bb980b2393494c7d77db54a6dffdfea4e0c9dd3a7fa85b065dfee99` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 헤어 H01 | 정면과 오른쪽 사선 `render/01-front.png` · `b32bcb85d56baf47de09d7611502efd1ee12a87692cb5d372c08fd22d1c2c5cc` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 헤어 H01 | 양쪽 측면과 왼쪽 사선 `render/02-views.png` · `55507cd8d7e87f573fe19927c024b5678a7c4f33166b9415358b8085d44edddb` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 헤어 H01 | 헤어 단독 후면과 뒤 사선 `render/03-back.png` · `ee11d08b86da3efad028dfcc8bbb9d1d09521ed1be94e9fe2c1cf5f8efd1175a` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 헤어 H01 | 무채색 조형과 분리 부품 `render/04-parts.png` · `b78287d59084ba3a08eb26b81a6005d5b671735b60fb2e70af36cbf796febe9a` | 없음 | 미승인 · Dot 독립 심사 대기 |
+| 03 카제노 미나 | G3 체형·의상·장비와 G4–6 | 없음 | 없음 | 잠금 |
 | 04–08 | G2–6 | 없음 | 없음 | 잠금 |
 
 R18은 회전 시 입의 먼쪽 경계가 잘리고 하관이 길고 날카로우며 눈꼬리가 두꺼워 기각됐다. R19는 입 재질의 시선 방향 마스크를 제거하고 입구와 치열·혀를 잇는 면, 턱과 볼의 곡면, 속눈썹을 수정했다. Dot의 승인은 R19 얼굴 단독 정지 조형에 한정된다. 90°에서 좁게 보이는 치열과 62° 미소의 짧은 직선 경계는 G4에서 헤어·목을 결합한 뒤에도 남았다. R19의 승인 바이트를 보존하며 변경 시 재승인이 필요하다.
@@ -242,7 +258,21 @@ G1에서 남은 띠의 고정측과 소매는 선수 본인 기준으로 정했�
 
 새 두상의 눈과 입 둘레에 면을 연결하고 홍채와 반사광, 속눈썹을 곡면에 배치했다. 얼굴의 셀 명암에 완화한 법선 방향과 표면 법선을 섞었다. 웃을 때 입꼬리를 볼 안쪽으로 물리고 턱 아래로 나오던 윤곽을 수정했다. 저장한 Blender 파일을 다시 열어 1280×720 정지 렌더 여섯 장과 원화·시트 대조판 세 장을 확인했다. 소스와 입력, 파일별 해시는 비공개 manifest에 있다.
 
-사선에서는 먼 눈이 좁아지고, 진측면에서는 시트보다 홍채가 넓고 미소가 짧아 보인다. 진지한 눈썹은 시트보다 완만하다. 미소 42%와 기쁨 58%를 섞은 표정에서는 아래 눈꺼풀 선이 평평해지며 홍채의 아랫빛을 가린다. 놀람의 시계 방향 시선과 난감의 땀방울은 구현하지 않았다. 헤어·목과의 접합, 모든 표정 사이의 변화와 실제 동작·경기 조명은 미확인이다. **R01은 미승인이다.** 03의 기존 경기 파일은 그대로 두고 Dot의 독립 판정과 별도 지시까지 후속 제작을 잠근다.
+사선에서는 먼 눈이 좁아지고, 진측면에서는 시트보다 홍채가 넓고 미소가 짧아 보인다. 진지한 눈썹은 시트보다 완만하다. 미소 42%와 기쁨 58%를 섞은 표정에서는 아래 눈꺼풀 선이 평평해지며 홍채의 아랫빛을 가린다. 놀람의 시계 방향 시선과 난감의 땀방울은 구현하지 않았다. 헤어·목과의 접합, 모든 표정 사이의 변화와 실제 동작·경기 조명은 미확인이다. Dot은 2026-12-30 02:54 UTC에 R01을 보류하고 같은 얼굴의 수정을 요청했다. R01은 원본 그대로 보존했다.
+
+## 03 G3 얼굴 R02
+
+[Dot 판정 전달 기록 O · 2026-12-30 03:07:45 UTC](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8208210343)에 R01 보류와 R02 승인을 함께 남겼다. 기준 main은 `d6667b6ab6e667b0c5c7cc9e2b8210303d3691a0`이고 비공개 식별자는 `g3/03/face-r02`다. Dot은 R02와 비교판 세 장을 직접 검수하고 03:06 UTC에 **얼굴 단독 정지 조형만 승인**했다. 눈꺼풀과 안와를 조정해 둥근 눈매와 사선의 먼 홍채가 더 잘 보인다. 코와 턱, 피부 명암, 미소와 기쁨 사이의 눈매도 개선됐다. 승인한 세 해시와 전달 목록 23개 항목을 대조했다.
+
+정면의 세로 비례, 정확한 측면에서 넓은 홍채와 짧은 입선, 중간 표정의 반사점 가림과 기쁨의 구강 경계를 이후 다시 살핀다. 동적 표정 연계, 헤어와 목 접합, 시장 선호는 미검증이다. 승인된 얼굴 파일을 고정하고 별도 지시에 따라 03 G3 헤어만 재개했다.
+
+## 03 G3 헤어 H01
+
+얼굴 판정과 같은 main에서 [G1 원화](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8189019736)와 [G2 정지 시트](https://github.com/SaehwanPark/project-stride/issues/299#issuecomment-8207509346)를 열고 해시를 대조했다. 비공개 식별자는 `g3/03/hair-h01`이다. 검푸른 비대칭 앞머리와 옆머리를 층별로 만들고, 본인 오른쪽 목덜미에서 세 다발을 한 줄로 땋아 민트색 끈으로 묶었다. 오른쪽 관자놀이에 산호색 조개핀과 진주 두 알을 배치했다.
+
+저장본에서 1280×720 정지 렌더 네 장과 원화 대조판 두 장을 확인했다. R02 미소는 가림과 위치를 볼 때만 임시 연결했다. 왼쪽 사선에서 먼 홍채를 가리던 가닥을 조정했다. 시트보다 땋은 마디가 촘촘하고 일부 접힌 선이 각지며 왼쪽 사선에서 끝이 짧아 보인다. 왼쪽 측면에는 반대쪽 핀 끝이 조금 보인다. 목·옷깃 접합과 동작은 미검증이다.
+
+**H01은 미승인이다.** Dot의 독립 판정과 별도 재개 지시까지 체형·의상·장비, G4–6과 04–08 제작을 잠근다.
 
 ### 판정 기록 절차
 
