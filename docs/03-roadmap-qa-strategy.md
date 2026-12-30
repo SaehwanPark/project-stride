@@ -30,6 +30,10 @@
 
 [가속 비행](https://hanageruge.github.io/karada-pose/#lib/3082)은 이름과 달리 `air` 표시가 없다. [바닥 보정](https://github.com/hanageruge/karada-pose/blob/c5cd3f51298aeba10d25045b751bc4263cacc304/model/figure.js#L106-L134)이 피부 최저점을 지면에 맞추고 발 고정을 추정할 수 있다. [내보낸 한 자세](https://github.com/hanageruge/karada-pose/blob/c5cd3f51298aeba10d25045b751bc4263cacc304/model/pose.js#L37)의 `contacts`와 `root`는 `t=0`의 상태다. 모션 캡처·지면 반력·비행 시간이나 연속 동작의 근거로 쓰지 않는다. 메시·리그·헤어를 가져오지 않고 원속도 실주와 생체역학, 우마무스메의 동세 원리를 우선해 [G5의 동조건 연속 비교](review/roster-reset.md#승인-순서)로 판정한다.
 
+### G5 연속 동작 참고 Booca All Sports
+
+[Booca 적용·출처/판정 지침](review/booca-motion-reference.md)을 선택적 연속 질주/생체역학 진단 보조로 사용한다. Karada는 정지, Booca는 연속, Kimodo는 초안, Blender는 자체 리그와 최종 수정이다. 현행 05 G5 범위와 독립 승인·06–08 잠금은 그대로다.
+
 ### 과거 제작 이력 · 02–08 전체 기각 · 2026-12-28 18:51 EST
 
 한이솔의 채택 외형과 원래 사선의 연속 표정(#209), 실제 경기에서의 질주·발 지지·가감속·소재 지연과 상대 경합(#201–204, #216)을 같은 판본에서 확인한다. 미달과 미확인을 남긴 시연 체크포인트만으로 선수 확대를 시작하지 않는다. 제작 중 검수와 비동기 사용자 평가는 구분한다.
