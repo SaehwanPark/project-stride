@@ -1,6 +1,6 @@
 # Project STRIDE — Agent Guide
 
-**v0.79.4** · [03 미나 G6 R02 대표 경기 통합 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8212292845). 01·02·03을 고정한다. [04 렌 G2 정지 시트 8장](docs/review/roster-reset.md#04-g2-정지-참조-시트)과 [G3 얼굴 R02 단독 정지 조형](docs/review/roster-reset.md#04-g3-얼굴-r02)을 승인했다. [04 헤어 H02](docs/review/roster-reset.md#04-g3-헤어-h02)는 단독 정지 조형만 승인했다. [체형 B01](docs/review/roster-reset.md#04-g3-체형-b01)은 정지 비례와 체형만 승인했다. 04 G3 의상 C01만 재개한다. 장비와 G4–6, 05–08은 잠근다.
+**v0.79.4** · [03 미나 G6 R02 대표 경기 통합 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8212292845). 01·02·03을 고정한다. [04 렌 G2 정지 시트 8장](docs/review/roster-reset.md#04-g2-정지-참조-시트)과 [G3 얼굴 R02 단독 정지 조형](docs/review/roster-reset.md#04-g3-얼굴-r02)을 승인했다. [04 헤어 H02](docs/review/roster-reset.md#04-g3-헤어-h02)는 단독 정지 조형만 승인했다. [체형 B01](docs/review/roster-reset.md#04-g3-체형-b01)은 정지 비례와 체형만 승인했다. 04 의상 C01은 보류됐고 [의상 C02](docs/review/roster-reset.md#04-g3-의상-c02)는 단독 정지 조형만 승인했다. 04 G3 장비 F01만 재개한다. G4–6, 05–08은 잠근다.
 
 **[02–08 전면 기각 · Dot 승인 장부](docs/review/roster-reset.md)** · 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
 

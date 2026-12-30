@@ -4,7 +4,7 @@
 
 ## 문서 변경 · v0.79.4 유지
 
-[04 렌 G2 정지 참조 시트](docs/review/roster-reset.md#04-g2-정지-참조-시트) 8장의 승인 해시와 보완 디자인을 기록했다. [G3 얼굴 R02](docs/review/roster-reset.md#04-g3-얼굴-r02), [헤어 H02](docs/review/roster-reset.md#04-g3-헤어-h02), [체형 B01](docs/review/roster-reset.md#04-g3-체형-b01)의 개별 정지 승인과 의상 C01만 허용한 재개 범위를 기록했다. 게임 파일과 01–03의 승인본은 그대로다.
+[04 렌 G2 정지 참조 시트](docs/review/roster-reset.md#04-g2-정지-참조-시트) 8장의 승인 해시와 보완 디자인을 기록했다. [G3 얼굴 R02](docs/review/roster-reset.md#04-g3-얼굴-r02), [헤어 H02](docs/review/roster-reset.md#04-g3-헤어-h02), [체형 B01](docs/review/roster-reset.md#04-g3-체형-b01)의 개별 정지 승인을 기록했다. 의상 C01 보류와 [의상 C02](docs/review/roster-reset.md#04-g3-의상-c02) 단독 정지 승인, 장비 F01만 허용한 재개 범위와 G4·G5 재검수 항목을 추가했다. 게임 파일과 01–03의 승인본은 그대로다.
 
 ## [0.79.4] - 2026-12-30
 
