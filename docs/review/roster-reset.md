@@ -2,7 +2,7 @@
 
 **v0.79.6 · 01.100.1, 02.G6.2, 03.G6.1, 04.G6.1, 05.G6.1 고정.** [05 G6 R01 대표 경기 통합 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8305731929). 02–04 및 05 G1–G5의 세부 승인/보류와 증거 해시는 이 장부 아래 역사 기록을 따른다.
 
-[05 카이 G5 M01](#05-g5-질주-m01--재개-후-g6-후보-한정-승인)을 실제 경기 후보로 전달하고 [05 G6 R01](#05-g6-대표-경기-r01) 대표 경기 통합만 승인했다. [06 G2 정지 참조 시트](#06-g2-정지-참조-시트)는 [독립 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336)됐다. [06 G3 얼굴 R07](#06-g3-얼굴-r07)은 [정지 조형만 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306129271)했다. [06 G3 헤어 H10](#06-g3-헤어-h10)은 [정지 조형만 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306377015)했다. 06 G3 체형만 개방; 나머지 파츠, G4–6과 07–08은 순차 승인 전 잠근다.
+[05 카이 G5 M01](#05-g5-질주-m01--재개-후-g6-후보-한정-승인)을 실제 경기 후보로 전달하고 [05 G6 R01](#05-g6-대표-경기-r01) 대표 경기 통합만 승인했다. [06 G2 정지 참조 시트](#06-g2-정지-참조-시트)는 [독립 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336)됐다. [06 G3 얼굴 R07](#06-g3-얼굴-r07)은 [정지 조형만 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306129271)했다. [06 G3 헤어 H10](#06-g3-헤어-h10)은 [정지 조형만 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306377015)했다. [06 G3 체형 B03](#06-g3-체형-b03)은 [정지 조형만 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306482930)했다. 06 G3 의상만 개방; 나머지 파츠, G4–6과 07–08은 순차 승인 전 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -883,3 +883,11 @@ Dot 독립 G2 한정 승인 · 06 하야세 소라, 2027-01-02. 지정 M1 Max에
 - 남는 한계: 일부 뭉치가 둥글고 결이 약함, 목덜미 면과 리본 매듭 경계, 직사각형처럼 읽히는 바이저 정면과 측면에서 머리 속으로 숨는 띠. G4 실제 전신 결합 시 자연스러움과 관통을 재검수하며, 필요하면 원인 파츠 재개한다. 원속도 헤어 물리나 게임 셰이더·시장 선호 판정 아님.
 
 **H10 정지 헤어 파츠만 승인**, 다음은 06 체형 한 파츠만 개방. R07 얼굴 고정, 이후 의상·장비·G4–6 및 07–08 잠금 유지. [Dot 독립 판정 원문](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306377015).
+
+## 06 G3 체형 B03
+
+2027-01-02 · B01은 어깨 절단 인상·손가락 유합, B02는 새끼손가락 이탈로 직접 교정했다. B03은 G1/G2 06 시트의 경쾌한 피치 주자 체형을 바탕으로 신규 몸통/목·팔·손·다리·임시 신발 피팅 발 자체 조형을 제작했다. 이전 선수 메시 재사용 없음. 실제 정면·45도·측면·후면·손 확대를 독립 비교했다. 완만한 어깨, 허리와 골반, 허벅지부터 무릎과 종아리·발목 흐름, 손바닥에 이어진 서로 분리된 네 손가락과 엄지가 읽힌다. 실제 단일 연결 구성요소 136,002 정점, 비다양체 에지 0. 정지 구조 검증이지 실제 가동 범위 검증이 아니다.
+- 비공개 `g3/06/body-b03` SHA-256 `2b7d261c4de4b624aff2039579176602d4a952f0ed49ce31f4562a0f392396c4`, manifest `4aef7e17dff16b892d9e9d9f65fe481bfd3ecde4024e7d88c574d284d37fa70b`, SHA256SUMS `20ae26c22fa680681208ea3209ae339c7a9413151083ff6ed4d3c46e05bc5939`. 실제 정면 `02d6de21cf83260fd62a306338e4d177e3b2f9d69c1aacb70d90a5ea0c16fa03`, 손 `cf0ca7ab291c64cb3b1170bdfd455227cc29e709da06da1dbee5ad3987d671df`. 불투명 중립 상하의 색은 비공개 체형 검수용이며 의상·신발 아님.
+- 정적인 손목·손가락 관절, 무릎/발목 랜드마크 단순화 및 검수용 중립 베이스 경계의 거친 부분이 남는다. G4에서 R07/H10 머리/목 접합과 실제 소매·쇼츠·양말/신발 피팅 및 베이스 노출을, G5에서 실제 관절 굴곡·지지·팔 스윙에서의 손을 검수한다. 본인 실신장·동작·시장 선호 단정 금지.
+
+**B03 단독 체형 정지 조형만 승인.** [Dot 독립 판정](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306482930). R07·H10 고정. 다음은 의상 한 파츠만 개방, 장비·G4–6·07–08 잠금 유지.
