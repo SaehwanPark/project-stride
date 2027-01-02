@@ -2,7 +2,7 @@
 
 **v0.79.6 · 01.100.1, 02.G6.2, 03.G6.1, 04.G6.1, 05.G6.1 고정.** [05 G6 R01 대표 경기 통합 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8305731929). 02–04 및 05 G1–G5의 세부 승인/보류와 증거 해시는 이 장부 아래 역사 기록을 따른다.
 
-[05 카이 G5 M01](#05-g5-질주-m01--재개-후-g6-후보-한정-승인)을 실제 경기 후보로 전달하고 [05 G6 R01](#05-g6-대표-경기-r01) 대표 경기 통합만 승인했다. [06 G2 정지 참조 시트](#06-g2-정지-참조-시트)는 [독립 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336)됐다. [06 G3 얼굴 R07](#06-g3-얼굴-r07)은 [정지 조형만 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306129271)했다. 06 G3 헤어만 개방; 나머지 파츠, G4–6과 07–08은 순차 승인 전 잠근다.
+[05 카이 G5 M01](#05-g5-질주-m01--재개-후-g6-후보-한정-승인)을 실제 경기 후보로 전달하고 [05 G6 R01](#05-g6-대표-경기-r01) 대표 경기 통합만 승인했다. [06 G2 정지 참조 시트](#06-g2-정지-참조-시트)는 [독립 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336)됐다. [06 G3 얼굴 R07](#06-g3-얼굴-r07)은 [정지 조형만 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306129271)했다. [06 G3 헤어 H10](#06-g3-헤어-h10)은 [정지 조형만 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306377015)했다. 06 G3 체형만 개방; 나머지 파츠, G4–6과 07–08은 순차 승인 전 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -875,3 +875,11 @@ Dot 독립 G2 한정 승인 · 06 하야세 소라, 2027-01-02. 지정 M1 Max에
 **R07 단독 얼굴 정지 조형만 승인**, 06 G3 헤어 한 파츠만 개방, 나머지 파츠 및 G4–6, 07–08 잠금 유지. 사용자 직접 인수와 별개.
 
 [Dot 원문](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306129271) · [R05 HOLD](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306093123). SHA-256 R07 29b4bd2c3aebc88742f1e674008847317d01edabacbcfff9bcb32a84c72659c9, SHA256SUMS 620737162342734b95c0837c077a7ca85fc1f481999e938fbf263f1d4e3dbed2. 정본/이전 후보 원본은 비공개 보존.
+
+## 06 G3 헤어 H10
+
+2027-01-02 · [H05 독립 HOLD](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306294194): 후면/후사선의 윗머리·아랫머리 뭉치 사이 반복되는 초승달 이음새 및 둥근 시작점, 약 210°만 이어지는 바이저 띠가 G2에 미달했다. H06–H09의 수정도 직접 비교 후 기각/보존했다. H10은 신규 06 개별 리프 조형을 연속 면으로 결합하고 실제 조형 및 색 경계를 완화했다. 실제 정면·좌사선·좌측·후면·뒤사선·우사선을 독립 비교했다. 초승달 이음새와 둥근 시작점이 크게 감소했다. 바이저 밴드는 실제 360° 링으로 닫힌 연결 구조와 용접을 확인했고, 뒤쪽은 머리 아래로 이어진다. 짙은 솔·민트색, 눈 노출, 낮은 양 매듭과 연두 리본·반투명 바이저의 캐릭터 정체성을 유지한다. R07 얼굴 해시 일치.
+- 비공개 `g3/06/hair-h10` 원본 SHA-256 `847c2147918fd352a299c8ca81ab7a6114fce46944194a2d85db62b2adecc3ce`; manifest `52d151729d93174782b6a33b1816c00bc90756920ef950226cfcd6f28421a78d`; SHA256SUMS `db5373b497b0e54c9637e56361b2ac0cdc7b428522a68076995534ac3d2b6a3d`. 실제 후면 `9f409b6a71549bc76deaf067902b79a6335560ca8a826b3a1a3bda977768e911`, 측면 `be8efa3bff35364bbfb67d29acbb2b6e9f4de61f4dd575300aa0251bc3965818`. 총 43 메시, 통합 헤어 조형 103,260 정점. 기존 타 선수의 원형 재사용 없음.
+- 남는 한계: 일부 뭉치가 둥글고 결이 약함, 목덜미 면과 리본 매듭 경계, 직사각형처럼 읽히는 바이저 정면과 측면에서 머리 속으로 숨는 띠. G4 실제 전신 결합 시 자연스러움과 관통을 재검수하며, 필요하면 원인 파츠 재개한다. 원속도 헤어 물리나 게임 셰이더·시장 선호 판정 아님.
+
+**H10 정지 헤어 파츠만 승인**, 다음은 06 체형 한 파츠만 개방. R07 얼굴 고정, 이후 의상·장비·G4–6 및 07–08 잠금 유지. [Dot 독립 판정 원문](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306377015).
