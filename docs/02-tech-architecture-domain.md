@@ -36,6 +36,8 @@ v0.63.0의 01은 [신규 Blender 원본](../assets-pipeline/characters/01-rebuil
 
 v0.79.5 [04 경기 전달본](../assets-pipeline/characters/README.md#04-경기-전달본)는 전용 [렌 로더](../src/view/ren/slot.ts)로 A01·M02 계보를 확인한다. 87본 중 Travel의 이동은 시뮬레이션에 맡긴다. [렌 전용 자세](../src/view/ren/runner.ts)에서 F01 접지와 꽃잎의 양면을 처리한다.
 
+v0.79.6 [05 경기 전달본](../assets-pipeline/characters/README.md#05-경기-전달본)은 87본과 M01 원본 키, 실제 F01 지지와 원래 13개 선형 UV 패턴을 [전용 Kai 로더](../src/view/kai/slot.ts)로 확인한다. 기존 선형 스키닝·경기 Travel·공통 지지 코어를 유지한다.
+
 v0.79.4 [03 경기 전달본](../assets-pipeline/characters/README.md#03-경기-전달본)는 03 전용 [슬롯 검사](../src/view/mina/slot.ts)에서 M02 출처와 관절·키·밑창을 대조한다. [주법](../src/view/mina/stride.ts)이 각 동작의 이탈 시점을 경기의 발 지지 구간에 맞추고 공통 접지 코드가 마지막 자세를 조정한다. 시뮬레이션의 위치와 속도, 기존 01·02는 유지한다.
 
 v0.79.3의 [02 경기 전달본](../assets-pipeline/characters/README.md#02-경기-전달본)은 승인 M02에서 읽은 관절과 표정 키를 사용한다. [02 전용 주법](../src/view/aoi/pose.ts)이 경기 시계에 맞춰 동작을 혼합하고 [접지](../src/view/rival/ground.ts)는 직접 연결한 다리와 실제 F01 고무를 사용한다. 01과 다른 슬롯의 관절 구성, 경기 물리, 입력 및 순위 계산을 유지한다.

@@ -7,8 +7,8 @@ import { yuzu } from './yuzu/slot';
 import { strideYuzu } from './yuzu/stride';
 import { sora } from './sora/slot';
 import { strideSora } from './sora/stride';
-import { kai } from './kai/slot';
-import { strideKai } from './kai/stride';
+import { edition as kaiEdition, matchesKai } from './kai/slot';
+import { dressKai } from './kai/runner';
 import { dressRen } from './ren/runner';
 import { edition as renEdition, matchesRen } from './ren/slot';
 import { dressMina } from './mina/runner';
@@ -56,7 +56,6 @@ const release = (root: THREE.Group): void => {
 };
 
 const fieldFiles = {
-  Kai: { file: kai, animate: strideKai },
   Sora: { file: sora, animate: strideSora },
   Yuzu: { file: yuzu, animate: strideYuzu },
   Aki: { file: aki, animate: strideAki },
@@ -69,6 +68,7 @@ const dress = (glb: GLTF, slot: CastSlot, light?: FigureLight): Athlete | null =
     if (model === 'Iseol') return dressIsol(glb, dispose, light);
     if (model === 'Aoi') return dressAoi(glb, dispose, light);
     if (model === 'Ren') return dressRen(glb, dispose, light);
+    if (model === 'Kai') return dressKai(glb, dispose, light);
     if (model === 'Mina') return dressMina(glb, dispose, light);
     const { file, animate } = fieldFiles[model];
     return fieldAthlete(file, glb, animate, dispose, light);
@@ -82,6 +82,7 @@ const dress = (glb: GLTF, slot: CastSlot, light?: FigureLight): Athlete | null =
 // Reject an outdated cached skeleton before binding the rig or cloning the PB.
 const matchesSlot = (glb: GLTF, { model }: CastSlot) => {
   if (model === 'Ren') return matchesRen(glb);
+  if (model === 'Kai') return matchesKai(glb);
   if (glb.scene.getObjectByName('Pelvis')?.parent?.name !== model) return false;
   if (model === 'Iseol') return isField(glb);
   if (model === 'Mina') return matchesMina(glb);
@@ -110,7 +111,7 @@ export const loadCast = async (
     '02': '?aoi=' + aoiEdition,
     '03': '?mina=' + minaEdition,
     '04': '?ren=' + renEdition,
-    '05': '?kai=' + kai.edition,
+    '05': '?kai=' + kaiEdition,
     '06': '?sora=' + sora.edition,
     '07': '?yuzu=' + yuzu.edition,
     '08': '?aki=' + aki.edition,

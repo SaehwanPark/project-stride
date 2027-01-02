@@ -1,12 +1,12 @@
 # 구현 순서와 품질 승인
 
-**main v0.79.5** · [03 미나 G6 R02 대표 경기 통합 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8212292845). 01·02·03·04를 고정한다. [04 렌 G2 정지 시트 8장](review/roster-reset.md#04-g2-정지-참조-시트)과 [G3 얼굴 R02 단독 정지 조형](review/roster-reset.md#04-g3-얼굴-r02)을 승인했다. [04 헤어 H02](review/roster-reset.md#04-g3-헤어-h02)는 단독 정지 조형만 승인했다. [체형 B01](review/roster-reset.md#04-g3-체형-b01)은 정지 비례와 체형만 승인했다. 04 의상 C01은 보류됐고 [의상 C02](review/roster-reset.md#04-g3-의상-c02)는 단독 정지 조형만 승인했다. [장비 F01](review/roster-reset.md#04-g3-장비-f01)은 장비 단독 정지 조형만 승인했다. [04 G4 정적 전신 A01](review/roster-reset.md#04-g4-정적-전신-a01)은 정지 조립만 승인됐다. [04 G5 M02](review/roster-reset.md#04-g5-질주-m02)는 G6 진입에 한해 승인됐다. [04 G6 R01](review/roster-reset.md#04-g6-대표-경기-r01)은 [대표 경기 통합만 승인됐다](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8221826982).
+**main v0.79.6** · [05 카이 G6 R01 대표 경기 통합 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8305731929). 01·02·03·04·05 승인본 고정. 기존 02–04의 단계별 판정과 한계는 [승인 장부](review/roster-reset.md) 참조.
 
-[05 카이 G2 정지 시트 8장](review/roster-reset.md#05-g2-정지-참조-시트)의 일관성과 [G3 얼굴 R02](review/roster-reset.md#05-g3-얼굴-r02)의 단독 정지 조형을 승인했다. [G3 헤어 H02](review/roster-reset.md#05-g3-헤어-h02)도 단독 정지 조형만 승인했다. [G3 체형 B01](review/roster-reset.md#05-g3-체형-b01)의 정지 비례를 승인했다. [G3 의상 C02](review/roster-reset.md#05-g3-의상-c02)는 의상 단독 정지 조형만 승인했다. [G3 장비 F01](review/roster-reset.md#05-g3-장비-f01)까지 개별 정지 파츠 승인을 마쳤다. [G4 정적 전신 A01](review/roster-reset.md#05-g4-정적-전신-a01)은 정지 조립만 승인됐다. [05 G5 M01](review/roster-reset.md#05-g5-질주-m01-부분-검수)은 리그·접지·대표 자세 근거만 부분 확인하고 비공개 보존했다. 2027-01-02 [Dot G5 M01 승인](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8305582673)은 실제 영상 프레임 대조·1배속 재생 확인 후 G6 후보 제작 진입에 한한다. 사용자 재개 지시로 05 G6만 진행하며 게임 통합과 06–08은 G6 승인까지 잠근다.
+[05 카이 G5 M01 한정 승인](review/roster-reset.md#05-g5-질주-m01--재개-후-g6-후보-한정-승인) 이후 [05.G6.1 대표 경기 검수](review/roster-reset.md#05-g6-대표-경기-r01)를 마쳤다. 2027-01-02 사용자 연속 개발 재개 지시에 따라 **06 하야세 소라 G2 상세 시트만** 개방한다. 06 G3–6 및 07–08은 순차 독립 승인 전 잠근다.
 
 **[02–08 전면 기각 · Dot 승인 장부](review/roster-reset.md)** · 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
 
-#298 반성회 G0 승인 전 제작 금지 → #299 신규 원화 7인 각각과 8인 로스터 전부 승인 전 시트·Blender 금지 → 한 명씩 #300 시트·각 파츠·정적 전신 → #301 공통 질주와 원속도 비교 → #302 실제 경기 승인 후 해당 선수만 main 병합. 매 단계 Dot의 독립 검수와 대상·단계·산출물 SHA-256을 명시한 승인 원문을 대조한다. 대기 시 보고하고 종료한다. 별도 재개 지시가 필요하다. 이 규칙이 아래 자체 검수·선병합·구 제작 순서보다 우선한다.
+#298 반성회 G0 승인 전 제작 금지 → #299 신규 원화 7인 각각과 8인 로스터 전부 승인 전 시트·Blender 금지 → 한 명씩 #300 시트·각 파츠·정적 전신 → #301 공통 질주와 원속도 비교 → #302 실제 경기 승인 후 해당 선수만 main 병합. 매 단계 Dot의 독립 검수와 대상·단계·산출물 SHA-256을 명시한 승인 원문을 대조한다. 독립 판정 대기 시 다음 단계를 시작하지 않는다. 2027-01-02 사용자의 연속 개발 지시로 각 단계의 승인 직후 같은 순서로 재개하되 불합격이면 다시 교정한다. 이 규칙이 아래 자체 검수·선병합·구 제작 순서보다 우선한다.
 
 **02–08 재제작 외에는 시연 가능한 main 우선** · 정상 실행되는 체크포인트는 부분 범위와 미달·미확인 사항을 기록하고 병합한다. 미학·사용자 인수 대기로 Draft를 장기 유지하지 않는다. 미완료 이슈는 열어 두고 후속 교정은 최신 main에서 새 브랜치와 PR로 시작한다.
 
@@ -32,7 +32,7 @@
 
 ### G5 연속 동작 참고 Booca All Sports
 
-[Booca 적용·출처/판정 지침](review/booca-motion-reference.md)을 선택적 연속 질주/생체역학 진단 보조로 사용한다. Karada는 정지, Booca는 연속, Kimodo는 초안, Blender는 자체 리그와 최종 수정이다. 현행 05 G6 후보 범위와 독립 승인·06–08 잠금은 그대로다.
+[Booca 적용·출처/판정 지침](review/booca-motion-reference.md)을 선택적 연속 질주/생체역학 진단 보조로 사용한다. Karada는 정지, Booca는 연속, Kimodo는 초안, Blender는 자체 리그와 최종 수정이다. 현행 06 G2 시트 범위와 순차 독립 승인·07–08 잠금은 그대로다.
 
 ### 과거 제작 이력 · 02–08 전체 기각 · 2026-12-28 18:51 EST
 

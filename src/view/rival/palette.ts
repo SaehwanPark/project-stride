@@ -12,6 +12,9 @@ const vertexShader = /*glsl*/ `
 attribute vec4 _shade;
 varying vec3 lit, shadowInk, world, outward;
 varying float lightFloor;
+#ifdef PRINTED
+  varying vec2 printUV;
+#endif
 #ifdef SHEER
   varying float coverage;
 #endif
@@ -28,6 +31,9 @@ void main() {
   #endif
   shadowInk=_shade.rgb;
   lightFloor=uv.x;
+  #ifdef PRINTED
+    printUV=uv;
+  #endif
   outward=mat3(modelMatrix)*objectNormal;
   vec4 p=modelMatrix*vec4(transformed,1.);
   world=p.xyz;
@@ -39,6 +45,10 @@ const fragmentShader = /*glsl*/ `
 #include <common>
 varying vec3 lit, shadowInk, world, outward;
 varying float lightFloor;
+#ifdef PRINTED
+  varying vec2 printUV;
+  uniform sampler2D atlas;
+#endif
 #ifdef SHEER
   varying float coverage;
 #endif
@@ -93,6 +103,9 @@ void main(){
       ink+=.018*glint*reflected;
     #endif
   #endif
+  #ifdef PRINTED
+    ink*=texture2D(atlas,printUV).rgb;
+  #endif
   float gray=dot(ink,vec3(.2126,.7152,.0722));
   gl_FragColor=vec4(mix(ink,vec3(gray),.09)+.0035*(1.-smoothstep(.02,.17,gray)),tag);
   #ifdef SHEER
@@ -105,7 +118,7 @@ void main(){
 
 export type PaintKind = 'face' | 'detail' | 'hair' | 'cloth' | 'skin' | 'shoe' | 'sheer';
 const tags = { face: 1, detail: 0, hair: 2, cloth: 3, skin: 1, shoe: 0, sheer: 0 };
-export function palette(name: string, kind: PaintKind, light?: FigureLight) {
+export function palette(name: string, kind: PaintKind, light?: FigureLight, atlas?: THREE.Texture) {
   const { sunDir, rimDir } = getSharedMToonLighting();
   const sheer = kind === 'sheer';
   return new THREE.ShaderMaterial({
@@ -130,12 +143,14 @@ export function palette(name: string, kind: PaintKind, light?: FigureLight) {
     stencilZPass: THREE.ReplaceStencilOp,
     defines: {
       ...(sheer ? { SHEER: 1 } : {}),
+      ...(atlas ? { PRINTED: 1 } : {}),
       ...(kind === 'face' ? { FACE: 1 } : {}),
       ...(kind === 'detail' ? { LINEWORK: 1 } : {}),
       ...(kind === 'hair' ? { HAIR: 1 } : {}),
       ...(light ? { BOUNCE: 1 } : {}),
     },
     uniforms: {
+      ...(atlas ? { atlas: { value: atlas } } : {}),
       sun: sunDir,
       rim: rimDir,
       tag: { value: tags[kind] / 64 },
