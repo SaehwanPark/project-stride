@@ -4,6 +4,8 @@
 
 ## 문서 변경 · v0.79.6 유지
 
+06 소라 [G3 얼굴 R07](docs/review/roster-reset.md#06-g3-얼굴-r07)의 [독립 정지 조형 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306129271)과 이전 R05 HOLD/잔여를 기록했다. 06 헤어만 개방, 게임 변경 없음.
+
 [06 하야세 소라 G2 정지 참조 시트](docs/review/roster-reset.md#06-g2-정지-참조-시트) 5장의 [독립 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336)과 보완 디자인의 한계를 기록했다. G3 얼굴만 진행한다. 게임 변경 없음.
 
 ## [0.79.6] - 2027-01-02

@@ -2,7 +2,7 @@
 
 **v0.79.6 · 01.100.1, 02.G6.2, 03.G6.1, 04.G6.1, 05.G6.1 고정.** [05 G6 R01 대표 경기 통합 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8305731929). 02–04 및 05 G1–G5의 세부 승인/보류와 증거 해시는 이 장부 아래 역사 기록을 따른다.
 
-[05 카이 G5 M01](#05-g5-질주-m01--재개-후-g6-후보-한정-승인)을 실제 경기 후보로 전달하고 [05 G6 R01](#05-g6-대표-경기-r01) 대표 경기 통합만 승인했다. [06 G2 정지 참조 시트](#06-g2-정지-참조-시트)는 [독립 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336)됐다. 06 G3 얼굴만 개방; 나머지 파츠, G4–6과 07–08은 순차 승인 전 잠근다.
+[05 카이 G5 M01](#05-g5-질주-m01--재개-후-g6-후보-한정-승인)을 실제 경기 후보로 전달하고 [05 G6 R01](#05-g6-대표-경기-r01) 대표 경기 통합만 승인했다. [06 G2 정지 참조 시트](#06-g2-정지-참조-시트)는 [독립 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336)됐다. [06 G3 얼굴 R07](#06-g3-얼굴-r07)은 [정지 조형만 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306129271)했다. 06 G3 헤어만 개방; 나머지 파츠, G4–6과 07–08은 순차 승인 전 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -868,3 +868,10 @@ Dot 독립 G2 한정 승인 · 06 하야세 소라, 2027-01-02. 지정 M1 Max에
 **G2 시트만 승인. G3 얼굴 파츠만 개방**. 06 헤어/체형/의상/장비 및 G4–6, 07–08은 다음 독립 승인까지 잠금. 사용자/시장 선호 및 3D 조형 인수 아님.
 
 [Dot 승인 원문, 대상 5장과 SHA-256](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336). 기반 main c8d51f1. 비공개 manifest 2e8f5ab8ece4729839b49414512bc68fd94cc17fe876680b31eeb1548cdaef0e, SHA256SUMS 9ad8895c42679a62957ce6396cd6c2cb70fc3b470037a7b72fa78ef913af4fa7. 실제 이미지 생성 도구, 원본 G1 직접 참조와 후속 정지 마스터 참조; 재가공 없음.
+
+## 06 G3 얼굴 R07
+
+06 G3 얼굴 R07 · Dot 독립 정지 조형 한정 승인 (2027-01-02). 정본 G1/G2 5장 및 실제 R05, R07 렌더를 직접 대조했다. R05 HOLD의 45도 입 이중 경계와 피부색 쐐기를 연속 구강 내부 조형으로 제거했고, 90도 즐거움 표정에 움푹한 하관 전부 대신 하순의 윤곽과 안쪽 치아가 보인다. 사선 먼 눈은 얼굴 실루엣 안에 들어가고 실제 안구 표면을 측면으로 감쌌다. 녹색 다층 홍채·주근깨·작은 코·부드러운 눈매 및 짧은 턱의 정체성은 보존했다. 저장본 무채색 45도에서 실제 안와·구강의 오목한 깊이와 독립된 치아/구강 바닥, 귀의 솔리드 조형도 확인했다. 현 판본에서 앞면 기본, 미소, 기쁨, 진지, 놀람, 난감의 정지 표정들을 직접 확인했다. 음영과 귀 골격이 단순하고 열린 입 경계가 다소 짙으며 정면 턱 끝이 약간 각진 인상은 남는다. 전체 동적 표정 보간, 고개 들어올림, 원속도 운동 및 실제 게임 셰이더, 시장 선호는 증명되지 않았다. G4 결합에서 자연스러운 시점과 원화의 인상을 다시 검수한다.
+**R07 단독 얼굴 정지 조형만 승인**, 06 G3 헤어 한 파츠만 개방, 나머지 파츠 및 G4–6, 07–08 잠금 유지. 사용자 직접 인수와 별개.
+
+[Dot 원문](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306129271) · [R05 HOLD](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8306093123). SHA-256 R07 29b4bd2c3aebc88742f1e674008847317d01edabacbcfff9bcb32a84c72659c9, SHA256SUMS 620737162342734b95c0837c077a7ca85fc1f481999e938fbf263f1d4e3dbed2. 정본/이전 후보 원본은 비공개 보존.
