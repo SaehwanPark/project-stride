@@ -2,6 +2,10 @@
 
 모든 의미 있는 코드베이스 및 런타임 변경 이력을 기록한다.
 
+## [0.79.6] - 2027-01-02
+
+- [05 카이 G6 R01](docs/review/roster-reset.md#05-g6-대표-경기-r01) M01 리그·원본 의상 패턴과 동작을 대표 실거리 8인전에서 검증하고 [한정 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8305731929)으로 반영했다. 01–04 고정, 06–08은 기존 시연본 유지.
+
 ## 문서 변경 · v0.79.5 유지
 
 05 카이 [G3 체형 B01](docs/review/roster-reset.md#05-g3-체형-b01)의 단독 승인과 손가락·무릎 재검토 사항을 기록했다. 의상 C01 보류 후 [G3 의상 C02](docs/review/roster-reset.md#05-g3-의상-c02)의 단독 승인과 겉쇼츠·매듭의 후속 검토 사항을 기록했다. [G3 장비 F01](docs/review/roster-reset.md#05-g3-장비-f01)의 단독 승인으로 개별 파츠 검수를 마쳤다. [G4 전신 A01](docs/review/roster-reset.md#05-g4-정적-전신-a01)의 정지 조립 승인과 G5에서 다시 볼 접지·관절·가림을 기록했다.

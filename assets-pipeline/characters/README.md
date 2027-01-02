@@ -2,7 +2,7 @@
 
 **[02–08 전면 기각 · Dot 승인 장부](../../docs/review/roster-reset.md)** · 01.100.1 원화·모델·모션과 기존 시연본을 보존한다. #193–199는 사용자 판정 실패다. #209·#212는 별도 보류다.
 
-## 경기 전달본 · v0.79.5
+## 경기 전달본 · v0.79.6
 
 [실거리 출전표와 영상](../../README.md#실거리-8인전-출전표) · [게임의 슬롯 검사](../../src/view/athlete.ts). 선수마다 자기 관절과 신발이 들어 있는 파일을 쓴다. 01은 신발 네 켤레를 갖고 있다. 02–08에는 각자 선택한 한 켤레가 있다. 이전 공용 신발과 이전 선수의 제작물은 보존한다.
 
@@ -12,14 +12,18 @@
 | [아오이 스칼렛](#02-경기-전달본) | 02.G6.2 | [02.glb](../../public/assets/characters/02.glb) | [aoi](../../src/view/aoi/slot.ts) | [G6 대표 경기 승인](../../docs/review/roster-reset.md#02-g6-대표-경기-통합) |
 | [카제노 미나](#03-경기-전달본) | 03.G6.1 | [03.glb](../../public/assets/characters/03.glb) | [mina](../../src/view/mina/slot.ts) | [G6 대표 경기 승인](../../docs/review/roster-reset.md#03-g6-대표-경기-r02) |
 | [시라유키 렌](#04-경기-전달본) | 04.G6.1 | [04.glb](../../public/assets/characters/04.glb) | [ren](../../src/view/ren/slot.ts) | [대표 경기 승인](../../docs/review/roster-reset.md#04-g6-대표-경기-r01) |
-| [쿠로사키 카이](05-rebuild/README.md) | 05.138.1 | [05.glb](../../public/assets/characters/05.glb) | [kai](../../src/view/kai/slot.ts) | [S138](../../docs/review/S138.md) |
+| [쿠로사키 카이](#05-경기-전달본) | 05.G6.1 | [05.glb](../../public/assets/characters/05.glb) | [kai](../../src/view/kai/slot.ts) | [G6 대표 경기 승인](../../docs/review/roster-reset.md#05-g6-대표-경기-r01) |
 | [하야세 소라](06-rebuild/README.md) | 06.167.1 | [06.glb](../../public/assets/characters/06.glb) | [sora](../../src/view/sora/slot.ts) | [S167](../../docs/review/S167.md) |
 | [타카네 유즈](07-rebuild/README.md) | 07.156.1 | [07.glb](../../public/assets/characters/07.glb) | [yuzu](../../src/view/yuzu/slot.ts) | [S156](../../docs/review/S156.md) |
 | [히노모토 아키](08-rebuild/README.md) | 08.166.1 | [08.glb](../../public/assets/characters/08.glb) | [aki](../../src/view/aki/slot.ts) | [S166](../../docs/review/S166.md) |
 
-01과 05–08은 번호별 `-rebuild` 폴더에서 새 출력 경로와 전달 명령을 확인한다. Blender는 `-b -noaudio`로 실행한다. 루트의 [build.py](build.py)는 01만 배포하며 [S100에서 갱신한 원본](01-rebuild/README.md#s100--011001-실거리-전경과-뒤팔)을 쓴다.
+01과 06–08은 번호별 `-rebuild` 폴더에서 새 출력 경로와 전달 명령을 확인한다. Blender는 `-b -noaudio`로 실행한다. 루트의 [build.py](build.py)는 01만 배포하며 [S100에서 갱신한 원본](01-rebuild/README.md#s100--011001-실거리-전경과-뒤팔)을 쓴다.
 
 > **이전 제작 기록** · 아래의 01–08 설명과 일괄 빌드 명령은 과거 판본에 해당한다. 현재 작업 폴더에서 구형 `build_cast.py`를 실행하면 이전 모델로 경기 파일을 덮어쓴다. 원화를 다시 확인할 때는 원화 파일과 선수별 제작 기록을 함께 본다.
+
+## 05 경기 전달본
+
+[05 G5 M01 원본 및 G6 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8305731929)에 근거한다. 비공개 M1 Max `g6/05/kai-r01`의 extract.py/pack.cjs로 385개 실제 메시·87본, 13개 원래 생성 텍스처와 얼굴/의상 보정 키를 전달한다. SHA-256 `0d55b84a7ab14ed693953266752671a1eaf70671e1b1412069cb5fb6d96b89bb`. 텍스처는 Non-Color 원본이 선형으로 저장된 것으로 새 Kai 렌더에서만 선형으로 읽는다. F01의 실제 Heel/Ball/Tip Medial·Lateral 12개로 지지를 검증한다. 고정 원화 및 G5 자료는 비공개이며 기존 05-rebuild 제작과 별개다. 이전 빌더로 05.glb를 덮어쓰지 않는다.
 
 ## 이전 01의 제작 이력
 

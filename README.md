@@ -2,9 +2,9 @@
 
 **[02–08 재제작 · Dot 승인 장부](docs/review/roster-reset.md)** · [Dot의 02 G6 판정 기록](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8207003154)에 따라 02.G6.2를 실거리 8인전에 반영했습니다. 01.100.1과 02.G6.2를 고정했습니다. 03 미나의 [얼굴 R02·헤어 H01·체형 B01](docs/review/roster-reset.md#03-g3-체형-b01)은 각 파츠의 정지 조형만 승인됐습니다. 의상 C01은 보류됐고 [돛을 수정한 C02](docs/review/roster-reset.md#03-c02-승인)는 정지 의상으로 승인됐습니다. [장비 F01](docs/review/roster-reset.md#03-f01-승인)은 단독 정지 조형으로 승인됐습니다. G4 정지 조립 A01은 보류됐고 [어깨와 시계를 조정한 A02](docs/review/roster-reset.md#03-a02-승인)는 정지 조립에 한해 승인됐습니다. [03 M02의 정속 Race](docs/review/roster-reset.md#03-g5-질주-m02)가 게임 검수 진입을 승인받았습니다. [Dot의 미나 G6 R02 판정](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8212292845)에 따라 03.G6.1을 실거리 8인전에 반영했습니다. [04 렌 G2 시트 8장](docs/review/roster-reset.md#04-g2-정지-참조-시트)과 [G3 얼굴 R02 단독 정지 조형](docs/review/roster-reset.md#04-g3-얼굴-r02)이 승인됐습니다. [헤어 H02](docs/review/roster-reset.md#04-g3-헤어-h02)는 단독 정지 조형만 승인됐습니다. [체형 B01](docs/review/roster-reset.md#04-g3-체형-b01)은 정지 비례와 체형만 승인됐습니다. 의상 C01은 보류됐고 [의상 C02](docs/review/roster-reset.md#04-g3-의상-c02)는 단독 정지 조형만 승인됐습니다. [장비 F01](docs/review/roster-reset.md#04-g3-장비-f01)은 장비 단독 정지 조형만 승인됐습니다. [04 G4 정적 전신 A01](docs/review/roster-reset.md#04-g4-정적-전신-a01)은 정지 조립만 승인됐습니다. [04 G5 M02](docs/review/roster-reset.md#04-g5-질주-m02)는 경기 검수 진입을 승인받았습니다. [Dot의 04 G6 판정](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8221826982)에 따라 04.G6.1을 대표 실거리 경기에 반영했습니다. #193–199의 기존 제작물은 사용자 기각, #209·#212는 별도 보류입니다.
 
-[05 카이 G2 시트 8장](docs/review/roster-reset.md#05-g2-정지-참조-시트)은 정지 참조용으로 승인됐습니다. [G3 얼굴 R02](docs/review/roster-reset.md#05-g3-얼굴-r02)는 단독 정지 조형으로 승인됐습니다. [G3 헤어 H02](docs/review/roster-reset.md#05-g3-헤어-h02)도 단독 정지 조형으로 승인됐습니다. [G3 체형 B01](docs/review/roster-reset.md#05-g3-체형-b01)의 정지 비례를 승인했습니다. [G3 의상 C02](docs/review/roster-reset.md#05-g3-의상-c02)는 의상 단독 정지 조형만 승인됐습니다. [G3 장비 F01](docs/review/roster-reset.md#05-g3-장비-f01)의 단독 승인으로 개별 파츠 검수를 마쳤습니다. [G4 전신 A01](docs/review/roster-reset.md#05-g4-정적-전신-a01)은 정지 조립만 승인됐습니다. [05 G5 M01](docs/review/roster-reset.md#05-g5-질주-m01-부분-검수)은 오프라인 리그·접지·대표 자세 근거를 부분 검수하고 보존했습니다. 정상 속도 독립 판정과 G6, 06–08은 보류하며 추가 작업은 중지합니다. 현재 게임에는 01–04 승인본과 기존 05–08이 유지됩니다.
+[05 카이 G5 M01](docs/review/roster-reset.md#05-g5-질주-m01--재개-후-g6-후보-한정-승인)을 바탕으로 [05.G6.1](docs/review/roster-reset.md#05-g6-대표-경기-r01)를 실거리 경기에 편입했습니다. [대표 경기 독립 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8305731929)에 한하며 모든 동작과 사용자 미감 인수는 별도입니다. 현재 01–05 승인본과 기존 06–08의 시연본을 제공하며, 06 G2 상세 시트가 다음 단계입니다.
 
-**현재 버전 · 0.79.5** · 개러지 상단에서 **실거리 8인전**을 고르고 **레이스 출발**을 누르면 여덟 선수가 해안 신사 612 m를 달립니다. 결과에서 **하이라이트**를 누르면 방금 달린 경기를 다시 볼 수 있습니다. [아키의 코너 탈출과 결승 영상](docs/review/s165/apex.mp4) · [코스와 기록 규칙](docs/review/coastal-real-distance.md)
+**현재 버전 · 0.79.6** · 개러지 상단에서 **실거리 8인전**을 고르고 **레이스 출발**을 누르면 여덟 선수가 해안 신사 612 m를 달립니다. 결과에서 **하이라이트**를 누르면 방금 달린 경기를 다시 볼 수 있습니다. [아키의 코너 탈출과 결승 영상](docs/review/s165/apex.mp4) · [코스와 기록 규칙](docs/review/coastal-real-distance.md)
 
 주법·신발과 고스트는 이 경기 전용입니다. 기존 대회 기록과 노을항 해금은 유지됩니다. 구판은 **01 해안 신사**, 이전 등속 시안은 **직선 주행 시안**에서 시작합니다.
 
@@ -27,7 +27,7 @@
 | [02 아오이 스칼렛](docs/review/roster-reset.md#02-g6-대표-경기-통합) | 02.G6.2 | 붉은 단발과 번개핀, 갈라진 자락, 첫발과 앞꿈치 이탈 · 대표 경기 통합 승인 |
 | [03 카제노 미나](docs/review/roster-reset.md#03-g6-대표-경기-r02) | 03.G6.1 | 오른쪽 땋은 머리와 돛, 왼쪽 시계, 단계별 질주 전환 · 대표 경기 통합 승인 |
 | [04 시라유키 렌](docs/review/roster-reset.md#04-g6-대표-경기-r01) | 04.G6.1 | 올림머리와 눈꽃 빗, 보라색 겹꽃잎과 팔의 교대 · 대표 경기 승인 |
-| [05 쿠로사키 카이](docs/review/S138.md) | 05.138.1 | [높게 말린 곱슬머리, 간격을 줄이며 커지는 팔치기](docs/review/s138/pursuit.mp4) |
+| [05 쿠로사키 카이](docs/review/roster-reset.md#05-g6-대표-경기-r01) | 05.G6.1 | [황금 외투·높은 무릎 회수 및 대표 경기 기록](docs/review/roster-reset.md#05-g6-대표-경기-r01) |
 | [06 하야세 소라](docs/review/S167.md) | 06.167.1 | [소라의 턱 아래와 옷깃, 두 팔의 교대](docs/review/s167/pair.mp4) |
 | [07 타카네 유즈](docs/review/S156.md) | 07.156.1 | [짧은 양갈래와 주황 반바지, 오르막과 결승 재가속](docs/review/s156/summit.mp4) |
 | [08 히노모토 아키](docs/review/S166.md) | 08.166.1 | [아키의 뒤팔과 장갑 회수](docs/review/s166/pair.mp4) |

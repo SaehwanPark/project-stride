@@ -1,84 +1,99 @@
 import { MathUtils } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { AthleteFrame } from '../athlete-cue';
-import { channels, pivot } from '../rival/channels';
-import { kai } from './slot';
-import { intent } from './intent';
-import { exhale } from './exhale';
+import { sampleTrackAt } from '@sim/track-math';
+import { lead } from '@sim/physics/foot-placement';
+import { launchSeconds, type AthleteFrame } from '../athlete-cue';
+import { bone } from '../rival/bind';
+import { channels } from '../rival/channels';
+import { racePace } from '../rival/pace';
+import { takes } from './slot';
 
-const { clamp } = MathUtils;
+const { smoothstep, clamp } = MathUtils;
 
 export function strideKai(glb: GLTF) {
-  const body = channels(glb, kai.takes);
-  const root = glb.scene;
-  const breathe = exhale(root);
-  const core = pivot(root, 'Core');
-  const crest = pivot(root, 'Crest');
-  const fall = pivot(root, 'Fall');
-  const tips = ['L', 'R'].map((side) => ({
-    sign: side === 'L' ? 1 : -1,
-    roll: pivot(root, 'Roll' + side),
-    ear: pivot(root, 'End' + side),
-    cross: pivot(root, 'Strap' + side),
-    hem: pivot(root, 'Tail' + side),
-  }));
+  const motion = channels(glb, takes);
+  const pelvis = bone(glb.scene, 'Pelvis');
+  return {
+    release: motion.release,
+    sample(frame: AthleteFrame) {
+      const { runner, phase, time, track } = frame;
+      const { velocity, gait, cycle, start, grid, idle, running } = racePace(frame);
 
-  function sample(frame: AthleteFrame) {
-    const p = intent(frame);
-    const { runner } = frame;
-    const { grid, start, running, air, effort, bank, pass, shoulder, worn, brake, coast } = p;
-    const time = p.cycle(0.16);
-    const lift = runner.locomotion.tag === 'airborne' ? runner.locomotion.verticalVel : 0;
-    body.set('Idle', p.idle, (frame.time / 2.87) % 1);
-    body.set('Ready', grid, p.ready);
-    body.set('Onset', start, p.departure / 0.84);
-    body.set('Float', air, 0.5 - 0.122 * lift);
-    body.set('Jog', p.jog, time);
-    body.set('Cruise', p.cruise, time);
-    body.set('Hunt', p.hunt, time);
-    body.set('Overtake', pass, time);
-    body.set('Spend', p.spend, time);
-    body.set('Settle', brake, time);
-    body.set('HoldL', Math.max(0, shoulder), time);
-    body.set('HoldR', Math.max(0, -shoulder), time);
-    body.apply();
-    const face = breathe(frame, p);
-    core(clamp(runner.slope, -0.18, 0.18) * 0.36 * running, 0, bank * 0.51);
-    // The bound mass stays close to the skull. Wind reaches the free ends
-    // beyond the gold band, then the waist. Slow with the actual run-out.
-    const draft = runner.aero.tag === 'drafting' ? runner.aero.charge : 0;
-    const stream = (0.79 * effort + 0.21 * pass) * (1 - draft * 0.42);
-    const phase = frame.phase * 4 * Math.PI;
-    const wave = stream * Math.sin(phase - 1.97);
-    const cross = clamp(runner.lateralVel * frame.track.metric.scale, -2, 2) * running;
-    const toss = (0.062 * air - 0.046 * stream + 0.026 * wave) * (frame.reduced ? 0.35 : 1);
-    crest(0.31 * toss, cross * 0.016, -bank * 0.15);
-    fall(toss + 0.029 * brake, cross * 0.027, bank * 0.24);
-    for (const { sign, roll, ear, hem, cross: strap } of tips) {
-      const curl = stream * Math.sin(phase - 2.57 + sign * 0.53);
-      roll(0.58 * toss + 0.022 * curl, -sign * 0.017 * wave, -0.026 * cross);
-      ear(0.049 * stream + 0.031 * curl, -cross * 0.024, bank * 0.32);
-      strap(0.009 * (wave + face.second), 0, sign * 0.012 * pass);
-      hem(0.026 * stream + 0.018 * curl, 0.018 * cross, 0.012 * sign * wave);
-    }
-    return {
-      running,
-      ready: p.ready,
-      start,
-      effort,
-      pass,
-      hunt: p.hunt,
-      shoulder,
-      challenge: p.challenge,
-      worn,
-      brake,
-      coast,
-      air,
-      bank,
-      stream,
-      toss,
-      ...face,
-    };
-  }
-  return { sample, release: body.release };
+      // Passage has both a held set and a final two-foot plant. The race
+      // coasts at 3.2 m/s after the line, so never freeze at the finish.
+      const settled = idle + running * (1 - smoothstep(velocity, 1.76, 3.13));
+      const run = running + idle - settled;
+      const passage = grid + start + settled;
+      const launch =
+        phase < 0.5 ? 26 + 25.5 * Math.sqrt(phase * 2) : 51.5 + 36.5 * (cycle(9.86 / 36.5) - 0.5);
+      // Transfer from the last valid stamp to the authored Passage
+      // R plant (476.5), L plant (496), and weight acceptance.
+      const plant =
+        velocity >= 1.59
+          ? 476.5 - (velocity - 1.59) * 14.1
+          : 476.5 + (1.59 - velocity) * 12.25 + 44 * (1 - smoothstep(velocity, 0, 0.52));
+      const frameNumber = grid
+        ? 26 * clamp(time / launchSeconds, 0, 1)
+        : start
+          ? launch
+          : settled
+            ? plant
+            : 0;
+      motion.set('Passage', passage, frameNumber / 540);
+
+      const after = runner.afterLineSec ?? 0;
+      const easing = smoothstep(after, 0.08, 0.58);
+      const tired = smoothstep(runner.recovery, 0.5, 0.95);
+      const jog = run * (1 - smoothstep(velocity, 3.4, 5.8));
+      const brake = (run - jog) * Math.max(easing, tired * 0.42);
+      // The original Kai passage turns to anatomical left. Positive road
+      // curvature calls for its opposing, half-stride-shifted partner.
+      const curve =
+        track.metric.kind === 'metre' && runner.finishTick === null
+          ? sampleTrackAt(track, runner.branchId, runner.s).curvature
+          : 0;
+      const turn =
+        frame.lean +
+        0.68 *
+          Math.atan((curve * velocity ** 2) / 9.81) *
+          (1 - smoothstep(Math.abs(frame.lean), 0.055, 0.3));
+      const bend = (run - jog - brake) * smoothstep(Math.abs(turn), 0.018, 0.305);
+      const cornerL = turn < 0 ? bend : 0;
+      const cornerR = bend - cornerL;
+      const straight = run - jog - brake - bend;
+      const race = straight * gait.fullSprint;
+      const drive = straight - race;
+      const racePhase = cycle(4.79 / 25.666666);
+      const arc = cycle(5.25 / 27.5);
+      motion.set('Jog', jog, cycle(7 / 34));
+      motion.set('Drive', drive, cycle(5.8 / 29));
+      motion.set('Race', race, racePhase);
+      motion.set('CornerL', cornerL, arc);
+      motion.set('CornerR', cornerR, arc);
+      motion.set('Brake', brake, cycle(5.8 / 30));
+      motion.apply();
+
+      // M01 has a relatively short landing lead. Carry the
+      // body over the game's longer mark without altering world travel.
+      const carry =
+        track.metric.kind === 'metre'
+          ? run * smoothstep(velocity, 4.6, 7.4) * clamp(lead(gait.strideLen) - 0.3, 0, 0.055)
+          : 0;
+      pelvis.position.z += carry;
+      return {
+        passage,
+        frameNumber,
+        drive,
+        race,
+        raceSeconds: (racePhase * 25.666666) / 60,
+        cornerL,
+        cornerR,
+        brake,
+        jog,
+        settled,
+        running: run,
+        carry,
+      };
+    },
+  };
 }
