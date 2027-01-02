@@ -2,6 +2,10 @@
 
 모든 의미 있는 코드베이스 및 런타임 변경 이력을 기록한다.
 
+## 문서 변경 · v0.79.6 유지
+
+[06 하야세 소라 G2 정지 참조 시트](docs/review/roster-reset.md#06-g2-정지-참조-시트) 5장의 [독립 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336)과 보완 디자인의 한계를 기록했다. G3 얼굴만 진행한다. 게임 변경 없음.
+
 ## [0.79.6] - 2027-01-02
 
 - [05 카이 G6 R01](docs/review/roster-reset.md#05-g6-대표-경기-r01) M01 리그·원본 의상 패턴과 동작을 대표 실거리 8인전에서 검증하고 [한정 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8305731929)으로 반영했다. 01–04 고정, 06–08은 기존 시연본 유지.
