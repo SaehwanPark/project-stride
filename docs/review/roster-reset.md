@@ -2,7 +2,7 @@
 
 **v0.79.6 · 01.100.1, 02.G6.2, 03.G6.1, 04.G6.1, 05.G6.1 고정.** [05 G6 R01 대표 경기 통합 승인](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8305731929). 02–04 및 05 G1–G5의 세부 승인/보류와 증거 해시는 이 장부 아래 역사 기록을 따른다.
 
-[05 카이 G5 M01](#05-g5-질주-m01--재개-후-g6-후보-한정-승인)을 실제 경기 후보로 전달하고 [05 G6 R01](#05-g6-대표-경기-r01) 대표 경기 통합만 승인했다. 이후 06 G2 상세 시트만 개방. 06 G3–6과 07–08은 순차 승인 전 잠근다.
+[05 카이 G5 M01](#05-g5-질주-m01--재개-후-g6-후보-한정-승인)을 실제 경기 후보로 전달하고 [05 G6 R01](#05-g6-대표-경기-r01) 대표 경기 통합만 승인했다. [06 G2 정지 참조 시트](#06-g2-정지-참조-시트)는 [독립 승인](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336)됐다. 06 G3 얼굴만 개방; 나머지 파츠, G4–6과 07–08은 순차 승인 전 잠근다.
 
 G0·G1과 02 아오이 G2 승인. G3 얼굴 R18 기각. [R19 얼굴](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8192180592)과 [H01 헤어](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8193117066)는 각 파츠의 정지 조형에 한해 승인. H01 판정은 2026-12-29 16:58:54 UTC. [B01 체형](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8194043779)은 2026-12-29 17:31:07 UTC에 단독 정지 조형만 승인. [C01 의상](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8195270162)은 2026-12-29 18:14:48 UTC에 단독 정지 조형만 승인. [F01 양말·신발](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196306659)은 2026-12-29 18:52:49 UTC에 단독 정지 조형만 승인. [02 G4 A01](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8196994550)은 2026-12-29 19:17:49 UTC에 정적 전신만 승인. [M01 HOLD · 2026-12-29 22:55:47 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202596616). [G5 M02 승인 · 2026-12-29 23:06:09 UTC](https://github.com/SaehwanPark/project-stride/issues/301#issuecomment-8202840605)은 02 오프라인 동작에 한정한다. Kimodo 미사용.
 
@@ -860,3 +860,11 @@ M02만 G5 단계의 오프라인 개선 후보로 승인하여 G6 실제 플레�
 **05.G6.1 대표 경기 통합만 승인**. main v0.79.6에 05만 병합할 수 있다. 사용자 재개 지시에 따라 05 병합 이후 06 하야세 소라 G2 상세 시트 한 단계만 개방한다. 06 G3–G6·07–08은 이전 단계의 실제 산출물 독립 승인까지 잠금. #209·#212 기술 구현 근거 재확인했지만 사용자 직접 인수 대기 유지(이번 경기가 해당 고정 각도의 소개 근접이나 오류/로딩 전이의 개별 검증을 대체하지 않음).
 
 [Dot 독립 판정 원문](https://github.com/SaehwanPark/project-stride/issues/302#issuecomment-8305731929).
+
+## 06 G2 정지 참조 시트
+
+Dot 독립 G2 한정 승인 · 06 하야세 소라, 2027-01-02. 지정 M1 Max에서 G1 원화, master/face/hair/costume/gear 5장 실제 이미지를 각기 직접 대조했다. 밝은 녹색 다층 눈, 부드러운 코·볼·턱과 주근깨, 민트 덧색의 짙은 녹색 머리·낮은 양 번과 리본, 실제 투명 라임 바이저와 흰 밴드, 06 번호, 민트 안감 후드, 투명 소매와 격자, 어두운 팔워머, 겹쳐진 쇼츠·잎 포켓, 흰 양말과 민트·라임 신발을 보존했다. 표정 6종 및 조형, 분리 파츠 및 팔레트가 원화와 일관되어 정지 제작 참조로 인수한다.
+좌/우 표기가 같은 방향 그림으로 중복되는 케이스가 있으므로 절대 공간 좌표로 맹신하지 않고 전후면과 본인 좌/우를 고정한다. 원화보다 눈매가 부드럽고 번이 정돈되어 있어 G3–G4에서 원화의 활기찬 표정 및 머리 공기감, 투명 직물 재확인. 신발 윤곽과 tread는 설계 기준이지 실제 접지/굴곡 검증이 아니다.
+**G2 시트만 승인. G3 얼굴 파츠만 개방**. 06 헤어/체형/의상/장비 및 G4–6, 07–08은 다음 독립 승인까지 잠금. 사용자/시장 선호 및 3D 조형 인수 아님.
+
+[Dot 승인 원문, 대상 5장과 SHA-256](https://github.com/SaehwanPark/project-stride/issues/300#issuecomment-8305912336). 기반 main c8d51f1. 비공개 manifest 2e8f5ab8ece4729839b49414512bc68fd94cc17fe876680b31eeb1548cdaef0e, SHA256SUMS 9ad8895c42679a62957ce6396cd6c2cb70fc3b470037a7b72fa78ef913af4fa7. 실제 이미지 생성 도구, 원본 G1 직접 참조와 후속 정지 마스터 참조; 재가공 없음.
